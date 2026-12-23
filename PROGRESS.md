@@ -17,3 +17,10 @@
 - **验证**：docs 更新（PRD v0.2 含 §9 平台约束摘要、阶段 PRD 切片表、ARCHITECTURE、DECISIONS D-002…D-006、TASKS T-002…T-010）；无运行时代码，无可运行测试。
 - **风险**：话题自动成话题、`interactionOpenApi` 宿主上下文、含「报酬」文案审核口径 → 真机验证；上传 / 预览需本人小红书扫码。
 - **下一步**：T-002（S0 脚手架 + 空壳 zip）。
+
+## 2026-12-23 · T-002 · S0 工程脚手架 + 空壳 zip
+
+- **范围**：新建 Vite + TS 工程（iife / es2017）、`public/index.html` + `manifest.json`、`scripts/pack_zip.py`、`scripts/audit_zip.py`、manifest 单测。
+- **验证**：`pnpm verify` 通过（tsc + 4 tests + vite build）；`python scripts/pack_zip.py` → zip 1,593 B（sha256 1a2165e4…）；`audit_zip.py` PASS；官方 `audit_artifact.py` PASS（4 files, 0 warnings）；Edge headless 390×844 截图确认首页渲染正常。
+- **风险**：Vite 8 的 CSS 经 lightningcss 处理（带 color-scheme 变量），Chrome 61 不支持的新单位（100dvh）已留回退；真机兼容待 `redapp preview` 确认。
+- **下一步**：T-003（S1 角色创建 ↔ Storage）。

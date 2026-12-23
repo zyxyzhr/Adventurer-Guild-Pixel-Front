@@ -21,3 +21,13 @@
 - **遗留与风险**：见 PROGRESS 对应条目。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -5 --oneline` → 认领 T-002。
 - **下一步**：T-002（S0 工程脚手架 + 空壳 zip）。
+
+## 2026-12-23 · T-002 · Hermes Agent
+
+- **分支与基准**：feat/t-002-walking-skeleton-scaffold / `95eb4aa`。
+- **目标与边界**：S0 空壳 zip（脚手架 + 构建 + 打包 + 审计）；不写业务逻辑。
+- **变更**：package.json（vite 8.4.5 / typescript 7.1.2 / vitest 5.1.2 / jsdom 31.3.0 / @types/node 26.6.12）+ pnpm-lock.yaml、tsconfig.json、vite.config.ts（lib → iife，target es2017）、.gitignore、public/{index.html,manifest.json}、src/{main.ts,style.css}、tests/manifest.test.ts、scripts/{pack_zip.py,audit_zip.py}、README（本地命令表）。
+- **验证**：`pnpm verify` PASS（4 tests）；`python scripts/pack_zip.py` → release/adventurer-guild-pixel-front-0.1.0.zip 1,593 B；`python scripts/audit_zip.py` PASS；官方 audit_artifact.py PASS；Edge headless 390×844 截图 OK。未跑真机 preview（里程碑前）。
+- **遗留与风险**：CSS 现代单位 / 选择器在 Chrome 61 会丢弃（已留回退）；官方 audit 脚本不在仓库内（从平台 skill 目录手动跑）。
+- **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py`。
+- **下一步**：T-003（S1 角色创建 ↔ Storage）。

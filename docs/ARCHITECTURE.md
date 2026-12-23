@@ -8,10 +8,12 @@
 - 持久化：`src/platform/storage.ts` 的 `KeyValueStore` 适配层 → `window.xhs.miniTool.setStorage/getStorage`（客户端 9.46+）；仅开发态（`import.meta.env.DEV`，构建时被剔除）回退 `localStorage`。
 - 平台能力优先级：`postNote`、`interactionOpenApi`（9.49+）、文件读写（9.49+）；云存储 / 排行榜为内测，不作依赖。
 
-## 当前实现（已核实）
+## 当前实现（T-002 核实）
 
-- main @ `8f65176` 为纯文档基线；T-001 只改文档。
-- 代码自 T-002 起落地：脚手架 → S0 空壳 zip。
+- S0 空壳件：Vite 8 + TypeScript 7 工程（`pnpm verify` = tsc + vitest + vite build）。
+- `dist/` 产物：`index.html`、`app.js`（iife 经典脚本）、`style.css`、`manifest.json`。
+- 打包：`python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`（1,593 B）；`scripts/audit_zip.py` PASS，官方 `audit_artifact.py` PASS（4 files, 0 warnings）。
+- 尚未开始：Platform / Storage / Character / World / Quest / Card / Analytics 模块（T-003 起）。
 
 ## 模块
 

@@ -1,40 +1,72 @@
 # 架构与运行边界
 
+## 技术选型（T-001 定案，见 D-002）
+
+- 语言：TypeScript；构建：Vite（lib 模式，单入口 iife 单包）。
+- 产物：`dist/` = `index.html` + `app.js` + `style.css` + `manifest.json` + `assets/`；zip 的根目录必须有 `index.html`。
+- 目标：Chrome/WebView 61 基线，ES2017；无 `type="module"`、无动态 import、无内联脚本 / 行内事件。
+- 持久化：`src/platform/storage.ts` 的 `KeyValueStore` 适配层 → `window.xhs.miniTool.setStorage/getStorage`（客户端 9.46+）；仅开发态（`import.meta.env.DEV`，构建时被剔除）回退 `localStorage`。
+- 平台能力优先级：`postNote`、`interactionOpenApi`（9.49+）、文件读写（9.49+）；云存储 / 排行榜为内测，不作依赖。
+
 ## 当前实现（已核实）
 
-- 仓库默认分支：main。
-- 当前已存在：MIT LICENSE。
-- 初始化时未发现应用入口、package.json、锁文件、测试或 CI 配置。
-- 因此尚无已实现技术栈；本文件以下内容属于候选方案，不代表已落地。
+- main @ `8f65176` 为纯文档基线；T-001 只改文档。
+- 代码自 T-002 起落地：脚手架 → S0 空壳 zip。
 
-## 候选前端结构
+## 模块
 
-建议先评估 TypeScript + React + Vite，以静态资源构建和移动端浏览器运行。技术选型待 D-002 批准。
+| 模块 | 位置（规划） | 职责 | 数据边界 | 验证入口 |
+| --- | --- | --- | --- | --- |
+| App / Shell | src/main.ts、src/app.ts | 视图切换、全局状态、错误兜底 | 内存 | vitest + jsdom |
+| Platform | src/platform/xhs.ts | `window.xhs` 能力探测（方法 + buildVersion）、postNote / interactionOpenApi 封装 | — | 单测（假 miniTool） |
+| Storage | src/platform/storage.ts | 版本化读写、JSON 存值、异常处理 | guild:v1:* | 单测 + mock |
+| Character | src/domain/profile.ts、src/views/create.ts | 角色创建、校验、恢复 | guild:v1:profile | 单测 + DOM 测试 |
+| World | src/views/hall.ts、src/world/* | 场景、移动、热点 | 内存 | 触控测试 |
+| Quest | src/domain/quest.ts、src/views/board.ts 等 | 任务列表、详情、发布、接取 | guild:v1:quests | 状态机单测 |
+| Card | src/render/card.ts | Canvas 任务单卡片（1080×1440） | — | mock + 截图 |
+| Analytics | src/platform/events.ts | 本地事件（不上报） | guild:v1:events | 单测 |
 
-| 模块 | 职责 | 数据边界 | 验证入口 |
-| --- | --- | --- | --- |
-| App/Shell | 页面路由、移动端布局和全局状态 | 页面级状态 | 页面流程测试 |
-| Character | 角色创建、外观和资料 | 本地角色数据 | 创建/恢复测试 |
-| World | 像素场景、角色移动和交互热点 | 场景状态 | 触控与碰撞测试 |
-| Quest Board | 任务列表、详情、发布和接取 | 本地任务数据 | 状态流转测试 |
-| Storage | 版本化本地持久化、默认数据和异常恢复 | localStorage/IndexedDB 待评估 | 刷新、损坏数据测试 |
-| Analytics Adapter | 核心事件抽象 | 默认仅本地调试；远程统计需另行批准 | 事件触发测试 |
+## 数据模型（Storage）
 
-## 数据模型候选
+```
+key: guild:v1:profile   → LocalProfile
+  { schemaVersion: 1, nickname, appearance, job, createdAt, publishedIds: [], acceptedIds: [] }
 
-- Character：id、nickname、appearance、createdAt。
-- Quest：id、title、category、description、rewardLabel、publisherId、status、acceptedBy、createdAt。
-- LocalProfile：character、publishedQuestIds、acceptedQuestIds、schemaVersion。
+key: guild:v1:quests    → Quest[]
+  { id, title, category: 'code' | 'art', description, rewardLabel, deliveryNote,
+    publisher: 'me' | 'seed', status: 'open' | 'accepted', acceptedBy: null | 'me' | 'seed',
+    createdAt, postedToNote?: true }
 
-本地模拟数据不得被描述为真实多用户共享数据；报酬字段仅用于体验展示，不发生支付或资金流转。
+key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
+```
 
-## 移动端与性能约束
+- 字数上限对齐 `postNote`：标题 ≤20 字、描述 ≤200 字（正文总限 1000 字）。
+- 配额：单 key ≤1MB、总 ≤10MB；100 条任务估算 <60KB。
+- iOS 上 `getStorage` 读不到 key 时 `data` 为 `null` 或 `""` → 都按无数据处理。
 
-- 优先适配竖屏和单手触控，考虑 safe-area、软键盘和浏览器地址栏变化。
-- 像素图形使用整数倍缩放，避免模糊；场景逻辑与渲染解耦。
-- 控制首屏资源体积，优先使用少量原创精灵图/矢量像素素材。
-- 键盘和触控输入均需可访问；减少长时间动画和高频重绘。
+## 运行边界（平台约束决定）
 
-## 平台交付与恢复
+- 页面不能联网：无 fetch / XHR / WebSocket；全部资源打进 zip，相对路径 `./...`。
+- 禁止：eval / new Function、WASM、iframe、window.open / prompt、外链资源、`a[download]`、`target=_blank`、表单跳转、geolocation、clipboard、传感器；Worker 仅 9.53+ classic。
+- 包体：zip ≤10 MiB（目标 ≤2 MiB），解压 ≤30 MiB，文本合计 ≤5 MiB。
+- 单页：一个 `index.html`，视图用 JS 切换；不用 `<base href>`、不自建 CSP `<meta>`。
+- 素材预算：总量 ≤1.5 MiB（美工 P 系列交付后）。
 
-小红书实际承载形态及平台规范尚未核实。先按可独立运行的静态移动端 Web 原型设计；在平台要求明确后决定是否需要适配其容器、登录、分享或审核能力。不得假设可直接将普通 H5 当作原生小程序发布。
+## 验证方式
+
+| 层 | 手段 | 入口 |
+| --- | --- | --- |
+| 类型 + 单测 + 构建 | tsc --noEmit + vitest + vite build | `pnpm verify` |
+| 打包 | zip（根目录 index.html，≤2 MiB） | `python scripts/pack_zip.py` |
+| 结构 / 合规审计 | 文件类型、根入口、禁用 API、外链扫描 | `python scripts/audit_zip.py <zip>` |
+| 官方审计 | audit_artifact.py（平台 skill 内，不入库） | 里程碑手动 |
+| 真机 | redapp preview → submit（本人扫码） | 里程碑 |
+
+## 平台能力使用清单
+
+| 能力 | 版本 | 用途 |
+| --- | --- | --- |
+| window.xhs.miniTool.setStorage / getStorage | 9.46+ | 本地持久化 |
+| window.xhs.miniTool.postNote | — | 发布任务单笔记（A 层） |
+| window.xhs.miniTool.interactionOpenApi | 9.49+ | 评论区接单草稿 |
+| 文件读写（writeTempFile 等） | 9.49+ | 评论附图 / 卡片图 |

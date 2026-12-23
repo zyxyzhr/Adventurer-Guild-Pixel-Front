@@ -17,6 +17,7 @@
 | T-009 | S7 评论接单 + 话题引导 | T-008 | TODO | - | - | - | 切片 S7 |
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
+| T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | IN_PROGRESS | Hermes Agent | feat/t-012-character-builder | 4fd831f | 认领，实施中 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | TODO | - | - | - | 美工轨；T-004 换图前 |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | TODO | - | - | - | 美工轨；T-004 换图前 |
 | P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；T-004 换图前 |
@@ -83,6 +84,15 @@
 - **验收**：P-01…P-08 在主表可见、状态 TODO、依赖与供给节点清晰；每项有规格、验收标准与许可登记要求；`pnpm verify` 仍通过。
 - **检查与回退**：只改文档；回退 = revert 本任务提交。
 
+
+### T-012 · S1b 角色五维自由组合
+
+- **目标**：把角色创建从「外观 + 职业」两维单选改为五维自由组合：`gender`（性别）/ `race`（种族）/ `hair`（发型）/ `outfit`（服饰）/ `job`（职业·武器）；创建页提供实时像素预览，profile 升到 schemaVersion 2，旧 v1 数据自动升级。
+- **可改**：`src/domain/profile.ts`、`src/render/avatar.ts`（新增）、`src/state/profileStore.ts`、`src/app.ts`、`src/style.css`、`tests/`、`docs/`、`PROGRESS.md`、`HANDOFF.md`。
+- **禁改**：不引入新依赖 / 网络请求 / 图片外链；不破坏 Storage 适配层与既有 key（`guild:v1:profile` 仍作 key 名）；不改其他切片。
+- **依赖与风险**：依赖 T-003（S1）。风险：v1 → v2 升级映射需确定性（见 D-007）；五组 chip 在 390 宽下不能溢出；Canvas 不可用时（jsdom / 极简环境）预览要静默跳过不崩。
+- **验收**：`pnpm verify` 通过（tsc + vitest + build）；`pack_zip` + `audit_zip` PASS；测试覆盖五维校验、v1→v2 升级、创建→保存→重载恢复、预览像素（384 组合全部在 16×24 边界内）；390×844 CDP 截图无溢出；mock xhs e2e 通过。
+- **检查与回退**：回退 = revert 本任务提交（本地数据，无线上状态）。
 
 ## 美工轨（P 系列，美工任务）
 

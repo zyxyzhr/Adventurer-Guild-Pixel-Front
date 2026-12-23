@@ -11,3 +11,13 @@
 - **遗留与风险**：平台嵌入规范、技术栈、角色美术资源、埋点方案和市场验证指标需进一步确认。
 - **恢复步骤**：重新读取 AGENTS.md；运行 `git status --short --branch` 与 `git log -5 --oneline`；检查 T-001 后再认领。
 - **下一步**：T-001 核实平台与产品验收范围。此记录对应文档初始化，不代表小游戏已实现或已部署。
+
+## 2026-12-23 · T-001 · Hermes Agent
+
+- **分支与基准**：feat/t-001-platform-constraints / `8f65176`。
+- **目标与边界**：只改文档，不写业务代码。
+- **变更**：PRD 改为 A+B 形态并补 FR-009 / FR-010 与 §9 平台约束摘要；阶段 PRD 改为 Walking skeleton 切片 S0–S8 与可追踪验收；ARCHITECTURE 定技术选型（原生 TS + Vite / iife / es2017）、模块与数据模型；DECISIONS 落定 D-002 并新增 D-003…D-006；TASKS 增 T-002…T-010。
+- **验证**：仅文档一致性自查；无构建 / 测试可跑（尚无代码）。
+- **遗留与风险**：见 PROGRESS 对应条目。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -5 --oneline` → 认领 T-002。
+- **下一步**：T-002（S0 工程脚手架 + 空壳 zip）。

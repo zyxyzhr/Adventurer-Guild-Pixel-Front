@@ -31,3 +31,13 @@
 - **遗留与风险**：CSS 现代单位 / 选择器在 Chrome 61 会丢弃（已留回退）；官方 audit 脚本不在仓库内（从平台 skill 目录手动跑）。
 - **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py`。
 - **下一步**：T-003（S1 角色创建 ↔ Storage）。
+
+## 2026-12-23 · T-003 · Hermes Agent
+
+- **分支与基准**：feat/t-003-character-storage / `cdff9e2`。
+- **目标与边界**：S1 角色创建 ↔ Storage（B 层首个可交互切片）；不碰场景 / 任务 / 卡片。
+- **变更**：`src/platform/xhs.ts`、`src/platform/storage.ts`、`src/domain/profile.ts`、`src/state/profileStore.ts`、`src/app.ts`、`src/main.ts`、`src/style.css`；测试 `tests/profile.test.ts`、`tests/storage.test.ts`、`tests/app.test.ts`（jsdom）。
+- **验证**：`pnpm verify` PASS（27 tests）；zip 4,551 B、`audit_zip.py` PASS、官方 audit PASS；Edge CDP + mock `window.xhs` e2e：创建 → 存储 → reload 恢复；390×844 视口无溢出。
+- **遗留与风险**：真机 `redapp preview` 未跑（里程碑前）；ANALYTICS 事件尚未接（T-005/T-007 做）；角色「重置 / 删除」未提供（无需）。
+- **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py`。
+- **下一步**：T-004（S2 公会场景 + 触控移动），未认领。

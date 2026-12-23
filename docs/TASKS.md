@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-001 | 核实首个可交付场景与平台约束 | - | DONE | Hermes Agent | feat/t-001-platform-constraints | 8f65176 | 结论见下方任务卡「T-001 结论」 |
 | T-002 | S0 工程脚手架 + 空壳 zip | T-001 | DONE | Hermes Agent | feat/t-002-walking-skeleton-scaffold | 95eb4aa | `pnpm verify` PASS（4 tests）；zip 1,593 B；audit_zip PASS；官方 audit PASS |
-| T-003 | S1 角色创建 ↔ Storage | T-002 | IN_PROGRESS | Hermes Agent | feat/t-003-character-storage | cdff9e2 | 认领，实施中 |
+| T-003 | S1 角色创建 ↔ Storage | T-002 | DONE | Hermes Agent | feat/t-003-character-storage | cdff9e2 | `pnpm verify` PASS（27 tests）；zip 4,551 B；audit PASS；mock xhs e2e 通过 |
 | T-004 | S2 公会场景 + 触控移动 | T-003 | TODO | - | - | - | 切片 S2 |
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-002 | TODO | - | - | - | 切片 S3 |
 | T-006 | S4 发布任务（本地） | T-005 | TODO | - | - | - | 切片 S4 |

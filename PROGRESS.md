@@ -24,3 +24,10 @@
 - **验证**：`pnpm verify` 通过（tsc + 4 tests + vite build）；`python scripts/pack_zip.py` → zip 1,593 B（sha256 1a2165e4…）；`audit_zip.py` PASS；官方 `audit_artifact.py` PASS（4 files, 0 warnings）；Edge headless 390×844 截图确认首页渲染正常。
 - **风险**：Vite 8 的 CSS 经 lightningcss 处理（带 color-scheme 变量），Chrome 61 不支持的新单位（100dvh）已留回退；真机兼容待 `redapp preview` 确认。
 - **下一步**：T-003（S1 角色创建 ↔ Storage）。
+
+## 2026-12-23 · T-003 · S1 角色创建 ↔ Storage
+
+- **范围**：`src/platform/{xhs,storage}.ts`、`src/domain/profile.ts`、`src/state/profileStore.ts`、`src/app.ts`、`src/style.css`、`src/main.ts`；新增 profile / storage / app（jsdom）三套测试。
+- **验证**：`pnpm verify` 通过（4 文件 27 用例）；`python scripts/pack_zip.py` → zip 4,551 B + `audit_zip.py` PASS（产物 `app.js` 不含 localStorage / 无 module / 无外链）；官方 `audit_artifact.py` PASS；Edge CDP + mock `window.xhs`（buildVersion 9462004）端到端：创建角色 → `setStorage` → `Page.reload` 后直接进入大厅；390×844 视口 scrollWidth=390 无横向溢出。
+- **风险**：`getStorage` 空串（iOS）按无数据处理；写入失败给「保存失败」提示且不进入大厅；`dev-browser` 分支只在 `import.meta.env.DEV` 下存在，生产产物已剔除 `localStorage`（grep 0 命中）。
+- **下一步**：T-004（S2 公会场景 + 触控移动）。

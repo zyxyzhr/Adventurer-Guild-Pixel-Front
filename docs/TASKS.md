@@ -5,7 +5,7 @@
 | ID | 任务 | 依赖 | 状态 | 负责人 | 分支 | 基准 | 证据或阻塞 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-001 | 核实首个可交付场景与平台约束 | - | DONE | Hermes Agent | feat/t-001-platform-constraints | 8f65176 | 结论见下方任务卡「T-001 结论」 |
-| T-002 | S0 工程脚手架 + 空壳 zip | T-001 | TODO | - | - | - | 切片 S0（阶段 PRD） |
+| T-002 | S0 工程脚手架 + 空壳 zip | T-001 | IN_PROGRESS | Hermes Agent | feat/t-002-walking-skeleton-scaffold | 95eb4aa | 认领，实施中 |
 | T-003 | S1 角色创建 ↔ Storage | T-002 | TODO | - | - | - | 切片 S1 |
 | T-004 | S2 公会场景 + 触控移动 | T-003 | TODO | - | - | - | 切片 S2 |
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-002 | TODO | - | - | - | 切片 S3 |
@@ -44,3 +44,12 @@
 ### T-002 起
 
 切片、验收和依赖见 [阶段一 PRD「Walking skeleton 切片」](phase-01/PRD.md)；认领时补全任务卡（目标 / 可改 / 禁改 / 验证计划 / 回滚）。
+
+### T-002 · S0 工程脚手架 + 空壳 zip
+
+- **目标**：建立可重复的最小工程闭环（TypeScript + Vite → iife 经典脚本 → zip → 审计），产物为一个能打开的「冒险者公会」空壳首页。
+- **可改**：package.json、pnpm-lock.yaml、tsconfig.json、vite.config.ts、.gitignore、public/、src/、tests/、scripts/、README.md、docs、PROGRESS.md、HANDOFF.md。
+- **禁改**：不引入 UI 框架、网络请求、后端、支付或数据采集；不把 localStorage 写进产物。
+- **依赖与风险**：依赖 T-001（D-002 / D-006）。风险：Vite lib 模式产物若仍带 `type="module"` 或内联脚本 → 构建后核对 dist/index.html。
+- **验收**：`pnpm verify` 通过；`python scripts/pack_zip.py` 产出 zip ≤2 MiB；`python scripts/audit_zip.py` PASS（index.html 在根、仅允许文件类型、无禁用 API / 外链 / 内联脚本）。
+- **检查与回退**：以新增文件为主；回退 = revert 本任务提交（无历史数据）。

@@ -41,3 +41,13 @@
 - **遗留与风险**：真机 `redapp preview` 未跑（里程碑前）；ANALYTICS 事件尚未接（T-005/T-007 做）；角色「重置 / 删除」未提供（无需）。
 - **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py`。
 - **下一步**：T-004（S2 公会场景 + 触控移动），未认领。
+
+## 2026-12-23 · T-011 · Hermes Agent
+
+- **分支与基准**：docs/t-011-art-track-ledger / `ed1edd4`。
+- **目标与边界**：把方案文档里的美工轨 P-01…P-08 落进仓库台账；只改文档，不动代码。
+- **变更**：`docs/TASKS.md`（T-011 行 + P-01…P-08 行 + 「美工轨（P 系列）」通则与 8 张任务卡）、`docs/ARCHITECTURE.md`（素材接口表）、`PROGRESS.md`、`HANDOFF.md`。
+- **验证**：文档改动；`pnpm verify` 复跑通过。
+- **遗留与风险**：P-01…P-08 均为 TODO 待认领；接口路径（`src/assets/...`）在 T-004 引入 assets 时落实。
+- **恢复步骤**：`git status --short --branch` → `pnpm verify`。
+- **下一步**：T-004（S2）或美工轨 P-01（视觉规范）。

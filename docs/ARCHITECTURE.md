@@ -47,6 +47,20 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 - 配额：单 key ≤1MB、总 ≤10MB；100 条任务估算 <60KB。
 - iOS 上 `getStorage` 读不到 key 时 `data` 为 `null` 或 `""` → 都按无数据处理。
 
+## 素材接口（美工轨 P 系列，见 docs/TASKS.md）
+
+| 路径 | 尺寸 | 来源任务 | 代码用途 |
+| --- | --- | --- | --- |
+| `src/assets/characters/hero.png` | 32×32 | P-02 | 主角精灵（T-004 换图） |
+| `src/assets/scenes/guild-hall.png` | 720×1280 | P-03 | 公会场景背景 |
+| `src/assets/scenes/board.png`、`chair.png`、`table.png`、`rug.png` | 随 P-01 | P-04 | 场景物件（公告板为热点） |
+| `src/assets/ui/*` | — | P-05 | CSS 画不出的 UI 件 |
+| `src/assets/ui/card-frame.png` | 1080×1440 | P-06 | 任务单卡片底图（T-008） |
+| `src/assets/audio/*.mp3` | — | P-08（可选） | 音效 / BGM |
+
+- 占位优先：素材未交前由代码轨用纯色块 / Canvas 同路径同尺寸占位，交付后按文件名替换。
+- 许可：来源与许可登记在 `docs/art/LICENSES.md`；预算合计 ≤1.5 MiB。
+
 ## 运行边界（平台约束决定）
 
 - 页面不能联网：无 fetch / XHR / WebSocket；全部资源打进 zip，相对路径 `./...`。

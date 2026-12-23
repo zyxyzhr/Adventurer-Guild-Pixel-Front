@@ -66,11 +66,11 @@ body {
   width: 100%;
   max-width: 430px;
   margin: 0 auto;
-  padding: 24px 18px 32px;
+  padding: 16px 18px 20px;
 }
 
 .screen__head {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .eyebrow {
@@ -93,6 +93,30 @@ body {
   color: var(--muted);
 }
 
+/* ---------- 角色预览 ---------- */
+
+.avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.avatar__canvas {
+  width: 96px;
+  height: 144px;
+  image-rendering: pixelated;
+  background: #1e1a2c;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.avatar--hall .avatar__canvas {
+  width: 72px;
+  height: 108px;
+}
+
 /* ---------- 表单 ---------- */
 
 .form {
@@ -102,7 +126,7 @@ body {
 
 .field {
   display: block;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .field__label {
@@ -132,16 +156,18 @@ body {
 
 .chips {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .chip {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 76px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 9px 6px;
+  padding: 8px 4px;
   color: var(--ink);
   background: var(--panel);
   border: 1px solid var(--line);
@@ -165,14 +191,13 @@ body {
 }
 
 .err {
-  margin: 0;
-  min-height: 16px;
+  margin: 0 0 2px;
   font-size: 12px;
   color: var(--danger);
 }
 
-.err--form {
-  min-height: 0;
+.err:empty {
+  display: none;
 }
 
 .primary {

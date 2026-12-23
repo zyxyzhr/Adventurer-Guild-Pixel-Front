@@ -9,14 +9,17 @@ function newRoot(): HTMLElement {
   return div;
 }
 
-function fillForm(root: HTMLElement, nickname: string, appearance = "brown", job = "mage"): void {
+function pick(root: HTMLElement, name: string, id: string): void {
+  const btn = root.querySelector<HTMLButtonElement>('[data-' + name + '="' + id + '"]');
+  if (!btn) throw new Error("chip not found: " + name + "=" + id);
+  btn.click();
+}
+
+function fillForm(root: HTMLElement, nickname: string, picks: Record<string, string> = {}): void {
   const input = root.querySelector<HTMLInputElement>("#nickname");
   if (!input) throw new Error("nickname input not found");
   input.value = nickname;
-  const appBtn = root.querySelector<HTMLButtonElement>('[data-appearance="' + appearance + '"]');
-  const jobBtn = root.querySelector<HTMLButtonElement>('[data-job="' + job + '"]');
-  if (appBtn) appBtn.click();
-  if (jobBtn) jobBtn.click();
+  Object.keys(picks).forEach((k) => pick(root, k, picks[k]));
   const form = root.querySelector("form");
   if (!form) throw new Error("form not found");
   form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
@@ -25,30 +28,56 @@ function fillForm(root: HTMLElement, nickname: string, appearance = "brown", job
 beforeEach(() => {
   localStorage.clear();
   document.body.innerHTML = "";
+  // jsdom 没有 canvas 2D 实现：避免 getContext 的 not-implemented 噪音，返回值与真实缺省一致（null）
+  (HTMLCanvasElement.prototype as unknown as { getContext: () => null }).getContext = () => null;
 });
 
-describe("角色创建流程", () => {
-  it("创建 → 保存 → 重新加载后直接进入大厅", async () => {
+describe("角色创建流程（五维自由组合）", () => {
+  it("五组各默认选中第一项；创建 → 保存 → 重载后直接进入大厅", async () => {
     const root = newRoot();
     await startApp(root, await createStore());
     expect(root.textContent).toContain("创建你的冒险者");
+    expect(root.querySelectorAll(".chip.is-on").length).toBe(5);
+    expect(root.querySelector("canvas")).toBeTruthy();
 
-    fillForm(root, "小冒险家");
+    fillForm(root, "小冒险家", { race: "elf", hair: "ponytail", outfit: "robe", job: "mage" });
     await vi.waitFor(() => expect(root.textContent).toContain("欢迎，小冒险家"));
-    expect(root.textContent).toContain("法师");
-    expect(root.textContent).toContain("棕发旅人");
+    expect(root.textContent).toContain("精灵 · 男 · 马尾 · 法袍 · 法师");
 
     const raw = localStorage.getItem("guild:v1:profile");
     expect(raw).toBeTruthy();
     const saved = JSON.parse(raw as string);
-    expect(saved.nickname).toBe("小冒险家");
-    expect(saved.schemaVersion).toBe(1);
+    expect(saved).toMatchObject({
+      schemaVersion: 2,
+      nickname: "小冒险家",
+      gender: "male",
+      race: "elf",
+      hair: "ponytail",
+      outfit: "robe",
+      job: "mage",
+    });
 
     // 模拟刷新：新的 root + 新的 store，从存储恢复
     const root2 = newRoot();
     await startApp(root2, await createStore());
     expect(root2.textContent).toContain("欢迎，小冒险家");
     expect(root2.querySelector("form")).toBeNull();
+    expect(root2.querySelector("canvas")).toBeTruthy();
+  });
+
+  it("旧 v1 角色自动升级为 v2 并写回", async () => {
+    localStorage.setItem(
+      "guild:v1:profile",
+      JSON.stringify({ schemaVersion: 1, nickname: "老角色", appearance: "silver", job: "mage", createdAt: 5 }),
+    );
+    const root = newRoot();
+    await startApp(root, await createStore());
+    expect(root.textContent).toContain("欢迎，老角色");
+    expect(root.textContent).toContain("精灵 · 女 · 马尾 · 法袍 · 法师");
+
+    const saved = JSON.parse(localStorage.getItem("guild:v1:profile") as string);
+    expect(saved.schemaVersion).toBe(2);
+    expect(saved.race).toBe("elf");
   });
 
   it("空昵称与超长昵称有提示，且不写入存储", async () => {
@@ -61,17 +90,6 @@ describe("角色创建流程", () => {
     fillForm(root, "一二三四五六七八九十十一十二十三");
     expect(root.textContent).toContain("昵称最多 12 个字");
     expect(localStorage.getItem("guild:v1:profile")).toBeNull();
-  });
-
-  it("未选外观 / 职业有提示", async () => {
-    const root = newRoot();
-    await startApp(root, await createStore());
-    const input = root.querySelector<HTMLInputElement>("#nickname");
-    if (!input) throw new Error("no input");
-    input.value = "测试";
-    root.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
-    expect(root.textContent).toContain("请选择外观");
-    expect(root.textContent).toContain("请选择职业");
   });
 
   it("存储内容损坏时回到创建页", async () => {

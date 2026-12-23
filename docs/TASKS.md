@@ -17,7 +17,7 @@
 | T-009 | S7 评论接单 + 话题引导 | T-008 | TODO | - | - | - | 切片 S7 |
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
-| T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | IN_PROGRESS | Hermes Agent | feat/t-012-character-builder | 4fd831f | 认领，实施中 |
+| T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | TODO | - | - | - | 美工轨；T-004 换图前 |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | TODO | - | - | - | 美工轨；T-004 换图前 |
 | P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；T-004 换图前 |
@@ -118,12 +118,14 @@
 - **目标**：后续 P 任务共用的视觉基准 —— 16 色色板（含 hex）、像素粒度（1 逻辑像素 = 3 屏幕 px）、逻辑分辨率（角色 16×24 / 场景 360×640）。
 - **交付**：`docs/art/style-guide.md`（色板表 + 像素规则 + 尺寸）；可选 `docs/art/palette.png`。
 - **验收**：色板 16 色 hex 齐全；P-02…P-07 统一引用该文档；与现有 CSS 变量（`src/style.css`）如何并存的取舍写清。
+- **T-012 备注**：角色改为五维自由组合后，色板需覆盖 4 种肤色（种族）、4 种发色、4 套服饰主/暗色；当前占位色板见 `src/render/avatar.ts`。
 - **供给节点**：T-004 换图前。
 
 ### P-02 · 主角精灵
 
 - **交付**：`src/assets/characters/hero.png`，32×32 PNG 透明底，正面 idle 1 帧（4 向 × 2 帧行走帧另拆 P-02b，不在本任务）。
 - **验收**：尺寸 32×32、透明底无杂边、单件 ≤8 KB。
+- **T-012 备注**：角色已是 性别 × 种族 × 发型 × 服饰 × 职业 五维自由组合，单张 `hero.png` 不再适用；认领前先与 `src/render/avatar.ts`（16×24 占位绘制）对齐分层规格（肤色/种族特征/发型/服饰/武器 分层 sprite 或组合图集）并回写本卡。
 - **供给节点**：T-004 换图前。
 
 ### P-03 · 公会场景背景

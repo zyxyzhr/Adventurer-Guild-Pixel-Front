@@ -4,6 +4,9 @@
   --ink: #f4ecd8;
   --muted: #9a93a8;
   --accent: #f0b34a;
+  --line: #3b3452;
+  --panel: #1e1a2c;
+  --danger: #ff7a7a;
 }
 
 *,
@@ -57,7 +60,161 @@ body {
   font-size: 14px;
 }
 
-.boot__note {
+/* ---------- 通用屏幕 ---------- */
+
+.screen {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 18px 32px;
+}
+
+.screen__head {
+  margin-bottom: 14px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
   font-size: 12px;
-  opacity: 0.7;
+  letter-spacing: 3px;
+  color: var(--accent);
+}
+
+.screen__title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  line-height: 1.25;
+  word-break: break-all;
+}
+
+.screen__sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- 表单 ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.field {
+  display: block;
+  margin-top: 10px;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.field__input {
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.field__input:focus {
+  border-color: var(--accent);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 6px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chip.is-on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.chip__label {
+  font-weight: 600;
+}
+
+.chip__hint {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.err {
+  margin: 0;
+  min-height: 16px;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.err--form {
+  min-height: 0;
+}
+
+.primary {
+  margin-top: 8px;
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #1a1520;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.primary:active {
+  opacity: 0.85;
+}
+
+.notice {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- 大厅占位 ---------- */
+
+.stub {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 18px 14px;
+  text-align: center;
+}
+
+.stub__title {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.stub__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
 }

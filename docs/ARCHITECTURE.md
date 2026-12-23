@@ -8,12 +8,13 @@
 - 持久化：`src/platform/storage.ts` 的 `KeyValueStore` 适配层 → `window.xhs.miniTool.setStorage/getStorage`（客户端 9.46+）；仅开发态（`import.meta.env.DEV`，构建时被剔除）回退 `localStorage`。
 - 平台能力优先级：`postNote`、`interactionOpenApi`（9.49+）、文件读写（9.49+）；云存储 / 排行榜为内测，不作依赖。
 
-## 当前实现（T-002 核实）
+## 当前实现（T-003 核实）
 
 - S0 空壳件：Vite 8 + TypeScript 7 工程（`pnpm verify` = tsc + vitest + vite build）。
+- S1 角色创建 ↔ Storage：`src/platform/xhs.ts`（buildVersion / clientVersion 判定）、`src/platform/storage.ts`（`KeyValueStore`：xhs / dev-browser / memory 三种）、`src/domain/profile.ts`（选项、校验、类型守卫）、`src/state/profileStore.ts`（`guild:v1:profile` 读写）、`src/app.ts`（create / hall 两个视图）。
 - `dist/` 产物：`index.html`、`app.js`（iife 经典脚本）、`style.css`、`manifest.json`。
-- 打包：`python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`（1,593 B）；`scripts/audit_zip.py` PASS，官方 `audit_artifact.py` PASS（4 files, 0 warnings）。
-- 尚未开始：Platform / Storage / Character / World / Quest / Card / Analytics 模块（T-003 起）。
+- 打包：`python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`（4,551 B）；`scripts/audit_zip.py` PASS，官方 `audit_artifact.py` PASS（4 files, 0 warnings）。
+- 尚未开始：World / Quest / Card / Analytics 模块（T-004 起）。
 
 ## 模块
 

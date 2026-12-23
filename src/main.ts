@@ -1,12 +1,12 @@
 import "./style.css";
+import { startApp } from "./app";
+import { createStore } from "./platform/storage";
 
-const app = document.getElementById("app");
-
-if (app) {
-  app.innerHTML =
-    '<main class="boot">' +
-    "<h1>冒险者公会</h1>" +
-    "<p>像素前端 · 第一版骨架</p>" +
-    '<p class="boot__note">S0 · 空壳可交付</p>' +
-    "</main>";
+async function boot(): Promise<void> {
+  const root = document.getElementById("app");
+  if (!root) return;
+  const store = await createStore();
+  await startApp(root, store);
 }
+
+void boot();

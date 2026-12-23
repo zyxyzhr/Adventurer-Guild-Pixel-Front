@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | T-001 | 核实首个可交付场景与平台约束 | - | DONE | Hermes Agent | feat/t-001-platform-constraints | 8f65176 | 结论见下方任务卡「T-001 结论」 |
 | T-002 | S0 工程脚手架 + 空壳 zip | T-001 | DONE | Hermes Agent | feat/t-002-walking-skeleton-scaffold | 95eb4aa | `pnpm verify` PASS（4 tests）；zip 1,593 B；audit_zip PASS；官方 audit PASS |
-| T-003 | S1 角色创建 ↔ Storage | T-002 | TODO | - | - | - | 切片 S1 |
+| T-003 | S1 角色创建 ↔ Storage | T-002 | DONE | Hermes Agent | feat/t-003-character-storage | cdff9e2 | `pnpm verify` PASS（27 tests）；zip 4,551 B；audit PASS；mock xhs e2e 通过 |
 | T-004 | S2 公会场景 + 触控移动 | T-003 | TODO | - | - | - | 切片 S2 |
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-002 | TODO | - | - | - | 切片 S3 |
 | T-006 | S4 发布任务（本地） | T-005 | TODO | - | - | - | 切片 S4 |
@@ -53,3 +53,12 @@
 - **依赖与风险**：依赖 T-001（D-002 / D-006）。风险：Vite lib 模式产物若仍带 `type="module"` 或内联脚本 → 构建后核对 dist/index.html。
 - **验收**：`pnpm verify` 通过；`python scripts/pack_zip.py` 产出 zip ≤2 MiB；`python scripts/audit_zip.py` PASS（index.html 在根、仅允许文件类型、无禁用 API / 外链 / 内联脚本）。
 - **检查与回退**：以新增文件为主；回退 = revert 本任务提交（无历史数据）。
+
+### T-003 · S1 角色创建 ↔ Storage
+
+- **目标**：首个可交互切片：创建像素角色（昵称 / 外观 / 职业）→ 写入 `guild:v1:profile` → 重载恢复，进入公会占位页。
+- **可改**：`src/`、`tests/`、`docs/`、`PROGRESS.md`、`HANDOFF.md`。
+- **禁改**：不引入网络请求、UI 框架、后端；生产产物不得包含浏览器存储兜底。
+- **依赖与风险**：依赖 T-002。风险：Storage 客户端 < 9.46 或写入失败必须明确提示（不静默）；iOS `data === ""` 按无数据处理。
+- **验收**：`pnpm verify` 通过；`pack_zip` + `audit_zip` PASS；jsdom 测试覆盖「创建 → 保存 → 重载恢复」「非法输入提示」「写入失败提示」。
+- **检查与回退**：回退 = revert 本任务提交（本地数据，无线上状态）。

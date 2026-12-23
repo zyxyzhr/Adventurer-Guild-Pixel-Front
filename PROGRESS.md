@@ -31,3 +31,10 @@
 - **验证**：`pnpm verify` 通过（4 文件 27 用例）；`python scripts/pack_zip.py` → zip 4,551 B + `audit_zip.py` PASS（产物 `app.js` 不含 localStorage / 无 module / 无外链）；官方 `audit_artifact.py` PASS；Edge CDP + mock `window.xhs`（buildVersion 9462004）端到端：创建角色 → `setStorage` → `Page.reload` 后直接进入大厅；390×844 视口 scrollWidth=390 无横向溢出。
 - **风险**：`getStorage` 空串（iOS）按无数据处理；写入失败给「保存失败」提示且不进入大厅；`dev-browser` 分支只在 `import.meta.env.DEV` 下存在，生产产物已剔除 `localStorage`（grep 0 命中）。
 - **下一步**：T-004（S2 公会场景 + 触控移动）。
+
+## 2026-12-23 · T-011 · 美工轨 P-01…P-08 建账
+
+- **范围**：`docs/TASKS.md`（主表加 P 行 + 美工轨通则 + 8 张任务卡）、`docs/ARCHITECTURE.md`（素材接口表）；无代码改动。
+- **验证**：`pnpm verify` 仍通过（tsc + 27 tests + build）；文档改动无运行时影响。
+- **风险**：素材接口路径是后续 T-004 的约束，若实现要改路径需同步改台账与架构。
+- **下一步**：T-004（S2 场景 + 触控移动）为主；美工轨 P-01…P-04 需在 T-004 换图前认领（可并行）。

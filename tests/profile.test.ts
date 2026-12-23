@@ -1,15 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
-  APPEARANCES,
+  GENDERS,
+  HAIRS,
   JOBS,
+  OUTFITS,
+  RACES,
   createProfile,
   hasErrors,
   isCharacterProfile,
   normalizeNickname,
+  upgradeProfile,
   validateProfileInput,
 } from "../src/domain/profile";
 
-const valid = { nickname: "小明", appearance: "brown", job: "mage" };
+const valid = {
+  nickname: "小明",
+  gender: "female",
+  race: "elf",
+  hair: "ponytail",
+  outfit: "robe",
+  job: "mage",
+};
 
 describe("normalizeNickname", () => {
   it("折叠空白并去掉首尾", () => {
@@ -24,8 +35,7 @@ describe("validateProfileInput", () => {
   });
 
   it("空昵称报错", () => {
-    const e = validateProfileInput({ ...valid, nickname: "   " });
-    expect(e.nickname).toBe("请输入昵称");
+    expect(validateProfileInput({ ...valid, nickname: "   " }).nickname).toBe("请输入昵称");
   });
 
   it("12 字合法，13 字报错", () => {
@@ -33,34 +43,51 @@ describe("validateProfileInput", () => {
     expect(validateProfileInput({ ...valid, nickname: "a".repeat(13) }).nickname).toBe("昵称最多 12 个字");
   });
 
-  it("外观与职业必须在选项内", () => {
-    const e = validateProfileInput({ ...valid, appearance: "nope", job: "nope" });
-    expect(e.appearance).toBe("请选择外观");
+  it("五个维度缺失各有提示", () => {
+    const e = validateProfileInput({
+      nickname: "小明",
+      gender: "x",
+      race: "x",
+      hair: "x",
+      outfit: "x",
+      job: "x",
+    });
+    expect(e.gender).toBe("请选择性别");
+    expect(e.race).toBe("请选择种族");
+    expect(e.hair).toBe("请选择发型");
+    expect(e.outfit).toBe("请选择服饰");
     expect(e.job).toBe("请选择职业");
   });
 
-  it("选项表至少 2 项且 id 唯一", () => {
-    for (const list of [APPEARANCES, JOBS]) {
+  it("五张选项表至少 2 项、id 唯一、label 非空", () => {
+    for (const list of [GENDERS, RACES, HAIRS, OUTFITS, JOBS]) {
       expect(list.length).toBeGreaterThanOrEqual(2);
       expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
+      for (const o of list) expect(o.label.length).toBeGreaterThan(0);
     }
   });
 });
 
 describe("createProfile / isCharacterProfile", () => {
-  it("合法输入生成 schemaVersion 1 的角色", () => {
-    const p = createProfile(valid, 123);
-    expect(p).toEqual({
-      schemaVersion: 1,
+  it("生成 schemaVersion 2 的五维角色", () => {
+    expect(createProfile(valid, 123)).toEqual({
+      schemaVersion: 2,
       nickname: "小明",
-      appearance: "brown",
+      gender: "female",
+      race: "elf",
+      hair: "ponytail",
+      outfit: "robe",
       job: "mage",
       createdAt: 123,
     });
   });
 
-  it("非法输入返回 null", () => {
+  it("任一维度非法返回 null", () => {
     expect(createProfile({ ...valid, nickname: "" })).toBeNull();
+    expect(createProfile({ ...valid, gender: "" })).toBeNull();
+    expect(createProfile({ ...valid, race: "nope" })).toBeNull();
+    expect(createProfile({ ...valid, hair: "nope" })).toBeNull();
+    expect(createProfile({ ...valid, outfit: "nope" })).toBeNull();
     expect(createProfile({ ...valid, job: "nope" })).toBeNull();
   });
 
@@ -68,9 +95,48 @@ describe("createProfile / isCharacterProfile", () => {
     const p = createProfile(valid, 1);
     expect(isCharacterProfile(p)).toBe(true);
     expect(isCharacterProfile(null)).toBe(false);
-    expect(isCharacterProfile({ ...(p as object), schemaVersion: 2 })).toBe(false);
-    expect(isCharacterProfile({ ...(p as object), appearance: "nope" })).toBe(false);
+    expect(isCharacterProfile({ ...(p as object), schemaVersion: 1 })).toBe(false);
+    expect(isCharacterProfile({ ...(p as object), hair: "nope" })).toBe(false);
     expect(isCharacterProfile({ ...(p as object), nickname: "" })).toBe(false);
     expect(isCharacterProfile({ ...(p as object), createdAt: "1" })).toBe(false);
+  });
+});
+
+describe("upgradeProfile（v1 → v2）", () => {
+  it("brown → 男 / 人类 / 短发 / 布衣，保留 job 与 createdAt", () => {
+    const v1 = { schemaVersion: 1, nickname: "老角色", appearance: "brown", job: "mage", createdAt: 7 };
+    expect(upgradeProfile(v1)).toEqual({
+      schemaVersion: 2,
+      nickname: "老角色",
+      gender: "male",
+      race: "human",
+      hair: "short",
+      outfit: "tunic",
+      job: "mage",
+      createdAt: 7,
+    });
+  });
+
+  it("silver / indigo 也各有确定性映射", () => {
+    const silver = upgradeProfile({ schemaVersion: 1, nickname: "a", appearance: "silver", job: "ranger", createdAt: 1 });
+    expect(silver && silver.race).toBe("elf");
+    expect(silver && silver.gender).toBe("female");
+    expect(silver && silver.outfit).toBe("robe");
+
+    const indigo = upgradeProfile({ schemaVersion: 1, nickname: "b", appearance: "indigo", job: "swordsman", createdAt: 1 });
+    expect(indigo && indigo.hair).toBe("long");
+    expect(indigo && indigo.outfit).toBe("robe");
+  });
+
+  it("v2 原样返回（同一引用）", () => {
+    const p = createProfile(valid, 1);
+    expect(upgradeProfile(p)).toBe(p);
+  });
+
+  it("未知外观 / 未知职业 / 未知版本 / 非对象返回 null", () => {
+    expect(upgradeProfile({ schemaVersion: 1, nickname: "x", appearance: "nope", job: "mage", createdAt: 1 })).toBeNull();
+    expect(upgradeProfile({ schemaVersion: 1, nickname: "x", appearance: "brown", job: "nope", createdAt: 1 })).toBeNull();
+    expect(upgradeProfile({ schemaVersion: 3 })).toBeNull();
+    expect(upgradeProfile("oops")).toBeNull();
   });
 });

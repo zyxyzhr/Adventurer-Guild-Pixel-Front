@@ -51,3 +51,13 @@
 - **遗留与风险**：P-01…P-08 均为 TODO 待认领；接口路径（`src/assets/...`）在 T-004 引入 assets 时落实。
 - **恢复步骤**：`git status --short --branch` → `pnpm verify`。
 - **下一步**：T-004（S2）或美工轨 P-01（视觉规范）。
+
+## 2026-12-23 · T-012 · Hermes Agent
+
+- **分支与基准**：feat/t-012-character-builder / `4fd831f`。
+- **目标与边界**：角色创建从「外观 + 职业」改为五维自由组合（gender / race / hair / outfit / job）+ 实时像素预览 + v1 自动升级；不改平台层、不改 Storage key。
+- **变更**：`src/domain/profile.ts`、`src/render/avatar.ts`（新）、`src/state/profileStore.ts`、`src/app.ts`、`src/style.css`、`tests/{profile,avatar,app}.test.ts`；文档 `docs/{PRD,DECISIONS(D-007),ARCHITECTURE,TASKS(P-01/P-02 备注)}.md`、`docs/phase-01/PRD.md`、README、PROGRESS、HANDOFF。
+- **验证**：`pnpm verify` PASS（38 tests）；zip 6,130 B、audit PASS；`localStorage` 0 命中；CDP mock e2e（创建 → 存储 → reload 恢复）+ 390×844 截图（一屏无溢出）。
+- **遗留与风险**：`guild:v1:profile` 仍是 key 名（值是 schemaVersion 2）；真机 `redapp preview` 未跑；P-02 分层精灵规格待美工认领时更新。
+- **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py`。
+- **下一步**：T-004（S2 公会场景 + 触控移动），未认领。

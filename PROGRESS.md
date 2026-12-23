@@ -38,3 +38,10 @@
 - **验证**：`pnpm verify` 仍通过（tsc + 27 tests + build）；文档改动无运行时影响。
 - **风险**：素材接口路径是后续 T-004 的约束，若实现要改路径需同步改台账与架构。
 - **下一步**：T-004（S2 场景 + 触控移动）为主；美工轨 P-01…P-04 需在 T-004 换图前认领（可并行）。
+
+## 2026-12-23 · T-012 · S1b 角色五维自由组合
+
+- **范围**：`src/domain/profile.ts`（schemaVersion 2；GENDERS 2 / RACES 4 / HAIRS 4 / OUTFITS 4 / JOBS 3 = 384 组合；v1→v2 `upgradeProfile`）、`src/render/avatar.ts`（16×24 像素矩形合成 `computeAvatar` + canvas 绘制 `drawAvatar`）、`src/state/profileStore.ts`（旧数据升级写回）、`src/app.ts`（五组 chip 默认选首项 + 实时预览；大厅显示头像与五维摘要）、`src/style.css`；测试 `tests/{profile,avatar,app}.test.ts`。
+- **验证**：`pnpm verify` 通过（5 文件 38 用例，含 384 组合边界穷举）；zip 6,130 B + `audit_zip.py` / 官方 `audit_artifact.py` PASS；`grep -c localStorage dist/app.js` = 0；CDP + mock `window.xhs` e2e：女/矮人/圆寸/轻铠/游侠 → 保存 schemaVersion 2 → `Page.reload` 后仍进大厅；390×844 创建页 scrollHeight=844（一屏、无横向溢出）。
+- **风险**：占位像素是代码绘制，P-02 分层精灵交付后替换绘制实现；P-01 / P-02 任务卡已加 T-012 备注。
+- **下一步**：T-004（S2 场景 + 触控移动）。

@@ -1,15 +1,27 @@
 import {
-  APPEARANCES,
+  GENDERS,
+  HAIRS,
   JOBS,
   NICKNAME_MAX,
-  appearanceLabel,
+  OUTFITS,
+  RACES,
   createProfile,
+  genderLabel,
+  hairLabel,
   hasErrors,
   jobLabel,
+  outfitLabel,
+  raceLabel,
   validateProfileInput,
   type CharacterProfile,
+  type GenderId,
+  type HairId,
+  type JobId,
+  type OutfitId,
   type ProfileErrors,
+  type RaceId,
 } from "./domain/profile";
+import { drawAvatar } from "./render/avatar";
 import { loadProfile, saveProfile } from "./state/profileStore";
 import type { KeyValueStore, StoreKind } from "./platform/storage";
 
@@ -19,6 +31,29 @@ export interface AppContext {
 }
 
 type FormErrors = ProfileErrors & { form?: string };
+type DimKey = "gender" | "race" | "hair" | "outfit" | "job";
+
+interface ChipOption {
+  readonly id: string;
+  readonly label: string;
+  readonly hint: string;
+}
+
+interface Dimension {
+  readonly key: DimKey;
+  readonly title: string;
+  readonly options: readonly ChipOption[];
+}
+
+const DIMENSIONS: readonly Dimension[] = [
+  { key: "gender", title: "性别", options: GENDERS },
+  { key: "race", title: "种族", options: RACES },
+  { key: "hair", title: "发型", options: HAIRS },
+  { key: "outfit", title: "服饰", options: OUTFITS },
+  { key: "job", title: "职业（武器）", options: JOBS },
+];
+
+const ERROR_KEYS = ["nickname", "gender", "race", "hair", "outfit", "job", "form"] as const;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -28,6 +63,12 @@ function el<K extends keyof HTMLElementTagNameMap>(
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function errorSlot(name: string): HTMLElement {
+  const node = el("p", "err");
+  node.dataset.err = name;
   return node;
 }
 
@@ -48,12 +89,37 @@ function renderCreate(ctx: AppContext): void {
   const { root, store } = ctx;
   root.textContent = "";
 
+  const draft: Record<DimKey, string> = {
+    gender: GENDERS[0].id,
+    race: RACES[0].id,
+    hair: HAIRS[0].id,
+    outfit: OUTFITS[0].id,
+    job: JOBS[0].id,
+  };
+
   const main = el("main", "screen create");
   const head = el("header", "screen__head");
   head.appendChild(el("p", "eyebrow", "冒险者公会"));
   head.appendChild(el("h1", "screen__title", "创建你的冒险者"));
-  head.appendChild(el("p", "screen__sub", "取个名字，挑好外观和职业，然后进入公会。"));
+  head.appendChild(el("p", "screen__sub", "五个维度自由搭配：性别 · 种族 · 发型 · 服饰 · 职业。"));
   main.appendChild(head);
+
+  const preview = el("div", "avatar");
+  const canvas = document.createElement("canvas");
+  canvas.className = "avatar__canvas";
+  canvas.setAttribute("aria-label", "角色预览");
+  preview.appendChild(canvas);
+  main.appendChild(preview);
+
+  const refresh = (): void => {
+    drawAvatar(canvas, {
+      gender: draft.gender as GenderId,
+      race: draft.race as RaceId,
+      hair: draft.hair as HairId,
+      outfit: draft.outfit as OutfitId,
+      job: draft.job as JobId,
+    });
+  };
 
   const form = el("form", "form");
   form.setAttribute("novalidate", "");
@@ -69,26 +135,19 @@ function renderCreate(ctx: AppContext): void {
   input.placeholder = "1–" + NICKNAME_MAX + " 个字";
   nickField.appendChild(input);
   form.appendChild(nickField);
-  const nickErr = el("p", "err");
-  nickErr.dataset.err = "nickname";
-  form.appendChild(nickErr);
+  form.appendChild(errorSlot("nickname"));
 
-  let appearance = "";
-  let job = "";
+  DIMENSIONS.forEach((dim) => {
+    form.appendChild(
+      buildChips(dim, draft[dim.key], (value) => {
+        draft[dim.key] = value;
+        refresh();
+      }),
+    );
+    form.appendChild(errorSlot(dim.key));
+  });
 
-  form.appendChild(buildChips("外观", "appearance", APPEARANCES, (v) => { appearance = v; }));
-  const appErr = el("p", "err");
-  appErr.dataset.err = "appearance";
-  form.appendChild(appErr);
-
-  form.appendChild(buildChips("职业", "job", JOBS, (v) => { job = v; }));
-  const jobErr = el("p", "err");
-  jobErr.dataset.err = "job";
-  form.appendChild(jobErr);
-
-  const formErr = el("p", "err err--form");
-  formErr.dataset.err = "form";
-  form.appendChild(formErr);
+  form.appendChild(errorSlot("form"));
 
   const submit = el("button", "primary", "进入公会");
   submit.type = "submit";
@@ -99,59 +158,65 @@ function renderCreate(ctx: AppContext): void {
 
   form.addEventListener("submit", (ev) => {
     ev.preventDefault();
-    const errors: FormErrors = validateProfileInput({ nickname: input.value, appearance, job });
+    const payload = {
+      nickname: input.value,
+      gender: draft.gender,
+      race: draft.race,
+      hair: draft.hair,
+      outfit: draft.outfit,
+      job: draft.job,
+    };
+    const errors: FormErrors = validateProfileInput(payload);
     paintErrors(form, errors);
     if (hasErrors(errors)) return;
-    const profile = createProfile({ nickname: input.value, appearance, job });
+    const profile = createProfile(payload);
     if (!profile) return;
     void persistAndEnter(ctx, profile, form);
   });
 
+  refresh();
   main.appendChild(form);
   root.appendChild(main);
 }
 
-type Chip = { readonly id: string; readonly label: string; readonly hint: string };
-
-function buildChips(
-  title: string,
-  name: string,
-  options: readonly Chip[],
-  onPick: (value: string) => void,
-): HTMLElement {
+function buildChips(dim: Dimension, initial: string, onPick: (value: string) => void): HTMLElement {
   const wrap = el("div", "field");
-  wrap.appendChild(el("span", "field__label", title));
+  wrap.appendChild(el("span", "field__label", dim.title));
   const group = el("div", "chips");
   group.setAttribute("role", "group");
-  group.setAttribute("aria-label", title);
+  group.setAttribute("aria-label", dim.title);
 
   const buttons: HTMLButtonElement[] = [];
-  options.forEach((opt) => {
+
+  const select = (value: string): void => {
+    buttons.forEach((b) => {
+      const on = b.dataset[dim.key] === value;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  };
+
+  dim.options.forEach((opt) => {
     const btn = el("button", "chip");
     btn.type = "button";
-    btn.dataset[name] = opt.id;
-    btn.setAttribute("aria-pressed", "false");
+    btn.dataset[dim.key] = opt.id;
     btn.appendChild(el("span", "chip__label", opt.label));
     btn.appendChild(el("span", "chip__hint", opt.hint));
     btn.addEventListener("click", () => {
-      buttons.forEach((b) => {
-        b.classList.remove("is-on");
-        b.setAttribute("aria-pressed", "false");
-      });
-      btn.classList.add("is-on");
-      btn.setAttribute("aria-pressed", "true");
+      select(opt.id);
       onPick(opt.id);
     });
     buttons.push(btn);
     group.appendChild(btn);
   });
+
+  select(initial);
   wrap.appendChild(group);
   return wrap;
 }
 
 function paintErrors(form: HTMLFormElement, errors: FormErrors): void {
-  const keys = ["nickname", "appearance", "job", "form"] as const;
-  keys.forEach((key) => {
+  ERROR_KEYS.forEach((key) => {
     const node = form.querySelector('[data-err="' + key + '"]');
     if (node) node.textContent = errors[key] || "";
   });
@@ -180,9 +245,27 @@ function renderHall(ctx: AppContext, profile: CharacterProfile): void {
   head.appendChild(el("p", "eyebrow", "冒险者公会"));
   head.appendChild(el("h1", "screen__title", "欢迎，" + profile.nickname));
   head.appendChild(
-    el("p", "screen__sub", jobLabel(profile.job) + " · " + appearanceLabel(profile.appearance)),
+    el(
+      "p",
+      "screen__sub",
+      [
+        raceLabel(profile.race),
+        genderLabel(profile.gender),
+        hairLabel(profile.hair),
+        outfitLabel(profile.outfit),
+        jobLabel(profile.job),
+      ].join(" · "),
+    ),
   );
   main.appendChild(head);
+
+  const avatarBox = el("div", "avatar avatar--hall");
+  const canvas = document.createElement("canvas");
+  canvas.className = "avatar__canvas";
+  canvas.setAttribute("aria-label", "我的角色");
+  drawAvatar(canvas, profile);
+  avatarBox.appendChild(canvas);
+  main.appendChild(avatarBox);
 
   const stub = el("section", "stub");
   stub.appendChild(el("p", "stub__title", "公会大厅建设中"));

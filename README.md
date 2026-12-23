@@ -19,12 +19,21 @@
 
 ## 项目状态
 
-当前仓库处于协作与产品基线初始化阶段。除现有 MIT LICENSE 外，尚未核验或引入应用代码、依赖和自动化测试。不要将规划中的技术方案描述为已实现。
+已完成 T-001（平台约束核实 + A+B 形态定案）与 T-002（S0 工程脚手架 + 空壳 zip）。当前产物是可构建、可打包、可审计的「冒险者公会」空壳首页（S0）；角色创建与本地存储见 T-003（S1）。
 
 ## 本地运行与验证
 
-应用脚手架确定后补充 Node.js 版本、安装、开发、测试和构建命令。禁止在未核验 package.json 与 lockfile 前臆造命令。
+环境：Node.js ≥ 22、pnpm 12、Python 3.11+（打包 / 审计脚本）。
 
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm install` | 安装依赖（lockfile：pnpm-lock.yaml） |
+| `pnpm verify` | tsc 类型检查 + vitest 单测 + vite 构建 → `dist/` |
+| `python scripts/pack_zip.py` | 把 `dist/` 打成 `release/adventurer-guild-pixel-front-<version>.zip`（index.html 在 zip 根）并跑审计 |
+| `python scripts/audit_zip.py <zip>` | 本地结构 / 合规审计：根入口、文件类型、禁用 API、外链、内联脚本 |
+| `pnpm dev` | vite 开发服务器（仅本地调试） |
+
+注意：普通浏览器直跑不作为验收依据（平台规范）；真机验证用 `redapp preview` 扫码。
 ## 产品原则
 
 - 移动端优先，单手操作，适配窄屏。

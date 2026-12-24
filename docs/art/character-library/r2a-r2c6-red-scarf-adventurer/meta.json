@@ -1,0 +1,109 @@
+{
+ "name": "p02v2_r2c6_red-scarf-adventurer",
+ "role": "R2C6 红围巾冒险者（深发）",
+ "status": "R2A 批 2 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 2 / row 2",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  26,
+  49
+ ],
+ "offset": [
+  7,
+  6
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  6,
+  33,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#242125",
+  "#271B18",
+  "#312C33",
+  "#34211C",
+  "#393842",
+  "#412923",
+  "#48342E",
+  "#4C3027",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#795E52",
+  "#85553E",
+  "#A06C54",
+  "#B04A3E",
+  "#B38670",
+  "#D0AE96",
+  "#F0D4BC"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 345,
+  "底色": 247,
+  "阴影": 181,
+  "高光": 77,
+  "道具": 128
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #F0D4BC at (12, 35); pencil 2 px at (13, 35) and (28, 35); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#F0D4BC",
+  "pixels": [
+   {
+    "at": [
+     13,
+     35
+    ],
+    "from": "#D0AE96",
+    "to": "#F0D4BC"
+   },
+   {
+    "at": [
+     28,
+     35
+    ],
+    "from": "#D0AE96",
+    "to": "#F0D4BC"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r2c6_red-scarf-adventurer.png": {
+   "bytes": 2175,
+   "sha1": "7bd3960a3ad0486c79182c4efc8f5dc0135b9d8f"
+  },
+  "p02v2_r2c6_red-scarf-adventurer.pxo": {
+   "bytes": 7688,
+   "sha1": "3ceca58740cc488456833624caa6e543ecf5421a"
+  },
+  "p02v2_r2c6_red-scarf-adventurer_2x.png": {
+   "bytes": 2480,
+   "sha1": "4111e2d1690abead5ee1c5d183a81da159976f60"
+  },
+  "p02v2_r2c6_red-scarf-adventurer_compare.png": {
+   "bytes": 97873,
+   "sha1": "df85522900b7382b3f4b36cbbf517d5e8a5c6a99"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+}

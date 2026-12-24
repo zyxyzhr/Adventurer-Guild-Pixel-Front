@@ -114,4 +114,21 @@ describe("P-10 UI 换肤接线（T-021 / D-031）", () => {
     expect(CSS).toContain(".has-ui-skin .board__close");
     expect(CSS).toContain(".has-ui-skin .board__crest::before");
   });
+
+  it("复审对比度：标题带浅象牙/浅金、发布表单浅纸面控件、页签 chips 选中深字未选浅字、空态话题段浅字", () => {
+    const head = CSS.slice(CSS.indexOf("/* ---------- T-021 复审修正"), CSS.length);
+    expect(head).toContain(".board__head-title");
+    expect(head).toContain("color: hsl(32 66% 88%)");
+    expect(head).toContain("color: hsl(32 34% 82%)");
+    expect(head).toContain(".board__sheet .field__input");
+    expect(head).toContain("background-color: hsl(36 58% 88%)");
+    expect(head).toContain("color: hsl(260 20% 13%)");
+    expect(head).toContain("rgba(46, 36, 32, 0.55)");
+    expect(head).toContain("box-shadow: 0 0 0 2px hsl(38 62% 42%)");
+    expect(head).toContain("min-height: 44px");
+    expect(head).toContain(".board__sheet .chip.is-on");
+    expect(head).toContain("background: hsl(44 62% 60%)");
+    expect(head).toContain(".board__tab.is-on");
+    expect(head).toContain(".topic-guide__hint");
+  });
 });

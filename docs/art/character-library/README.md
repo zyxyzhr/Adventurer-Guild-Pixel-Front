@@ -1,6 +1,6 @@
 # 角色资产库（P-02 v2）
 
-状态：**启用（2026-12-24，产品负责人批准 R1C1 为标准人物并入库）**。
+状态：**启用（2026-12-24，产品负责人批准 R1C1 为标准人物并入库）**；R2A 批 1（第 1 行 C2–C6）已按 WORKFLOW 制作，待评审。
 依据：`docs/DECISIONS.md` D-025（Q1–Q9 裁决 + 产品负责人标准人物复核）、`docs/art/p02-spec.md` v2.0、`docs/art/style-guide.md` §1.4/§2.2。
 
 ## 目录约定
@@ -16,6 +16,13 @@ docs/art/character-library/
     p02v2_r1c1_human-adventurer_2x.png    2× 80×112 NEAREST
     p02v2_r1c1_standard-compare.png       定稿裁切 ↔ 1× ↔ 8× 对照板（≤300 KB）
     meta.json                             尺寸/锚点/色数/分层/文件 sha1/Pixelorama 记录
+  r2a-r1c2-human-ponytail-adventurer/   R2A 批 1 条目：C2 棕发马尾人类冒险者
+  r2a-r1c3-blue-coat-adventurer/        R2A 批 1 条目：C3 黑发蓝衣冒险者
+  r2a-r1c4-elf-green-cloak/             R2A 批 1 条目：C4 金发精灵
+  r2a-r1c5-dwarf-brown-beard/           R2A 批 1 条目：C5 矮人
+  r2a-r1c6-orc-red-loincloth/           R2A 批 1 条目：C6 兽人
+    （每目录含 <name>.pxo / .png / _2x.png / _compare.png / meta.json，schema 同 standard-r1c1）
+  r2a-row1-compare.png          R2A 批 1 第 1 行 6 角色总览对比板（1680×860，247,633 B，≤300 KB）
 ```
 
 后续角色（R2A 19 整身、R2B 37 层变体）在评审草案通过后按同一 schema 建 `standard-*` / 条目；R3 落盘阶段再复制到 `src/assets/characters/`（本轮不写运行时目录）。
@@ -37,6 +44,23 @@ docs/art/character-library/
 | 许可 | 项目原创逐像素重绘；定稿图 `ref/characters-final-sheet-20261224.png` 仅本地参考，不入库不打包 |
 
 Pixelorama 实际操作记录：脚本生成 preedit `.pxo` → Pixelorama v1.2.5-stable 打开 → 选「高光」层 → 吸管取 ivory `#EEDFCD` → 铅笔在 (13,30)、(27,32) 补 2 px → Ctrl+S 保存 → CLI 重新打开导出 1×/2×（2× 块校验通过）。详见 `meta.json`。
+
+## R2A 批 1（第 1 行 C2–C6，待评审）
+
+按 `WORKFLOW.md` 逐格重绘：定稿裁切 → 逐格取样（中位数）→ 量化到 32 色角色板（单角色 22–24 色）→ 5 层 preedit `.pxo` → Pixelorama v1.2.5-stable 实际编辑 2 px 并 Ctrl+S → CLI 导出 1×/2× → 自检。每目录命名 `r2a-r1c{N}-{slug}/`，含 `<name>.pxo` / `.png` / `_2x.png` / `_compare.png` / `meta.json`。
+
+| 角色 | 目录 | 网格 → bbox | 色数 | 分层 px（线稿/底色/阴影/高光/道具） | `.pxo` B | 1× B | 2× B | 对比板 B |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R1C2 棕发马尾人类冒险者 | `r2a-r1c2-human-ponytail-adventurer/` | 31×50 → (5,5,36,55) | 22 | 409/289/212/88/44 | 8,092 | 2,400 | 2,711 | 93,431 |
+| R1C3 黑发蓝衣冒险者 | `r2a-r1c3-blue-coat-adventurer/` | 26×49 → (7,6,33,55) | 24 | 362/292/213/89/11 | 7,785 | 2,261 | 2,566 | 98,907 |
+| R1C4 金发精灵 | `r2a-r1c4-elf-green-cloak/` | 29×48 → (5,7,34,55) | 24 | 372/207/150/62/249 | 7,867 | 2,448 | 2,651 | 96,884 |
+| R1C5 矮人（棕胡须/甲） | `r2a-r1c5-dwarf-brown-beard/` | 32×36 → (4,19,36,55) | 24 | 308/233/170/70/70 | 7,509 | 2,308 | 2,411 | 75,552 |
+| R1C6 兽人（绿肤獠牙/红腰布） | `r2a-r1c6-orc-red-loincloth/` | 32×46 → (4,9,36,55) | 24 | 360/189/138/57/306 | 7,945 | 2,391 | 2,632 | 87,844 |
+
+- **行总览对比板**：`r2a-row1-compare.png`（1680×860，247,633 B，sha1 `6af9ae230efba419a59895d449a11b3d8380c163`）——R1C1–R1C6 六列，定稿裁切 ↔ 1× 重绘（整数倍 NEAREST）↔ 4× 画布最近邻；文字为系统微软雅黑 + PIL `fontmode="1"` 零抗锯齿。
+- **Pixelorama 编辑记录（每角色 2 px，「高光」层）**：C2 (16,45)/(14,46) `#D0AE96 → #F0D4BC`；C3 (15,22)/(25,23) `#D0AE96 → #F0D4BC`；C4 (13,18)/(14,18) `#F0D4BC → #D9A94E`；C5 (15,30)/(25,30) `#D0AE96 → #F0D4BC`；C6 (16,24)/(25,24) `#D0AE96 → #F0D4BC`。编辑后 `.pxo` 5 层名/顺序保留（线稿/底色/阴影/高光/道具），回读差异仅这 2 px。
+- **自检**：每角色 40×56 RGBA；alpha 仅 0/255；色数 22–24 且全部 ⊆ 32 色角色板；bbox 在 x4..35 / y5..54；第 55 行透明；2× 80×112 为 2×2 最近邻；`.pxo` 重开导出成功且 5 层合成 = 导出 1×。详见各目录 `meta.json`。
+- **状态**：待产品负责人评审；未写 `src/assets/characters/`。产品负责人确认后按计划交批 1 PR，再继续 R2A 第 2 行。
 
 ## P-02 v2 角色 32 色共享色板
 

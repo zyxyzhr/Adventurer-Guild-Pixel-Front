@@ -214,3 +214,8 @@
 - **验证**：`pnpm verify` PASS（15 文件 194 用例，较 T-010 +2）；`dist/app.js` 52.57 kB / `style.css` 10.91 kB；`pack_zip` 48,859 B / 10 files / sha256 `74ce7cc0…`；`audit_zip` 与官方 `audit_artifact.py` PASS 0 warnings；hex 16/7；禁用 API grep 0。`e2e_t014.py`（本地 HTTP + headless Edge）390×844 + 320×568：canvas 720×1280、8 采样点与素材参考合成逐像素一致且全在 16 色板、角色包围盒差 664 px、走位 180,520→86,372（桌后）→181,225（板下）、公告板热点两宽度均可点进任务大厅、`scrollWidth===innerWidth`、`__errs=[]`；4 张截图目检（初始/桌后/板下/320 初始）像素锐利、遮挡正确、320 无溢出。
 - **风险 / 未验证**：无碰撞（角色可穿过桌/椅、站桌面区域，已知限制）；真机 WebView 61 未验证（只读 e2e 用 headless Edge）；frame 两维 floor 的 ≤1 px 舍入。
 - **下一步**：等 T-014 验收合并；T-015 卡片换模板（合并后开 `feat/t-015-card-template`，先 claim）。
+
+## 2026-12-24 · T-014 DONE（场景换图接入 · 2× 直贴 + y-sort）
+- **里程碑**：PR #35 合并（`a7aa305`）；T-014 DONE、D-020 修订 p04 §10 编号（公告板作 y-sort 参与者，脚底 214 画在桌椅角色之前）。
+- **验证**：verify 15/194；zip 48,859 B / 10 files；audit+官方 audit PASS；hex 16/7；e2e HTTP 8/8 采样匹配、热区可点、320/390 无溢出；截图目检通过。
+- **下一任务**：T-015 卡片换模板（放行，基准 a7aa305）；P-07 定稿量产在制；P-02 量产等审美确认。

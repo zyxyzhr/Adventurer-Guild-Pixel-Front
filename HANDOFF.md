@@ -295,3 +295,9 @@
 - **已知限制**：无碰撞（角色可穿过桌/椅/站在桌面区域，只靠 y-sort 表现前后）；真机 WebView 61 未验证；frame 两维分别 floor 的 ≤1 px 比例舍入。
 - **恢复步骤**：`git status --short --branch` → `pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py release/…zip` → `python scratch/t014-e2e/e2e_t014.py <dist> <out>`（需本地 HTTP，勿 file://）。
 - **下一步**：等 T-014 验收合并；合并后读裁决开 T-015（`feat/t-015-card-template`，基准届时 origin/main，先 claim：`docs/TASKS.md` T-015 行 + 卡；D-021；B-Q2=A 异步 + 1500 ms 超时降级旧占位 + `stubCanvas` 加 `drawImage`/`Image` 替身；e2e 走 HTTP；示例/最坏两张 1080×1440 PNG 目检）。
+
+## 2026-12-24 · T-014 验收合并（PR #35）
+- **变更**：`src/world/scene.ts`（+`SCENE_SCALE=2`）、`src/render/scene.ts`（720×1280 画布、setTransform、smoothing off、hall→rug→board→y-sort）、`src/views/hall.ts`（canvas 2×）、`tests/{assets,scene}.test.ts`、D-020、TASKS、ARCHITECTURE、PROGRESS/HANDOFF。
+- **实跑验证**：verify 15/194；zip 48,859 B、10 files、sha256 74ce7cc0…；audit PASS；hex 16/7；e2e_t014（本地 HTTP、headless Edge）8 采样点与参考合成逐像素相等、热区 390/320 可点、__errs []；截图目检角色桌后遮挡与板下层级正确。
+- **已知限制**：角色可穿过桌/椅并站在桌面区域（无碰撞，按 D-020 不修）。
+- **下一步**：T-015 卡片换模板实现（基准 a7aa305）；P-07 定稿复核合并；P-02 量产等用户确认。

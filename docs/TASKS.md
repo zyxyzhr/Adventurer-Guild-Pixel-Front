@@ -9,7 +9,7 @@
 | T-001 | 核实首个可交付场景与平台约束 | - | DONE | Hermes Agent | feat/t-001-platform-constraints | 8f65176 | 结论见下方任务卡「T-001 结论」 |
 | T-002 | S0 工程脚手架 + 空壳 zip | T-001 | DONE | Hermes Agent | feat/t-002-walking-skeleton-scaffold | 95eb4aa | `pnpm verify` PASS（4 tests）；zip 1,593 B；audit_zip PASS；官方 audit PASS |
 | T-003 | S1 角色创建 ↔ Storage | T-002 | DONE | Hermes Agent | feat/t-003-character-storage | cdff9e2 | `pnpm verify` PASS（27 tests）；zip 4,551 B；audit PASS；mock xhs e2e 通过 |
-| T-004 | S2 公会场景 + 触控移动 | T-003 | REVIEW | 前端工程师（Orca bot） | feat/t-004-guild-scene-touch | 26037c2 | `pnpm verify` PASS（56 tests）；zip 8,858 B；audit_zip / 官方 audit PASS；mock xhs CDP e2e 通过；PR 待验收（见 PR 链接） |
+| T-004 | S2 公会场景 + 触控移动 | T-003 | DONE | 前端工程师（Orca bot） | feat/t-004-guild-scene-touch | 26037c2 | 验收通过并合并 PR #8（merge 08fa917）；`pnpm verify` PASS（7 文件 56 tests）；zip 8,858 B；audit_zip / 官方 audit PASS；390×844 CDP 三视图截图核验；详见任务卡「结果注记」 |
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-002 | TODO | - | - | - | 切片 S3 |
 | T-006 | S4 发布任务（本地） | T-005 | TODO | - | - | - | 切片 S4 |
 | T-007 | S5 接取任务 + 个人面板 | T-006 | TODO | - | - | - | 切片 S5 |
@@ -18,10 +18,11 @@
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
-| P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | TODO | - | - | - | 美工轨；T-004 换图前 |
-| P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | TODO | - | - | - | 美工轨；T-004 换图前 |
-| P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；T-004 换图前 |
-| P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | TODO | - | - | - | 美工轨；T-004 换图前 |
+| T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | TODO | - | - | - | 美工轨 P-01 Q5/Q6 裁决（D-009）；avatar.ts 9 处色值 → 16 色 token；style.css 三处变量；P-01 已合并可开工 |
+| P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
+| P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | TODO | - | - | - | 美工轨；先出概念评审稿（ref 647 方向，4–6 组）→ 过审再冻结分层接口并量产；19×31 占位已由 T-004 完成 |
+| P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 648） |
+| P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 649–652）；坐标/热点与代码轨冻结 |
 | P-05 | UI 件（按钮 / 面板 / 图标） | P-01 | TODO | - | - | - | 美工轨；T-005 前 |
 | P-06 | 任务单卡片模板 1080×1440 | P-01 | TODO | - | - | - | 美工轨；T-008 前 |
 | P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | TODO | - | - | - | 美工轨；T-010 前 |
@@ -83,6 +84,7 @@
 - **依赖与风险**：依赖 T-003 / T-012。风险：窄屏 / 软键盘下舞台与方向键布局；WebView 61 兼容（无 `aspect-ratio`、`100dvh` 需回退；触摸用 touch + pointer 双写且 `passive: false`）；jsdom 无 Canvas 2D 与图片加载，交互断言走纯函数 + DOM 状态，视觉与滚动走 CDP e2e；素材接口（文件名/图层顺序/锚点）未冻结 → 场景只按 P-03 / P-04 已登记接口路径加载，角色分层素材不在本期接入。
 - **验收**：`pnpm verify` 通过（新增测试：移动边界夹紧、触摸输入映射、热点命中、资源缺失回落占位不抛错、视图切换）；`python scripts/pack_zip.py` + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；390×844 CDP + mock `window.xhs` e2e：进入场景 → 触控移动且 `scrollY` 不变 → 点公告板进入任务大厅占位入口；截图无横向溢出。
 - **检查与回退**：以新增模块 + 替换大厅占位为主，无数据迁移（不持久化角色位置）；回退 = revert 本任务提交，回到 16×24 占位与「公会大厅建设中」stub。
+- **结果注记（2026-12-24）**：验收通过并合并（PR #8 → main 08fa917）。验收由总调度受产品负责人授权执行：复跑 `pnpm verify` 56 tests、zip 8,858 B + audit PASS、`grep -c localStorage dist/app.js` = 0、390×844 CDP 截图核验创建页 / 场景 / 任务大厅占位三视图。裁决：物件碰撞本轮不做（待 P-04 定稿坐标后另排）；场景内角色保持 19×31 逻辑像素 1:1 显示（观察项，真背景接入后若偏小再定整数倍放大）；背景倍率按 D-009 Q3；19×31 对齐已由本任务完成（D-008 旧注记关闭）。
 
 ### T-011 · 美工轨任务台账（P-01…P-08）
 
@@ -102,6 +104,14 @@
 - **依赖与风险**：依赖 T-003（S1）。风险：v1 → v2 升级映射需确定性（见 D-007）；五组 chip 在 390 宽下不能溢出；Canvas 不可用时（jsdom / 极简环境）预览要静默跳过不崩。
 - **验收**：`pnpm verify` 通过（tsc + vitest + build）；`pack_zip` + `audit_zip` PASS；测试覆盖五维校验、v1→v2 升级、创建→保存→重载恢复、预览像素（384 组合全部在 16×24 边界内）；390×844 CDP 截图无溢出；mock xhs e2e 通过。
 - **检查与回退**：回退 = revert 本任务提交（本地数据，无线上状态）。
+
+### T-013 · 占位色板 + CSS 变量对齐 16 色
+
+- **背景**：P-01 v1.0 定稿（D-009 Q5/Q6）——代码占位 `src/render/avatar.ts` 的 23 个色值归并进 16 色色板（9 处微调 / 复用，对应表见 `docs/art/style-guide.md` §1.2），`src/style.css` 的 CSS 变量对齐色板主色。只改色值与变量，不改布局与尺寸（角色仍 19×31）。
+- **可改**：`src/render/avatar.ts`（仅颜色常量与取色，按色板 token 命名）、`src/style.css`（`--accent` → `#E0C04A`、`--panel` → `#1F1A24`、`.primary` 文字 → `#1F1A24`；其余变量不动）、`tests/`（色值断言）、`docs/TASKS.md`（仅 T-013 行与任务卡）、`docs/ARCHITECTURE.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **禁改**：不改 `docs/art/`、`src/assets/`；不改尺寸 / 布局 / 交互 / 文案；不改 `--bg/--ink/--muted/--line/--danger`；不引入依赖；不动 T-004 已合并的实现逻辑。
+- **验收**：`pnpm verify` 通过；`dist/app.js` 内不再出现旧色值（仅色板 16 色 hex）；`pack_zip` + `audit_zip` PASS；390×844 CDP 截图确认创建页预览与场景颜色正常；`grep -c localStorage dist/app.js` = 0。
+- **检查与回退**：局部换色；回退 = revert 本任务提交。
 
 ## 美工轨（P 系列，美工任务）
 
@@ -129,14 +139,16 @@
 - **交付**：`docs/art/style-guide.md`（色板表 + 像素规则 + 尺寸）；可选 `docs/art/palette.png`。
 - **验收**：色板 16 色 hex 齐全；P-02…P-07 统一引用该文档；与现有 CSS 变量（`src/style.css`）如何并存的取舍写清。
 - **T-012 备注**：角色改为五维自由组合后，色板需覆盖 4 种肤色（种族）、4 种发色、4 套服饰主/暗色；当前占位色板见 `src/render/avatar.ts`。
-- **供给节点**：T-004 换图前。
+- **结果注记（2026-12-24）**：像素美术师（Orca bot）交付 v1.0，总调度受权审核通过（Q1–Q7 裁决 = D-009），PR #9 合并（main 1fc09b7）。交付：`docs/art/style-guide.md`（v1.0）、`palette.png`（1280×860）、`LICENSES.md`、`reference-notes.md`、`tools/build_palette.py`。后续对齐由 T-013 执行。
+- **供给节点**：已完成（后续任务引用 P-01 v1.0）。
 
 ### P-02 · 主角精灵
 
 - **交付**：`src/assets/characters/hero.png`，32×32 PNG 透明底，正面 idle 1 帧（4 向 × 2 帧行走帧另拆 P-02b，不在本任务）。
 - **验收**：尺寸 32×32、透明底无杂边、单件 ≤8 KB。
-- **T-012 备注**：角色已是 性别 × 种族 × 发型 × 服饰 × 职业 五维自由组合，单张 `hero.png` 不再适用；认领前先与 `src/render/avatar.ts`（16×24 占位绘制；角色逻辑尺寸按 P-01 已改为 19×31，认领时一并对齐）对齐分层规格（肤色/种族特征/发型/服饰/武器 分层 sprite 或组合图集）并回写本卡。
-- **供给节点**：T-004 换图前。
+- **T-012 备注**：角色为 性别 × 种族 × 发型 × 服饰 × 职业 五维自由组合（384 组合），单张 `hero.png` 不再适用；分层规格（分层 sprite / 组合图集、命名与目录、图层顺序、锚点、五维 id 映射）在 P-02 概念评审稿过审后与代码轨冻结并回写本卡。19×31 占位与测试已由 T-004 对齐（原「认领时一并对齐」注记关闭）。
+- **P-01 v1.0 补充（D-009）**：16 色色板强制、alpha 仅 0/255；Job 层可超出 19×31，上限 32×32 画布内、右侧 ≤3px（x ≤ 27）、顶部不越过 y = 0，逐像素以概念稿确认；参考方向见 `docs/art/reference-notes.md`（ref 647）。流程：概念评审稿（4–6 组典型组合）→ 过审 → 冻结接口 → 量产分层素材。
+- **供给节点**：P-02 概念稿过审后；S2 场景已合并（角色仍代码占位），素材接入待 P-02 交付后另开代码任务。
 
 ### P-03 · 公会场景背景
 

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { startApp } from "../src/app";
+import { startApp, type AppOptions } from "../src/app";
 import { createStore, type KeyValueStore } from "../src/platform/storage";
+import type { RosterEntry } from "../src/render/roster";
 
 function newRoot(): HTMLElement {
   const div = document.createElement("div");
@@ -9,17 +10,36 @@ function newRoot(): HTMLElement {
   return div;
 }
 
-function pick(root: HTMLElement, name: string, id: string): void {
-  const btn = root.querySelector<HTMLButtonElement>('[data-' + name + '="' + id + '"]');
-  if (!btn) throw new Error("chip not found: " + name + "=" + id);
-  btn.click();
-}
+const ROSTER: RosterEntry[] = [
+  {
+    id: "standard-r1c1",
+    name: "见习剑士",
+    meta: { id: "standard-r1c1", name: "见习剑士", row: 1, col: 1, gender: "male", race: "human", hair: "short", outfit: "tunic", job: "swordsman" },
+    frontUrl: "./assets/characters/roster/standard-r1c1/front.png",
+    sheetUrl: "./assets/characters/roster/standard-r1c1/sheet.png",
+    tags: ["人类", "剑士"],
+  },
+  {
+    id: "standard-r1c2",
+    name: "森林法师",
+    meta: { id: "standard-r1c2", name: "森林法师", row: 1, col: 2, gender: "female", race: "elf", hair: "ponytail", outfit: "robe", job: "mage" },
+    frontUrl: "./assets/characters/roster/standard-r1c2/front.png",
+    sheetUrl: null,
+    tags: ["精灵", "法师"],
+  },
+];
 
-function fillForm(root: HTMLElement, nickname: string, picks: Record<string, string> = {}): void {
+const OPTS: AppOptions = { rosterList: ROSTER };
+
+function fillForm(root: HTMLElement, nickname: string, charId?: string): void {
   const input = root.querySelector<HTMLInputElement>("#nickname");
   if (!input) throw new Error("nickname input not found");
   input.value = nickname;
-  Object.keys(picks).forEach((k) => pick(root, k, picks[k]));
+  if (charId) {
+    const card = root.querySelector<HTMLButtonElement>('[data-char-id="' + charId + '"]');
+    if (!card) throw new Error("roster card not found: " + charId);
+    card.click();
+  }
   const form = root.querySelector("form");
   if (!form) throw new Error("form not found");
   form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
@@ -28,29 +48,32 @@ function fillForm(root: HTMLElement, nickname: string, picks: Record<string, str
 beforeEach(() => {
   localStorage.clear();
   document.body.innerHTML = "";
-  // jsdom 没有 canvas 2D 实现：避免 getContext 的 not-implemented 噪音，返回值与真实缺省一致（null）
+  // jsdom 没有 canvas 2D 实现：避免 getContext 的 not-implemented 噪音（返回值与真实缺省一致 null）
   (HTMLCanvasElement.prototype as unknown as { getContext: () => null }).getContext = () => null;
 });
 
-describe("角色创建流程（五维自由组合）", () => {
-  it("五组各默认选中第一项；创建 → 保存 → 重载后直接进入大厅", async () => {
+describe("角色创建流程（T-017 名册选择）", () => {
+  it("默认选中名册第 1 个（standard-r1c1 优先）；创建 → 保存 → 重载后直接进入大厅", async () => {
     const root = newRoot();
-    await startApp(root, await createStore());
+    await startApp(root, await createStore(), OPTS);
     expect(root.textContent).toContain("创建你的冒险者");
-    expect(root.querySelectorAll(".chip.is-on").length).toBe(5);
+    expect(root.querySelectorAll(".roster__card").length).toBe(2);
+    expect(root.querySelector(".roster__card.is-on")?.getAttribute("data-char-id")).toBe("standard-r1c1");
     expect(root.querySelector("canvas")).toBeTruthy();
 
-    fillForm(root, "小冒险家", { race: "elf", hair: "ponytail", outfit: "robe", job: "mage" });
-    await vi.waitFor(() => expect(root.textContent).toContain("欢迎，小冒险家"));
-    expect(root.textContent).toContain("精灵 · 男 · 马尾 · 法袍 · 法师");
+    fillForm(root, "小冒险家", "standard-r1c2");
+    await vi.waitFor(() => expect(root.textContent).toContain("小冒险家"));
+    expect(root.querySelector(".scene")).toBeTruthy();
+    expect(root.querySelector(".scene__chiprank")?.textContent).toContain("法师 · 精灵");
 
     const raw = localStorage.getItem("guild:v1:profile");
     expect(raw).toBeTruthy();
     const saved = JSON.parse(raw as string);
     expect(saved).toMatchObject({
       schemaVersion: 2,
+      charId: "standard-r1c2",
       nickname: "小冒险家",
-      gender: "male",
+      gender: "female",
       race: "elf",
       hair: "ponytail",
       outfit: "robe",
@@ -59,34 +82,59 @@ describe("角色创建流程（五维自由组合）", () => {
 
     // 模拟刷新：新的 root + 新的 store，从存储恢复
     const root2 = newRoot();
-    await startApp(root2, await createStore());
-    expect(root2.textContent).toContain("欢迎，小冒险家");
+    await startApp(root2, await createStore(), OPTS);
+    expect(root2.textContent).toContain("小冒险家");
     expect(root2.querySelector("form")).toBeNull();
     expect(root2.querySelector("canvas")).toBeTruthy();
   });
 
-  it("旧 v1 角色自动升级为 v2 并写回", async () => {
+  it("旧 v1 角色自动升级为 v2 + 默认 charId 并写回", async () => {
     localStorage.setItem(
       "guild:v1:profile",
       JSON.stringify({ schemaVersion: 1, nickname: "老角色", appearance: "silver", job: "mage", createdAt: 5 }),
     );
     const root = newRoot();
-    await startApp(root, await createStore());
-    expect(root.textContent).toContain("欢迎，老角色");
-    expect(root.textContent).toContain("精灵 · 女 · 马尾 · 法袍 · 法师");
+    await startApp(root, await createStore(), OPTS);
+    expect(root.textContent).toContain("老角色");
+    expect(root.querySelector(".scene__chiprank")?.textContent).toContain("法师 · 精灵");
 
     const saved = JSON.parse(localStorage.getItem("guild:v1:profile") as string);
     expect(saved.schemaVersion).toBe(2);
     expect(saved.race).toBe("elf");
+    expect(saved.charId).toBe("standard-r1c1");
+
+    (root.querySelector(".scene__chip") as HTMLButtonElement).click();
+    expect(root.textContent).toContain("精灵 · 女 · 马尾 · 法袍 · 法师");
+  });
+
+  it("旧 v2 角色缺 charId：运行时映射默认角色，不改写旧字段", async () => {
+    localStorage.setItem(
+      "guild:v1:profile",
+      JSON.stringify({
+        schemaVersion: 2,
+        nickname: "旧档冒险家",
+        gender: "male",
+        race: "human",
+        hair: "short",
+        outfit: "tunic",
+        job: "swordsman",
+        createdAt: 9,
+      }),
+    );
+    const root = newRoot();
+    await startApp(root, await createStore(), OPTS);
+    expect(root.textContent).toContain("旧档冒险家");
+    expect(root.querySelector(".scene")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("guild:v1:profile") as string);
+    expect(stored.charId).toBeUndefined();
+    expect(stored.race).toBe("human");
   });
 
   it("空昵称与超长昵称有提示，且不写入存储", async () => {
     const root = newRoot();
-    await startApp(root, await createStore());
-
+    await startApp(root, await createStore(), OPTS);
     fillForm(root, "   ");
     expect(root.textContent).toContain("请输入昵称");
-
     fillForm(root, "一二三四五六七八九十十一十二十三");
     expect(root.textContent).toContain("昵称最多 12 个字");
     expect(localStorage.getItem("guild:v1:profile")).toBeNull();
@@ -95,8 +143,16 @@ describe("角色创建流程（五维自由组合）", () => {
   it("存储内容损坏时回到创建页", async () => {
     localStorage.setItem("guild:v1:profile", "{not-json");
     const root = newRoot();
-    await startApp(root, await createStore());
+    await startApp(root, await createStore(), OPTS);
     expect(root.textContent).toContain("创建你的冒险者");
+  });
+
+  it("名册为空（素材未到位）：明确占位错误态，不白屏", async () => {
+    const root = newRoot();
+    await startApp(root, await createStore(), { rosterList: [] });
+    expect(root.textContent).toContain("创建你的冒险者");
+    expect(root.textContent).toContain("角色名册还没准备好");
+    expect(root.querySelector('[data-role="roster-empty"]')).toBeTruthy();
   });
 
   it("写入失败时给出提示，不假装成功", async () => {
@@ -106,16 +162,17 @@ describe("角色创建流程（五维自由组合）", () => {
       set: async () => false,
     };
     const root = newRoot();
-    await startApp(root, failing);
+    await startApp(root, failing, OPTS);
     fillForm(root, "失败测试");
     await vi.waitFor(() => expect(root.textContent).toContain("保存失败"));
-    expect(root.textContent).not.toContain("欢迎，");
+    expect(root.querySelector(".scene")).toBeNull();
   });
 });
 
-describe("S2 公会场景与视图切换", () => {
+describe("S2 公会场景 v2 与视图切换（T-017）", () => {
   const stored = JSON.stringify({
     schemaVersion: 2,
+    charId: "standard-r1c1",
     nickname: "小冒险家",
     gender: "male",
     race: "human",
@@ -128,55 +185,128 @@ describe("S2 公会场景与视图切换", () => {
   async function enterScene(): Promise<HTMLElement> {
     localStorage.setItem("guild:v1:profile", stored);
     const root = newRoot();
-    await startApp(root, await createStore());
+    await startApp(root, await createStore(), OPTS);
     return root;
   }
 
-  it("场景视图包含画布、方向键、公告板热点，出生点在可走范围内", async () => {
+  it("场景包含画布、HUD chip、摇杆容器、公告板热点；出生点 180,470、初始朝下帧 0、交互键隐藏", async () => {
     const root = await enterScene();
     expect(root.querySelector(".scene")).toBeTruthy();
     expect(root.querySelector(".scene__canvas")).toBeTruthy();
-    expect(root.querySelectorAll(".dpad__btn").length).toBe(4);
+    expect(root.querySelector(".scene__chip")?.textContent).toContain("小冒险家");
+    expect(root.querySelector('[data-action="open-profile"]')).toBeTruthy();
+    expect(root.querySelector(".joystick")).toBeTruthy();
+    expect(root.querySelector(".joystick__thumb")).toBeTruthy();
     expect(root.querySelector('[data-hotspot="board"]')).toBeTruthy();
+    expect(root.querySelectorAll(".dpad__btn").length).toBe(0);
     const frame = root.querySelector(".scene__frame") as HTMLElement;
-    expect(frame.dataset.pos).toBe("180,520");
+    expect(frame.dataset.pos).toBe("180,470");
+    expect(frame.dataset.facing).toBe("down");
+    expect(frame.dataset.frame).toBe("0");
+    const action = root.querySelector(".scene__action") as HTMLButtonElement;
+    expect(action.disabled).toBe(true);
+    expect(action.getAttribute("aria-hidden")).toBe("true");
+    expect((root.querySelector(".scene__hint") as HTMLElement).hidden).toBe(true);
   });
 
-  it("触控方向键按下移动、松开停止，且页面不会因方向键被滚动", async () => {
+  it("键盘方向键：移动改坐标与朝向/帧 data；松开停止并回帧 0；一直按不越界", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
     try {
       const root = await enterScene();
       const frame = root.querySelector(".scene__frame") as HTMLElement;
-      const right = root.querySelector('[data-dir="right"]') as HTMLButtonElement;
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+      vi.advanceTimersByTime(250);
+      expect(frame.dataset.facing).toBe("up");
+      const moved1 = (frame.dataset.pos || "").split(",").map(Number);
+      expect(moved1[1]).toBeLessThan(470);
+      expect(moved1[0]).toBe(180);
+      // 移动中帧号随时间变化（走到非 0 帧）
+      expect(["1", "2"]).toContain(frame.dataset.frame);
 
-      const ev = new Event("pointerdown", { cancelable: true });
-      right.dispatchEvent(ev);
-      expect(ev.defaultPrevented).toBe(true);
-      expect(right.getAttribute("aria-pressed")).toBe("true");
-
-      vi.advanceTimersByTime(500);
-      const moved = (frame.dataset.pos || "").split(",").map(Number);
-      expect(moved[0]).toBeGreaterThan(180);
-      expect(moved[1]).toBe(520);
-
-      right.dispatchEvent(new Event("pointerup"));
-      expect(right.getAttribute("aria-pressed")).toBe("false");
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowUp" }));
+      expect(frame.dataset.frame).toBe("0");
       const stopped = frame.dataset.pos;
       vi.advanceTimersByTime(500);
       expect(frame.dataset.pos).toBe(stopped);
 
       // 一直按左键不会越出可走范围左边界
-      const left = root.querySelector('[data-dir="left"]') as HTMLButtonElement;
-      left.dispatchEvent(new Event("pointerdown"));
-      vi.advanceTimersByTime(10000);
-      left.dispatchEvent(new Event("pointerup"));
-      expect((frame.dataset.pos || "").split(",")[0]).toBe("14");
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
+      vi.advanceTimersByTime(5000);
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowLeft" }));
+      expect((frame.dataset.pos || "").split(",")[0]).toBe("20");
+      expect(frame.dataset.facing).toBe("side");
+      expect(frame.dataset.flip).toBe("1");
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("点公告板进入任务大厅列表（8 条预置任务），可看详情，返回后回场景且位置重置", async () => {
+  it("虚拟摇杆：左半屏 pointerdown 落点即圆心，拖动走位并转向，松开停止", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    try {
+      const root = await enterScene();
+      const main = root.querySelector(".scene") as HTMLElement;
+      const frame = root.querySelector(".scene__frame") as HTMLElement;
+
+      // 右半屏落点无效
+      main.dispatchEvent(new MouseEvent("pointerdown", { clientX: 800, clientY: 600, bubbles: true, cancelable: true }));
+      expect(root.querySelector(".joystick")?.classList.contains("is-active")).toBe(false);
+
+      main.dispatchEvent(new MouseEvent("pointerdown", { clientX: 80, clientY: 600, bubbles: true, cancelable: true }));
+      const joy = root.querySelector(".joystick") as HTMLElement;
+      expect(joy.classList.contains("is-active")).toBe(true);
+      expect(joy.getAttribute("aria-hidden")).toBe("false");
+
+      // 死区内轻微拖动：不动
+      main.dispatchEvent(new MouseEvent("pointermove", { clientX: 83, clientY: 600, bubbles: true }));
+      vi.advanceTimersByTime(300);
+      expect(frame.dataset.pos).toBe("180,470");
+
+      // 向右拖 30px（> 6.4 死区）→ 向右走 + side 朝向
+      main.dispatchEvent(new MouseEvent("pointermove", { clientX: 110, clientY: 600, bubbles: true }));
+      vi.advanceTimersByTime(500);
+      const moved = (frame.dataset.pos || "").split(",").map(Number);
+      expect(moved[0]).toBeGreaterThan(180);
+      expect(moved[1]).toBe(470);
+      expect(frame.dataset.facing).toBe("side");
+      expect(frame.dataset.flip).toBe("0");
+
+      main.dispatchEvent(new MouseEvent("pointerup", { clientX: 110, clientY: 600, bubbles: true }));
+      expect(joy.classList.contains("is-active")).toBe(false);
+      const posAfter = frame.dataset.pos;
+      vi.advanceTimersByTime(400);
+      expect(frame.dataset.pos).toBe(posAfter);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("靠近公告板：交互键出现/可点并进入任务大厅；远离时隐藏", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    let root: HTMLElement;
+    try {
+      root = await enterScene();
+      const action = root.querySelector(".scene__action") as HTMLButtonElement;
+      expect(action.disabled).toBe(true);
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+      vi.advanceTimersByTime(3000);
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowUp" }));
+      const frame = root.querySelector(".scene__frame") as HTMLElement;
+      expect(frame.dataset.pos).toBe("180,240");
+      expect(action.disabled).toBe(false);
+      expect(action.dataset.near).toBe("1");
+      expect(action.getAttribute("aria-hidden")).toBe("false");
+      expect((root.querySelector(".scene__hint") as HTMLElement).hidden).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+    const action = root.querySelector(".scene__action") as HTMLButtonElement;
+    action.click();
+    expect(root.querySelector(".scene")).toBeNull();
+    expect(root.querySelector('[data-view="board"]')).toBeTruthy();
+  });
+
+  it("点公告板热点进入任务大厅列表（8 条预置任务），可看详情，返回后回场景且位置重置", async () => {
     const root = await enterScene();
     (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
     expect(root.textContent).toContain("任务大厅");
@@ -192,13 +322,13 @@ describe("S2 公会场景与视图切换", () => {
 
     (root.querySelector('[data-action="back"]') as HTMLButtonElement).click();
     expect(root.querySelector('[data-view="hall"]')).toBeTruthy();
-    expect(root.querySelector(".scene__frame")?.getAttribute("data-pos")).toBe("180,520");
+    expect(root.querySelector(".scene__frame")?.getAttribute("data-pos")).toBe("180,470");
   });
 
-  it("素材缺失（jsdom 无图片加载）时场景仍正常渲染不抛错", async () => {
+  it("素材缺失（jsdom 无图片加载 / 名册无图）时场景仍正常渲染不抛错", async () => {
     const root = await enterScene();
     expect(root.querySelector(".scene__frame")).toBeTruthy();
-    expect(root.textContent).toContain("欢迎，小冒险家");
+    expect(root.textContent).toContain("小冒险家");
   });
 
   it("大厅发布任务（T-006）：填表提交后回列表筛「我发布的」首卡为我发布，重启后仍在，events 记 quest_published", async () => {
@@ -238,7 +368,7 @@ describe("S2 公会场景与视图切换", () => {
 
     // 重启 app（等价于刷新）后任务还在
     const root2 = newRoot();
-    await startApp(root2, await createStore());
+    await startApp(root2, await createStore(), OPTS);
     (root2.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
     await vi.waitFor(() => {
       expect(root2.querySelectorAll(".quest-card").length).toBe(9);
@@ -248,13 +378,13 @@ describe("S2 公会场景与视图切换", () => {
     localStorage.removeItem("guild:v1:events");
   });
 
-  it("个人面板与接取（T-007）：大厅入口进面板显示资料/成长/空态；接取种子后刷新仍在，events 有序列且无 PII", async () => {
+  it("个人面板与接取（T-007）：大厅 chip/按钮进面板显示资料/成长/空态；接取种子后刷新仍在，events 有序列且无 PII", async () => {
     localStorage.removeItem("guild:v1:quests");
     localStorage.removeItem("guild:v1:accepted");
     localStorage.removeItem("guild:v1:events");
     const root = await enterScene();
 
-    const openProfile = root.querySelector('[data-action="open-profile"]') as HTMLButtonElement;
+    const openProfile = root.querySelector(".scene__chip") as HTMLButtonElement;
     expect(openProfile).toBeTruthy();
     openProfile.click();
     expect(root.querySelector('[data-view="profile"]')).toBeTruthy();
@@ -306,8 +436,8 @@ describe("S2 公会场景与视图切换", () => {
 
     // 重启 app（等价刷新）：接取态与面板记录仍在
     const root2 = newRoot();
-    await startApp(root2, await createStore());
-    (root2.querySelector('[data-action="open-profile"]') as HTMLButtonElement).click();
+    await startApp(root2, await createStore(), OPTS);
+    (root2.querySelector(".scene__profile") as HTMLButtonElement).click();
     await vi.waitFor(() => {
       expect(root2.textContent).toContain("已发布 0 条 · 已接取 1 条");
     });

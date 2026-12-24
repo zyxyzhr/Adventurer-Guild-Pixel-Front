@@ -1,13 +1,27 @@
-/** 公会场景渲染（S2 / T-014）：背景与四物件用已入库素材（2× 直贴），缺图 / 抛错回落代码占位。 */
+/**
+ * 公会场景渲染（S2 / T-017 坐标 v2）：背景与四物件用已入库素材（2× 直贴），缺图 / 抛错回落代码占位。
+ * 角色：有 roster sheet → 3 视角行走帧动画；只有 front → 静止；都缺 / 无名册 → drawAvatarRect 占位。
+ * 叠放顺序：背景 → 地毯 → 公告板 → y-sort(椅 396 / 桌 396 / 角色 pos.y；同 y 角色后画在上)。
+ */
 
 import type { CharacterProfile } from "../domain/profile";
 import { PALETTE, drawAvatarRect } from "./avatar";
 import type { AssetStore } from "./assets";
-import { PROP_RECTS, SCENE_H, SCENE_SCALE, SCENE_W, type Rect } from "../world/scene";
+import type { RosterEntry, SpriteStore } from "./roster";
+import { FRAME_H, FRAME_W, frameSource, idleAnim, type AnimState } from "../world/anim";
+import {
+  AVATAR_ANCHOR_X,
+  AVATAR_ANCHOR_Y,
+  AVATAR_H,
+  AVATAR_W,
+  PROP_RECTS,
+  SCENE_H,
+  SCENE_SCALE,
+  SCENE_W,
+  type Rect,
+} from "../world/scene";
 
-// 场景占位配色（T-013）：全部取 P-01 的 16 色色板，经 PALETTE token 引用；11 层两两不同色。
-// 暖木色大厅方向：暗紫墙 + 栗棕墙裙 + 深褐地板 + 墨黑砖缝；地毯用铁灰配麦金边（避开角色服饰主色，
-// 角色出生点就在地毯上，地毯不能与法袍/布衣/皮甲同色），公告板银灰框 + 深林绿底 + 象牙纸。
+// 场景占位配色（T-013）：全部取 P-01 的 16 色色板，经 PALETTE token 引用。
 const WALL = PALETTE.robeDark;
 const WALL_TRIM = PALETTE.chestnut;
 const FLOOR = PALETTE.leatherDark;
@@ -20,9 +34,24 @@ const BOARD = PALETTE.silver;
 const BOARD_INNER = PALETTE.tunicDark;
 const PAPER = PALETTE.ivory;
 
+/** 墙高（T-017 坐标 v2）：y < 176 是墙，≥ 176 是地板；墙裙 176–184。 */
+export const WALL_H = 176;
+
+/**
+ * P-09 新 hall（v3，墙 176/地板 176+）尚未落盘：仓库里现有 src/assets/scenes/guild-hall.png 是 v1 旧场景，
+ * 按新坐标直贴会错位（派单口径：素材未到位前不要贴旧 hall 图）。P-09 新 hall 落盘后改为 true。
+ */
+export const HALL_V2_READY = false;
+
 export interface ScenePoint {
   x: number;
   y: number;
+}
+
+export interface SceneActor {
+  roster?: RosterEntry | null;
+  sprites?: SpriteStore | null;
+  anim?: AnimState;
 }
 
 function fill(ctx: CanvasRenderingContext2D, rect: Rect, color: string): void {
@@ -31,15 +60,15 @@ function fill(ctx: CanvasRenderingContext2D, rect: Rect, color: string): void {
 }
 
 function drawBackground(ctx: CanvasRenderingContext2D): void {
-  fill(ctx, { x: 0, y: 0, w: SCENE_W, h: 216 }, WALL);
-  fill(ctx, { x: 0, y: 216, w: SCENE_W, h: 8 }, WALL_TRIM);
-  fill(ctx, { x: 0, y: 224, w: SCENE_W, h: SCENE_H - 224 }, FLOOR);
-  // 地板砖缝（占位）
-  for (let y = 264; y < SCENE_H; y += 56) {
+  fill(ctx, { x: 0, y: 0, w: SCENE_W, h: WALL_H }, WALL);
+  fill(ctx, { x: 0, y: WALL_H, w: SCENE_W, h: 8 }, WALL_TRIM);
+  fill(ctx, { x: 0, y: WALL_H + 8, w: SCENE_W, h: SCENE_H - WALL_H - 8 }, FLOOR);
+  // 木纹地板线（占位）
+  for (let y = WALL_H + 48; y < SCENE_H; y += 56) {
     fill(ctx, { x: 0, y, w: SCENE_W, h: 2 }, FLOOR_LINE);
   }
   for (let x = 44; x < SCENE_W; x += 88) {
-    fill(ctx, { x, y: 224, w: 2, h: SCENE_H - 224 }, FLOOR_LINE);
+    fill(ctx, { x, y: WALL_H + 8, w: 2, h: SCENE_H - WALL_H - 8 }, FLOOR_LINE);
   }
 }
 
@@ -52,24 +81,26 @@ function drawRug(ctx: CanvasRenderingContext2D, rect: Rect): void {
 function drawTable(ctx: CanvasRenderingContext2D, rect: Rect): void {
   const topH = Math.round(rect.h * 0.42);
   fill(ctx, { x: rect.x, y: rect.y, w: rect.w, h: topH }, WOOD);
-  fill(ctx, { x: rect.x + 4, y: rect.y + topH, w: rect.w - 8, h: 6 }, WOOD_DARK);
-  fill(ctx, { x: rect.x + 8, y: rect.y + topH + 6, w: 8, h: rect.h - topH - 6 }, WOOD_DARK);
-  fill(ctx, { x: rect.x + rect.w - 16, y: rect.y + topH + 6, w: 8, h: rect.h - topH - 6 }, WOOD_DARK);
+  fill(ctx, { x: rect.x + 3, y: rect.y + topH, w: rect.w - 6, h: 4 }, WOOD_DARK);
+  fill(ctx, { x: rect.x + 6, y: rect.y + topH + 4, w: 5, h: Math.max(1, rect.h - topH - 4) }, WOOD_DARK);
+  fill(ctx, { x: rect.x + rect.w - 11, y: rect.y + topH + 4, w: 5, h: Math.max(1, rect.h - topH - 4) }, WOOD_DARK);
 }
 
 function drawChair(ctx: CanvasRenderingContext2D, rect: Rect): void {
-  fill(ctx, { x: rect.x + 6, y: rect.y, w: rect.w - 12, h: rect.h - 26 }, WOOD);
-  fill(ctx, { x: rect.x, y: rect.y + rect.h - 26, w: rect.w, h: 12 }, WOOD_DARK);
-  fill(ctx, { x: rect.x + 4, y: rect.y + rect.h - 14, w: 6, h: 14 }, WOOD_DARK);
-  fill(ctx, { x: rect.x + rect.w - 10, y: rect.y + rect.h - 14, w: 6, h: 14 }, WOOD_DARK);
+  fill(ctx, { x: rect.x + 3, y: rect.y, w: rect.w - 6, h: rect.h - 16 }, WOOD);
+  fill(ctx, { x: rect.x, y: rect.y + rect.h - 16, w: rect.w, h: 8 }, WOOD_DARK);
+  fill(ctx, { x: rect.x + 2, y: rect.y + rect.h - 8, w: 4, h: 8 }, WOOD_DARK);
+  fill(ctx, { x: rect.x + rect.w - 6, y: rect.y + rect.h - 8, w: 4, h: 8 }, WOOD_DARK);
 }
 
 function drawBoard(ctx: CanvasRenderingContext2D, rect: Rect): void {
   fill(ctx, rect, BOARD);
-  fill(ctx, { x: rect.x + 6, y: rect.y + 6, w: rect.w - 12, h: rect.h - 12 }, BOARD_INNER);
-  fill(ctx, { x: rect.x + 16, y: rect.y + 18, w: 38, h: 28 }, PAPER);
-  fill(ctx, { x: rect.x + 62, y: rect.y + 18, w: 38, h: 34 }, PAPER);
-  fill(ctx, { x: rect.x + 108, y: rect.y + 22, w: 20, h: 26 }, PAPER);
+  fill(ctx, { x: rect.x + 4, y: rect.y + 4, w: rect.w - 8, h: rect.h - 8 }, BOARD_INNER);
+  fill(ctx, { x: rect.x + 8, y: rect.y + 10, w: 20, h: 16 }, PAPER);
+  fill(ctx, { x: rect.x + 32, y: rect.y + 10, w: 20, h: 20 }, PAPER);
+  fill(ctx, { x: rect.x + 56, y: rect.y + 12, w: 12, h: 14 }, PAPER);
+  fill(ctx, { x: rect.x + 10, y: rect.y + 44, w: 16, h: 18 }, PAPER);
+  fill(ctx, { x: rect.x + 30, y: rect.y + 42, w: 22, h: 20 }, PAPER);
 }
 
 function drawProp(
@@ -79,7 +110,12 @@ function drawProp(
   rect: Rect,
 ): void {
   const img = assets.get(key);
-  if (img) {
+  // 尺寸守卫（T-017）：只接受 2× 接口尺寸的 v2 素材（旧 v1 素材尺寸不符 → 用新 rect 占位，避免拉伸错位）。
+  const dimsOk =
+    !img ||
+    !(img.naturalWidth > 0) ||
+    (img.naturalWidth === rect.w * SCENE_SCALE && img.naturalHeight === rect.h * SCENE_SCALE);
+  if (img && dimsOk) {
     try {
       ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
       return;
@@ -93,19 +129,68 @@ function drawProp(
   else drawBoard(ctx, rect);
 }
 
+/** 绘制角色（T-017）：sheet 行走帧 → front 静止 → drawAvatarRect 占位；脚底锚点 (pos.x, pos.y)。 */
+export function drawActor(
+  ctx: CanvasRenderingContext2D,
+  profile: CharacterProfile,
+  pos: ScenePoint,
+  actor?: SceneActor,
+): void {
+  const dx = Math.round(pos.x) - AVATAR_ANCHOR_X;
+  const dy = Math.round(pos.y) - AVATAR_ANCHOR_Y;
+  const anim = actor && actor.anim ? actor.anim : idleAnim();
+  const entry = actor && actor.roster ? actor.roster : null;
+  const sprites = actor && actor.sprites ? actor.sprites : null;
+
+  const sheet = entry && sprites ? sprites.get(entry.sheetUrl) : null;
+  if (sheet) {
+    const src = frameSource(anim);
+    const canFlip =
+      anim.flip &&
+      typeof ctx.save === "function" &&
+      typeof ctx.translate === "function" &&
+      typeof ctx.scale === "function" &&
+      typeof ctx.restore === "function";
+    try {
+      if (canFlip) {
+        ctx.save();
+        ctx.translate(dx + AVATAR_W, dy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(sheet, src.sx, src.sy, src.sw, src.sh, 0, 0, AVATAR_W, AVATAR_H);
+        ctx.restore();
+      } else {
+        ctx.drawImage(sheet, src.sx, src.sy, src.sw, src.sh, dx, dy, AVATAR_W, AVATAR_H);
+      }
+      return;
+    } catch {
+      // 画图失败回落占位。
+    }
+  }
+
+  const front = entry && sprites ? sprites.get(entry.frontUrl) : null;
+  if (front) {
+    try {
+      ctx.drawImage(front, dx, dy, AVATAR_W, AVATAR_H);
+      return;
+    } catch {
+      // 画图失败回落占位。
+    }
+  }
+
+  drawAvatarRect(ctx, profile, Math.round(pos.x) - 9, Math.round(pos.y) - 30, 1);
+}
+
 /**
- * 画完整一帧场景（T-014 换图接入 + D-020 叠放口径）。
- * - 每帧重设 2× 变换与 `imageSmoothingEnabled=false`，全部绘制写逻辑坐标 LP：背景 720×1280、四物件 2× 素材都是 1:1 直贴。
- * - 叠放顺序固定：背景 → 地毯 → 公告板（脚底 214，贴墙，永远在角色身后；D-020 对 p04-spec §10 编号顺序的解释订正）
- *   → y-sort(桌 390 / 椅 384 / 角色 pos.y，升序绘制；同 y 时角色后画在上)
- *   → UI（DOM 热区）。见 docs/art/p04-spec.md §5 / §10。
- * - 角色脚底锚点对齐 (pos.x, pos.y)：19×31 逻辑像素，左上 = (x - 9, y - 30)。
+ * 画完整一帧场景（T-017 坐标 v2）。
+ * - 每帧重设 2× 变换与 imageSmoothingEnabled=false，全部绘制写 LP。
+ * - 背景（缺 hall 用代码占位：墙 y<176、地板 ≥176、木纹线）→ 地毯 → 公告板 → y-sort(椅/桌/角色)。
  */
 export function drawScene(
   ctx: CanvasRenderingContext2D,
   profile: CharacterProfile,
   pos: ScenePoint,
   assets: AssetStore,
+  actor?: SceneActor,
 ): void {
   if (typeof ctx.setTransform === "function") {
     ctx.setTransform(SCENE_SCALE, 0, 0, SCENE_SCALE, 0, 0);
@@ -113,7 +198,7 @@ export function drawScene(
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, SCENE_W, SCENE_H);
 
-  const hall = assets.get("hall");
+  const hall = HALL_V2_READY ? assets.get("hall") : null;
   let paintedHall = false;
   if (hall) {
     try {
@@ -125,11 +210,9 @@ export function drawScene(
   }
   if (!paintedHall) drawBackground(ctx);
 
-  // 地毯最底；公告板贴墙（脚底 214）在桌/椅/角色之前（身后）画。
   drawProp(ctx, assets, "rug", PROP_RECTS.rug);
   drawProp(ctx, assets, "board", PROP_RECTS.board);
 
-  // 桌/椅/角色按「脚底 y」升序绘制：y 小 = 更远 = 先画；相等时角色后画（在道具上）。
   const layer = [
     { foot: PROP_RECTS.chair.y + PROP_RECTS.chair.h, order: 0, key: "chair" as const },
     { foot: PROP_RECTS.table.y + PROP_RECTS.table.h, order: 0, key: "table" as const },
@@ -137,10 +220,45 @@ export function drawScene(
   ];
   layer.sort((a, b) => a.foot - b.foot || a.order - b.order);
   layer.forEach((item) => {
-    if (item.key === "avatar") {
-      drawAvatarRect(ctx, profile, Math.round(pos.x) - 9, Math.round(pos.y) - 30, 1);
-    } else {
-      drawProp(ctx, assets, item.key, PROP_RECTS[item.key]);
-    }
+    if (item.key === "avatar") drawActor(ctx, profile, pos, actor);
+    else drawProp(ctx, assets, item.key, PROP_RECTS[item.key]);
   });
+}
+
+/** 单帧角色头像（创建页 / 个人面板）：优先 sheet 帧 0（或 front），缺图回落 drawAvatarRect。 */
+export function drawRosterPortrait(
+  canvas: HTMLCanvasElement,
+  profile: CharacterProfile,
+  entry: RosterEntry | null,
+  sprites: SpriteStore | null,
+): void {
+  let ctx: CanvasRenderingContext2D | null = null;
+  try {
+    ctx = canvas.getContext("2d");
+  } catch {
+    ctx = null;
+  }
+  if (!ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const sheet = entry && sprites ? sprites.get(entry.sheetUrl) : null;
+  const front = entry && sprites ? sprites.get(entry.frontUrl) : null;
+  try {
+    if (sheet) {
+      ctx.drawImage(sheet, 0, 0, FRAME_W, FRAME_H, 0, 0, w, h);
+      return;
+    }
+    if (front) {
+      ctx.drawImage(front, 0, 0, w, h);
+      return;
+    }
+  } catch {
+    // 回落占位。
+  }
+  // 旧五维代码头像：居中铺在画布里（19×31 → 至少 3×）。
+  const scale = Math.max(1, Math.floor(Math.min(w / 19, h / 31)));
+  const ox = Math.floor((w - 19 * scale) / 2);
+  const oy = Math.floor((h - 31 * scale) / 2);
+  drawAvatarRect(ctx, profile, ox, oy, scale);
 }

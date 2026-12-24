@@ -11,3 +11,12 @@
 - **未改**：`style-guide.md`、`src/`、`tests/`、`public/`、`scripts/`、`src/assets/`、P-05 文件；`ref/` 未入库。
 - **恢复步骤**：`git status --short --branch` → 读 analysis/spec → 复跑 `python docs/art/tools/pack_p02v2_pxo.py` 需先有 out 分层（Pixelorama 保存版不要被覆盖）；Pixelorama CLI `--headless --quit -- <pxo> --export -o <png> --scale 1|2`。
 - **下一步**：等 Q1–Q9 裁决；批准后 R2A 19 整身（3 批）→ R2B 37 层变体 → 另派资产落盘；P-05 量产等 P-02 v2 规范批复。
+
+## 2026-12-24 · T-017 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-017-hall-v2` / origin/main `67d3866`（claim `15a5031`）；已 rebase 到 main `192dbc1`（美术 PR #46 合并后，无冲突最后提交 `268db84`）。
+- **实现要点（D-027）**：坐标 v2（PLAY_AREA/SPAWN/PROP_RECTS/INTERACT_ZONE/BLOCKERS/角色 40×56 锚点 (20,55)）；`stepVector` 归一化 + 轴分离碰撞 + 夹紧（MOVE_SPEED 96）；摇杆（左半屏落点圆心/半径 32/死区 20%/pointerId+setPointerCapture）；交互键仅 nearBoard 显示（朝上 + onOpenBoard）；HUD chip + 右上个人面板；anim（facing/flip/帧 [1,0,2,0]@125ms/停止回帧 0）；名册 `import.meta.glob` 自动发现 + `createSpriteStore`；`drawScene` 新叠放（背景→地毯→公告板→y-sort 椅/桌 396/角色）；创建页名册卡片 + 空名册占位态；`CharacterProfile.charId`（旧档运行时映射 standard-r1c1，不改写旧字段）；个人面板/创建页头像 `drawRosterPortrait`。
+- **素材闸门（重要）**：P-09 未落盘，`src/assets/scenes/guild-hall.png` 仍是 v1 → `HALL_V2_READY=false` 不贴旧 hall；道具按 `naturalWidth/Height === rect×2` 尺寸守卫自动拒绝 v1 素材，全部回落新 rect 占位。roster 目录为空 → 创建页显示「角色名册还没准备好」占位态（不白屏）。美术 P-02 v3 名册 / P-09 落 main 后 rebase 收口：名册零改动自动出现；hall 把 `HALL_V2_READY` 改 true 并重跑 e2e 目检。
+- **实跑数字**：`pnpm verify` 17 文件 227 用例；`dist/app.js` 62.63 kB / `dist/style.css` 12.95 kB；`pack_zip` 52,784 B / 10 files / unzipped 114,492 B / sha256 `4a608b8c85487742bb5d8b48c8b655505f36d83717e28d41ef83039509333d90`；`audit_zip` 与官方 `audit_artifact.py` PASS 0 warning；hex app 16 / css 7；grep 0；http 0。
+- **e2e**：`scratch/t017-e2e/e2e_t017.py`（390×844 headless Edge + HTTP dist）：初始 pos 180,470 facing down frame 0、交互键 disabled/aria-hidden、hint hidden、无 dpad；摇杆 pointerdown(70,600)→move(100,600) → pos 223,470 facing side；松开停止；ArrowUp 0.35s → 180,441 facing up frame 2；继续至 180,244 → 交互键 enabled `data-near=1`、hint 显示；点交互键 → board view / 8 卡；返回 → 180,470 facing down、交互键隐藏；`errs=[]`；截图 `out/t017-hall-390.png`（23,460 B）、`out/t017-near-board-390.png`（34,120 B）、`out/t017-joystick-390.png`（29,970 B）、`out/t017-board-from-action-390.png`（173,309 B），目检通过。
+- **未做 / 边界**：不动公告栏面板（T-018）；不动 P-06 卡片 / T-015 / T-016b 相册逻辑；不碰 docs/art 与素材落盘；不部署。

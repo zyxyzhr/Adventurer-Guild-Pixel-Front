@@ -30,7 +30,14 @@ import {
   type Quest,
 } from "../domain/quest";
 import type { KeyValueStore } from "../platform/storage";
-import { drawAvatar } from "../render/avatar";
+import {
+  createSpriteStore,
+  findRosterEntry,
+  roster as defaultRoster,
+  type RosterEntry,
+  type SpriteStore,
+} from "../render/roster";
+import { drawRosterPortrait } from "../render/scene";
 import { loadAccepted } from "../state/acceptedStore";
 import { loadStoredQuests } from "../state/questStore";
 import { el } from "./dom";
@@ -40,6 +47,9 @@ export interface ProfilePanelOptions {
   profile: CharacterProfile;
   store: KeyValueStore;
   onBack: () => void;
+  /** 测试注入：角色名册 / 精灵加载器。 */
+  rosterList?: readonly RosterEntry[];
+  sprites?: SpriteStore;
 }
 
 interface AcceptedRow {
@@ -57,6 +67,10 @@ export function renderProfilePanel(options: ProfilePanelOptions): () => void {
   let published: Quest[] = [];
   let accepted: AcceptedRecord[] = [];
   let destroyed = false;
+
+  const list = options.rosterList || defaultRoster();
+  const entry = findRosterEntry(list, profile.charId);
+  let sprites: SpriteStore | null = options.sprites || null;
 
   function acceptedRows(): AcceptedRow[] {
     const pool = applyAccepted(mergeQuests(SEED_QUESTS, published), accepted);
@@ -88,10 +102,19 @@ export function renderProfilePanel(options: ProfilePanelOptions): () => void {
     const avatar = el("div", "avatar");
     const canvas = document.createElement("canvas");
     canvas.className = "avatar__canvas";
+    canvas.width = 80;
+    canvas.height = 112;
     canvas.setAttribute("aria-label", "角色头像");
     avatar.appendChild(canvas);
     card.appendChild(avatar);
-    drawAvatar(canvas, profile);
+    if (!sprites) {
+      const store_ = createSpriteStore({
+        onReady: () => drawRosterPortrait(canvas, profile, entry, sprites),
+      });
+      store_.preload(entry ? [entry.sheetUrl, entry.frontUrl] : []);
+      sprites = store_;
+    }
+    drawRosterPortrait(canvas, profile, entry, sprites);
 
     const info = el("div", "profile-card__info");
     info.appendChild(el("p", "profile-card__name", profile.nickname));

@@ -29,6 +29,7 @@ function fakeStore(data: Record<string, string> = {}): Recorder {
 const PROFILE = createProfile(
   {
     nickname: "小冒险家",
+    charId: "standard-r1c1",
     gender: "female",
     race: "elf",
     hair: "ponytail",

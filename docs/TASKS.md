@@ -23,6 +23,7 @@
 | T-015 | 卡片换模板（P-06 底图 + T1–T8） | T-008, P-06 | DONE | 前端工程师（Orca bot） | feat/t-015-card-template | 4769a3a | 实现完成，待总调度验收（D-021；verify 15/199；e2e_t008/t015 HTTP 通过）；总调度验收：PR #37 → a78c6de|
 | T-016 | 相册保存移入 click 同步栈（JS-MEDIA-001 CRITICAL） | T-008, T-015 | DONE | 前端工程师（Orca bot） | fix/t-016-save-album-gesture | 68bfa1e | 实现完成待验收（D-023；verify 15/204；dist app.js 相册字面 =1；e2e_t008/t015 HTTP 通过）；总调度验收：PR #40 → 69e3e14|
 | T-016b | 相册保存按钮改 `.onclick`（平台扫描不认压缩后反引号 `click`） | T-016 | DONE | 前端工程师（Orca bot） | fix/t-016b-click-literal | 69e3e14 | 实现完成待验收（D-023 补段；verify 15/204；dist `.onclick=` 上下文、相册字面 =1；e2e_t008 HTTP `album_sync=1`）；总调度验收：PR #41 → d45ee33|
+| T-017 | 大厅场景 v2：摇杆 / 交互键 / 3 视角行走动画 / 19 预设角色名册 / 坐标 v2 | - | REVIEW | 前端工程师（Orca bot） | feat/t-017-hall-v2 | 192dbc1（原 67d3866，rebase PR #46 后） | 实现完成待验收（D-027；verify 17/227；zip 52,784 B；e2e 通过；名册/P-09 落盘后 rebase + HALL_V2_READY=true） |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵（v2 定稿 40×56；标准 R1C1 已入库；R2A 批1 已验收合并 67d3866；批2 C1–C6 已交付待评审；v1 32×32 idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-v2-round2-b2 | 67d3866 | D-025 裁决通过（Q1–Q9，Q7 订正；2026-12-24）。标准人物 R1C1「逐像素重绘」经产品负责人确认并入库：`docs/art/character-library/standard-r1c1/`（40×56/26×50、24 色、5 层 `.pxo` 8,120 B、1×/2× PNG、对比板 111,393 B）；流程 SOP `character-library/WORKFLOW.md`、索引/色板 `character-library/README.md` + `palette-p02v2.json`（32 色 = 24 实测 + 8 补充，p02-spec v2.0 §2）；`p02-spec.md` v2.0（v1.0 存档 `p02-spec-v1.md`，原 `p02-spec-v2.md` 转入）、`style-guide.md` v2.0 §1.4/§2.2/§3/§4/§6、D-025、LICENSES 已回写；R2A 批 1 第 1 行 C2–C6 已验收通过（PR #45 → main `67d3866`）；R2A 批 2 第 2 行 C1–C6 已交付（`r2a-r2c1..r2a-r2c6` 6 条目录 + `r2a-row2-compare.png` 220,653 B，每角色 24 色，批 2 PR #46，待产品负责人评审）；P-05 暂缓（按 D-025 Q8：R2A 3 批 → R2B → R3 后恢复） |
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
@@ -355,6 +356,12 @@
 - **允许改动**：`src/views/board.ts`、`tests/*`、`docs/{TASKS,DECISIONS,ARCHITECTURE,RELEASE-CHECKLIST}.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md`（若涉及）、scratch e2e；不改素材、不动 P-05 / P-02v2 文档、不写 `docs/release` 的 fileId。
 - **结果注记（实现完成，待验收）**：`board.ts` 保存按钮改 `saveBtn.onclick = () => {...}`（其余按钮不动）；`tests/board.test.ts` 守卫改断言 `saveBtn.onclick = `、无旧 `saveBtn.addEventListener("click"`、相册调用仅 1 处且在 onclick 回调内、其间无 await/async 与 `` `click` ``；e2e `e2e_t008.py` 加 dist 上下文断言。实跑：verify 15/204；`dist/app.js` 55.54 kB；zip 49,954 B / 10 files / unzipped 105,350 B / sha256 `9192cf33…`；zip 内 app.js 55,543 B，`saveImageToPhotosAlbum` 字面 =1，上下文 `r.onclick=()=>{…s=a.saveImageToPhotosAlbum({filePath:n})…}`、无 `` `click` ``；audit PASS；e2e `album_sync=1`、`album_call_count=1`、`filePath` 前缀 data URI、notice 正确、`errs=[]`、`save_ctx_has_onclick=true`、`save_ctx_has_backtick_click=false`。
 - **检查与回退**：回滚 = revert PR（恢复 `addEventListener("click", ...)`）。
+
+### T-017 · 大厅场景 v2：摇杆 / 交互键 / 3 视角行走动画 / 19 预设角色名册 / 坐标 v2
+
+- **口径**：派单 `msg_f19abcaf0587`（D-027）。坐标 v2、8 向摇杆（左半屏落点圆心、半径 32、死区 20%）、轴分离碰撞 + 夹紧、情境交互键（nearBoard 才显示，点按朝上开公告板）、HUD chip + 右上个人面板、3 视角 sheet 行走帧动画（[1,0,2,0] @125ms、停止回帧 0）、`import.meta.glob` 自动发现名册（缺 sheet→front→占位）、创建页名册选择 + `charId` schema 兼容扩展（旧档运行时映射 standard-r1c1）。
+- **结果注记（实现完成，待验收）**：见 D-027 验证段。实跑 verify 17/227；dist app.js 62.63 kB / style.css 12.95 kB；zip 52,784 B / 10 files / sha256 `4a608b8c…`；audit PASS；e2e_t017 全通过（`errs=[]`，截图 out/t017-hall-390.png、out/t017-near-board-390.png）。**素材现状**：roster 目录未落盘（创建页空名册占位态）、P-09 未落（`HALL_V2_READY=false` + 道具尺寸守卫 → 新 rect 占位）；待美术落 main 后 rebase，名册自动出现，hall 改 true 后复跑 e2e。
+- **不做**：公告栏面板/列表重设计（T-018）；不动 P-06/T-015/T-016b 相册逻辑；不碰 docs/art 与素材落盘；不部署。
 
 ## 美工轨（P 系列，美工任务）
 

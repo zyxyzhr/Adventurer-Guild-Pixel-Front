@@ -3,6 +3,9 @@
 export const NICKNAME_MIN = 1;
 export const NICKNAME_MAX = 12;
 export const PROFILE_SCHEMA_VERSION = 2;
+export const CHAR_ID_MAX = 64;
+/** 旧存档没有 charId 时运行时映射到默认角色（T-017）。 */
+export const DEFAULT_CHAR_ID = "standard-r1c1";
 
 export const GENDERS = [
   { id: "male", label: "男", hint: "宽肩身形" },
@@ -46,6 +49,8 @@ export type JobId = IdOf<typeof JOBS>;
 
 export interface CharacterProfile {
   schemaVersion: 2;
+  /** 预设角色 id（T-017）；旧存档运行时映射到 DEFAULT_CHAR_ID。 */
+  charId?: string;
   nickname: string;
   gender: GenderId;
   race: RaceId;
@@ -57,6 +62,7 @@ export interface CharacterProfile {
 
 export interface ProfileInput {
   nickname: string;
+  charId: string;
   gender: string;
   race: string;
   hair: string;
@@ -66,6 +72,7 @@ export interface ProfileInput {
 
 export interface ProfileErrors {
   nickname?: string;
+  charId?: string;
   gender?: string;
   race?: string;
   hair?: string;
@@ -122,8 +129,13 @@ export function jobLabel(id: JobId): string {
   return pickLabel(JOBS, id);
 }
 
+export function isValidCharId(v: unknown): v is string {
+  return typeof v === "string" && v.length >= 1 && v.length <= CHAR_ID_MAX;
+}
+
 export function validateProfileInput(input: ProfileInput): ProfileErrors {
   const errors: ProfileErrors = {};
+  if (!isValidCharId(input.charId)) errors.charId = "请选择角色";
   const nick = normalizeNickname(input.nickname);
   if (nick.length < NICKNAME_MIN) {
     errors.nickname = "请输入昵称";
@@ -146,6 +158,7 @@ export function createProfile(input: ProfileInput, now: number = Date.now()): Ch
   if (hasErrors(validateProfileInput(input))) return null;
   return {
     schemaVersion: PROFILE_SCHEMA_VERSION,
+    charId: input.charId,
     nickname: normalizeNickname(input.nickname),
     gender: input.gender as GenderId,
     race: input.race as RaceId,
@@ -161,6 +174,7 @@ export function isCharacterProfile(v: unknown): v is CharacterProfile {
   const p = v as Record<string, unknown>;
   return (
     p.schemaVersion === PROFILE_SCHEMA_VERSION &&
+    (p.charId === undefined || isValidCharId(p.charId)) &&
     typeof p.nickname === "string" &&
     p.nickname.length >= NICKNAME_MIN &&
     p.nickname.length <= NICKNAME_MAX &&
@@ -190,7 +204,11 @@ const V1_APPEARANCE_PRESETS: Record<
 
 /** 接受 v2（直接返回）或 v1（升级为 v2）；其他一律 null。 */
 export function upgradeProfile(v: unknown): CharacterProfile | null {
-  if (isCharacterProfile(v)) return v;
+  if (isCharacterProfile(v)) {
+    // v2 旧存档缺 charId：运行时映射默认角色（不改写其它字段）。
+    if (v.charId === undefined) return { ...v, charId: DEFAULT_CHAR_ID };
+    return v;
+  }
   if (!v || typeof v !== "object") return null;
   const raw = v as Record<string, unknown>;
   if (raw.schemaVersion !== 1) return null;
@@ -208,6 +226,7 @@ export function upgradeProfile(v: unknown): CharacterProfile | null {
   if (typeof raw.createdAt !== "number") return null;
   return {
     schemaVersion: PROFILE_SCHEMA_VERSION,
+    charId: DEFAULT_CHAR_ID,
     nickname: raw.nickname,
     gender: preset.gender,
     race: preset.race,

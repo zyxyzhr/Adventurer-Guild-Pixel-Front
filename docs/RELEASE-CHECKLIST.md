@@ -138,3 +138,13 @@
 - [ ] 类别 / 相册权限 code 未确认（需 `redapp config`）。
 - [ ] 真机 17 项复核（见 §12）。
 - [x] 名称 / 简介：`public/manifest.json` 已同步为组 1：`name`「冒险者公会：像素任务大厅」（12/14）、`description`「像素大厅里发布与接取任务」（12/14）；`docs/release/{preview,submit}.example.json` 的 `appName`/`slogan` 已填组 1（fileId / md5 / categories 占位待上传后替换）；`title` 仍为「冒险者公会 · 像素前端」（12 字）。
+
+## 14. T-017 大厅 v2 自检（2026-12-24）
+
+- [x] 坐标 v2 常量守卫（`tests/scene.test.ts`：PLAY_AREA/SPAWN/四 rect/INTERACT_ZONE/BLOCKERS/角色 40×56 锚点）。
+- [x] 摇杆几何与移动纯函数（死区 20%、归一化、轴分离碰撞、边界夹紧、`nearBoard`）。
+- [x] 行走动画（facing/flip/帧序列 [1,0,2,0]@125ms/停止回帧 0、缺 sheet→front→占位）。
+- [x] 名册自动发现（`import.meta.glob`；空目录空名册）+ 创建页空名册占位态 + `charId` 旧档映射。
+- [x] e2e 390×844：摇杆 pointer 走动 / 方向键 / 靠近公告板交互键显隐与进入大厅 / 截图（`scratch/t017-e2e/out/`）。
+- [ ] 美术 P-02 v3 名册（`src/assets/characters/roster/`）与 P-09 大厅 v3 场景落盘后：rebase；`HALL_V2_READY` 改 true；重跑 verify / pack_zip / audit / e2e 并目检 hall 素材。
+- [x] 包体积：`dist/app.js` 62.63 kB / `style.css` 12.95 kB；zip 52,784 B（≤2 MiB 目标）；hex 16/7；grep 0；http 0。

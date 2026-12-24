@@ -11,3 +11,10 @@
 - **结论**：需改规范 → 40×56 画布/主体 32×50/锚点 (20,55)/32 色共享角色色板(≤24/角色)/6 层 37 变体（Hair 8、Detail 6）推荐 A；像素硬规则维持。
 - **样张**：a 13 色 1,137 B sha1 b25c5c36…；b 19 色 1,535 B sha1 59ffcdfc…；`.pxo` a 5,612 B 54e3d620… / b 6,427 B 8d77cda5…；1×/2× 验证、2× 2×2 最近邻。
 - **下一步**：回信待总调度裁决 Q1–Q9；批准后 R2A 19 整身 → R2B 37 层变体 → 另派落盘；P-05 量产等 P-02 v2 批复。
+
+## 2026-12-24 · T-017 · 大厅场景 v2（摇杆/交互键/3 视角行走动画/19 预设角色名册/坐标 v2）（实现，待验收）
+
+- **范围**：`src/world/{scene,move,touch,anim}.ts`、`src/render/roster.ts`（新增）、`src/render/scene.ts`、`src/views/hall.ts`、`src/views/profile.ts`、`src/app.ts`、`src/domain/profile.ts`（charId）、`src/style.css`；测试 `tests/{scene,assets,anim,roster,app,profile,profilePanel,board}.test.ts`；e2e `scratch/t017-e2e/e2e_t017.py`。
+- **验证**：`pnpm verify` 17 文件 227 用例；`dist/app.js` 62.63 kB / `dist/style.css` 12.95 kB；`pack_zip` zip 52,784 B / 10 files / unzipped 114,492 B / sha256 `4a608b8c…`；`audit_zip.py` 与官方 `audit_artifact.py` PASS 0 warning；hex 16/7；grep 0；http 0；`saveImageToPhotosAlbum` 字面 =1。e2e_t017（390×844 HTTP）：摇杆走位 180,470→223,470、facing side、移动帧变化；键盘 ArrowUp 到 y=244 nearBoard → 交互键 enabled/data-near=1/hint 显示；点交互键进任务大厅 8 卡；返回回出生点且交互键隐藏；`errs=[]`；截图 `out/t017-hall-390.png`、`out/t017-near-board-390.png`。
+- **素材现状**：roster 目录与 P-09 场景未落盘 → 创建页空名册占位态、大厅走新 rect 代码占位（`HALL_V2_READY=false` + 道具尺寸守卫挡住 v1 素材）；美术落 main 后 rebase，名册自动出现，hall 改 true 复跑 e2e。
+- **下一步**：T-017 验收；等 P-02 v3 / P-09 素材落盘后 rebase 收口；T-018 公告栏面板待本单合并后另派。

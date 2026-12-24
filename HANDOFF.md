@@ -277,3 +277,10 @@
 - **遗留与风险**：P-07 上传件（图标 512×512、封面 3:4、名称 / 简介）未交付；`redapp` CLI 未装、无 `~/.skillhub-upload` 凭证；送审步骤未执行。
 - **恢复步骤**：`git status --short --branch` → `pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py <zip>` → 读 `docs/RELEASE-CHECKLIST.md` §13 送审步骤。
 - **下一步**：等 T-010 验收合并；P-07 交付后核对上传件与 manifest / 文案；用户本人扫码 `redapp login / preview / submit`。
+
+## 2026-12-24 · T-010 验收合并（PR #32）
+- **变更**：`scripts/audit_zip.py` BANNED 规则 19→25；`docs/RELEASE-CHECKLIST.md`（14 节）；`docs/release/{preview,submit}.example.json`；`src/views/profile.ts` 披露块「关于本工具」+ `src/style.css`；`.gitignore`（`/release/` 收窄 + `ref/`）；README / D-019 / ARCHITECTURE / TASKS。
+- **实跑验证**：verify 15/192；zip 48,734 B、10 files、sha256 8b622bdc…；audit_zip PASS；官方 audit_artifact PASS 10 files 0 warnings；hex app 16 / css 7；localStorage/clipboard/execCommand/http 0；`git ls-files | grep ref/` 空；e2e_t010 320/390 四屏 scrollWidth=innerWidth、披露块 284×142 / 354×142、banned []、errs []。
+- **遗留**：P-07 上传件未交付；redapp 未装未登录；submit/preview 未执行；真机 17 项；软键盘；相册/类别 code 待 redapp config。
+- **恢复步骤**：`pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py release/adventurer-guild-pixel-front-0.1.0.zip` → `docs/RELEASE-CHECKLIST.md` §13。
+- **下一步**：T-014 / T-015 侦察 → 实现 → 验收；P-07 概念稿评审；里程碑前用户扫码 preview/submit。

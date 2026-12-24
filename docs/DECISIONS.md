@@ -376,3 +376,22 @@
 - **影响**：`src/world/scene.ts`（+`SCENE_SCALE` + 注释）、`src/render/scene.ts`（2× 变换/关平滑/叠放 y-sort）、`src/views/hall.ts`（canvas 720×1280）、`tests/assets.test.ts`、`tests/scene.test.ts`、文档（TASKS/PROGRESS/HANDOFF/ARCHITECTURE）。
 - **验证（真实数字）**：`pnpm verify` 15 文件 194 用例（较 T-010 +2）；`vite build` `dist/app.js` 52.57 kB / `dist/style.css` 10.91 kB；`pack_zip` zip 48,859 B / 10 files / unzipped 102,344 B / sha256 `74ce7cc0…`；`audit_zip` 与官方 `audit_artifact.py` 均 PASS 10 files 0 warnings；`dist/app.js` hex 16 / `style.css` 7；`grep -c localStorage|clipboard|execCommand dist/app.js` = 0；`git ls-files | grep ref/` 空。`e2e_t014.py`（HTTP，headless Edge）：390×844 canvas 720×1280、8 个采样点与「hall+毯+板+椅+桌」参考合成逐像素相等且全在 16 色板内、角色包围盒与参考合成差 664 px（角色已画在毯上）、`data-pos` 180,520 → 86,372（桌后）→ 181,225（板下）→ 公告板热点点击进 `board` 视图、320×568 下 `scrollWidth===innerWidth=320`、canvas css 192×343、公告板热区 (160,169) 可点进 `board`、`__errs=[]`；4 张截图目检（`t014-01-scene-initial-390.png` / `t014-02-behind-table-390.png` / `t014-03-under-board-390.png` / `t014-04-scene-initial-320.png`）：像素块锐利无模糊、桌后角色被桌遮住、板下角色盖住板下沿（未被板盖头）、320 无溢出。
 - **风险与回滚**：角色站在桌/椅 rect 内时会被画在道具后（无碰撞）；WebView 61 真机未验证（headless Edge 只读 e2e）；frame 两维分别 floor 的 ≤1 px 比例舍入；canvas 3.7 MB RGBA。回滚 = revert PR（素材仍在 `src/assets/scenes/`，代码回落 T-013 占位场景）。
+
+---
+
+## D-022 · P-07 上传件（图标 512×512 / 封面 1080×1440 / 名称·简介）裁决与量产约定
+
+- **日期 / 来源**：2026-12-24，项目总调度裁决 `msg_f5a24b8a0c5c`（P-07 概念评审稿回信 `msg_24a9ea476f8e` 复核），基准 origin/main `4769a3a`（派单基准 `d581a7d`，随后 rebase 至 `4769a3a`），分支 `art/p-07-uploads`（PR #34，rebase 后 force-with-lease）。
+- **背景**：P-07 概念评审稿 v0.1（图标 A/B、封面 A/B、名称 / 简介各 3 组、封面文案 5 句、Q1–Q7 推荐）经总调度临时 worktree 重跑零差异并目检通过；需定稿 v1.0 并量产 `docs/release/` 上传件，供 T-010 送审。
+- **决定（Q1–Q7 全 A）**：
+  - Q1 图标 = **A**：深绿底 10 + 08 金边 24 + 01 墨槽 16 + 盾徽 20×22 格 ×16px（07 银边 / 15 铁灰 / 08 金菱 / 10 绿心 + 02 高光）+ 四角金钉，512×512 RGB 不透明、无文字；B 木牌留档 `docs/art/p07-drafts/icon-b.png`，不进 `docs/release/`。
+  - Q2 封面 = **A**：大厅场景海报（P-06 风外框 + 08 金边 10 绿横幅 + 标语条 + 场景窗：P-03 `guild-hall.png` 墙面 / 地面原像素 1:1 + P-04 公告板 / 地毯 / 桌 / 椅原像素叠放 + 底部两行），1080×1440（3:4）RGB 不透明、无透明边、无二维码 / URL / logo；B 羊皮纸公告单留档 `cover-b.png`。
+  - Q3 名称 / 简介 = **组 1**：名称「冒险者公会：像素任务大厅」（12 字）、简介「像素大厅里发布与接取任务」（12 字）；组 2 / 组 3 留 `submission.md` 备选。`public/manifest.json` 的 `name` / `description` 由总调度在 P-07 台账 PR 同步为这两串（美术师只改 docs，不动 manifest）。
+  - Q4 扩展色 = **不申请（0 个）**：全部逐像素 ⊆ 16 色板（板外色 0），不改 `style-guide.md` §1.4 / §6 与 16 色本体。
+  - Q5 封面文案定稿 = **S1–S4 照 A 四句**（S1「冒险者公会」/ S2「像素风任务大厅 · 本地发布与接取」/ S3「创建像素角色 · 发布与接取任务 · 任务单卡片」/ S4「本地存储 · 无需账号 · 离线可用」）；无 S5（备选 B 的「数据仅存本机 · 无网络请求」不启用）。
+  - Q6 字体 = **零抗锯齿像素字**（微软雅黑 `fontmode="1"` 位图 ×2 / ×3 最近邻放大，落在 16 色内），不另做 AA 版。
+  - Q7 规格 = **只交 512 图标 + 1080×1440 封面**，不产 1024 高清版。
+- **量产与数字**：`python docs/art/tools/build_p07_concept.py --layers --assets` 写出 `docs/release/app-icon-512.png`（= `docs/art/p07-drafts/icon-a.png` 同字节，2,058 B，8/16 色，sha1 `503c6db13ede3b018af7e491e6a37eaf63c0abfc`）、`docs/release/app-cover-1080x1440.png`（= `cover-a.png` 同字节，28,238 B，12/16 色，sha1 `cf218c251d4b01674f56de42226959b091d8f243`）、`docs/release/submission.md`（6,019 B，sha1 `69fcf3db949b6c9451d61271d740534a12fa6e03`）；评审板重出 v1.0（1680×2790，261,439 B ≤300 KB，sha1 `f8297ca38dbe6ec2a3ba63c106ce3c65d554e0c9`）；`--layers --assets` 连跑两次 13 产物 sha1 全同；`pnpm verify` 15 files / 194 tests PASS。
+- **影响**：`docs/release/{app-icon-512.png,app-cover-1080x1440.png,submission.md}`（新，入库、不入 zip、不影响 `audit_zip`）、`docs/art/{p07-spec.md（v1.0）,p07-concept-sheet.png（v1.0）,tools/build_p07_concept.py}`、`docs/art/LICENSES.md`（追加 `docs/release/` 两图行）、`docs/TASKS.md`（P-07 行 REVIEW + 卡结果注记）、`PROGRESS.md`、`HANDOFF.md`；`public/manifest.json` 的 `name` / `description` 由总调度在 P-07 台账 PR 同步。不改 `src/assets/`、不改业务代码、不动 P-03 / P-04 / P-06 已入库文件与 `style-guide.md` 16 色本体；`ref/` 未入库未描摹。
+- **送审口径**：类别 7 选 1，建议「休闲玩法 / 游戏类」，`categories[].code` 以 `redapp config` 为准；`authorizations` 当前无（`[]`），若 T-010 后续为「保存任务单卡片到相册」声明相册权限属新增（写 `submit.json`，不进 manifest；code 以 `redapp config` 为准），封面 S1–S4 不提权限、文案不变（也不写「无需权限」）；`submit.example.json` 的 `slogan` / `iconFileId` / `coverFileId` / `categories` 占位送审前替换。
+- **风险与回滚**：`redapp` 未装未登录，上传 / 预览 / 送审未执行；`manifest.json` 同步前与 `submission.md` 定稿存在暂时不一致（台账 PR 后一致）；评审板 261,439 B 距 300 KB 余 44.7 KB。回退：revert 本 PR（纯 docs / 图片资产 + 评审脚本，无运行时影响）。

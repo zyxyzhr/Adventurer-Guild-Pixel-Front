@@ -219,3 +219,10 @@
 - **里程碑**：PR #35 合并（`a7aa305`）；T-014 DONE、D-020 修订 p04 §10 编号（公告板作 y-sort 参与者，脚底 214 画在桌椅角色之前）。
 - **验证**：verify 15/194；zip 48,859 B / 10 files；audit+官方 audit PASS；hex 16/7；e2e HTTP 8/8 采样匹配、热区可点、320/390 无溢出；截图目检通过。
 - **下一任务**：T-015 卡片换模板（放行，基准 a7aa305）；P-07 定稿量产在制；P-02 量产等审美确认。
+
+## 2026-12-24 · P-07 · 上传件 v1.0（定稿 + 量产，待验收）
+
+- **范围**：按 D-022（Q1–Q7 全 A，名称 / 简介 组 1）由 `build_p07_concept.py --layers --assets` 量产 `docs/release/app-icon-512.png`（= icon-a，512×512 RGB，2,058 B，8/16 色，sha1 `503c6db1…`）、`docs/release/app-cover-1080x1440.png`（= cover-a，1080×1440 RGB，28,238 B，12/16 色，sha1 `cf218c25…`）、`docs/release/submission.md`（6,019 B，sha1 `69fcf3db…`：名称 / 简介定稿 12 / 12 字 + 2 备选、类别建议 休闲玩法 / 游戏类（code 待 redapp config）、authorizations 建议、封面文案 S1–S4 一致性、许可与来源、上传前预检）；`docs/art/p07-spec.md` v1.0；评审板 v1.0（261,439 B，sha1 `f8297ca3…`）；LICENSES 追加 `docs/release/` 两图行；TASKS P-07 行 REVIEW；D-022；PROGRESS / HANDOFF 条目。
+- **验证**：`--layers --assets` 连跑两次 13 产物 sha1 全同；两图与 draft A 同字节（脚本 assert）；PIL 核 512×512 / 1080×1440 均 RGB（8 / 12 色，板外色 0）；评审板 261,439 B ≤300 KB 目检头部、图标 / 封面区、4× 局部、用色统计、右栏 11 段（含裁决 / 量产同字节）无重叠越界；`pnpm verify` 15 files / 194 tests PASS；未动 manifest / style-guide 16 色本体 / src/assets/ / 业务代码 / P-03 / P-04 / P-06。
+- **风险**：`manifest.json` 的 `name` / `description` 待总调度台账 PR 同步组 1 两串；`submit.example.json` 的 `slogan` / `iconFileId` / `coverFileId` / `categories` 仍为占位；`redapp` 未装未登录，上传 / 预览 / 送审未执行；若 T-010 后续声明相册权限属新增，封面 S1–S4 不提权限、文案不变。
+- **下一步**：总调度复核并合并 PR #34 → 台账 PR（P-07 DONE + D-022 + manifest 同步）→ T-010 送审按 `docs/release/submission.md` §7 预检 + `docs/RELEASE-CHECKLIST.md` §13 执行。

@@ -264,3 +264,8 @@
 - **验证**：`--layers` 连跑两次 32 产物 sha1 全同；`--check` ok；16 色内 0 扩展色、alpha 0/255、2× NEAREST；1× 2,451 B + 2× 2,818 B = 5,269 B，单件最大 318 B；评审板 268,391 B ≤300 KB，fontmode="1" 零抗锯齿字；目检头部/表格/图标格/对照/用色表/右栏无重叠越界；`pnpm verify` 15 files / 204 tests PASS；未写 `src/assets/ui/`、未改 `src/`、`tests/`、`manifest`、P-03/P-04/P-06/P-07。
 - **风险**：Q1–Q8 待总调度裁决（选件清单 / 九宫格方案 / 画风尺寸 / 换图代码任务 / 已发徽章 / 320 可辨 / 2× / 是否换皮）；P4/P5 属增强项可裁；border-image 中段拉伸在真机 WebView 61 待换图任务验证。
 - **下一步**：回信 msg_8fa1074efb27 → 等裁决 → 定稿 v1.0（Q 结果表 + `--assets` 量产 `src/assets/ui/`）+ 另开换图 T 任务。
+
+## 2026-12-24 · T-016 / T-016b DONE + P-05 概念过审（量产暂缓）+ 送审预览码已出
+- **里程碑**：PR #40 → `69e3e14`（T-016 同步栈）、PR #41 → `d45ee33`（T-016b `.onclick`）、PR #42 → `a00f853`（P-05 概念稿 D-024）。**prod 重传 pkg 后 preview --confirm 通过**（appId 6b2cc5278eb436001529d25b），预览码/链接已交用户，等明确「预览通过」后 submit。
+- **根因知识**：平台安全扫描 JS-MEDIA-001 按字面认 `"click"` / `.onclick`；Vite/esbuild 压缩把 `click` 输出成反引号导致误判（探针 p1–p7 实测）。
+- **下一步**：用户扫码确认 → submit（只进审核）；像素美术师做 P-02 定稿 2.0 Round 1（分析 + Pixelorama 样张）；P-05 量产待 P-02 规范后恢复。

@@ -33,7 +33,7 @@
 | P-06 | 任务单卡片模板 1080×1440 | P-01 | DONE | 像素美术师（Orca bot） | art/p-06-concept（PR #28 已合并 1165cd6） | 7507a66 | 总调度复核通过并合并：量产 `src/assets/cards/quest-card-frame.png`（1080×1440 RGB 20,399 B 11/16 色 off 0 sha1 ba432ded… = draft 同字节）；评审板 v1.0 234,240 B、p06-spec v1.0（Q1–Q9 全 A、T1–T8 坐标表与代码交接清单）；`--layers --assets` 复现同字节；旧路径废止并改 TASKS；`pnpm verify` PASS（15 文件 191 用例）；D-018；换模板代码任务另派 |
 | P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | DONE | 像素美术师（Orca bot） | art/p-07-uploads | 4769a3a | 2026-12-24 定稿 v1.0（D-022 Q1–Q7 全 A，组 1 文案）：量产 `docs/release/app-icon-512.png`（2,058 B sha1 `503c6db1…`）/ `app-cover-1080x1440.png`（28,238 B `cf218c25…`）/ `submission.md`（6,019 B `69fcf3db…`）；板 v1.0 261,439 B `f8297ca3…`；连跑两次 sha1 全同；`pnpm verify` 15/194 PASS；manifest 由总调度台账 PR 同步；T-010 前；总调度验收：PR #34 → f7f891e|
 | P-08 | （可选）BGM / 音效 | - | TODO | - | - | - | 美工轨，可选，后续 |
-| P-09 | 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯新比例，D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-09-scene-kit-v2 | 192dbc1 | 2026-12-24 | 公告栏 76×96 重绘 + hall v3 720×1280 + 桌/椅/毯新比例；交付 8 图 + spec，待评审；见 P-09 卡；PR #50 |
+| P-09 | 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯新比例，D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-09-scene-kit-v2 | a6a1f20 | 2026-12-24 | 概念复审通过；小修完成：hall v3 润色（火把/旗串/地板细节/窗光斑/PLAY_AREA 外环境道具）、mock-390 HUD 改头像+昵称+职级（无货币）、落盘 `src/assets/scenes/` 五件替换 v1（board-crest 留 docs/p09）；rebase `a6a1f20`，`pnpm verify` 17/236；PR #50 |
 
 ## 状态说明
 
@@ -486,8 +486,9 @@
 ### P-09 · 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯）
 
 - **PR**：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/50
-- **来源 / 基准**：D-026（总调度派单 `msg_a10495a9ab40`，2026-12-24）用户预览反馈；分支 `art/p-09-scene-kit-v2` 自 `origin/main` `192dbc1`；只动 `docs/art/p09/` 与台账/许可，不改 `src/` 代码、不动旧 `src/assets/scenes/`、不改 `ref/`（参考图只读，未入库）。
+- **来源 / 基准**：D-026（总调度派单 `msg_a10495a9ab40`，2026-12-24）用户预览反馈；分支 `art/p-09-scene-kit-v2` 自 `origin/main` `a6a1f20`（原 `192dbc1`，复审后 rebase；含 T-017/T-018）；范围 = `docs/art/p09/` + `src/assets/scenes/` 同名替换 v1 + 台账/许可；不改 `src/` 代码、测试、文案、`style-guide.md`、`ref/`（参考图只读，未入库）。
 - **坐标（LP，360×640 场景，2× 导出 720×1280）**：角色 40×56 锚点 (20,55)；公告栏 76×96 `{142,94,76,96}`（脚 190）；壁/地分界 y≈176；长桌 64×28 `{24,368,64,28}`；椅 24×36 `{296,360,24,36}`；地毯 112×64 `{124,424,112,64}`；PLAY_AREA `{minX:20,maxX:340,minY:240,maxY:600}`；SPAWN (180,470)；交互区 `{122,84,116,172}`。
-- **交付（2026-12-24，待评审）**：`docs/art/p09/spec.md` + `docs/art/p09/` 8 图：`hall.png` 720×1280 14,267 B 19 色 ≤32 色板（不透明背景）、`board.png` 152×192 2,210 B 15 色、`board-crest.png` 48×48 440 B 5 色、`table.png` 128×56 890 B 13 色、`chair.png` 48×72 535 B 7 色、`rug.png` 224×128 1,250 B 5 色（以上道具透明底 alpha 0/255 ≤16 色）、`hall-mock.png` 720×1280 42,113 B（含 20/40 LP 网格、rect 标注、壁地分界、PLAY_AREA/交互区/锚点）、`hall-mock-390.png` 390×844 21,654 B（1× 视口 + HUD/摇杆/交互键占位）。全部 1× 硬边手绘后 2× NEAREST；2× 逐块回验 = 1× 放大；道具色 ⊆ 16 色子集 ⊆ palette-p02v2 32 色；hall 19 色 ⊆ 32 色；无 AA、无 0/255 以外 alpha；`ref/` 未混入。
-- **评审关注**：公告栏是否接近参考图方向（双柱/盾徽/垂旗/4 纸 4 钉）；角色/桌椅/公告栏比例；hall v3 墙地/窗/旗/徽与地板透视；mock-390 页面布局与占位控制；hall v3 已随批出图，若需改可低风险重导。
-- **未做**：未落盘 `src/assets/scenes/`、未改业务代码/测试/文案、未改 `style-guide.md`、P-05 继续暂缓、未开始 P-10。
+- **复审结论与 4 项小修（2026-12-24，概念通过后）**：① hall v3 氛围润色：2 盏壁挂火把（x136/222，铁托+火焰+灰泥点阵暖晕）、护墙板小旗串（y126..140）、地板逐板明暗/木纹/节疤/钉头/接缝、左右窗格低对比斜向光斑（y184..288）、PLAY_AREA 外环境道具（左木箱 x2..15 y197..211 + 木桶 x1..16 y214..236；右盆栽 x341..359 y198..236）；② mock-390 HUD 改「头像 + 昵称（标准人物）+ 职级（见习冒险者）」，移除金币/货币计数，右上保留「个人面板」，摇杆/交互键/提示/浮标保留；③ 落盘 `src/assets/scenes/`：`guild-hall.png` 720×1280、`board.png` 152×192、`table.png` 128×56、`chair.png` 48×72、`rug.png` 224×128（同名替换 v1；`board-crest.png` 48×48 仍仅 `docs/art/p09/`）；④ rebase `a6a1f20` 后 `pnpm verify` 17 文件/236 用例全绿。
+- **交付数字（2026-12-24，复审小修后）**：`docs/art/p09/hall.png` 720×1280 22,649 B 23 色 sha1 `05684416fdcb17ded3aa87b67a294870fcd3b389` ≤80 KB；`board.png` 152×192 2,210 B 15 色；`board-crest.png` 48×48 440 B 5 色；`table.png` 128×56 890 B 13 色；`chair.png` 48×72 535 B 7 色；`rug.png` 224×128 1,250 B 5 色；`hall-mock.png` 720×1280 53,470 B sha1 `54370049…`；`hall-mock-390.png` 390×844 27,105 B sha1 `1f7ddf85…`；`src/assets/scenes/` 五件与 p09 对应图同字节；全部 1× 硬边→2× 严格最近邻；道具 ≤16 色 ⊆ 32 色板、alpha 0/255；hall 23 色 ⊆ 32 色板；旧 v1 五件（guild-hall 10,114 B/board 3,015 B/table 812 B/chair 697 B/rug 3,036 B）已被替换并记入 `docs/art/LICENSES.md`。
+- **自检**：`pnpm verify` 17/236（含 T-017 自然尺寸=rect×2 守卫）；390 mock 无金币/无文字溢出；新环境道具均在 `x<20` 或 `x>340`（y<240），不进入 PLAY_AREA；`ref/` 未混入。
+- **未做**：未改业务代码/测试/文案、`style-guide.md`、P-05 继续暂缓、未开始 P-10；hall v2 渲染闸门由前端随后开。

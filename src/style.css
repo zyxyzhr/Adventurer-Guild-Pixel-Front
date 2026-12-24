@@ -822,3 +822,31 @@ body {
   line-height: 1.5;
   color: var(--muted);
 }
+
+/* ---------- T-010：个人面板静态披露块（仅 var(--*)，无字面 hex） ---------- */
+.profile__disclosure {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.profile__disclosure-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.profile__disclosure-line {
+  margin: 0 0 4px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.profile__disclosure-line:last-child {
+  margin-bottom: 0;
+}

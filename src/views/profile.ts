@@ -6,6 +6,7 @@
  * - 入口只在大厅 HUD（T-007 Q9）；返回回大厅。
  * - 头像复用 drawAvatar（jsdom 无 canvas 静默跳过，T-007 Q10）。
  * - 成长反馈为确定性本地统计（T-007 Q11），不代表真实信用或交易。
+ * - 底部静态披露块（T-010 Q6）：本地演示 / 平台能力取决于容器版本 / 不上报不采集；纯静态无事件无存储。
  */
 
 import {
@@ -176,6 +177,29 @@ export function renderProfilePanel(options: ProfilePanelOptions): () => void {
       });
     }
     main.appendChild(accSection);
+
+    // 披露块（T-010 Q6）：三条短句，静态展示；「交易」只出现在否定句。
+    const disclosure = el("section", "profile__disclosure");
+    disclosure.dataset.role = "disclosure";
+    disclosure.appendChild(el("h2", "profile__disclosure-title", "关于本工具"));
+    disclosure.appendChild(
+      el(
+        "p",
+        "profile__disclosure-line",
+        "本工具为本地演示：任务只存在本机，不提供跨用户同步或真实交易。",
+      ),
+    );
+    disclosure.appendChild(
+      el(
+        "p",
+        "profile__disclosure-line",
+        "唤起发布页、评论区草稿、保存相册等平台能力取决于容器版本；不可用时给出可选中文本或手动指引。",
+      ),
+    );
+    disclosure.appendChild(
+      el("p", "profile__disclosure-line", "不上报数据，不采集不必要的个人信息。"),
+    );
+    main.appendChild(disclosure);
 
     const back = el("button", "secondary", "返回公会场景");
     back.type = "button";

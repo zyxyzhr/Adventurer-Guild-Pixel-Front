@@ -14,13 +14,14 @@
 - S1 角色创建 ↔ Storage：`src/platform/xhs.ts`（buildVersion / clientVersion 判定）、`src/platform/storage.ts`（`KeyValueStore`：xhs / dev-browser / memory 三种）、`src/domain/profile.ts`（五张选项表、校验、v1→v2 升级）、`src/render/avatar.ts`（19×31 像素矩形合成 + canvas 绘制，D-008 基线）、`src/state/profileStore.ts`（`guild:v1:profile` 读写 + 升级写回）、`src/app.ts`（create / hall / board 视图切换）。
 - S1b 角色五维自由组合（T-012）：性别 × 种族 × 发型 × 服饰 × 职业（武器）共 384 组合，创建页实时像素预览。
 - `dist/` 产物：`index.html`、`app.js`（iife 经典脚本）、`style.css`、`manifest.json`。
-- 打包：`python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`（8,858 B，T-004 后）；`scripts/audit_zip.py` PASS，官方 `audit_artifact.py` PASS（4 files, 0 warnings）。
+- 打包：`python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`（T-010 实跑 48,734 B，10 files，含 `assets/cards/quest-card-frame.png`）；`scripts/audit_zip.py` PASS（25 条文本规则，T-010 起）、官方 `audit_artifact.py` PASS（10 files, 0 warnings）。
 - S2 公会场景 + 触控移动（T-004）：`src/views/hall.ts`（360×640 逻辑坐标单屏 + 4 向虚拟方向键 + 公告板热点，挂载返回 cleanup）、`src/views/board.ts`（任务大厅占位入口，T-005 再实现本体）、`src/world/scene.ts`（逻辑尺寸 / 可走范围 / 出生点 / 热点与物件占位矩形）、`src/world/move.ts`（移动与边界夹紧纯函数）、`src/world/touch.ts`（方向键 → 方向映射）、`src/render/assets.ts`（按接口路径加载，缺失保持 null 不抛错）、`src/render/scene.ts`（背景 / 物件占位绘制与角色叠加）。角色位置不持久化，每次进场景回出生点。
 - S3 任务大厅（T-005）：`src/domain/quest.ts`（`Quest` 类型、8 条 `SEED_QUESTS` 代码常量、`isQuest` 校验、`mergeQuests` / `filterQuests` / `findQuest`、文案与 `formatQuestDate`）、`src/state/questStore.ts`（`guild:v1:quests` **只读**加载 + 容错，不写）、`src/views/board.ts`（重写：list / detail 状态机 + 筛选 chip「全部 / 代码 / 美工 / 我发布的」+ 空态 / 无效 id 提示；详情纯信息展示，无接取 / 发布按钮）。种子是代码常量（不落存储），列表 = 本地任务（`publisher: "me"`，按 `createdAt` 倒序）在前 + 种子在后，id 撞车只留一条；接口 `renderBoard({ root, profile, store, onBack, initial? })`，`app.ts` 只多传 `store`。P-05 未交付 → 全部 CSS 占位（只用 CSS 变量）。
 - S5 接取 + 个人面板 + 本地事件（T-007）：`src/state/acceptedStore.ts`（新：`guild:v1:accepted` 读写，`loadAccepted` / `appendAccepted`）、`src/platform/events.ts`（新：`guild:v1:events` 本地事件，写失败静默）、`src/domain/quest.ts`（`applyAccepted` / `canAcceptQuest` / `adventureRank` / `normalizeAcceptedList` / `QUEST_FILTERS` 加「我接取的」）、`src/views/board.ts`（读 accepted 合成、详情接取按钮与状态行、5 chip）、`src/views/profile.ts`（新：`renderProfilePanel`，只读展示角色资料 + 成长反馈 + 我发布的 + 我接取的）、`src/views/hall.ts`（HUD 加「个人面板」按钮，其余不动）、`src/app.ts`（`showProfile` + 5 个事件埋点）。种子任务仍不落存储：接取态记在 `guild:v1:accepted`，运行时由 `applyAccepted(quests, accepted)` 纯函数合成（返回新对象，不改入参 / 种子常量，不碰 `guild:v1:quests` 与 `mergeQuests`）。
 - S6 任务单卡片 + postNote（T-008）：`src/render/card.ts`（新：`CARD_W=1080` / `CARD_H=1440`、`renderQuestCard` / `buildQuestCardDataUrl` / `drawQuestCard` / `wrapText`，16 色板占位版式，P-06 模板未交付；无 canvas / toDataURL 抛错 → `{ ok:false, reason:"no-image" }`）、`src/platform/xhs.ts`（追加可选类型 `postNote?` / `writeTempFile?` / `saveImageToPhotosAlbum?`、`PostNoteOptions` / `PostNoteImageResource` 与薄封装 `postQuestNote` / `writeTempImage` / `saveImage` / `canSaveImage`，不改现有函数）、`src/domain/quest.ts`（`NOTE_CONTENT_MAX=1000` / `NOTE_TOPIC` / `buildNoteTitle` / `buildNoteContent`）、`src/state/questStore.ts`（`markPostedToNote`：只写 `guild:v1:quests`，坏数据 / 找不到 → `not-found` 不写不覆盖、已标记 → `already` 不写、失败 `write-failed`）、`src/platform/events.ts`（末尾追加事件 `quest_posted_to_note` 共 6 个）、`src/views/board.ts`（me 详情 `.quest-actions` 内「发布到任务墙」/「再次发布到任务墙」+ 状态行 + `[data-err="post-note"]` + 条件显示的「保存卡片到相册」兜底；列表 me 卡 `quest-badge--posted`「已发任务墙」；`postToWall` / `saveCardToAlbum`；notice `data-notice="posted"` / `"saved-card"`）。不承诺审核结果（只写「已唤起发布页，发布结果以小红书为准。」），`postedToNote:true` 仅在 postNote 成功（已唤起）后写；postNote 不可用 / 失败不写标记不记事件。真机 `postNote` / `writeTempFile` 返回形态与相册 `photos` 授权未验证（留 T-010）。
 - S7 评论区接单引导 + 话题引导（T-009）：`src/platform/xhs.ts`（追加 `CommentMediaBean` / `CommentDraftPayload` / `InteractionOpenApiOptions` / `InteractionOpenApiResult`、`MiniToolLike.interactionOpenApi?` 与 `canOpenComment` / `openCommentDraft`，同步方法存在 + buildVersion ≥ 9490 判定；成功 = 不抛且（无 errMsg 或 `:ok`）且 `routed !== false`，`routed:false` → `not-routed`；不改既有函数）、`src/domain/quest.ts`（`COMMENT_DRAFT_MAX=120` / `buildCommentDraft` 话术模板，含昵称与任务标题）、`src/platform/events.ts`（末尾追加 `comment_guide_opened`，共 7 个）、`src/views/board.ts`（可接种子详情在「接取任务」后加评论区接单区：说明行 + 条件按钮 `[data-action="comment-guide"]`「去评论区接单」+ `[data-err="comment-guide"]` + 常驻可选中话术 `[data-role="comment-draft"]`（`user-select: text`）+ 手动指引 + 可选中话题行；`openCommentGuide` 点击即记事件、卡图 filePath 可选进 `media_bean`、snapshot `{v:1,q:id}` ≤ 2KB、`saveToAlbum:false`；列表底部静态 `.topic-guide` 话题块；me / 已接取（我）/ 已被接走不加接单区，T-007 文案不动）、`src/style.css`（`.comment-guide*` / `.comment-draft` / `.topic-guide*`，仅 `var(--*)`）。不改 schema、不存 noteId / noteUrl；`hall.ts` 未动。真机未验证：`interactionOpenApi` 宿主上下文（评论落到哪条笔记）/ 返回字段 / snapshot 读取入口 / media_bean 用 writeTempFile 产物是否被接受 / 调用后小工具关闭的返回路径 / WebView 61 长按选中复制（留 T-010）。
-- 尚未开始：真机与窄屏（T-010）。
+- S8 合规审计 + 送审件（T-010）：`scripts/audit_zip.py` 文本规则 19 → **25 条**（+`prompt(`、`a[download]`、`target=_blank`、`location.(href|assign|replace)`、传感器事件、`document.write(`；不加 `new Image(`——`src/render/assets.ts:60` 合法）；`docs/RELEASE-CHECKLIST.md`（14 节，逐条实跑输出）；`docs/release/{preview,submit}.example.json`（送审载荷模板，`authorizations` 在 submit 载荷、不在 `manifest.json`，D-019）；`src/views/profile.ts` 个人面板底部静态披露块 `[data-role="disclosure"]`（`.profile__disclosure`，三条短句，`src/style.css` 仅 `var(--*)`）；`.gitignore` 加 `ref/` 且 `release/` 收窄为 `/release/`（使 `docs/release/` 可入库）；`tests/profilePanel.test.ts` +1 用例。
+- 真机与窄屏：390×844 与 320×568 只读 e2e 通过（scrollWidth===innerWidth、控件不越界、披露块完整）；真机 `redapp preview` / `submit` 与软键盘未验证（需本人扫码）。
 
 ## 模块
 
@@ -115,7 +116,8 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 | --- | --- | --- |
 | 类型 + 单测 + 构建 | tsc --noEmit + vitest + vite build | `pnpm verify` |
 | 打包 | zip（根目录 index.html，≤2 MiB） | `python scripts/pack_zip.py` |
-| 结构 / 合规审计 | 文件类型、根入口、禁用 API、外链扫描 | `python scripts/audit_zip.py <zip>` |
+| 结构 / 合规审计 | 文件类型、根入口、25 条禁用文本规则（禁网 / eval / 跳转 / 传感器等）、外链扫描 | `python scripts/audit_zip.py <zip>` |
+| 窄屏 / 响应式 | 320×568 + 390×844 headless e2e（`scrollWidth===innerWidth`、控件与披露块不越界） | scratch `t010-e2e/e2e_t010.py`（不入库）；结果记 `docs/RELEASE-CHECKLIST.md` §11 |
 | 官方审计 | audit_artifact.py（平台 skill 内，不入库） | 里程碑手动 |
 | 真机 | redapp preview → submit（本人扫码） | 里程碑 |
 
@@ -126,6 +128,6 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 | window.xhs.miniTool.setStorage / getStorage | 9.46+ | 本地持久化 |
 | window.xhs.miniTool.postNote | — | 发布任务单笔记（A 层，T-008；契约见 kit js-api.md，真机复核列未验证） |
 | window.xhs.miniTool.writeTempFile | 9.46+ | data URI → `filePath`（T-008 卡片图；失败回退 data URI） |
-| window.xhs.miniTool.saveImageToPhotosAlbum | — | 保存卡片到相册兜底（T-008；需 `photos` 授权，T-010 送审勾选） |
+| window.xhs.miniTool.saveImageToPhotosAlbum | — | 保存卡片到相册兜底（T-008；相册权限在送审载荷 `submit.json` 的 `authorizations` 声明，code 待 `redapp config`，D-019） |
 | window.xhs.miniTool.interactionOpenApi | 9.49+ | 评论区接单草稿（T-009；`canOpenComment` 同步方法 + 9.49 判定；`openCommentDraft` 传 `payload.{action,content,media_bean?,miniToolSnapshotInfo?}` + `saveToAlbum:false`；真机复核列未验证） |
 | 文件读写（writeTempFile 等） | 9.49+ | 评论附图 / 卡片图 |

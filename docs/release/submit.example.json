@@ -1,0 +1,22 @@
+{
+  "_notes": [
+    "T-010 Q2/D-019：authorizations 属本送审载荷，不进 public/manifest.json。",
+    "authorizations 的 code 以 redapp config 返回为准（kit 快照只见过 apiCloudStore，本项目不用头像昵称，不填它）。",
+    "本工程用到相册兜底 saveImageToPhotosAlbum：若 config 确认相册权限 code，送审前在此声明并在 submit --dry-run 的 plan.payload.authorizations 逐字核对；interactionOpenApi 传 saveToAlbum:false 不作为声明依据。",
+    "若声明了相册权限，P-07 封面文案不得写「无需权限」。",
+    "categories 必须且只能 1 个 code（游戏对应网页「休闲玩法」，CLI code 待 redapp config）。",
+    "version 必须等于 zip 内 manifest.json 的 version（当前 0.1.0，三段数字）。",
+    "iconFileId / coverFileId 与 preview 共用同一组上传 fileId；图标 / 封面待 P-07 交付。",
+    "提交时去掉本 _notes 字段；本文件不含任何凭证，凭证在 ~/.skillhub-upload（不入库）。"
+  ],
+  "appId": "<APP_ID（首次 submit 后由平台分配；也可不填由 CLI 推断，占位）>",
+  "appName": "冒险者公会",
+  "slogan": "待 P-07 定稿",
+  "iconFileId": "<P-07 图标 512×512 上传后的 fileId（占位）>",
+  "coverFileId": "<P-07 封面 3:4（1080×1440）上传后的 fileId（占位）>",
+  "version": "0.1.0",
+  "pkgFileId": "<redapp upload --type pkg 返回的 fileId（占位）>",
+  "md5": "<redapp upload --type pkg 返回的 md5（占位）>",
+  "categories": ["<由 redapp config 返回的 categories[].code 中选 1 个（占位）>"],
+  "authorizations": []
+}

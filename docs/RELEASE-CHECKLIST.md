@@ -1,0 +1,132 @@
+# 发布与送审清单（S8 / T-010，口径 D-019）
+
+> 用途：每次改版从「源码 → 打包 → 本地审计 → 官方审计 → 真机预览 → 送审」逐条复跑，把真实输出抄回本文件。
+> 本文件只记录**已实跑**的结果；未执行项写「待办」并注明依赖。`docs/release/` 是载荷模板目录，不是仓库根被 `.gitignore` 忽略的 `release/`（zip 产物）。
+> 最近一次更新：2026-12-24（T-010，基准 origin/main `3e0780a`，分支 `feat/t-010-release-audit`）。
+
+图例：`[x]` 已过（附证据）；`[ ]` 待办（附依赖）。
+
+---
+
+## 1. 构建与单测
+
+- [x] `pnpm verify`（tsc `--noEmit` + vitest + vite build）
+  - 实跑（2026-12-24）：`Test Files 15 passed (15)`、`Tests 192 passed (192)`；`dist/style.css 10.91 kB`、`dist/app.js 52.28 kB`。
+  - 较 T-009 合并态 +1 用例（`tests/profilePanel.test.ts` 新增披露块断言；总用例 191 → 192）。
+- [x] `git status --short --branch`：实现只在 `feat/t-010-release-audit` 工作区，未跟踪文件无 `ref/`、无 zip。
+
+## 2. 打包
+
+- [x] `python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`
+  - 实跑：`size: 48,734 B`，`sha256: 8b622bdcc00ba46f97e1560d5d0be80c7cff3b7de242bae5384ace2e450c1bed`。
+  - 文件 **10 个**（P-06 素材入包后比 T-009 多 1 个）：`app.js` 52,281 B、`style.css` 10,911 B、`assets/cards/quest-card-frame.png` 20,399 B、`assets/scenes/guild-hall.png` 10,114 B、`assets/scenes/rug.png` 3,036 B、`assets/scenes/board.png` 3,015 B、`assets/scenes/table.png` 812 B、`assets/scenes/chair.png` 697 B、`index.html` 494 B、`manifest.json` 294 B。
+  - 解压合计 102,053 B（≤ 30 MiB）。
+
+## 3. 本地审计
+
+- [x] `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip`
+  - 输出：`PASS: 10 file(s), 0 warning(s), zip 48,734 B, unzipped 102,053 B`。
+- [x] 规则覆盖（T-010 Q4，`scripts/audit_zip.py` L33-60）：`BANNED_TEXT_RULES` **25 条**（原 19 + 新 6：`prompt(`、`<a[^>]+download`、`target="_blank"`、`location.(href|assign|replace)`、`DeviceMotionEvent|DeviceOrientationEvent|Accelerometer|Gyroscope`、`document.write(`）、`HTML_ONLY_RULES` 4 条。
+  - 不做 `new Image(` 规则：`src/render/assets.ts:60` 用 `new Image()` 解码包内图片（合法）；外链图片由 `https?://` 规则覆盖。
+  - 新规则自检（临时脚本，未入库）：对 `window.prompt('x')` / `<a href="./a.png" download>` / `<a target="_blank">` / `location.href = 'x'` / `DeviceMotionEvent` / `document.write('x')` 全部命中；对当前 `dist/{app.js,style.css,index.html,manifest.json}` 命中数 **0**。
+
+## 4. 官方审计
+
+- [x] `python "D:/Hermes WorkSpace/跨机协作/xhs-minitool-kit/skills/social-media/minitool-zip-builder/scripts/audit_artifact.py" release/adventurer-guild-pixel-front-0.1.0.zip`
+  - 输出：`PASS: 10 file(s), 0 warning(s)`（exit 0）。
+  - 说明：官方脚本只做体积与文本阈值检查，不查语法与资源引用（kit `field-notes.md` L129）。
+
+## 5. 禁用 API 与红线
+
+- [x] `grep -c clipboard dist/app.js` = **0**；`grep -c execCommand dist/app.js` = **0**；`grep -c localStorage dist/app.js` = **0**；`grep -cE 'https?://' dist/app.js` = **0**。
+- [x] `src/` 与 `tests/` 无 `clipboard` / `execCommand` 字样（`grep -cE "clipboard|execCommand" src/*.ts src/**/*.ts tests/*.ts` 全 0）。
+- [x] 经典脚本 / 无内联脚本 / 无行内事件 / 无 `type="module"`：`tests/manifest.test.ts` L30-47 + `audit_zip.py` HTML 规则。
+- [x] `audit_zip.py` 文本规则（25 条）覆盖 PRD §9 的禁网、eval、WASM、iframe、`window.open` / `prompt`、外链、`a[download]`、`target=_blank`、location 跳转、geolocation、clipboard、传感器、Worker、动态 import。
+
+## 6. 体积与后缀
+
+- [x] zip 48,734 B ≤ 2 MiB（目标）/ ≤ 10 MiB（硬上限）；解压 102,053 B ≤ 30 MiB；文本合计远低于 5 MiB 提醒线。
+- [x] 入包后缀仅 `.html .css .js .png .json`，均在 `ALLOWED_SUFFIXES`（`scripts/audit_zip.py` L26-29；`.mp3` 未开白名单，P-08 若做音频需先扩）。
+
+## 7. 色板
+
+- [x] `dist/app.js` distinct hex = **16**（`grep -oE '#[0-9a-fA-F]{3,8}\b' dist/app.js | sort -u | wc -l`）。
+- [x] `dist/style.css` distinct hex = **7**（= 7 个 `:root` 变量：`--bg --ink --muted --accent --line --panel --danger`）；T-010 披露块样式只用 `var(--*)`。
+
+## 8. 素材许可
+
+- [x] `docs/art/LICENSES.md` 覆盖全部入库素材：`src/assets/scenes/guild-hall.png`（L20）、`board.png`（L30）、`table.png`（L31）、`chair.png`（L32）、`rug.png`（L33）、`src/assets/cards/quest-card-frame.png`（L42，P-06 量产件）= **6 张**，均「自制 / 项目原创 / 随仓库 MIT 许可分发」。
+- [x] `src/assets/` 实有文件 6 个，与 LICENSES 一一对应；无第三方字体 / 音频 / 图片入库。
+- [x] `ref/` 6 张参考图不入库：`.gitignore` 已加 `ref/`；`git ls-files | grep '^ref/'` 为空。
+
+## 9. 存储与隐私
+
+- [x] 持久化只走 `window.xhs` Storage（`src/platform/storage.ts`；`localStorage` 只在 `import.meta.env.DEV` 分支，构建后移除 → `grep -c localStorage dist/app.js` = 0）。
+- [x] key 仅 4 个：`guild:v1:profile`、`guild:v1:quests`、`guild:v1:accepted`、`guild:v1:events`（无 schema / key 变化）。
+- [x] 事件只存 `{ t, name }`，7 个事件名（`character_created / board_opened / quest_published / quest_accepted / profile_opened / quest_posted_to_note / comment_guide_opened`），不含昵称 / 任务 id / 标题 / 五维 / 设备信息；不上报（无网络 API，见 §5）。
+- [x] 不采集不必要个人信息：无登录、无定位、无通讯录、无设备指纹。
+
+## 10. 披露文案目录（未实现能力 + 数据与隐私）
+
+| 位置 | 文件:行号 | 原文 |
+| --- | --- | --- |
+| 任务大厅列表头 | `src/views/board.ts:177` | 「本机预置 + 你本机发布的任务 · 冒险者 …」 |
+| 话题块说明 | `src/views/board.ts:253` | 「在小红书搜索这个话题，能看到别人公开出来的任务单；这里列出的是你本机上的任务。」 |
+| 发布页副标题 | `src/views/board.ts:643` | 「填好后只保存在本机，刷新也在；不会出现在别人的手机上。」 |
+| 个人面板成长反馈 | `src/views/profile.ts:127` | 「本地统计，仅作成长反馈，不代表真实信用或交易。」 |
+| 个人面板披露块（T-010 新增，`[data-role="disclosure"]`） | `src/views/profile.ts:181-202` | 标题「关于本工具」+ 三条：①「本工具为本地演示：任务只存在本机，不提供跨用户同步或真实交易。」②「唤起发布页、评论区草稿、保存相册等平台能力取决于容器版本；不可用时给出可选中文本或手动指引。」③「不上报数据，不采集不必要的个人信息。」 |
+| 存储不可用提示 | `src/app.ts:80-81` | 「当前环境不支持本地保存，角色只在本次会话有效」（及开发模式提示） |
+
+- 未实现能力（PRD §6 非目标）与披露对应：跨用户共享 / 跨设备同步 → ①；真实支付 / 托管 / 结算 / 担保交易 → ① + 成长反馈免责；平台原生能力取决于容器版本 → ②；不采集 / 不上报 → ③ + §9。
+- 红线复核：披露块与全站无「报酬 / 其他用户 / 信用评级 / 已发布成功 / 已通过审核 / http(s)://」；「接单」只允许出现在任务详情「去评论区接单」按钮（D-017 例外）；「交易」只出现在否定句（`tests/profilePanel.test.ts` 断言出现恰好 1 次且为「不提供跨用户同步或真实交易」）。
+
+## 11. 窄屏与响应式（AC-007）
+
+- [x] 390×844 只读 e2e（`scratch/t010-e2e/e2e_t010.py`，390 段）：列表 / 详情 / 发布页 / 个人面板 `scrollWidth === innerWidth`（390）、关键控件无越界（`clipped: []`）；scrollH 列表 1167 / 详情 1015 / 发布页 844 / 面板 865。
+- [x] 320×568 只读 e2e（同脚本 320 段，新增）：`innerW=320 / scrollW=320`，`overflowX=false`，`clipped: []`；scrollH 列表 1181 / 详情 1095 / 发布页 824 / 面板 900；详情按钮宽 284（右缘 302）；发布表单输入 / 文本域宽 284（右缘 302）；披露块 284×142（left 18 / right 302）；面板返回按钮 284×47。截图 8 张目检（320 4 张 + 390 4 张）无裁切、无溢出。**320 下未发现横向溢出，本轮无 CSS 修复。**
+- [x] CSS 结构：`src/style.css:35-36` `min-height:100vh` → `100dvh` 回退；`:487` `env(safe-area-inset-bottom)`。
+- [ ] 软键盘遮挡（真机）：`tests/` 无软键盘覆盖；已在 TASKS T-006 / T-010 与下方真机复核表标「待真机」。
+
+## 12. 真机复核表（全部未验证，里程碑前 `redapp preview` + 真机执行）
+
+| # | 项 | 来源 | 状态 |
+| --- | --- | --- | --- |
+| 1 | `postNote` 实际返回对象 / 错误码 / 用户取消发布时的回调 | T-008 / D-016 | 待真机 |
+| 2 | `writeTempFile` 行为与返回路径 | T-008 / T-009 | 待真机 |
+| 3 | `media_bean` 用 `writeTempFile` 产物是否被评论侧接受 | T-009 / D-017 | 待真机 |
+| 4 | `saveImageToPhotosAlbum` 权限弹窗与失败码 | T-008 | 待真机 |
+| 5 | `interactionOpenApi` 宿主上下文（评论落到哪条笔记） | T-009 / D-017 | 待真机 |
+| 6 | `interactionOpenApi` 返回字段与 `routed:false` 形态 | T-009 / D-017 | 待真机 |
+| 7 | `miniToolSnapshotInfo` 读取入口 | T-009 / D-017 | 待真机 |
+| 8 | 调用 `interactionOpenApi` 后小工具被关闭、用户从评论区返回的路径 | T-009 / D-017 | 待真机 |
+| 9 | WebView 61 长按选中复制（device-capabilities L78 与 L107 并存） | T-009 / D-017 | 待真机 |
+| 10 | 话题 `#冒险者公会任务单` 能否自动成话题 | D-003 / PRD §8 | 待真机 |
+| 11 | WebView 61 中文字体渲染（Canvas 卡片 / 场景） | T-008 | 待真机 |
+| 12 | 软键盘遮挡（发布表单） | T-006 / AC-007 | 待真机 |
+| 13 | 真机触控移动与滚动防误触 | T-004 | 待真机 |
+| 14 | 含「报酬 / 接单」UI 文案（发布表单「谢礼（展示用，不用写真实金额）」（`src/views/publish.ts:193`）、详情按钮「去评论区接单」）的审核口径 | T-006 / T-009 / PRD §8 | 待平台审核 |
+| 15 | `authorizations` 相册权限 code 与是否被拦截 | D-019 / Q2 | 待 `redapp config`（需登录） |
+| 16 | 类别 code（游戏对应网页「休闲玩法」，CLI code 未知） | Q12 | 待 `redapp config`（需登录） |
+| 17 | `saveToAlbum:false` 时预览容器是否仍要求相册授权 | Q2 | 待真机 / 送审 |
+
+## 13. 送审步骤（本机未执行；待用户本人扫码）
+
+前置：小红书个人号登录 + 本人扫码实名；产物 `release/adventurer-guild-pixel-front-0.1.0.zip`；`docs/release/{preview,submit}.example.json` 为模板（占位 fileId / md5，**不含**凭证）。
+
+1. 版本门禁与安装（隔离 npm prefix，不写全局配置）：`node <kit>/skills/social-media/redapp-cli/scripts/ensure-cli.mjs` → 读 `CLI_VERSION_JSON`，仅 `current|installed|updated` 可继续；之后每次 `export` 同组 `npm_config_prefix/cache` 与 PATH。
+2. 登录（用户扫码）：`redapp login --agent`（长驻，读 `PROMPT:<json>` 的 `qrCodePath` / `authorizeH5Url` / `userCode`；以 `RESULT_JSON.credentials.loggedIn=true` 为准；凭证落 `~/.skillhub-upload`）。
+3. `redapp config --source thirdAgent --agent`：取 `categories[].code` 与 `authorizations[].code`（含相册权限 code）→ 填进 `submit.example.json` 副本的 `categories` / `authorizations`（送审实际载荷，不是 `public/manifest.json`）。
+4. `redapp upload --file release/adventurer-guild-pixel-front-0.1.0.zip --type pkg --agent --dry-run` → 读 `plan.planHash` → 同命令 `--confirm <hash>` → 记 `data.fileId` 与 `data.md5`。
+5. 图标 / 封面（P-07 交付后）：`redapp upload --file <icon.png> --type image ...`、`redapp upload --file <cover.png> --type image ...`，各记 `fileId`；**预览与送审共用同一组 fileId**（重复上传会返回新 fileId）。
+6. `preview.json`（用 `preview.example.json` 填 `pkgFileId` / `md5` / `appName` / `version`，**无 authorizations**）→ `redapp preview --source thirdAgent --file preview.json --dry-run` → `--confirm <hash> --qr-out preview-qr.png` → 展示二维码给用户；主动说明「预览不带授权：相册相关能力（保存卡片到相册）在预览中不可用是预期行为」。
+7. 用户扫码体验并**明确回复「预览通过」**后，才允许提交。
+8. `submit.json`（用 `submit.example.json` 填 `appName` / `slogan` / `iconFileId` / `coverFileId` / `version` / `pkgFileId` / `md5` / `categories` / `authorizations`）→ `redapp submit --source thirdAgent --file submit.json --dry-run` → 核对 `plan.payload.authorizations` 逐字包含预期 code 且 `version` 等于 zip 内 `manifest.json` 的 `version` → `--confirm <hash>`。
+9. `redapp status --source thirdAgent --app-id "<APP_ID>" --agent` / `history` 对账：`submitted` 只表示接收送审，不等于审核通过或已发布。
+
+## 14. 未达成项（本轮不做 / 阻塞）
+
+- [ ] P-07 上传件：图标 512×512（1:1，PNG/JPG，≤5 MiB）、封面 3:4（≤10 MiB，文案须与最终 `authorizations` 一致：若声明相册权限不得写「无需权限」）、名称 / 简介定稿 → **依赖像素美术师 P-07**。当前：`docs/release/` 无图标 / 封面图；`submit.example.json` 的 `slogan` 写「待 P-07 定稿」。
+- [ ] `redapp` CLI 未安装、未登录、未上传、未 preview、未 submit（用户扫码属里程碑前人动作）。
+- [ ] 类别 / 相册权限 code 未确认（需 `redapp config`）。
+- [ ] 真机 17 项复核（见 §12）。
+- [ ] 名称 / 简介：`public/manifest.json` 现有 `name`「冒险者公会」（5/14）、`description`「创建像素角色，发布与接取任务」（14/14）本轮未动；`appName` 定为「冒险者公会」，简介以 P-07 定稿为准，若不同后续小改。

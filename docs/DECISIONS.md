@@ -340,3 +340,21 @@
   - Q9 量产路径 `src/assets/cards/quest-card-frame.png`（1080×1440 RGB，20,399 B，11/16 色，sha1 `ba432ded…`，= draft 同字节）；坐标表以 `docs/art/p06-spec.md` v1.0 为准；旧口径 `src/assets/ui/card-frame.png` 与 `docs/art/card-layout.md` **废止**（TASKS P-06 卡与 ARCHITECTURE 素材表已改）。
 - **影响**：P-06 DONE（PR #28 → `1165cd6`）；`src/assets/cards/` 新增目录（Vite `copySrcAssets` 递归复制到 `dist/assets/cards/`，无需改配置）；T-008 现行 16 色代码占位卡片待「卡片换模板」代码任务替换（另派，不在 P-06）。
 - **风险与回滚**：代码渲染字体依赖 WebView 系统字体（PingFang/Noto/YaHei 栈，真机字体未验证）；模板不含头像区（以后要加需重排 T4 行数）；回滚 = revert PR #28（删 3 文件 + 改回旧路径）。
+
+## D-019 · T-010 S8 合规审计 + 送审件口径（Q1–Q12；修订 D-016 Q12 措辞）
+
+- **日期 / 来源**：2026-12-24，项目总调度裁决 `msg_cfffaecd3301`（T-010 开工前只读侦察回信 `msg_e75fb8db61fe`），基准 origin/main `3e0780a`，分支 `feat/t-010-release-audit`。
+- **背景**：S8「合规审计 + 送审件」（docs/phase-01/PRD.md L32、退出条件 L49-57）需要可复跑清单、送审载荷模板、PRD §9 审计规则补齐、应用内未实现能力披露；本机无 `redapp` CLI 与登录凭证，真机 / 上传 / 送审需用户本人扫码。
+- **决定（Q1–Q12 全 A，Q6 = B 扩范围）**：
+  - Q1 只交本地可自动化件（扩审计规则、官方 `audit_artifact.py` 留证、清单、载荷模板、`.gitignore`、README、窄屏 e2e）；不装 redapp CLI、不登录、不送审；upload / preview / submit 写成步骤并标「未验证（待用户扫码）」。
+  - Q2 **`authorizations` 不进 `public/manifest.json`**：按 kit 契约它属送审载荷 `submit.json`（`redapp-cli/references/workflows.md` L96-111、`field-notes.md` L10-11「`authorizations` 只在 submit 阶段生效，`preview.json` 带不进去」）；`preview.example.json` 不带 authorizations。相册权限 code 以 `redapp config` 为准（kit 快照只见过 `apiCloudStore`，本项目不用头像昵称，不声明它）；送审前在 `submit --dry-run` 的 `plan.payload.authorizations` 逐字核对；若声明相册权限，P-07 封面文案不得写「无需权限」。**修订 D-016 Q12 措辞**：D-016 写的「manifest 勾选 `photos`」位置有误，正确位置是送审载荷；D-016 原文不改。
+  - Q3 等 P-07 上传件（图标 512×512、封面 3:4、名称 / 简介定稿），前端不自绘占位；清单标缺项。
+  - Q4 `scripts/audit_zip.py` `BANNED_TEXT_RULES` 增 6 条：`\bprompt\s*\(`、`<a[^>]+download\b`、`target\s*=\s*["']_blank`、`location\s*\.\s*(href|assign|replace)`、`DeviceMotionEvent|DeviceOrientationEvent|Accelerometer|Gyroscope`、`document\.write\s*\(`（19 → 25 条）；**不加 `new Image(`**：`src/render/assets.ts:60` 合法本地解码，外链图片由 `https?://` 规则覆盖。
+  - Q5 新 `docs/RELEASE-CHECKLIST.md`（14 节，逐条命令 / 文件:行号 → 实跑输出 → PASS / 待办）+ `docs/release/{preview,submit}.example.json`（占位值、无凭证）。`release/` 仍不进 git，且 `.gitignore` 的 `release/` 改为 `/release/`（否则会连带忽略 `docs/release/`）。
+  - Q6 = **B**：个人面板底部新增静态披露块 `[data-role="disclosure"]`（`.profile__disclosure`，仅 `var(--*)` 无新 hex），标题「关于本工具」+ 三条：本地演示（任务只存本机、不提供跨用户同步或真实交易）／平台能力取决于容器版本、不可用时给可选中文本或手动指引／不上报数据、不采集不必要个人信息。纯静态无事件无存储；`tests/profilePanel.test.ts` +1 用例断言文案、禁词、位于返回按钮之前、无交互元素、不写存储。
+  - Q7 `.gitignore` 加 `ref/`（参考图不入库）。
+  - Q8 README 更新「项目状态」+ 新增「发布与送审」节指向清单。
+  - Q9 新增 320×568 只读 e2e（列表 / 详情 / 发布页 / 个人面板 4 张截图，`scrollWidth===innerWidth`、控件 / 披露块不越界）；未发现横向溢出，**本轮无 CSS 修复**；软键盘继续标真机未验证。
+  - Q10 分支 `feat/t-010-release-audit`；Q11 数字按实跑报；Q12 名称「冒险者公会」（5/14）、简介以 P-07 定稿为准（`submit.example.json` 占位「待 P-07 定稿」）、manifest 现有 description 14 字不动、类别与相册 code 待 `redapp config`。
+- **影响**：`scripts/audit_zip.py`（25 条 + 自检）、`docs/RELEASE-CHECKLIST.md`（新）、`docs/release/*.example.json`（新）、`src/views/profile.ts` + `src/style.css`（披露块）、`tests/profilePanel.test.ts`（+1：191 → 192 用例）、`.gitignore`、`README.md`、`docs/ARCHITECTURE.md`、`docs/TASKS.md`、`PROGRESS.md`、`HANDOFF.md`；包 10 files / 48,734 B（P-06 素材入包后）。**无 schema / key / 运行时行为变化**，无新依赖 / 网络 / 外链 / innerHTML / 行内事件 / 新 hex。
+- **风险与回滚**：送审全链路未验证（需本人扫码）；相册 code 与类别 code 未确认；P-07 上传件缺；真机 17 项复核（见清单 §12）；含「报酬 / 接单」文案审核口径未知。回退：revert 本 PR 即可（纯文档 + 只增严的审计规则 + 静态披露块）。

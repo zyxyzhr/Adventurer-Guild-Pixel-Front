@@ -50,6 +50,13 @@ BANNED_TEXT_RULES = [
     ("serviceWorker", r"\bserviceWorker\b"),
     ("type=module", r"""type\s*=\s*["']module["']"""),
     ("动态 import()", r"\bimport\s*\("),
+    # T-010（PRD §9 补齐；不加 `new Image(`——本地图片解码合法，外链由 https 规则覆盖）
+    ("prompt 弹窗", r"\bprompt\s*\("),
+    ("a[download]", r"<a[^>]+download\b"),
+    ("target=_blank", r"""target\s*=\s*["']_blank"""),
+    ("location 跳转", r"location\s*\.\s*(href|assign|replace)"),
+    ("传感器事件", r"DeviceMotionEvent|DeviceOrientationEvent|Accelerometer|Gyroscope"),
+    ("document.write", r"document\.write\s*\("),
 ]
 
 HTML_ONLY_RULES = [

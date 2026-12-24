@@ -19,7 +19,7 @@
 
 ## 项目状态
 
-已完成 T-001、T-002（S0 脚手架）、T-003（S1 角色创建 ↔ Storage）、T-011（美工轨台账）与 T-012（S1b 角色五维自由组合：性别 / 种族 / 发型 / 服饰 / 职业 + 实时像素预览 + v1 自动升级）。当前产物：五维自由组合创建角色 → 写入 `guild:v1:profile`（schemaVersion 2）→ 重载恢复，进入公会占位页。下一任务 T-004（S2 场景 + 触控移动）。
+已完成：T-001…T-003（平台约束 / S0 脚手架 / S1 角色 ↔ Storage）、T-012（S1b 五维组合）、T-013（占位色板）、T-004（S2 场景 + 触控移动）、T-005（S3 任务大厅）、T-006（S4 发布任务）、T-007（S5 接取 + 个人面板 + 本地事件）、T-008（S6 任务单卡片 + postNote）、T-009（S7 评论区接单引导 + 话题引导）；**T-010（S8 合规审计 + 送审件）在制**。美工轨：P-01 色板、P-03 场景、P-04 家具、P-06 任务单卡片模板已定稿入库，P-02 主角精灵进行中，P-05 / P-07 / P-08 待交付。当前产物：`release/adventurer-guild-pixel-front-0.1.0.zip`（10 files，48,734 B），本地 `audit_zip.py` 与官方 `audit_artifact.py` 均 PASS；真机预览与送审待用户本人扫码（见 [发布与送审清单](docs/RELEASE-CHECKLIST.md)）。
 
 ## 本地运行与验证
 
@@ -34,6 +34,12 @@
 | `pnpm dev` | vite 开发服务器（仅本地调试） |
 
 注意：普通浏览器直跑不作为验收依据（平台规范）；真机验证用 `redapp preview` 扫码。
+
+## 发布与送审
+
+- 完整逐条清单（本地审计 / 官方审计 / 禁用 API / 体积 / 色板 / 许可 / 隐私 / 披露文案 / 真机复核 / 送审步骤）：[docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md)。
+- 送审载荷模板：`docs/release/preview.example.json`、`docs/release/submit.example.json`（占位 fileId / md5，无凭证；`authorizations` 在 submit 载荷，不在包内 `manifest.json`，见 D-019）。
+- 上传件（图标 512×512、封面 3:4、名称 / 简介定稿）等 P-07；`redapp login / upload / preview / submit` 需用户本人扫码，当前未执行。
 ## 产品原则
 
 - 移动端优先，单手操作，适配窄屏。

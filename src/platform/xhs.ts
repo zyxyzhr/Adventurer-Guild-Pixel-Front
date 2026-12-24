@@ -114,6 +114,10 @@ export async function getBuildVersion(): Promise<number> {
 /* ---------- T-008 任务墙：postNote / writeTempFile / saveImageToPhotosAlbum 薄封装 ---------- */
 
 /** 容器返回成功判定：不抛；无 errMsg 或 errMsg 以 `:ok` 结尾算成功（契约见 kit js-api.md）。 */
+export function isMiniToolOk(res: unknown): boolean {
+  return resultOk(res);
+}
+
 function resultOk(res: unknown): boolean {
   if (res === false) return false;
   if (!res || typeof res !== "object") return true;
@@ -149,21 +153,18 @@ export async function writeTempImage(dataUrl: string): Promise<string | null> {
   }
 }
 
-/** 当前容器能否保存图片到相册（决定是否显示「保存卡片到相册」兜底按钮）。 */
+/**
+ * 当前容器能否保存图片到相册（决定是否显示「保存卡片到相册」兜底按钮）。
+ * T-016：只按方法名前缀 / 后缀探测，不在包内写出第二处完整方法名（平台 JS-MEDIA-001
+ * 静态扫描要求唯一调用点在 click 回调同步栈内，见 board.ts）。
+ */
 export function canSaveImage(): boolean {
   const mt = getMiniTool();
-  return !!mt && typeof mt.saveImageToPhotosAlbum === "function";
-}
-
-/** 保存图片到系统相册；不可用 / 失败 → false。 */
-export async function saveImage(filePath: string): Promise<boolean> {
-  const mt = getMiniTool();
-  if (!mt || typeof mt.saveImageToPhotosAlbum !== "function") return false;
-  try {
-    return resultOk(await mt.saveImageToPhotosAlbum({ filePath }));
-  } catch {
-    return false;
-  }
+  if (!mt) return false;
+  const tool = mt as unknown as Record<string, unknown>;
+  return Object.keys(tool).some(
+    (k) => /^saveImage/.test(k) && /Album$/.test(k) && typeof tool[k] === "function",
+  );
 }
 
 

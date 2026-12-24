@@ -92,9 +92,10 @@
 | # | 项 | 来源 | 状态 |
 | --- | --- | --- | --- |
 | 1 | `postNote` 实际返回对象 / 错误码 / 用户取消发布时的回调 | T-008 / D-016 | 待真机 |
+| 1b | 保存相册按钮「卡片准备中…」就绪时延（真机模板加载 + 渲染，1500 ms 超时后降级占位仍可存） | T-016 / D-023 | 待真机 |
 | 2 | `writeTempFile` 行为与返回路径 | T-008 / T-009 | 待真机 |
 | 3 | `media_bean` 用 `writeTempFile` 产物是否被评论侧接受 | T-009 / D-017 | 待真机 |
-| 4 | `saveImageToPhotosAlbum` 权限弹窗与失败码 | T-008 | 待真机 |
+| 4 | `saveImageToPhotosAlbum` 权限弹窗与失败码；T-016 起 `filePath` 直接传 dataUrl（官方 js-api.md L151），真机若拒绝需改预生成期 `writeTempFile` 备路径（调用点仍在 click 同步栈） | T-008 / T-016 | 待真机 |
 | 5 | `interactionOpenApi` 宿主上下文（评论落到哪条笔记） | T-009 / D-017 | 待真机 |
 | 6 | `interactionOpenApi` 返回字段与 `routed:false` 形态 | T-009 / D-017 | 待真机 |
 | 7 | `miniToolSnapshotInfo` 读取入口 | T-009 / D-017 | 待真机 |
@@ -108,6 +109,12 @@
 | 15 | `authorizations` 相册权限 code 与是否被拦截 | D-019 / Q2 | 待 `redapp config`（需登录） |
 | 16 | 类别 code（游戏对应网页「休闲玩法」，CLI code 未知） | Q12 | 待 `redapp config`（需登录） |
 | 17 | `saveToAlbum:false` 时预览容器是否仍要求相册授权 | Q2 | 待真机 / 送审 |
+
+## 12b. 平台安全扫描（JS-MEDIA-001，T-016）
+
+- 规则：`JavaScript 无用户手势写入系统相册` —— 相册写入调用必须在 click/tap 同步回调内；扫描按字面 / 语法判定，不看可达性。
+- 本包约定（D-023）：`dist/app.js` 中 `saveImageToPhotosAlbum` 字面出现次数必须 = 1，且唯一调用在 `board.ts` 保存按钮 click 回调同步栈内（调用前无 await/async）。验收命令：`grep -o "saveImageToPhotosAlbum" dist/app.js | wc -l` → `1`；`tests/board.test.ts` 有源码守卫。
+- 每次改动保存按钮 / 相册路径后重跑该 grep，并在 `redapp preview --confirm` 后如再被拒带新回执派单。
 
 ## 13. 送审步骤（本机未执行；待用户本人扫码）
 

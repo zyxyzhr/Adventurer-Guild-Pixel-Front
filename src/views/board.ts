@@ -36,12 +36,13 @@ import type { KeyValueStore } from "../platform/storage";
 import {
   canOpenComment,
   canSaveImage,
+  getMiniTool,
+  isMiniToolOk,
   openCommentDraft,
   postQuestNote,
-  saveImage,
   writeTempImage,
 } from "../platform/xhs";
-import { buildQuestCardDataUrl } from "../render/card";
+import { buildQuestCardDataUrl, type CardDataResult } from "../render/card";
 import { appendAccepted, loadAccepted } from "../state/acceptedStore";
 import { loadStoredQuests, markPostedToNote } from "../state/questStore";
 import { el } from "./dom";
@@ -61,6 +62,8 @@ export interface BoardOptions {
   localMax?: number;
   /** 本机接取记录条数上限（测试可注入小值）。 */
   acceptedMax?: number;
+  /** 卡片生成器（T-016 测试可注入；默认 buildQuestCardDataUrl）。 */
+  cardBuilder?: (quest: Quest, nickname: string) => Promise<CardDataResult>;
 }
 
 export type BoardState =
@@ -99,6 +102,14 @@ export function renderBoard(options: BoardOptions): () => void {
   let saveFallback = false;
   /** 任务墙请求进行中（防连点）。 */
   let postBusy = false;
+  /**
+   * T-016（JS-MEDIA-001）：保存到相册的卡片 dataUrl 预生成缓存。相册 API 的调用必须在点击回调
+   * 同步栈内完成（调用前不得 await），所以卡片提前生成、按钮就绪后才可点。
+   */
+  let savedCardUrl: string | null = null;
+  let savedCardFor: string | null = null;
+  let savedCardBusy = false;
+  const cardGenerator = options.cardBuilder ?? buildQuestCardDataUrl;
   /** 评论区接单唤起进行中（T-009 防连点）。 */
   let commentBusy = false;
   /** 评论区接单唤起失败提示（[data-err="comment-guide"]，T-009）。 */
@@ -382,10 +393,62 @@ export function renderBoard(options: BoardOptions): () => void {
       actions.appendChild(err);
 
       if (saveFallback && canSaveImage()) {
-        const saveBtn = el("button", "secondary", "保存卡片到相册");
+        if (!savedCardBusy && !(savedCardFor === quest.id && savedCardUrl)) prepareSaveCard(quest);
+        const ready = savedCardFor === quest.id && savedCardUrl !== null;
+        const saveBtn = el("button", "secondary", ready ? "保存卡片到相册" : "卡片准备中…");
         saveBtn.type = "button";
         saveBtn.dataset.action = "save-card";
-        saveBtn.addEventListener("click", () => void saveCardToAlbum(quest.id));
+        saveBtn.disabled = !ready || postBusy;
+        saveBtn.addEventListener("click", () => {
+          if (postBusy || destroyed) return;
+          const err = main.querySelector('[data-err="post-note"]') as HTMLElement | null;
+          const url = savedCardFor === quest.id ? savedCardUrl : null;
+          if (!url) {
+            postError = "卡片还在准备，请稍等一下再点。";
+            if (err) err.textContent = postError;
+            return;
+          }
+          const mt = getMiniTool();
+          if (!mt || !canSaveImage()) {
+            postError = "没能保存到相册，可稍后再试";
+            if (err) err.textContent = postError;
+            return;
+          }
+          postBusy = true;
+          postError = null;
+          postNotice = null;
+          saveBtn.disabled = true;
+          if (err) err.textContent = "";
+          const tool = mt as unknown as {
+            saveImageToPhotosAlbum(opts: { filePath: string }): Promise<{ errMsg?: string }> | { errMsg?: string };
+          };
+          let ret: Promise<{ errMsg?: string }> | { errMsg?: string };
+          try {
+            // JS-MEDIA-001：唯一的相册写入调用点，在 click 回调同步栈内直接调用（之前不得有异步等待）。
+            ret = tool.saveImageToPhotosAlbum({ filePath: url });
+          } catch {
+            ret = Promise.reject(new Error("save-failed"));
+          }
+          Promise.resolve(ret).then(
+            (res) => {
+              if (destroyed) return;
+              postBusy = false;
+              if (isMiniToolOk(res)) {
+                postNotice = { kind: "saved-card", text: "卡片已保存到相册，可手动发布笔记" };
+                postError = null;
+              } else {
+                postError = "没能保存到相册，可稍后再试";
+              }
+              render();
+            },
+            () => {
+              if (destroyed) return;
+              postBusy = false;
+              postError = "没能保存到相册，可稍后再试";
+              render();
+            },
+          );
+        });
         actions.appendChild(saveBtn);
       }
       return actions;
@@ -604,33 +667,29 @@ export function renderBoard(options: BoardOptions): () => void {
     });
   }
 
-  /** 保存卡片到相册（T-008 Q8 兜底）：dataUrl → writeTempFile（若有）→ saveImageToPhotosAlbum。 */
-  async function saveCardToAlbum(id: string): Promise<void> {
-    if (postBusy || destroyed) return;
-    const quest = findQuest(quests, id);
-    if (!quest || quest.publisher !== "me") return;
-
-    postError = null;
-    postBusy = true;
-    const card = await buildQuestCardDataUrl(quest, nickname);
-    if (!card.ok) {
-      postBusy = false;
-      postError = "这张卡片没能生成（当前环境不支持画布），换台设备再试。";
-      render();
-      return;
-    }
-    const tempPath = await writeTempImage(card.dataUrl);
-    if (destroyed) return;
-    const ok = await saveImage(tempPath || card.dataUrl);
-    if (destroyed) return;
-    postBusy = false;
-    if (ok) {
-      postNotice = { kind: "saved-card", text: "卡片已保存到相册，可手动发布笔记" };
-      postError = null;
-    } else {
-      postError = "没能保存到相册，可稍后再试";
-    }
-    render();
+  /**
+   * T-016：预生成「保存到相册」用的卡片 dataUrl（进入详情 / 兜底按钮出现时触发）。
+   * 不触碰相册 API；完成后重绘详情按钮为可点。失败 / 超时（卡片内部 1500 ms + 占位降级）保留未就绪态，不抛。
+   */
+  function prepareSaveCard(quest: Quest): void {
+    if (savedCardBusy) return;
+    savedCardBusy = true;
+    savedCardFor = quest.id;
+    savedCardUrl = null;
+    void cardGenerator(quest, nickname)
+      .then((card) => {
+        savedCardBusy = false;
+        if (destroyed) return;
+        if (savedCardFor === quest.id && card.ok) savedCardUrl = card.dataUrl;
+        else if (savedCardFor === quest.id) savedCardFor = null;
+        if (state.screen === "detail" && state.id === quest.id) render();
+      })
+      .catch(() => {
+        savedCardBusy = false;
+        if (destroyed) return;
+        if (savedCardFor === quest.id) savedCardFor = null;
+        if (state.screen === "detail" && state.id === quest.id) render();
+      });
   }
 
   function renderPublish(): void {

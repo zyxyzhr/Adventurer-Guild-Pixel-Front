@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   canOpenComment,
   canSaveImage,
+  isMiniToolOk,
   openCommentDraft,
   postQuestNote,
-  saveImage,
   writeTempImage,
 } from "../src/platform/xhs";
 
@@ -29,7 +29,6 @@ describe("xhs 任务墙封装（T-008 Q3）", () => {
     expect(await postQuestNote(OPTIONS)).toEqual({ ok: false, reason: "unavailable" });
     expect(await writeTempImage("data:image/png;base64,AAAA")).toBeNull();
     expect(canSaveImage()).toBe(false);
-    expect(await saveImage("wxfile://tmp/card.png")).toBe(false);
   });
 
   it("postQuestNote：errMsg 以 :ok 结尾或无 errMsg → ok；传递完整参数", async () => {
@@ -88,19 +87,23 @@ describe("xhs 任务墙封装（T-008 Q3）", () => {
     expect(await writeTempImage("data:x")).toBeNull();
   });
 
-  it("canSaveImage / saveImage：有方法才显示兜底；errMsg 非 :ok 或抛错 → false", async () => {
+  it("canSaveImage：容器有相册方法才显示兜底（T-016 起不再有异步 saveImage 封装，调用点在 board click）", () => {
     setMiniTool({ async saveImageToPhotosAlbum() { return { errMsg: "saveImageToPhotosAlbum:ok" }; } });
     expect(canSaveImage()).toBe(true);
-    expect(await saveImage("data:image/png;base64,AAAA")).toBe(true);
-
-    setMiniTool({ async saveImageToPhotosAlbum() { return { errMsg: "saveImageToPhotosAlbum:fail auth" }; } });
-    expect(await saveImage("x")).toBe(false);
-
-    setMiniTool({ async saveImageToPhotosAlbum() { throw new Error("boom"); } });
-    expect(await saveImage("x")).toBe(false);
-
+    setMiniTool({ async saveImageToPhotosAlbum() { return { errMsg: "fail" }; } });
+    expect(canSaveImage()).toBe(true);
     setMiniTool({ postNote() { return undefined; } });
     expect(canSaveImage()).toBe(false);
+    setMiniTool({ saveImageToPhotosAlbum: "nope" });
+    expect(canSaveImage()).toBe(false);
+  });
+
+  it("isMiniToolOk：:ok / 无 errMsg / 非对象为真；false / 失败 errMsg 为假", () => {
+    expect(isMiniToolOk({ errMsg: "saveImageToPhotosAlbum:ok" })).toBe(true);
+    expect(isMiniToolOk(undefined)).toBe(true);
+    expect(isMiniToolOk({})).toBe(true);
+    expect(isMiniToolOk(false)).toBe(false);
+    expect(isMiniToolOk({ errMsg: "fail auth" })).toBe(false);
   });
 });
 

@@ -1,31 +1,34 @@
-# P-06 · 任务单卡片模板（1080×1440）— 概念评审稿规格 v0.1
+# P-06 · 任务单卡片模板（1080×1440）— 定稿规格 v1.0
 
 | 项 | 值 |
 | --- | --- |
-| 状态 | **概念评审稿 v0.1（待审核 · 2026-12-24）**；Q1–Q9 推荐见 §12，待总调度 / 产品负责人裁决 |
-| 分支 / 基准 | `art/p-06-concept` / `origin/main` `503a269`（claim `2bef594`） |
+| 状态 | **已审核通过 v1.0（2026-12-24，总调度受权裁决 · Q1–Q9 全 A → D-018）** |
+| 版本沿革 | v0.1 概念评审稿（2026-12-24，PR #28 @ `18aefc1`）→ 复核通过 + Q1–Q9 裁决（D-018）→ **v1.0 定稿 + 量产落盘（2026-12-24）** |
+| 分支 / 基准 | `art/p-06-concept` / `origin/main` `7507a66`（rebase 后；claim 时基准 `503a269`） |
 | 作者 | 像素美术师（Orca bot） |
-| 本轮交付 | `docs/art/p06-concept-sheet.png`（评审板 1680×2500，226,093 B）、`docs/art/p06-spec.md`（本文件）、`docs/art/tools/build_p06_concept.py`、`docs/art/p06-drafts/`（模板 A/B、示例 A/B、最坏填充、叠加图、4× 局部）；`docs/art/LICENSES.md` 已登记；`docs/TASKS.md` P-06 行/卡已更新 |
-| 未动 | **未写 `src/assets/`、未改任何代码**（`--assets` 为定稿后量产预留）；未动 P-03/P-04 已入库文件；未改 `style-guide.md` 色板；`ref/` 未入库、未描摹 |
-| 量产目标路径（待 Q9 裁决） | `src/assets/cards/quest-card-frame.png`（= `docs/art/p06-drafts/quest-card-frame.png` 同字节） |
-| 依赖 | `docs/art/style-guide.md` v1.1（§1 色板、§1.4/§6 扩展色登记）、`docs/PRD.md` AC-009、`docs/phase-01/PRD.md` S6、`src/domain/quest.ts`（字段上限）、`src/render/avatar.ts` 的 `PALETTE`（颜色 token 源） |
+| 定稿交付 | `docs/art/p06-concept-sheet.png`（评审板 v1.0，1680×2500，**234,240 B**）、`docs/art/p06-spec.md`（本文件 v1.0）、`docs/art/tools/build_p06_concept.py`（`--layers` / `--dump` / `--assets`）、`docs/art/p06-drafts/`（模板 A/B、示例 A/B、最坏填充、叠加图、4× 局部）、**`src/assets/cards/quest-card-frame.png`（量产，20,399 B，= draft A 同字节）**；`docs/art/LICENSES.md` 已登记；`docs/TASKS.md` P-06 行 REVIEW + 卡「结果注记（D-018）」+ 旧路径订正 |
+| 裁决 | **D-018**（Q1–Q9 全 A，2026-12-24，总调度受权裁决；D-017 = T-009） |
+| 未动 | 未改任何业务代码（T-008 的 `src/render/card.ts` 换模板另派前端）；未动 P-03/P-04 已入库文件；未改 `style-guide.md` 色板（Q4 不申请扩展色）；未动 `docs/ARCHITECTURE.md`（旧路径行由总调度在台账 PR 订正）；`ref/` 未入库、未描摹 |
+| 量产路径（Q9 = A） | **`src/assets/cards/quest-card-frame.png`**（已落盘；旧口径 `src/assets/ui/card-frame.png` 与 `docs/art/card-layout.md` **已由 D-018 废止**） |
+| 依赖 | `docs/art/style-guide.md` v1.1（§1 色板、§1.4/§6 扩展色登记）、`docs/PRD.md` AC-009、`docs/phase-01/PRD.md` S6、`src/domain/quest.ts`（字段上限、`NOTE_TOPIC`）、`src/render/avatar.ts` 的 `PALETTE`（颜色 token 源） |
 
 ---
 
-## 1. 素材需求与目标规格
+## 1. 素材需求与定稿规格
 
-| 项 | 要求 / 本稿 |
+| 项 | 要求 / 定稿 |
 | --- | --- |
-| 素材名（量产 1 张） | `src/assets/cards/quest-card-frame.png`（任务单卡片模板底图，不透明整图） |
+| 素材名（量产 1 张，已落盘） | `src/assets/cards/quest-card-frame.png`（任务单卡片模板底图，不透明整图；=`docs/art/p06-drafts/quest-card-frame.png` 同字节） |
 | 配套交付 | 本文件（**版式坐标表 = 交付物的一部分**，代码按 §3 画字）+ 生成脚本 `build_p06_concept.py` |
 | 尺寸 | **1080×1440**（3:4，PRD S6 / AC-009） |
-| 模式 / 色板 | **RGB 8-bit（不透明，无 alpha 通道）**；只用 style-guide 16 色板中的 11 色（A）/ 11 色（B），**板外色 0 → 不申请扩展色**（Q4） |
-| 体积 | 单张 ≤120 KB → 实测 A **20,399 B**、B **19,082 B**；素材合计现 5.9 + 10.1 + 7.6 KB + 本张 ≈ 44 KB ≪ 1.5 MiB |
-| 评审板 | ≤300 KB → 实测 **226,093 B**（1680×2500，P 模式固定色表量化） |
-| 动态文字 | **模板不烘焙任何动态字段**（标题 / 分类 / 谢礼 / 描述 / 交付说明 / 发布者 / 日期 / 话题标签）；代码 `drawImage(模板, 0, 0)` 后按 §3–§5 `fillText` |
-| 静态元素 | 边框、纸面、装饰、固定标签**全部烘焙**（清单 §2；16 色零抗锯齿字）→ 代码不再画任何静态字/线 |
+| 模式 / 色板 | **RGB 8-bit（不透明，无 alpha 通道）**；只用 style-guide 16 色板中的 11 色（A）/ 11 色（B），**板外色 0 → 不申请扩展色**（Q4 = A） |
+| 体积 | 单张 ≤120 KB → 实测 A **20,399 B**、B **19,082 B**；素材合计 5.9 + 10.1 + 7.6 + 20.4 KB ≈ 44 KB ≪ 1.5 MiB |
+| 评审板 | ≤300 KB → 实测 **234,240 B**（1680×2500，P 模式固定色表量化） |
+| 动态文字 | **模板不烘焙任何动态字段**（标题 / 分类 / 谢礼 / 描述 / 交付说明 / 发布者 / 日期 / 话题标签）；代码 `drawImage(frame, 0, 0)` 后按 §3–§4 `fillText` |
+| 静态元素 | 边框、纸面、装饰、固定标签**全部烘焙**（Q2 = A；16 色零抗锯齿字）→ 代码不再画任何静态字/线 |
 | 世界观 | 与 P-03 主方案 A（暖沙石墙 + 公会旗 09/10/08 + 盾牌 07/15/08）、P-04 主方案 A（绿毡公告板 + 栗棕木框 06/12 + 角包 + 金钉 + 盾徽）同族；模板横幅题头「冒险者公会 · 任务单」、80×88 盾徽（07 银边 + 15 铁灰面 + 08 金菱 + 10 绿心 + 02 高光） |
 | 不出现 | 二维码 / URL / logo；示例文字不含 `http(s)://` 与禁词（报酬 / 接单 / 其他用户 / 信用评级） |
+| 入选方案 | **主方案 A**（深色木框 + 象牙纸 + 深林绿横幅）入库；备选 B（羊皮纸暖纸 + 深棕木框）**仅留档**（`p06-drafts/quest-card-frame-b.png`，不入 `src/assets/`） |
 
 ---
 
@@ -42,7 +45,7 @@
 | 木框 | 16..56 四周（40 px） | 06 栗棕底 + 20 上/左高光 11 + 20 下/右暗边 12 + 木纹短划 12（顶/底 88 步、左右 120 步） | 12 深褐底 + 高光 06 + 暗边 01 + 木纹 01 |
 | 金属角包 ×4 | 左上 (16,16)；右上 (1000,16)；左下 (16,1360)；右下 (1000,1360)，各 64×64 | 15 面 + 3 px 01 描边 + 07 上/左高光 + 12 下/右暗边 + 4 颗 8×8 金铆钉 08（02 高光 + 12 阴影） | 同 A |
 | 框上金钉 | 顶/底 y=31 / 1399（x=104..968 步 96）；左/右 x=31 / 1029（y=104..1256 步 96），10×10 | 08 + 02 高光 + 12 阴影 | 同 A |
-| 纸面 | 64,64 – 1016,1376 | 02 ivory；做旧边带 8 px（03 暖沙 2×2 棋盘）；纸纹 03（确定性 LCG 280 点，~1/3 落点）； | 03 sand；边带 04；纸纹 04；内上/左 4 px 高光 02 |
+| 纸面 | 64,64 – 1016,1376 | 02 ivory；做旧边带 8 px（03 暖沙 2×2 棋盘）；纸纹 03（确定性 LCG 280 点，~1/3 落点） | 03 sand；边带 04；纸纹 04；内上/左 4 px 高光 02 |
 
 ### 2.2 顶部横幅（题头）
 
@@ -78,14 +81,14 @@
 
 | 区 | 用途 | x | y | w | h | 字号 px（默认→最小） | 字重 | 行高 px | 颜色 token | 对齐（横 / 竖） | 最多行 | 溢出处理 | 必画 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **T1** | 标题 | 112 | 248 | 856 | 128 | 54 → 44 | bold | 62 | `01` ink `#1F1A24` | center / 竖向居中块 | 2 | 先把字号 54→44（步长 2）仍超 2 行 → 第 2 行末截断加「…」 | 是 |
-| **T2** | 分类（代码任务 / 美工任务） | 124 | 428 | 204 | 68 | 36 → 26 | bold | 44 | `02` ivory `#F4E0C8` | center / middle | 1 | 缩字号到 26 仍超宽 → 截断加「…」 | 是 |
-| **T3** | 谢礼 | 464 | 428 | 488 | 68 | 32 → 22 | bold | 40 | `01` ink `#1F1A24` | left / middle | 1 | 缩字号到 22 仍超宽 → 截断加「…」 | 是 |
-| **T4** | 描述 | 112 | 562 | 856 | 372 | 30（固定） | regular | 46 | `01` ink `#1F1A24` | left / top | 8 | 超 8 行 → 第 8 行末截断加「…」 | 是 |
-| **T5** | 交付说明 | 112 | 1000 | 856 | 196 | 30（固定） | regular | 46 | `01` ink `#1F1A24` | left / top | 4 | 超 4 行 → 第 4 行末截断加「…」 | 是 |
-| **T6** | 发布者（昵称） | 204 | 1220 | 444 | 52 | 30 → 22 | bold | 40 | `01` ink `#1F1A24` | left / middle | 1 | 缩字号到 22 仍超宽 → 截断加「…」 | 是 |
-| **T7** | 日期（mm-dd） | 740 | 1220 | 228 | 52 | 30 → 22 | bold | 40 | `01` ink `#1F1A24` | right / middle | 1 | 缩字号到 22 仍超宽 → 截断加「…」 | 是 |
-| **T8** | 话题标签 `#冒险者公会任务单` | 112 | 1280 | 856 | 40 | 30 → 22 | bold | 38 | `14` robeDark `#463A70` | left / middle | 1 | 缩字号到 22 仍超宽 → 截断加「…」 | 是 |
+| **T1** | 标题 | 112 | 248 | 856 | 128 | 54 → 44 | bold（700） | 62 | `01` ink `#1F1A24` | center / 竖向居中块 | 2 | 先把字号 54→44（步长 2）仍超 2 行 → 第 2 行末截断加「…」 | 是 |
+| **T2** | 分类（代码任务 / 美工任务） | 124 | 428 | 204 | 68 | 36 → 26 | bold（700） | 44 | `02` ivory `#F4E0C8` | center / middle | 1 | 缩字号到 26 仍超宽 → 截断加「…」 | 是 |
+| **T3** | 谢礼 | 464 | 428 | 488 | 68 | 32 → 22 | bold（700） | 40 | `01` ink `#1F1A24` | left / middle | 1 | 缩字号到 22 仍超宽 → 截断加「…」 | 是 |
+| **T4** | 描述 | 112 | 562 | 856 | 372 | 30（固定） | regular（400） | 46 | `01` ink `#1F1A24` | left / top | 8 | 超 8 行 → 第 8 行末截断加「…」 | 是 |
+| **T5** | 交付说明 | 112 | 1000 | 856 | 196 | 30（固定） | regular（400） | 46 | `01` ink `#1F1A24` | left / top | 4 | 超 4 行 → 第 4 行末截断加「…」 | 是 |
+| **T6** | 发布者（昵称） | 204 | 1220 | 444 | 52 | 30 → 22 | bold（700） | 40 | `01` ink `#1F1A24` | left / middle | 1 | 缩字号到 22 仍超宽 → 截断加「…」 | 是 |
+| **T7** | 日期（mm-dd） | 740 | 1220 | 228 | 52 | 30 → 22 | bold（700） | 40 | `01` ink `#1F1A24` | right / middle | 1 | 缩字号到 22 仍超宽 → 截断加「…」 | 是 |
+| **T8** | 话题标签 `#冒险者公会任务单` | 112 | 1280 | 856 | 40 | 30 → 22 | bold（700） | 38 | `14` robeDark `#463A70` | left / middle | 1 | 缩字号到 22 仍超宽 → 截断加「…」 | 是 |
 
 **容量核算（脚本断言，非估算）**
 
@@ -108,20 +111,21 @@
 
 ### 4.1 绘制顺序
 
-1. `const tpl = await loadImage("src/assets/cards/quest-card-frame.png")`（1080×1440）
-2. `ctx.drawImage(tpl, 0, 0, 1080, 1440)` 铺满画布（模板不透明 RGB）
+1. `const frame = await loadImage("./assets/cards/quest-card-frame.png")`（1080×1440）
+2. `ctx.drawImage(frame, 0, 0, 1080, 1440)` 铺满画布（模板不透明 RGB）
 3. 依次绘制 T1 → T8（顺序无关，互不重叠）
 
 ### 4.2 字体与颜色
 
-- 字体串（Canvas）：`ctx.font = `${bold ? "bold " : ""}${px}px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif``。
-- 颜色：直接取 `src/render/avatar.ts` 的 `PALETTE`：`01 = PALETTE.ink`、`02 = PALETTE.ivory`、`14 = PALETTE.robeDark`（模板色板 = 代码色板，同源 16 色）。
-- 基线：单行区（T2/T3/T6/T7/T8）`textBaseline = "middle"`，`y = 框 y + h/2`；多行区（T4/T5）`textBaseline = "top"`，第 i 行（0 起）`y = 框 y + i × 行高`；T1 为**竖居中块**：先算行数 n，首行 `y = 框 y + (h − n × 62) / 2`。
-- 横向锚点：`left` → `textAlign="left"` 画在 `x`；`center` → `"center"` 画在 `x + w/2`；`right` → `"right"` 画在 `x + w`。
-- T1 用 `textBaseline="top"` 逐行画（首行 y 见上），不要用单个 `fillText` 的多行——Canvas 无自动换行。
+- 字体栈（裁决建议）：`ctx.font = `${weight} ${px}px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif``，**weight = `700`（bold：T1/T2/T3/T6/T7/T8）/ `400`（regular：T4/T5）**；px 见 §3（含缩字后的值）。
+- 颜色：直接取 `src/render/avatar.ts` 的 `PALETTE`：`01 = PALETTE.ink`、`02 = PALETTE.ivory`、`14 = PALETTE.robeDark`（模板色板 = 代码色板，同源 16 色；**不新增 hex**）。
+- 基线：单行区（T2/T3/T6/T7/T8）`textBaseline = "middle"`，`y = 框 y + h/2`；多行区（T4/T5）`textBaseline = "top"`，第 i 行（0 起）`y = 框 y + i × 行高`；T1 为**竖居中块**：先算行数 n，首行 `y = 框 y + (h − n × 62) / 2`，第 i 行 `y = 首行 y + i × 62`。
+- 横向锚点：`left` → `textAlign="left"` 画在 `x`；`center` → `"center"` 画在 `x + w/2`；`right` → `"right"` 画在 `x + w`（T7 右缘 = 968）。
+- 换行：`measureText` 逐字贪心（中文标点可落行首，与评审板示例一致；不做标点禁则）。
+- 截断：从尾部逐字删到 `measureText(s + "…").width ≤ w` 为止，再画 `s + "…"`。
 
 ```
-// 换行（与评审板示例一致：贪心按字，中文标点可落行首；与 Canvas measureText 逐字累加同法）
+// 换行（与评审板示例一致：贪心按字，Canvas measureText 逐字累加同法）
 function wrap(ctx, text, maxW) {
   const lines = []; let cur = "";
   for (const ch of text) {
@@ -138,19 +142,33 @@ function wrap(ctx, text, maxW) {
 // 多行 T4/T5：字号固定 30；超行 → 取前 N 行，末行截断 + "…"
 ```
 
-- 数字日期（T7）建议代码传 `MM-DD` 两位补零（示例 `12-24`），右对齐贴内容列右缘 x=968。
-- T8 恒定字符串 `"#冒险者公会任务单"`（AC-010），T-009 评论区引导可复用同一常量；若产品要「标签行不画」→ 版式留白在（y=1280..1320），不影响其他区。
+- 数字日期（T7）：代码传 `MM-DD` 两位补零（示例 `12-24`），右对齐贴内容列右缘 968。
+- T8：恒定字符串 `NOTE_TOPIC` = `"#冒险者公会任务单"`（AC-010；T-009 已在用同常量）。
 - 换行不处理标点禁则（与 Canvas 直接按字测量一致）；若后续要求「行首不出现标点」，需同步改 §4 规则并重出示例与最坏填充评审。
 
-### 4.3 可选绘制项（本稿不画，留待裁）
+### 4.3 可选绘制项（本稿不画）
 
 无。分类 / 谢礼底板与「谢礼」「发布者」「日期」标签均已烘焙；状态（待接取 / 已接取）本模板不出徽章（卡片为分享用静态图，状态在应用内看）。
+
+### 4.4 代码交接清单（T-008「卡片换模板」直接用）
+
+| # | 事项 | 规格 |
+| --- | --- | --- |
+| 1 | 资源加载 | 模板走静态资源 `./assets/cards/quest-card-frame.png`（Vite 会递归复制整个 `src/assets/` → `dist/assets/`，无需改配置） |
+| 2 | 铺底 | `ctx.drawImage(frame, 0, 0, 1080, 1440)`；模板已是不透明整图，不必先填底色 |
+| 3 | 字体 | `${weight} ${px}px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif`；weight `700` bold 区 / `400` regular 区；`ctx.textAlign` per 区（left / center / right）；基线按 §4.2 |
+| 4 | 颜色 | 只用 `PALETTE.ink` / `PALETTE.ivory` / `PALETTE.robeDark`（= 01 / 02 / 14）；不写字面 hex（保持 16 色） |
+| 5 | 文字区 | 按 §3 表 T1–T8：x/y/w/h、默认字号、最小字号、行高、最多行数、对齐、颜色；全部必画（空字段可传空串跳过，但仍按框留白） |
+| 6 | 换行 / 溢出 | `measureText` 逐字贪心换行；单行先缩字号（步长 2）到最小再尾部截断 + `…`；T1 缩 44 仍超 2 行 → 第 2 行截断；T4/T5 固定 30、超行末行截断 |
+| 7 | 字段映射 | T1 `quest.title`；T2 `quest.category === "code" ? "代码任务" : "美工任务"`；T3 谢礼文案；T4 `quest.description`；T5 交付说明；T6 发布者昵称（沿用现有 `card.ts` 取法）；T7 `MM-DD`（沿用现有日期格式函数）；T8 `NOTE_TOPIC` 常量 |
+| 8 | 不要做的事 | 不重画模板里的任何静态字/线/盾徽（会双影）；不烘焙动态字段进模板；不加二维码 / URL / logo；不改 schema / 不新增 key |
+| 9 | 验收 | 卡片 1080×1440 PNG（`toDataURL("image/png")`）；渲染文本含各字段与 `#冒险者公会任务单`、无 `http`；`dist/app.js` distinct hex = 16；`tests/card.test.ts` 的假 ctx 断言按新坐标表更新 |
 
 ---
 
 ## 5. 主题与用色
 
-| 项 | 主方案 A（推荐） | 备选 B |
+| 项 | 主方案 A（Q1 = A 入库） | 备选 B（仅留档） |
 | --- | --- | --- |
 | 主题名 | **深色木框 + 象牙纸 + 深林绿横幅** | 羊皮纸暖纸 + 深棕木框 + 深林绿横幅 |
 | 画布 / 外圈 | 01 ink / 08 金边 | 12 深褐边 / 08 金线 |
@@ -182,7 +200,7 @@ function wrap(ctx, text, maxW) {
 | 16 | spark | 0 | 0 | 0 | 0 |
 
 - **模板 A/B 各用 11/16 色，未用 05 moss / 13 robe / 14 robeDark / 16 spark**（14 只用于代码 `fillText` 的话题行文字，属运行时渲染，不入模板像素）。
-- **模板零抗锯齿字**：烘焙静态字用系统「微软雅黑」44b / 30b / 26b / 20r 以 PIL `fontmode="1"`（1-bit 位图）绘制，落纸逐像素仍是上述 16 色 → 模板 **0 板外色**。代码 `fillText` 的抗锯齿混合色属 Canvas 运行时渲染（D-009 Q7 允许），**不改模板、不登记色板**。
+- **模板零抗锯齿字**：烘焙静态字用系统「微软雅黑」44b / 30b / 26b / 20r 以 PIL `fontmode="1"`（1-bit 位图）绘制，落纸逐像素仍是上述 16 色 → 模板 **0 板外色**。代码 `fillText` 的抗锯齿混合色属 Canvas 运行时渲染（D-009 Q7 允许），**不改模板、不登记色板**（Q4 = A）。
 
 ---
 
@@ -191,13 +209,13 @@ function wrap(ctx, text, maxW) {
 - 示例 quest（真实字段形状，取 `src/domain/quest.ts` 种子 seed-01 原文）：标题「公告板列表加分类筛选」/ 分类「代码任务」/ 谢礼「一杯热可可」/ 描述「任务多起来后翻起来费劲。想在公告板列表上方加一行分类筛选：全部 / 代码 / 美工，点一下只看这一类，选中态要看得出当前选的是哪一项。」/ 交付说明「改好的页面截图 + 一段改动说明，告诉我在哪里改的。」/ 发布者「公会见习生」/ 日期「12-24」/ 话题「#冒险者公会任务单」。
 - 示例填充（`p06-drafts/sample-a.png`）：T1 1 行 / T4 3 行 / T5 1 行，全部落框无截断。
 - 最坏情况（合成串，长度 20/20/200/100/12，全角汉字，无网址、无禁词，`p06-drafts/sample-worst.png`）：T1 **2 行 54px** / T3 **24px 缩字** / T4 **8 行** / T5 **4 行** / T6 1 行 30px，全部落框、**无截断（无 …）**。
-- 一个字都不许溢出的硬断言在 `check_fit()`：每行 `textlength ≤ w`、行数 ≤ 最多行数、最坏输入 `trunc == False`。
+- 硬断言在 `check_fit()`：每行 `textlength ≤ w`、行数 ≤ 最多行数、最坏输入 `trunc == False`。
 
 ---
 
 ## 7. 扩展色登记
 
-**无（0 个板外色）**。模板 A/B 逐像素断言 ⊆ 16 色板（`check_template()`），故本轮**不需要**改 `docs/art/style-guide.md` §1.4 / §6；`fillText` 抗锯齿不视为色板扩展（D-009 Q7：平面物料的运行时文字渲染）。若裁决要求模板字也走抗锯齿，则需另行申请扩展色并登记 §6。
+**无（0 个板外色；Q4 = A 不申请）**。模板 A/B 逐像素断言 ⊆ 16 色板（`check_template()`），故不改 `docs/art/style-guide.md` §1.4 / §6；`fillText` 抗锯齿属 D-009 Q7 平面物料允许的运行时文字渲染，不写扩展色登记。
 
 ---
 
@@ -205,80 +223,93 @@ function wrap(ctx, text, maxW) {
 
 | 项 | 规则 |
 | --- | --- |
-| 复现命令 | `python docs/art/tools/build_p06_concept.py --layers`（默认：模板 A/B + 示例 + 最坏 + 叠加 + 评审板 + 自检打印）；`--dump <dir>` 另存全尺寸样张 / 4× 局部 / 叠加图；`--layers --assets` 定稿后把主方案按同字节写入 `src/assets/cards/quest-card-frame.png` |
-| 确定性 | 全脚本无随机数（纸纹为固定种子 LCG）；连跑两次：模板 A/B、示例 A/B、最坏填充、叠加图、评审板 **sha1 全部相同**（2026-12-24 实测，见 §9） |
+| 复现命令 | `python docs/art/tools/build_p06_concept.py --layers`（默认：模板 A/B + 示例 + 最坏 + 叠加 + 评审板 + 自检打印）；`--dump <dir>` 另存全尺寸样张 / 4× 局部 / 叠加图；`--layers --assets` 写量产 `src/assets/cards/quest-card-frame.png` 并断言与 draft A 同字节 |
+| 确定性 | 全脚本无随机数（纸纹为固定种子 LCG）；连跑两次：模板 A/B、示例 A/B、最坏填充、叠加图、评审板、量产文件 **sha1 全部相同**（2026-12-24 实测，见 §9） |
 | 字体依赖 | 仅生成期：`C:\Windows\Fonts\msyhbd.ttc` / `msyh.ttc`（烘焙字与示例）、`consola*.ttf`（评审板表格）；字体文件不随仓库分发，PNG 产物不含字体数据 |
 | PNG 参数 | 模板 RGB 无 alpha；`optimize=True` |
-| 评审板 | 1680×2500，固定色表 `quantize`（无抖动）存 P 模式控体积；右栏数字（体积 / sha1 / 行数）由脚本实跑回填，非手写 |
-| 量产步骤（定稿后） | ① 裁决 Q1–Q9；② 按裁决（若 Q4 要扩展色 / Q6 改小字 / Q1 选 B）改脚本常量 → 重出 + 复跑两次核 sha1；③ `--layers --assets` 落盘 `src/assets/cards/quest-card-frame.png`；④ 更新本文件 v1.0、LICENSES、TASKS；⑤ 另开「卡片换模板」代码任务（T-008 侧） |
+| 评审板 | 1680×2500，固定色表 `quantize`（无抖动）存 P 模式控体积；右栏数字（体积 / sha1 / 行数 / verify 用例）由脚本实跑回填，非手写 |
+| 量产（已完成） | ① D-018 裁决 Q1–Q9 全 A；② `--layers --assets` 落盘 `src/assets/cards/quest-card-frame.png`（新目录 `src/assets/cards/`；Vite 构建递归复制 `src/assets/` → `dist/assets/`，无需改配置）；③ 本文件升 v1.0、评审板 v1.0、LICENSES 加量产行、TASKS P-06 行 REVIEW + 结果注记 + 旧路径订正；④ 换模板代码任务（T-008 的 `src/render/card.ts` 改用模板 + 本坐标表）另派前端 |
+| 量产断言 | `--assets` 写后读回断言 `sha1(src/assets/cards/quest-card-frame.png) == sha1(docs/art/p06-drafts/quest-card-frame.png)`；`--layers --assets` 连跑两次 sha1 全等 |
 
 ---
 
-## 9. 自检项（2026-12-24 实跑）
+## 9. 自检项（2026-12-24 实跑 · v1.0 定稿）
 
 | 检查 | 结果 |
 | --- | --- |
-| 尺寸 / 模式 | A、B 均 1080×1440、RGB（无 alpha）✅ |
+| 尺寸 / 模式 | A、B、量产 均 1080×1440、RGB（无 alpha）✅ |
 | 色板 | A 11/16 色，B 11/16 色，**板外色 0** ✅ |
-| 体积 | 模板 A 20,399 B / B 19,082 B（≤120 KB）✅；评审板 226,093 B（≤300 KB）✅ |
-| 连跑两次 sha1 | 模板 A `ba432dedca0e…` / B `5d58bfa6d2b4…` / sample-a `9b728470bfce…` / sample-worst `d0361ae52fc7…` / overlay-a `25f4d929187d…` / 评审板 `3c9d0eec251e…` **两跑一致** ✅ |
+| 体积 | 模板 A 20,399 B / B 19,082 B（≤120 KB）✅；评审板 234,240 B（≤300 KB）✅ |
+| 量产落盘 | `src/assets/cards/quest-card-frame.png` 20,399 B、sha1 `ba432dedca0e…`，与 `p06-drafts/quest-card-frame.png` **同字节** ✅ |
+| 连跑两次 sha1 | 模板 A `ba432dedca0e…` / B `5d58bfa6d2b4…` / 量产 `ba432dedca0e…` / 评审板 v1.0 `e2b4a36f8713…` **两跑一致** ✅ |
 | 版式硬断言 | T1–T8 全在内容列 112..968；互不重叠；不压 S1–S9 烘焙静态区（含 T2/T3 在徽章底板内、不压「谢礼」标签）；`max_lines × 行高 ≤ h` ✅ |
 | 最坏情况 | 20 / 20 / 200 / 100 / 12 字全部落框、无截断 ✅（T3 自动缩到 24px，T1 2 行，T4 8 行，T5 4 行） |
 | 示例文字合规 | 无 `http(s)://`、无「报酬 / 接单 / 其他用户 / 信用评级」（脚本断言）✅ |
-| 未改越界 | 本轮只改 `docs/art/` 与 `docs/TASKS.md`；`src/assets/` 未写、代码未改 ✅ |
-| 仓库校验 | `pnpm verify` 13 files / 144 tests PASS（本轮无代码改动，复跑确认不回归） |
+| 未改越界 | 本轮只改 `docs/art/`、`docs/TASKS.md`、`src/assets/cards/`（量产 1 张）；业务代码未改 ✅ |
+| 仓库校验 | `pnpm verify` **15 files / 179 tests PASS**（rebase 到 `7507a66` 后复跑：`tsc` + `vitest` + `vite build`）✅ |
 
-**文件清单与字节 / sha1（`docs/art/p06-drafts/`）**
+**文件清单与字节 / sha1**
 
 | 文件 | 尺寸 | 模式 | 字节 | sha1 前 12 |
 | --- | --- | --- | ---: | --- |
-| `p06-concept-sheet.png` | 1680×2500 | P | 226,093 | `3c9d0eec251e` |
-| `p06-drafts/quest-card-frame.png`（A） | 1080×1440 | RGB | 20,399 | `ba432dedca0e` |
-| `p06-drafts/quest-card-frame-b.png`（B） | 1080×1440 | RGB | 19,082 | `5d58bfa6d2b4` |
-| `p06-drafts/sample-a.png` | 1080×1440 | RGB | 109,398 | `9b728470bfce` |
-| `p06-drafts/sample-b.png` | 1080×1440 | RGB | 106,872 | `62ddb0c70059` |
-| `p06-drafts/sample-worst.png` | 1080×1440 | RGB | 268,541 | `d0361ae52fc7` |
-| `p06-drafts/overlay-a.png` | 1080×1440 | RGB | 60,513 | `25f4d929187d` |
-| `p06-drafts/crop-{banner,badge,desc,foot}.png` | 560×380 | RGB | 1,473 / 1,331 / 1,919 / 1,885 | `9942c95e8a2b` / `739533493769` / `3081317072b4` / `dac0e9a0b0c6` |
+| `docs/art/p06-concept-sheet.png`（v1.0） | 1680×2500 | P | 234,240 | `e2b4a36f8713` |
+| `docs/art/p06-drafts/quest-card-frame.png`（A） | 1080×1440 | RGB | 20,399 | `ba432dedca0e` |
+| `docs/art/p06-drafts/quest-card-frame-b.png`（B 仅留档） | 1080×1440 | RGB | 19,082 | `5d58bfa6d2b4` |
+| **`src/assets/cards/quest-card-frame.png`（量产 A）** | 1080×1440 | RGB | **20,399** | **`ba432dedca0e`** |
+| `docs/art/p06-drafts/sample-a.png` | 1080×1440 | RGB | 109,398 | `9b728470bfce` |
+| `docs/art/p06-drafts/sample-b.png` | 1080×1440 | RGB | 106,872 | `62ddb0c70059` |
+| `docs/art/p06-drafts/sample-worst.png` | 1080×1440 | RGB | 268,541 | `d0361ae52fc7` |
+| `docs/art/p06-drafts/overlay-a.png` | 1080×1440 | RGB | 60,513 | `25f4d929187d` |
+| `docs/art/p06-drafts/crop-{banner,badge,desc,foot}.png` | 560×380 | RGB | 1,473 / 1,331 / 1,919 / 1,885 | `9942c95e8a2b` / `739533493769` / `3081317072b4` / `dac0e9a0b0c6` |
 
 ---
 
-## 10. 评审板读图指南（`p06-concept-sheet.png`）
+## 10. 评审板读图指南（`p06-concept-sheet.png` v1.0）
 
+- 头部：标题「定稿 v1.0（已审核通过 · 2026-12-24 · D-018）」；副标含主/备方案、16 色内无扩展色、量产已落盘、自检行（含「量产与 draft 同字节」）。
 - 左区六宫格（各 378×504 缩略）：① 模板 A ② 示例填充 A ③ 坐标示意 A ④ 模板 B ⑤ 示例填充 B ⑥ 最坏情况填充 A；全尺寸见 `p06-drafts/`。
 - 左区 4× 局部（最近邻，各 560×380）：a 横幅（盾徽 80×88）· b 分隔纹 + 分类徽章底板 · c 「任务描述」标签（烘焙字锐度）· d 底部小字 + 纸边带。
 - 左区 ④ 用色统计：16 色块 + A/B 逐色计数（px / %）。
-- 右栏：自检（真实数字）/ 版式坐标表摘要（T1–T8）/ 已烘焙静态 / 代码交接 / 待拍板 Q1–Q9 / 交付文件 / 复现命令。
+- 右栏：自检（真实数字 + 量产同字节 + verify 15/179）/ 版式坐标表摘要（T1–T8）/ 已烘焙静态 / 代码交接（T-008「卡片换模板」）/ **裁决结果（v1.0 · D-018，Q1–Q9 = 全 A）** / 本轮交付文件 / 复现命令。
 
 ---
 
-## 11. 冲突点（需裁决）
+## 11. 冲突点（已裁决）
 
-| # | 冲突 | 旧文档写法 | 本稿做法 | 对应 Q |
+| # | 冲突 | 原写法 | 裁决（D-018） | 本 PR 处理 |
 | --- | --- | --- | --- | --- |
-| 1 | 量产路径 | `docs/TASKS.md` 通则接口与旧 P-06 卡写 `src/assets/ui/card-frame.png` + `docs/art/card-layout.md`；派单写 `src/assets/cards/quest-card-frame.png` + `docs/art/p06-spec.md` | 按派单（较新）交付到 `docs/art/`，量产路径标 `src/assets/cards/quest-card-frame.png`；旧卡文字未改，待裁后一并订正 | Q9 |
-| 2 | 代码占位版 | 派单称 T-008 用 `src/render/card.ts` 占位；`origin/main` 上 `src/render/` 仅 `assets.ts / avatar.ts / scene.ts`，无 `card.ts`、无 `feat/t-008` 分支 | 本稿只定模板与坐标表；`card.ts` 以 T-008 实际落地为准，坐标表独立于其实现 | Q9 备注 |
+| 1 | 量产路径 | TASKS 通则接口与旧 P-06 卡写 `src/assets/ui/card-frame.png` + `docs/art/card-layout.md`；派单写 `src/assets/cards/quest-card-frame.png` + `docs/art/p06-spec.md` | **Q9 = A：按派单两路径**；旧口径已由 D-018 废止 | `docs/TASKS.md` 两处旧路径已订正并注明「原口径 … 已由 D-018 废止」；`docs/ARCHITECTURE.md` 旧路径行由总调度在台账 PR 订正（我不动） |
+| 2 | 代码占位版 | 派单称 T-008 用 `src/render/card.ts` 占位；v0.1 时 `503a269` 上无此文件 | T-008 已合并（PR #26 → `da562e2`，D-016），`src/render/card.ts`（1080×1440 16 色占位）已在 main；本分支 rebase 到 `7507a66` 后可见 | 本稿只定模板与坐标表；换模板（`card.ts` 改用模板 + §3/§4）由总调度另派前端 |
 
 ---
 
-## 12. 待拍板 Q1–Q9 与推荐（推荐默认全 A）
+## 12. 裁决结果（Q1–Q9 = 全 A，D-018，2026-12-24）
 
-| # | 问题 | 推荐 | 理由 / 备选 |
+| # | 问题 | 裁决 | 落地 |
 | --- | --- | --- | --- |
-| Q1 | **主方案选择** | **A：深色木框 + 象牙纸 + 深林绿横幅** | 与 P-03/P-04 公告板（栗棕木框 + 绿毡 + 盾徽）最同族，象牙纸对比最高、文字最易读；B（羊皮纸暖纸 03 + 深棕木框 12）同版式可整体替换，但 08 金在 03 暖纸上对比略低 |
-| Q2 | **静态标签 / 元素是否烘焙** | **全部烘焙**（题头、分隔纹、徽章底板、「谢礼」「任务描述」「交付说明」「发布者」「日期」、细金线、底部小字、盾徽） | 16 色零抗锯齿字与像素装饰已落进底图，代码只画 8 个动态区，减少 Canvas 侧静态绘制与字号跑偏；代价是改文案要重出模板（脚本一键）。若选「标签不烘焙」，需在 T4/T5 上方各让出 ~40 px 并重排坐标表 |
-| Q3 | **字号 / 行高 / 最多行数** | **按 §3 表**：T1 54b/62×2（最小 44）；T2 36b/44×1（最小 26）；T3 32b/40×1（最小 22）；T4 30r/46×8；T5 30r/46×4；T6/T7 30b/40×1（最小 22）；T8 30b/38×1（最小 22） | 由 `QUEST_*_MAX` 实测算出：200 字描述 = 28 字/行 × 8 行恰好；T3 20 字谢礼 32px 超宽 → 自动缩 24px 放满（不截断），故 min 定 22 留余量 |
-| Q4 | **扩展色申请** | **不申请（0 个板外色）** | 模板烘焙字已做到 16 色内零抗锯齿；`fillText` 抗锯齿属运行时渲染（D-009 Q7 允许），不改模板、不入色板。若要求模板字也 AA，需申请并登记 style-guide §6（每色说明用途） |
-| Q5 | **话题标签行 `#冒险者公会任务单`** | **代码画（T8，14 robeDark）** | 文案是常量（AC-010），T-009 评论区引导可复用同一字符串；烘焙进模板则在「不贴话题」的场景不能复用。若要求烘焙，可删 T8、把常量字落进模板底部（需重出） |
-| Q6 | **底部小字文案** | **「本卡由冒险者公会生成 · 任务信息以详情页为准」**（已烘焙 20r） | 说明卡片是分享快照、以应用内详情为准，不含 URL/二维码；可换（如「本卡由冒险者公会生成」），换字重出即可 |
-| Q7 | **徽章样式** | **分类 = 深林绿底 10 + 金边 08（胶囊 228×68，字 02 ivory）；谢礼 = 麦金底 08 + 深褐边 12（胶囊 604×68）+ 烘焙「谢礼」26b 12** | 分类深色底金边像「公会徽章」，谢礼金底像「赏金条」；两枚同高 68、同一行（y=428）对齐。备选：谢礼底板改 02 象牙底 + 08 边 + 08 字（更淡） |
-| Q8 | **是否包含小头像区** | **不做** | T-008 已裁「不画头像」；卡片 1080×1440 已有 8 个文字区，加头像需压缩描述区（8 行 → 7 行）；发布者昵称（T6）已足够标识。若以后要头像，可在 T6 左侧 (112..196, 1216..1300) 腾 84×84 |
-| Q9 | **量产路径冲突** | **按派单 `src/assets/cards/quest-card-frame.png`**，文档 `docs/art/p06-spec.md` | 旧任务卡通则与旧 P-06 卡写的 `src/assets/ui/card-frame.png` / `docs/art/card-layout.md` 与派单冲突；裁决后我在定稿 PR 里把 TASKS 通则与旧卡文字一并订正 |
+| Q1 | 主方案选择 | **A**：主方案 A（深色木框 06/11/12 + 象牙纸 02 + 深林绿横幅 10 + 盾徽 + 金边 08）入库；B 暖纸仅留档 | `src/assets/cards/quest-card-frame.png` = A；`p06-drafts/quest-card-frame-b.png` 仅留档、不入库 |
+| Q2 | 静态标签 / 元素烘焙 | **A**：静态标签全部烘焙（16 色零抗锯齿字）；代码只画 T1–T8 八个动态区（fillText），不再画任何静态字/线 | §2 清单 / §4.4 第 8 条 |
+| Q3 | 字号 / 行高 / 最多行数 | **A**：坐标表定值照 §3（T1 54→44b 行高 62 2 行居中 ink；T2 36→26b/44 居中 ivory；T3 32→22b/40 左 ink；T4 30r/46×8 左上 ink；T5 30r/46×4 左上 ink；T6 30→22b/40 左 ink；T7 30→22b/40 右（右缘 968）ink；T8 30→22b/38 左 robeDark）；溢出规则照 §4（单行先缩字号步长 2 到 min 再尾截断 `…`；T1 缩 44 仍超 2 行时第 2 行截断；T4/T5 固定 30，超行末行截断） | §3 表原样冻结 |
+| Q4 | 扩展色申请 | **A**：不申请（模板 0 板外色；运行时 fillText 抗锯齿属 D-009 Q7 平面物料允许范围，不写扩展色登记） | §7；`style-guide.md` 未动 |
+| Q5 | 话题标签行 | **A**：由代码画（T8，`NOTE_TOPIC` `#冒险者公会任务单`；T-009 已在用同常量），不烘焙 | §3 T8、§4.4 第 7 条 |
+| Q6 | 底部小字文案 | **A**：烘焙「本卡由冒险者公会生成 · 任务信息以详情页为准」 | §2.3 S8 |
+| Q7 | 徽章样式 | **A**：分类 = 深林绿 10 底 + 金边 08 胶囊 228×68（字 02 ivory）；谢礼 = 麦金 08 底 + 深褐边 12 胶囊 604×68 + 烘焙「谢礼」26b 12 + 动态 T3 | §2.3 S9/S5 |
+| Q8 | 是否包含小头像区 | **A**：不做头像区（T-008 已裁不画头像） | 版式无头像区 |
+| Q9 | 量产路径 | **A**：`src/assets/cards/quest-card-frame.png`；坐标表以 `docs/art/p06-spec.md` 为准；旧路径 `src/assets/ui/card-frame.png` / `docs/art/card-layout.md` 已由 D-018 废止 | 已落盘；TASKS 两处旧路径已订正 |
 
 ---
 
-## 13. 下一步（待裁决后）
+## 13. 下一步
 
-1. 总调度 / 产品负责人裁决 Q1–Q9（任一非 A 需重出对应部分）。
-2. 按裁决改脚本常量 → 复跑两次核 sha1 → `--layers --assets` 量产 `src/assets/cards/quest-card-frame.png` → 本文件升 v1.0（状态改「已审核通过」、记裁决编号与量产 sha1）→ `LICENSES.md` 追加量产行 → `TASKS.md` P-06 行 REVIEW/DONE。
-3. 代码侧另开「卡片换模板」任务（T-008 侧）：`drawImage(tpl,0,0)` + 按 §3 坐标表 `fillText`（§4 规则）。
+1. 总调度合并 PR #28 并记 **D-018**（本 PR 已含 v1.0 定稿 + 量产 + 评审板 v1.0 + 文档订正）。
+2. 换模板代码任务由总调度另派前端：`src/render/card.ts` 改为 `drawImage(frame, 0, 0)` + 按本文件 §3 坐标表 / §4.4 清单 `fillText`；`tests/card.test.ts` 相应更新。
+3. P-02 量产仍等产品负责人确认；P-05 / P-07 / P-08 未派。
+
+---
+
+## 14. 变更记录
+
+| 版本 | 日期 | 变更 |
+| --- | --- | --- |
+| v1.0 | 2026-12-24 | **定稿 + 量产**：Q1–Q9 全 A（D-018）；状态改「已审核通过 v1.0」；§4.2 字体栈改 `700/400 <px>px "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif`；新增 §4.4 代码交接清单（9 条）；§8/§9 更新量产落盘（`src/assets/cards/quest-card-frame.png` 20,399 B sha1 `ba432dedca0e…` = draft 同字节）、评审板 v1.0 234,240 B、`--layers --assets` 连跑同 sha1、verify 15 files / 179 tests；§11 冲突标已裁决、TASKS 旧路径订正；§12 改裁决结果表 9/9；§13 下一步更新；§1/§5/§7 同步裁决口径 |
+| v0.1 | 2026-12-24 | 概念评审稿（PR #28 @ `18aefc1`，基准 `503a269`）：主题 A/B、烘焙静态清单、T1–T8 坐标表、fillText 规则、示例与最坏情况对账、扩展色无、自检、Q1–Q9 推荐；未写 `src/assets/` |

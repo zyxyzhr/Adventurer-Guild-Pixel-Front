@@ -690,7 +690,7 @@ def build_board(imgs: dict, stats: dict, fits: dict, layout: list[str]) -> Image
         return y
 
     # ---- 头部 ----
-    txt((28, 20), "P-06 · 任务单卡片模板 1080×1440 — 概念评审稿 v0.1（待审核 · 2026-12-24）", f_t(38), TXTC, maxw=1624)
+    txt((28, 20), "P-06 · 任务单卡片模板 1080×1440 — 定稿 v1.0（已审核通过 · 2026-12-24 · D-018）", f_t(38), TXTC, maxw=1624)
     txt((28, 74),
         "主方案 A「深色木框 + 象牙纸 + 深绿横幅」· 备选 B「羊皮纸暖纸 + 深棕木框 + 深绿横幅」· 模板 1080×1440 RGB 不透明 · "
         f"16 色内（A {stats['A']['colors']}/16 · B {stats['B']['colors']}/16，无扩展色）· 零抗锯齿烘焙",
@@ -700,11 +700,11 @@ def build_board(imgs: dict, stats: dict, fits: dict, layout: list[str]) -> Image
         "+ tools/build_p06_concept.py",
         f_r(18), DIM, maxw=1624)
     txt((28, 125),
-        "量产路径 src/assets/cards/quest-card-frame.png（= p06-drafts/quest-card-frame.png 同字节）· 本轮只写 docs/art/ · 候选稿 / 示例 / 局部在 docs/art/p06-drafts/",
+        "量产已落盘 src/assets/cards/quest-card-frame.png（= p06-drafts/quest-card-frame.png 同字节，Q9 = A）· 裁决 D-018：Q1–Q9 全 A · 候选稿 / 示例 / 局部在 docs/art/p06-drafts/",
         f_r(18), DIM, maxw=1624)
     txt((28, 150),
         f"自检：A 模板 {stats['A']['bytes']:,} B（sha1 {stats['A']['sha'][:10]}…）· B 模板 {stats['B']['bytes']:,} B（sha1 {stats['B']['sha'][:10]}…）·"
-        " 板外色 0 · 连跑两次 sha1 相同 · 示例与最坏填充（20/200/100/20/12 字）全部落框、无截断",
+        " 板外色 0 · 连跑两次 sha1 相同 · 示例与最坏填充全部落框无截断 · 量产与 draft 同字节",
         f_r(18), GOLDC, maxw=1624)
 
     # ---- 左区：缩略图 ----
@@ -771,7 +771,7 @@ def build_board(imgs: dict, stats: dict, fits: dict, layout: list[str]) -> Image
     ny = 2420
     note = ("字体：烘焙静态字 = 系统 微软雅黑（msyhbd / msyh）+ PIL fontmode=\"1\" 零抗锯齿位图，逐像素落在 16 色内（模板无需扩展色）；动态文字由代码 Canvas fillText"
             "（抗锯齿属运行时渲染，不改模板与色板）。示例 quest 取 seed-01 原文（标题 / 分类 / 谢礼 / 描述 / 交付说明）+ 昵称「公会见习生」+ 日期 12-24；"
-            "最坏情况为合成测试串（20 / 20 / 200 / 100 / 12 字，全角汉字，无网址、无禁用词）。模板不烘焙任何动态字段。")
+            "最坏情况为合成测试串（20 / 20 / 200 / 100 / 12 字，全角汉字，无网址、无禁用词）。模板不烘焙任何动态字段。定稿：Q1–Q9 全 A（D-018），主方案 A 量产入库。")
     ny = wrap_draw(28, ny, note, f_r(13), DIM, 1200, 19)
     assert ny <= SH - 6, ny
 
@@ -802,7 +802,8 @@ def build_board(imgs: dict, stats: dict, fits: dict, layout: list[str]) -> Image
     body(f"示例填充：T1 {fs['T1']['lines']} 行 · T4 {fs['T4']['lines']} 行 · T5 {fs['T5']['lines']} 行 · 全部落框、无截断 √", fill=DIM)
     body(f"最坏填充：T1 {fw['T1']['lines']} 行 / {fw['T1']['px']}px · T3 {fw['T3']['px']}px 缩字 · T4 {fw['T4']['lines']} 行 · T5 {fw['T5']['lines']} 行 · T6 {fw['T6']['lines']} 行 → 无截断 √", fill=DIM)
     body("文字区 T1–T8 互不重叠；与烘焙标签 / 横幅 / 徽章底板 / 底部小字无重叠；均在内容列 112..968 内 √", fill=DIM)
-    body(f"评审板 ≈{stats['sheet_kb']} KB（≤300 KB）√ · pnpm verify：13 files / 144 tests PASS √", fill=DIM, gap=8)
+    body(f"评审板 ≈{stats['sheet_kb']} KB（≤300 KB）√ · pnpm verify：15 files / 179 tests PASS √", fill=DIM)
+    body(f"量产 src/assets/cards/quest-card-frame.png = draft 同字节（{stats['A']['bytes']:,} B · sha1 {stats['A']['sha'][:12]}…）√", fill=DIM, gap=8)
 
     sec("版式坐标表摘要（T1–T8，详见 spec §3）")
     for ln in layout:
@@ -826,7 +827,7 @@ def build_board(imgs: dict, stats: dict, fits: dict, layout: list[str]) -> Image
     sec("代码交接（T-008「卡片换模板」）")
     for s in [
         "① 加载 src/assets/cards/quest-card-frame.png → ctx.drawImage(tpl, 0, 0, 1080, 1440) 铺满。",
-        "② 按 §3 表逐区 fillText：ctx.font = `${px}px \"Microsoft YaHei\", \"PingFang SC\", sans-serif`（bold 前置 bold）；颜色 = 表内 token（01 ink / 02 ivory / 14 robeDark，取 PALETTE）。",
+        "② 按 §3 表逐区 fillText：ctx.font = `${weight} ${px}px \"PingFang SC\", \"Noto Sans CJK SC\", \"Microsoft YaHei\", sans-serif`（weight = 700 bold / 400 regular）；颜色 = 表内 token（01 ink / 02 ivory / 14 robeDark，取 PALETTE）。",
         "③ 单行区 textBaseline=\"middle\"，y = 框中心（y + h/2）；对齐 x：左 = x，中 = x + w/2，右 = x + w。多行区 textBaseline=\"top\"，第 i 行 y = 框顶 + i×行高（T1 为竖居中方块：首行 y = 框顶 + (h − 行数×行高)/2）。",
         "④ 溢出处理（先测量后绘制）：单行区先缩字号 px→minPx（步长 2），仍超 → 从尾部截断并加「…」；多行区 T1 先缩到 44px，仍超行数 → 末行截断加「…」；T4/T5 超行 → 末行截断加「…」。",
         "⑤ 模板不含任何动态文字：T2「代码任务 / 美工任务」、T3 谢礼、T7 日期（mm-dd 或 MM-DD）、T8 常量 \"#冒险者公会任务单\" 都由代码传入。",
@@ -834,26 +835,26 @@ def build_board(imgs: dict, stats: dict, fits: dict, layout: list[str]) -> Image
         body(s, f_r(14), DIM, lh=20, gap=3)
     y += 6
 
-    sec("待拍板 Q1–Q9（推荐默认全 A）")
+    sec("裁决结果（v1.0 · D-018，Q1–Q9 = 全 A）")
     for q in [
-        "Q1 主方案：推荐 A 深色木框 + 象牙纸（与 P-03/P-04 公告板同世界观、层级清楚）；B 羊皮纸暖纸留作备选。",
-        "Q2 静态标签烘焙：推荐烘焙（16 色零抗锯齿字，省代码、版式不跑偏）；动态字段一律不烘。",
-        "Q3 字号 / 行高 / 行数：推荐表定值（标题 54b/62×2 行；描述 30r/46×8 行；交付 30r/46×4 行）。",
-        "Q4 扩展色：推荐不申请（模板 0 板外色；fillText 抗锯齿属运行时渲染，不入色板登记）。",
-        "Q5 话题标签行：推荐代码画（T8，常量字符串，T-009 评论区引导可复用同一串）。",
-        "Q6 底部小字文案：推荐「本卡由冒险者公会生成 · 任务信息以详情页为准」（已烘焙，可换字）。",
-        "Q7 徽章样式：推荐分类 = 深林绿底金边胶囊；谢礼 = 麦金底深褐边胶囊 + 烘焙「谢礼」。",
-        "Q8 小头像区：推荐不做（T-008 已裁「不画头像」，模板留白最稳）。",
-        "Q9 量产路径：推荐按派单 src/assets/cards/quest-card-frame.png；旧任务卡写的 src/assets/ui/card-frame.png 与派单冲突，待裁。",
+        "Q1 = A：主方案 A 入库（深色木框 06/11/12 + 象牙纸 02 + 深林绿横幅 10 + 盾徽 + 08 金边）；B 暖纸仅留档。",
+        "Q2 = A：静态标签全部烘焙（16 色零抗锯齿）；代码只画 T1–T8 八个动态区，不再画静态字/线。",
+        "Q3 = A：坐标表定值照 §3（T1 54→44b/62×2；T2 36→26b/44；T3 32→22b/40；T4 30r/46×8；T5 30r/46×4；T6/T7 30→22b/40；T8 30→22b/38）。",
+        "Q4 = A：不申请扩展色（模板 0 板外色；运行时 fillText 抗锯齿属 D-009 Q7 允许范围）。",
+        "Q5 = A：话题行由代码画（T8，NOTE_TOPIC `#冒险者公会任务单`；T-009 已用同常量），不烘焙。",
+        "Q6 = A：底部小字烘焙「本卡由冒险者公会生成 · 任务信息以详情页为准」。",
+        "Q7 = A：分类 = 深林绿 10 底 + 金边 08 胶囊 228×68（字 02）；谢礼 = 麦金 08 底 + 深褐边 12 胶囊 604×68 + 烘焙「谢礼」26b 12。",
+        "Q8 = A：不做头像区（T-008 已裁不画头像）。",
+        "Q9 = A：量产 src/assets/cards/quest-card-frame.png；坐标表以 docs/art/p06-spec.md 为准；旧路径 src/assets/ui/card-frame.png / docs/art/card-layout.md 已由 D-018 废止。",
     ]:
         body(q, f_r(14), DIM, lh=20, gap=3)
     y += 6
 
     sec("本轮交付文件（docs/art/）")
     for s_ in [
-        "p06-concept-sheet.png（本板，1680×2500）· p06-spec.md（v0.1 版式坐标表 = 交付物）· tools/build_p06_concept.py",
-        "p06-drafts/：quest-card-frame.png（A）· quest-card-frame-b.png（B）· sample-a/b.png · sample-worst.png · overlay-a.png · crop-*.png",
-        "LICENSES.md 追加登记；TASKS P-06 行/卡更新（概念稿交付 · 待审核）；未写 src/assets/、未改代码",
+        "p06-concept-sheet.png（本板，1680×2500）· p06-spec.md v1.0（版式坐标表 = 交付物）· tools/build_p06_concept.py",
+        "p06-drafts/：quest-card-frame.png（A）· quest-card-frame-b.png（B 仅留档）· sample-a/b.png · sample-worst.png · overlay-a.png · crop-*.png",
+        "量产 src/assets/cards/quest-card-frame.png（= draft A 同字节）· LICENSES.md 追加登记 · TASKS P-06 行 REVIEW + 结果注记（D-018）",
     ]:
         body(s_, f_r(14), DIM, lh=20, gap=2)
     y += 6
@@ -864,7 +865,7 @@ def build_board(imgs: dict, stats: dict, fits: dict, layout: list[str]) -> Image
         "python docs/art/tools/build_p06_concept.py --layers --dump DIR # 另存全尺寸样张/4× 局部/叠加图",
         "python docs/art/tools/build_p06_concept.py --layers --assets   # 定稿后量产：写入 src/assets/cards/quest-card-frame.png",
     ]:
-        body(s_, f_m(12), DIM, lh=17, gap=2)
+        body(s_, f_r(12), DIM, lh=17, gap=2)
     y += 8
 
     assert y <= 2440, y

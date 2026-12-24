@@ -199,3 +199,20 @@
   - P-02b 行走帧（Q9）：分层图集 128×64（4 列 down/left/right/up × 2 行帧），待派单。
 - **影响**：`docs/art/p02-spec.md` 升 v1.0 定稿；`docs/guides/art-code-collaboration.md` 基线层序行同步；量产脚本 `docs/art/tools/build_p02_assets.py` + `check_assets.py` 已提交（试跑 28/28、5,864 B、max 281 B、check PASS、384 组合 0 坏例，未写 `src/assets/`）；正式量产（`art/p-02-assets` 落 `src/assets/characters/`）待产品负责人审美确认后派单；素材接入另开代码任务。
 - **风险与回滚**：16 色板无法袍蓝（用暮紫）；共享层描边取男女基座交集，男性组合左侧武器 / 发丝墨线略多（目检无破形）。回滚 = revert 本决策并重开对应 Q（概念稿阶段返工成本低；量产入库后需同步移除资产）。
+
+## D-011 · T-005 任务大厅口径与实现约定（S3）
+
+- **日期**：2026-12-24
+- **状态**：ACCEPTED（总调度受权裁决）
+- **关联任务**：T-005（DONE）、T-006、T-007、T-008
+- **背景**：T-005 只读侦察提出 Q1–Q11；实现后遗留 5 项待裁决；PR #14 合并 main `848dde1`。
+- **决定**：
+  - 种子数据：8 条 `SEED_QUESTS` 为代码常量（不落存储），4 代码 + 4 美工，7 open + 1 accepted（`acceptedBy: "seed"`）；id `seed-01`…`seed-08`；`createdAt` 固定常量。
+  - `guild:v1:quests`：T-005 只读加载并逐项校验（缺省 / 坏 JSON / 非数组 / get 抛错 → `[]`；非法项丢弃），**不写**；写入归 T-006。T-005 全程零写入（单测断言 `set` 调用 0 次）。
+  - FR-008 本地事件（`guild:v1:events`）不在 T-005，统一留 T-007。
+  - 视图：`board.ts` 内部 list / detail 状态机（`renderBoard({ root, profile, store, onBack, initial? })`）；`app.ts` 仅传 store；筛选 chips 单选「全部 / 代码 / 美工 / 我发布的」；详情纯信息展示 7 字段（描述 / 交付说明 / 谢礼 / 分类 / 状态 / 发布者 / 发布时间），不放接取 / 发布按钮；日期按本地时区 mm-dd。
+  - 文案：UI 用「谢礼」「待接取 / 已接取」；不用「报酬 / 接单 / 其他用户」类措辞；列表顶部一行「本机预置 + 你本机发布的任务」声明。
+  - `mergeQuests` 语义（T-006 沿用）：本地 `publisher: "me"` 按 `createdAt` 倒序在前、种子在后；id 撞车留本地一条；本地数组里混入的 `publisher: "seed"` 与非法项丢弃。
+  - 素材：P-05 未交付 → 纯 CSS 占位（只用 `var(--*)`、不新增 hex / 图片）；换图另开任务（台账 P-05 供给节点已改）。
+- **影响**：T-005 DONE（PR #14 → `848dde1`）；T-006 发布表单写 `guild:v1:quests` 并沿用 `mergeQuests` 语义；换图任务承接 P-05。
+- **风险与回滚**：种子文案若触「报酬 / 接单」审核口径，可改文案随时替换（字段名不变）；回退 = revert PR #14，board 回 T-004 占位视图（无数据迁移）。

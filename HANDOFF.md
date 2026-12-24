@@ -128,3 +128,13 @@
 - **遗留与风险**：P-05 UI 件未交付，全部 CSS 占位（换图另开任务）；`renderBoard` 多了可选 `initial`（测试 / 后续深链用）；`mergeQuests` 语义（本地倒序在前、id 撞车留本地、混入的 `publisher: "seed"` 丢弃、非法项静默丢弃）供 T-006 沿用；详情日期用本地时区 `mm-dd`；真机 `redapp preview` 未跑。
 - **恢复步骤**：`git status --short --branch` → `pnpm install --frozen-lockfile` → `pnpm verify` → `python scripts/pack_zip.py` → CDP 390×844 + mock `window.xhs` e2e（脚本 scratch/t005-e2e/e2e_t005.py）。
 - **下一步**：等 T-005 验收；过审合并后 T-006（S4 发布任务）。
+
+## 2026-12-24 · T-005 验收合并（总调度）
+
+- **分支与基准**：feat/t-005-quest-hall（PR #14，rebase 后 19a9e6d claim → bd1e548 实现 → 594aa88 rebase 记录）→ main `848dde1`。
+- **目标与边界**：S3 任务大厅列表 / 详情 / 筛选 / 空态；只读 `guild:v1:quests` 不写入；未动美工轨与 scene / render。
+- **变更**：`src/domain/quest.ts`、`src/state/questStore.ts`、`src/views/board.ts`（重写）、`src/app.ts`（showBoard 传 store）、`src/style.css`（任务卡 / 徽章 / 详情，全 `var(--*)`）、`tests/{quest,questStore,board,app}.test.ts`、`docs/{TASKS,ARCHITECTURE}.md`、`PROGRESS.md`、`HANDOFF.md`；本台账提交补 D-011、T-005 行 DONE 与验收注记（PROGRESS / HANDOFF 尾部追加）。
+- **验证**：总调度独立复跑 `pnpm verify` PASS（10 文件 85 用例）；zip 12,398 B；audit PASS；localStorage = 0；app.js 16 色 / style.css 7 色；CDP 390×844 列表 / 空态 / 详情 / 返回链路全通；截图已目检。
+- **遗留与风险**：P-05 未交付（CSS 占位，换图另开任务）；FR-008 事件归 T-007；真机 `redapp preview` 未跑；种子文案审核口径待真机确认。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-011 与 T-005 任务卡结果注记 → 认领 T-006（发布表单）或等 P-02 审美确认派量产。
+- **下一步**：T-006（S4 发布任务）；P-02 量产（待产品负责人确认）；P-03 背景排产。

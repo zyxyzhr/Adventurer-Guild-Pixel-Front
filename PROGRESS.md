@@ -97,3 +97,10 @@
 - **验证**：`pnpm verify` PASS（10 文件 85 用例）；`python scripts/pack_zip.py` → zip 12,398 B（sha256 f17e0473…）；`audit_zip.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16、`dist/style.css` distinct hex = 7；390×844 CDP + mock `window.xhs` e2e：hall 180,520 → 公告板 → 列表（注入本地任务时 9 卡、无本地任务 8 卡、`scrollWidth=390`、返回按钮可滚到）→ 筛选 我发布的 空态可达（`data-count=0`）→ 详情 7 字段齐、无接取 / 发布按钮 → 返回列表 → 返回场景 `data-pos=180,520`、`window.__errs=[]`；截图核验列表顶部 / 列表 / 空态 / 详情无横向溢出。
 - **风险**：仍为 CSS 占位（P-05 未交付）；P-06 卡片模板与 T-008 的 postNote 未做；真机 `redapp preview` 未跑；`mergeQuests` 规则（本地在前倒序、id 撞车留先到的本地一条、`publisher: "seed"` 混入本地数组会被丢弃）是 T-005 自定语义，T-006 写 `guild:v1:quests` 时须沿用。
 - **下一步**：等 T-005 验收（PR 待开 → 已开）；过审后 T-006（S4 发布任务）。
+
+## 2026-12-24 · T-005 · S3 任务大厅（验收合并）
+
+- **范围**：预置 8 条种子任务（代码常量）+ 只读合并 `guild:v1:quests`、分类 / 来源筛选、详情 7 字段、空态与无效 id、返回链路；纯 CSS 占位（P-05 未交付）。
+- **验证**：总调度在 t004 worktree 独立复跑 `pnpm verify` PASS（10 文件 85 用例）；`pack_zip` → zip 12,398 B；`audit_zip` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` 16 色 / `dist/style.css` 7 色（无新增 hex）；390×844 CDP + mock `window.xhs`：列表 8 卡 `sw=390`、筛「我发布的」空态、`seed-01` 详情 7 字段、返回场景 `pos=180,520` `errs=[]`；目检列表 / 详情截图无溢出。PR #14 合并 main `848dde1`。
+- **风险**：种子文案审核口径待真机确认（PRD §8）；P-05 交付后需另开换图任务；真机 `redapp preview` 未跑。
+- **下一步**：T-006（S4 发布任务表单 + 写 `guild:v1:quests`）；P-02 量产待产品负责人审美确认；T-007 / T-008 待排。

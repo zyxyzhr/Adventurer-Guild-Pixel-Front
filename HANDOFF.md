@@ -71,3 +71,13 @@
 - **遗留与风险**：`src/render/avatar.ts` 占位仍是 16×24，P-02 认领时改 19×31。
 - **恢复步骤**：`git status --short --branch` → `pnpm verify`。
 - **下一步**：P-01（视觉规范，19×31 基线）或 T-004。
+
+## 2026-12-24 · T-004 · 前端工程师（Orca bot）
+
+- **分支与基准**：feat/t-004-guild-scene-touch / `26037c2`（独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004`，未动主工作区的 art 分支与 `docs/art/`）。
+- **目标与边界**：S2 公会场景（360×640 逻辑坐标单屏）+ 4 向虚拟方向键 + 边界夹紧 + 公告板热点 → 任务大厅占位入口；角色占位对齐 19×31。不做任务大厅本体（T-005）、不做翻转 / 行走帧 / 摇杆 / 点地面走、不持久化位置、不改 storage key 与 profile schema、不改素材与 `docs/art/`。
+- **变更**：`src/views/hall.ts`（场景视图 + 方向键 + 热点 + 等比适配 + 阻止误滚动）、`src/views/board.ts`（任务大厅占位）、`src/views/dom.ts`；`src/world/scene.ts`（逻辑尺寸 / PLAY_AREA / SPAWN / 热点与物件矩形）、`src/world/move.ts`（stepMove / clampToPlay）、`src/world/touch.ts`（方向键映射）；`src/render/assets.ts`（`./assets/...` 加载 + 缺失回落 null）、`src/render/scene.ts`（占位绘制）；`src/render/avatar.ts`（19×31 + `drawAvatarRect`）；`src/app.ts`（视图切换 + cleanup）；`src/style.css`；`vite.config.ts`（复制 `src/assets` → `dist/assets` + `assetsInlineLimit: 0`）；测试 `tests/{avatar,app,assets,scene}.test.ts`；文档 `docs/{TASKS,ARCHITECTURE}.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **验证**：`pnpm verify` PASS（7 文件 56 用例）；zip 8,858 B、`audit_zip.py` PASS、官方 `audit_artifact.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；390×844 CDP + mock `window.xhs` e2e 通过（进场景 → 触控移动且 `scrollY=0` → 点公告板进占位任务大厅 → 返回）；创建页 scrollHeight=844 一屏；截图确认无溢出、场景与占位视图渲染正常。
+- **遗留与风险**：路径写死的占位布局（`PROP_RECTS` / `HOTSPOTS`）待 P-04 定稿坐标；背景倍率口径待 P-01；P-02 分层角色接口未冻结，角色仍是代码占位；场景里角色显示尺寸为 1 逻辑像素 = 1 场景像素，P-01 定稿若改倍率只改 CSS / 渲染缩放；真机 `redapp preview` 未跑；`scripts/audit_zip.py` 的 `ALLOWED_SUFFIXES` 不含 `.mp3`（P-08 交付时会 FAIL，属美工/台账侧事项）。
+- **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py` → 用 CDP 脚本（390×844 + mock `window.xhs`）复跑 e2e。
+- **下一步**：等产品负责人验收 T-004 PR；通过后总调度合并，再开 T-005（S3 任务大厅）。

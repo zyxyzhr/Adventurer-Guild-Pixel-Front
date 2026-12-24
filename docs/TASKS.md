@@ -9,7 +9,7 @@
 | T-001 | 核实首个可交付场景与平台约束 | - | DONE | Hermes Agent | feat/t-001-platform-constraints | 8f65176 | 结论见下方任务卡「T-001 结论」 |
 | T-002 | S0 工程脚手架 + 空壳 zip | T-001 | DONE | Hermes Agent | feat/t-002-walking-skeleton-scaffold | 95eb4aa | `pnpm verify` PASS（4 tests）；zip 1,593 B；audit_zip PASS；官方 audit PASS |
 | T-003 | S1 角色创建 ↔ Storage | T-002 | DONE | Hermes Agent | feat/t-003-character-storage | cdff9e2 | `pnpm verify` PASS（27 tests）；zip 4,551 B；audit PASS；mock xhs e2e 通过 |
-| T-004 | S2 公会场景 + 触控移动 | T-003 | TODO | - | - | - | 切片 S2 |
+| T-004 | S2 公会场景 + 触控移动 | T-003 | REVIEW | 前端工程师（Orca bot） | feat/t-004-guild-scene-touch | 26037c2 | `pnpm verify` PASS（56 tests）；zip 8,858 B；audit_zip / 官方 audit PASS；mock xhs CDP e2e 通过；PR 待验收（见 PR 链接） |
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-002 | TODO | - | - | - | 切片 S3 |
 | T-006 | S4 发布任务（本地） | T-005 | TODO | - | - | - | 切片 S4 |
 | T-007 | S5 接取任务 + 个人面板 | T-006 | TODO | - | - | - | 切片 S5 |
@@ -74,6 +74,15 @@
 - **依赖与风险**：依赖 T-002。风险：Storage 客户端 < 9.46 或写入失败必须明确提示（不静默）；iOS `data === ""` 按无数据处理。
 - **验收**：`pnpm verify` 通过；`pack_zip` + `audit_zip` PASS；jsdom 测试覆盖「创建 → 保存 → 重载恢复」「非法输入提示」「写入失败提示」。
 - **检查与回退**：回退 = revert 本任务提交（本地数据，无线上状态）。
+
+### T-004 · S2 公会场景 + 触控移动
+
+- **目标**：有角色的用户进入全屏公会场景（360×640 逻辑坐标单屏，不滚动、不跟随镜头）：4 向虚拟方向键触控移动、边界夹紧、页面不误滚动；公告板热点可点并进入任务大厅占位视图（S2 只做入口，不做任务大厅功能，T-005 未开工）。全程不依赖美工交付：场景由代码 Canvas 占位绘制，素材按 `./assets/...` 加载、缺失时回落占位。同时把角色占位从 16×24 对齐到 P-01 / D-008 的 19×31（只改尺寸与布局，颜色值保持现状）。
+- **可改**：`src/views/`、`src/world/`（新）、`src/render/`（`avatar.ts` 尺寸 19×31 + 新增素材 loader / 场景占位绘制）、`src/app.ts`（视图切换）、`src/style.css`、`vite.config.ts`（构建期复制 `src/assets` → `dist/assets` 的手写插件 + `assetsInlineLimit: 0`，不新增依赖）、`tests/`、`docs/TASKS.md`（仅 T-004 行与任务卡）、`docs/ARCHITECTURE.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **禁改**：不改 `docs/art/` 与任何正式美术素材（美工轨写权限）；不往 `src/assets/` 放占位文件；不改 P 系列行与美工任务卡；不改 `guild:v1:*` key 与 `CharacterProfile` schema；不引入新依赖 / 网络请求 / 外链资源；不做水平翻转与行走帧（P-02 仅 idle 单帧，行走帧属 P-02b）；不做 8 向摇杆与点地面走；不写死背景像素倍率（像素粒度 3× 与 P-03 720×1280＝2× 的矛盾归 P-01 审核）。
+- **依赖与风险**：依赖 T-003 / T-012。风险：窄屏 / 软键盘下舞台与方向键布局；WebView 61 兼容（无 `aspect-ratio`、`100dvh` 需回退；触摸用 touch + pointer 双写且 `passive: false`）；jsdom 无 Canvas 2D 与图片加载，交互断言走纯函数 + DOM 状态，视觉与滚动走 CDP e2e；素材接口（文件名/图层顺序/锚点）未冻结 → 场景只按 P-03 / P-04 已登记接口路径加载，角色分层素材不在本期接入。
+- **验收**：`pnpm verify` 通过（新增测试：移动边界夹紧、触摸输入映射、热点命中、资源缺失回落占位不抛错、视图切换）；`python scripts/pack_zip.py` + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；390×844 CDP + mock `window.xhs` e2e：进入场景 → 触控移动且 `scrollY` 不变 → 点公告板进入任务大厅占位入口；截图无横向溢出。
+- **检查与回退**：以新增模块 + 替换大厅占位为主，无数据迁移（不持久化角色位置）；回退 = revert 本任务提交，回到 16×24 占位与「公会大厅建设中」stub。
 
 ### T-011 · 美工轨任务台账（P-01…P-08）
 

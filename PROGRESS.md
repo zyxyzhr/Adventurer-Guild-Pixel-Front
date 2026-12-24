@@ -53,3 +53,10 @@
 - **验证**：`pnpm verify` 仍通过（文档改动，无运行时影响）。
 - **风险**：`src/render/avatar.ts` 占位与 `tests/avatar.test.ts` 边界仍是 16×24 → P-02 认领时对齐 19×31。
 - **下一步**：P-01 视觉规范（19×31 基线）或 T-004。
+
+## 2026-12-24 · T-004 · S2 公会场景 + 触控移动
+
+- **范围**：新增 `src/views/{hall,board,dom}.ts`、`src/world/{scene,move,touch}.ts`、`src/render/{assets,scene}.ts`；`src/render/avatar.ts` 占位从 16×24 对齐到 19×31（D-008，颜色未改，新增 `drawAvatarRect`）；`src/app.ts` 改为 create / hall / board 视图切换并管理视图 cleanup；`src/style.css`（场景、方向键、19×31 预览 95×155、`.secondary`）；`vite.config.ts` 加自写 `guild-copy-src-assets` 插件 + `assetsInlineLimit: 0`；测试 `tests/{avatar,app,assets,scene}.test.ts`。按总调度拍板口径：360×640 固定单屏、4 向虚拟方向键、不做翻转/摇杆/点地面走、不持久化位置、代码占位不落 `src/assets/`、大厅入口为占位视图。
+- **验证**：`pnpm verify` 通过（7 文件 56 用例）；`python scripts/pack_zip.py` → zip 8,858 B + `audit_zip.py` PASS + 官方 `audit_artifact.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；390×844 CDP + mock `window.xhs`（buildVersion 9462004）e2e：进入场景（`data-view=hall`，出生点 180,520）→ 按住右键 620ms 位置右移（180→245）且 `aria-pressed=true`，松手后 `aria-pressed=false` 且位置停止（停在 256,520）→ 期间 `scrollY=scrollX=0`、`scrollW=390`、`scrollH=844` → 点公告板进 `data-view=board`（任务大厅占位视图）→ 返回回到场景且位置重置 180,520；`window.__errs` 为空；截图确认 390×844 场景/创建页均一屏无溢出。
+- **风险**：背景像素倍率冲突（P-01 3× vs P-03 720×1280=2×）留给 P-01 审核，代码不写死倍率；P-02 分层素材接口未冻结，角色仍为代码占位，场景 `./assets/...` 仅按 P-03/P-04 已登记路径尝试加载；真机 `redapp preview` 未跑（里程碑前）。
+- **下一步**：T-005（S3 任务大厅）或产品负责人验收 T-004 PR；P-01 审核定稿后按 `docs/art/style-guide.md` 接入素材。

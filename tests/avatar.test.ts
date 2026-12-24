@@ -6,7 +6,9 @@ const base: AvatarLook = { gender: "male", race: "human", hair: "short", outfit:
 const look = (over: Partial<AvatarLook>): AvatarLook => ({ ...base, ...over });
 
 describe("computeAvatar", () => {
-  it("全部 384 种组合的像素都在 16×24 边界内", () => {
+  it("尺寸常量对齐 D-008：19×31，且全部 384 种组合的像素都在 19×31 边界内", () => {
+    expect(AVATAR_W).toBe(19);
+    expect(AVATAR_H).toBe(31);
     let n = 0;
     for (const g of GENDERS) {
       for (const r of RACES) {
@@ -37,27 +39,27 @@ describe("computeAvatar", () => {
   });
 
   it("性别改变躯干宽度", () => {
-    const torso = (l: AvatarLook) => computeAvatar(l).filter((p) => p.y === 11 && p.h === 6);
-    expect(torso(base)[0] && torso(base)[0].w).toBe(8);
-    expect(torso(look({ gender: "female" }))[0] && torso(look({ gender: "female" }))[0].w).toBe(6);
+    const torso = (l: AvatarLook) => computeAvatar(l).filter((p) => p.y === 12 && p.h === 8);
+    expect(torso(base)[0] && torso(base)[0].w).toBe(9);
+    expect(torso(look({ gender: "female" }))[0] && torso(look({ gender: "female" }))[0].w).toBe(7);
   });
 
   it("发型改变头发像素", () => {
     const topRow = (l: AvatarLook) => computeAvatar(l).filter((p) => p.y === 3);
     expect(topRow(base).length).toBeGreaterThan(0);
     expect(topRow(look({ hair: "buzz" })).length).toBe(0);
-    expect(computeAvatar(look({ hair: "long" })).some((p) => p.x === 4 && p.y === 5 && p.h === 4)).toBe(true);
+    expect(computeAvatar(look({ hair: "long" })).some((p) => p.x === 5 && p.y === 5 && p.h === 5)).toBe(true);
   });
 
   it("种族改变肤色与特征", () => {
     expect(computeAvatar(look({ race: "orc" })).some((p) => p.color === "#9cbb72")).toBe(true);
-    expect(computeAvatar(look({ race: "elf" })).some((p) => p.x === 4 && p.y === 6 && p.w === 1 && p.h === 2)).toBe(true);
-    expect(computeAvatar(look({ race: "dwarf" })).some((p) => p.x === 5 && p.y === 8 && p.w === 6 && p.h === 2)).toBe(true);
+    expect(computeAvatar(look({ race: "elf" })).some((p) => p.x === 5 && p.y === 7 && p.w === 1 && p.h === 2)).toBe(true);
+    expect(computeAvatar(look({ race: "dwarf" })).some((p) => p.x === 6 && p.y === 9 && p.w === 7 && p.h === 2)).toBe(true);
   });
 
   it("服饰改变躯干配色", () => {
     const mainColor = (l: AvatarLook) => {
-      const torso = computeAvatar(l).filter((p) => p.y === 11 && p.h === 6)[0];
+      const torso = computeAvatar(l).filter((p) => p.y === 12 && p.h === 8)[0];
       return torso ? torso.color : "";
     };
     expect(mainColor(look({ outfit: "tunic" }))).not.toBe(mainColor(look({ outfit: "plate" })));

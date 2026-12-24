@@ -6,12 +6,7 @@ import {
   OUTFITS,
   RACES,
   createProfile,
-  genderLabel,
-  hairLabel,
   hasErrors,
-  jobLabel,
-  outfitLabel,
-  raceLabel,
   validateProfileInput,
   type CharacterProfile,
   type GenderId,
@@ -24,10 +19,17 @@ import {
 import { drawAvatar } from "./render/avatar";
 import { loadProfile, saveProfile } from "./state/profileStore";
 import type { KeyValueStore, StoreKind } from "./platform/storage";
+import { renderBoardPlaceholder } from "./views/board";
+import { renderHallScene } from "./views/hall";
 
 export interface AppContext {
   root: HTMLElement;
   store: KeyValueStore;
+}
+
+/** 一次运行内的会话：记录当前视图的清理函数（场景视图要清定时器/监听）。 */
+interface Session extends AppContext {
+  leave: (() => void) | null;
 }
 
 type FormErrors = ProfileErrors & { form?: string };
@@ -80,12 +82,13 @@ function storageNotice(kind: StoreKind): string | null {
 
 export async function startApp(root: HTMLElement, store: KeyValueStore): Promise<void> {
   root.textContent = "";
+  const session: Session = { root, store, leave: null };
   const profile = await loadProfile(store);
-  if (profile) renderHall({ root, store }, profile);
-  else renderCreate({ root, store });
+  if (profile) showHall(session, profile);
+  else renderCreate(session);
 }
 
-function renderCreate(ctx: AppContext): void {
+function renderCreate(ctx: Session): void {
   const { root, store } = ctx;
   root.textContent = "";
 
@@ -223,54 +226,48 @@ function paintErrors(form: HTMLFormElement, errors: FormErrors): void {
 }
 
 async function persistAndEnter(
-  ctx: AppContext,
+  ctx: Session,
   profile: CharacterProfile,
   form: HTMLFormElement,
 ): Promise<void> {
   const saved = await saveProfile(ctx.store, profile);
   if (saved) {
-    renderHall(ctx, profile);
+    showHall(ctx, profile);
     return;
   }
   const errors: FormErrors = { form: "保存失败，请重试（若一直失败，可能是当前容器版本不支持本地存储）。" };
   paintErrors(form, errors);
 }
 
-function renderHall(ctx: AppContext, profile: CharacterProfile): void {
-  const { root } = ctx;
-  root.textContent = "";
+/** 卸载当前视图（清掉场景视图的定时器与窗口监听）。 */
+function clearView(session: Session): void {
+  const leave = session.leave;
+  session.leave = null;
+  if (leave) {
+    try {
+      leave();
+    } catch {
+      // 清理失败不影响后续视图挂载。
+    }
+  }
+}
 
-  const main = el("main", "screen hall");
-  const head = el("header", "screen__head");
-  head.appendChild(el("p", "eyebrow", "冒险者公会"));
-  head.appendChild(el("h1", "screen__title", "欢迎，" + profile.nickname));
-  head.appendChild(
-    el(
-      "p",
-      "screen__sub",
-      [
-        raceLabel(profile.race),
-        genderLabel(profile.gender),
-        hairLabel(profile.hair),
-        outfitLabel(profile.outfit),
-        jobLabel(profile.job),
-      ].join(" · "),
-    ),
-  );
-  main.appendChild(head);
+/** S2 公会场景。 */
+function showHall(session: Session, profile: CharacterProfile): void {
+  clearView(session);
+  session.leave = renderHallScene({
+    root: session.root,
+    profile,
+    onOpenBoard: () => showBoard(session, profile),
+  });
+}
 
-  const avatarBox = el("div", "avatar avatar--hall");
-  const canvas = document.createElement("canvas");
-  canvas.className = "avatar__canvas";
-  canvas.setAttribute("aria-label", "我的角色");
-  drawAvatar(canvas, profile);
-  avatarBox.appendChild(canvas);
-  main.appendChild(avatarBox);
-
-  const stub = el("section", "stub");
-  stub.appendChild(el("p", "stub__title", "公会大厅建设中"));
-  stub.appendChild(el("p", "stub__hint", "角色已保存到本地存储。下一步：场景与触控移动（S2）。"));
-  main.appendChild(stub);
-
-  root.appendChild(main);
+/** S2 任务大厅占位入口（S3 / T-005 再实现任务大厅本体）。 */
+function showBoard(session: Session, profile: CharacterProfile): void {
+  clearView(session);
+  session.leave = renderBoardPlaceholder({
+    root: session.root,
+    profile,
+    onBack: () => showHall(session, profile),
+  });
 }

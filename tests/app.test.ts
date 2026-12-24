@@ -112,3 +112,85 @@ describe("角色创建流程（五维自由组合）", () => {
     expect(root.textContent).not.toContain("欢迎，");
   });
 });
+
+describe("S2 公会场景与视图切换", () => {
+  const stored = JSON.stringify({
+    schemaVersion: 2,
+    nickname: "小冒险家",
+    gender: "male",
+    race: "human",
+    hair: "short",
+    outfit: "tunic",
+    job: "swordsman",
+    createdAt: 1,
+  });
+
+  async function enterScene(): Promise<HTMLElement> {
+    localStorage.setItem("guild:v1:profile", stored);
+    const root = newRoot();
+    await startApp(root, await createStore());
+    return root;
+  }
+
+  it("场景视图包含画布、方向键、公告板热点，出生点在可走范围内", async () => {
+    const root = await enterScene();
+    expect(root.querySelector(".scene")).toBeTruthy();
+    expect(root.querySelector(".scene__canvas")).toBeTruthy();
+    expect(root.querySelectorAll(".dpad__btn").length).toBe(4);
+    expect(root.querySelector('[data-hotspot="board"]')).toBeTruthy();
+    const frame = root.querySelector(".scene__frame") as HTMLElement;
+    expect(frame.dataset.pos).toBe("180,520");
+  });
+
+  it("触控方向键按下移动、松开停止，且页面不会因方向键被滚动", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    try {
+      const root = await enterScene();
+      const frame = root.querySelector(".scene__frame") as HTMLElement;
+      const right = root.querySelector('[data-dir="right"]') as HTMLButtonElement;
+
+      const ev = new Event("pointerdown", { cancelable: true });
+      right.dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(true);
+      expect(right.getAttribute("aria-pressed")).toBe("true");
+
+      vi.advanceTimersByTime(500);
+      const moved = (frame.dataset.pos || "").split(",").map(Number);
+      expect(moved[0]).toBeGreaterThan(180);
+      expect(moved[1]).toBe(520);
+
+      right.dispatchEvent(new Event("pointerup"));
+      expect(right.getAttribute("aria-pressed")).toBe("false");
+      const stopped = frame.dataset.pos;
+      vi.advanceTimersByTime(500);
+      expect(frame.dataset.pos).toBe(stopped);
+
+      // 一直按左键不会越出可走范围左边界
+      const left = root.querySelector('[data-dir="left"]') as HTMLButtonElement;
+      left.dispatchEvent(new Event("pointerdown"));
+      vi.advanceTimersByTime(10000);
+      left.dispatchEvent(new Event("pointerup"));
+      expect((frame.dataset.pos || "").split(",")[0]).toBe("14");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("点公告板进入任务大厅占位视图，返回后回到场景且位置重置", async () => {
+    const root = await enterScene();
+    (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
+    expect(root.textContent).toContain("任务大厅");
+    expect(root.querySelector(".scene")).toBeNull();
+    expect(root.querySelector('[data-view="board"]')).toBeTruthy();
+
+    (root.querySelector('[data-action="back"]') as HTMLButtonElement).click();
+    expect(root.querySelector('[data-view="hall"]')).toBeTruthy();
+    expect(root.querySelector(".scene__frame")?.getAttribute("data-pos")).toBe("180,520");
+  });
+
+  it("素材缺失（jsdom 无图片加载）时场景仍正常渲染不抛错", async () => {
+    const root = await enterScene();
+    expect(root.querySelector(".scene__frame")).toBeTruthy();
+    expect(root.textContent).toContain("欢迎，小冒险家");
+  });
+});

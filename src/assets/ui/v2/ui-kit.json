@@ -1,0 +1,225 @@
+{
+  "version": "ui-v2",
+  "basePath": "src/assets/ui/v2/",
+  "scale2xSuffix": "@2x",
+  "palette": "docs/art/p10/palette-ui-v2.json",
+  "paletteCount": 24,
+  "assets": [
+    {
+      "file": "panel-frame.png",
+      "w": 48,
+      "h": 48,
+      "slice": 16,
+      "stretch": "xy",
+      "palette": [
+        "#080606",
+        "#120B0A",
+        "#1C1413",
+        "#271B18",
+        "#34211C",
+        "#412923",
+        "#4C3027",
+        "#57382E",
+        "#613E32",
+        "#6D4537",
+        "#85553E",
+        "#A06C54",
+        "#F0D4BC",
+        "#D9A94E"
+      ]
+    },
+    {
+      "file": "card-paper.png",
+      "w": 48,
+      "h": 48,
+      "slice": 16,
+      "stretch": "xy",
+      "palette": [
+        "#120B0A",
+        "#57382E",
+        "#B38670",
+        "#D0AE96",
+        "#F0D4BC",
+        "#EEDFCD"
+      ]
+    },
+    {
+      "file": "btn-gold.png",
+      "w": 32,
+      "h": 32,
+      "slice": 12,
+      "stretch": "xy",
+      "palette": [
+        "#120B0A",
+        "#4C3027",
+        "#85553E",
+        "#A06C54",
+        "#F0D4BC",
+        "#D9A94E"
+      ]
+    },
+    {
+      "file": "btn-blue.png",
+      "w": 32,
+      "h": 32,
+      "slice": 12,
+      "stretch": "xy",
+      "palette": [
+        "#080606",
+        "#120B0A",
+        "#3E63B0",
+        "#253D73",
+        "#7FD6FF"
+      ]
+    },
+    {
+      "file": "tab-on.png",
+      "w": 48,
+      "h": 20,
+      "stretch": "x",
+      "palette": [
+        "#120B0A",
+        "#85553E",
+        "#A06C54",
+        "#F0D4BC",
+        "#D9A94E"
+      ]
+    },
+    {
+      "file": "tab-off.png",
+      "w": 48,
+      "h": 20,
+      "stretch": "x",
+      "palette": [
+        "#120B0A",
+        "#271B18",
+        "#34211C",
+        "#4C3027",
+        "#613E32"
+      ]
+    },
+    {
+      "file": "chip-on.png",
+      "w": 40,
+      "h": 16,
+      "stretch": "x",
+      "palette": [
+        "#120B0A",
+        "#85553E",
+        "#A06C54",
+        "#F0D4BC",
+        "#D9A94E"
+      ]
+    },
+    {
+      "file": "chip-off.png",
+      "w": 40,
+      "h": 16,
+      "stretch": "x",
+      "palette": [
+        "#120B0A",
+        "#1C1413",
+        "#271B18",
+        "#34211C",
+        "#4C3027",
+        "#613E32"
+      ]
+    },
+    {
+      "file": "close-x.png",
+      "w": 16,
+      "h": 16,
+      "stretch": false,
+      "palette": [
+        "#120B0A",
+        "#A06C54",
+        "#F0D4BC",
+        "#EEDFCD",
+        "#D9A94E"
+      ]
+    },
+    {
+      "file": "crest.png",
+      "w": 24,
+      "h": 24,
+      "stretch": false,
+      "palette": [
+        "#080606",
+        "#EEDFCD",
+        "#3E63B0",
+        "#253D73",
+        "#D9A94E"
+      ]
+    },
+    {
+      "file": "cat-code.png",
+      "w": 40,
+      "h": 40,
+      "stretch": false,
+      "palette": [
+        "#120B0A",
+        "#1C1413",
+        "#271B18",
+        "#34211C",
+        "#4C3027",
+        "#57382E",
+        "#6D4537",
+        "#85553E",
+        "#A06C54",
+        "#B38670",
+        "#D0AE96",
+        "#F0D4BC",
+        "#EEDFCD",
+        "#9CBB72",
+        "#5B7F4A",
+        "#3E63B0",
+        "#253D73",
+        "#D9A94E",
+        "#7FD6FF"
+      ]
+    },
+    {
+      "file": "cat-art.png",
+      "w": 40,
+      "h": 40,
+      "stretch": false,
+      "palette": [
+        "#120B0A",
+        "#271B18",
+        "#34211C",
+        "#4C3027",
+        "#57382E",
+        "#6D4537",
+        "#85553E",
+        "#A06C54",
+        "#B38670",
+        "#D0AE96",
+        "#F0D4BC",
+        "#EEDFCD",
+        "#9CBB72",
+        "#5B7F4A",
+        "#253D73",
+        "#D9A94E",
+        "#B04A3E",
+        "#6A58A0",
+        "#7FD6FF"
+      ]
+    },
+    {
+      "file": "icon-quill.png",
+      "w": 16,
+      "h": 16,
+      "stretch": false,
+      "palette": [
+        "#120B0A",
+        "#85553E",
+        "#A06C54",
+        "#B38670",
+        "#D0AE96",
+        "#F0D4BC",
+        "#EEDFCD",
+        "#D9A94E"
+      ]
+    }
+  ]
+}

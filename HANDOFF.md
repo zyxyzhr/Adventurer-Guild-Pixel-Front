@@ -1,4 +1,4 @@
-## 2026-12-24 · P-09 场景比例套件 v2（分支 art/p-09-scene-kit-v2，基准 192dbc1，待评审）
+## 2026-12-24 · P-09 场景比例套件 v2（分支 art/p-09-scene-kit-v2，基准 192dbc1，待评审，PR #50：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/50）
 - **交付**：`docs/art/p09/spec.md` + 8 图（hall / board / board-crest / table / chair / rug / hall-mock / hall-mock-390）；数字见 PROGRESS 与 TASKS P-09 卡。
 - **验证**：hall 720×1280 14,267 B 19 色 ⊆32；board 15 / crest 5 / table 13 / chair 7 / rug 5 色 ⊆16 子集 ⊆32；道具 alpha 0/255；2× 逐块 = 1× 最近邻；hall ≤80 KB；mock 标签无遮挡；`ref/` 未入库。
 - **边界 / 未做**：只动 `docs/art/p09/`、TASKS/PROGRESS/HANDOFF/LICENSES；未改 `src/`、`tests/`、`ref/`、旧 `src/assets/scenes/`；P-05 暂缓。

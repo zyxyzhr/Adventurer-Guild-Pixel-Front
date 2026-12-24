@@ -33,7 +33,7 @@
 | P-06 | 任务单卡片模板 1080×1440 | P-01 | DONE | 像素美术师（Orca bot） | art/p-06-concept（PR #28 已合并 1165cd6） | 7507a66 | 总调度复核通过并合并：量产 `src/assets/cards/quest-card-frame.png`（1080×1440 RGB 20,399 B 11/16 色 off 0 sha1 ba432ded… = draft 同字节）；评审板 v1.0 234,240 B、p06-spec v1.0（Q1–Q9 全 A、T1–T8 坐标表与代码交接清单）；`--layers --assets` 复现同字节；旧路径废止并改 TASKS；`pnpm verify` PASS（15 文件 191 用例）；D-018；换模板代码任务另派 |
 | P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | DONE | 像素美术师（Orca bot） | art/p-07-uploads | 4769a3a | 2026-12-24 定稿 v1.0（D-022 Q1–Q7 全 A，组 1 文案）：量产 `docs/release/app-icon-512.png`（2,058 B sha1 `503c6db1…`）/ `app-cover-1080x1440.png`（28,238 B `cf218c25…`）/ `submission.md`（6,019 B `69fcf3db…`）；板 v1.0 261,439 B `f8297ca3…`；连跑两次 sha1 全同；`pnpm verify` 15/194 PASS；manifest 由总调度台账 PR 同步；T-010 前；总调度验收：PR #34 → f7f891e|
 | P-08 | （可选）BGM / 音效 | - | TODO | - | - | - | 美工轨，可选，后续 |
-| P-09 | 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯新比例，D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-09-scene-kit-v2 | 192dbc1 | 2026-12-24 | 公告栏 76×96 重绘 + hall v3 720×1280 + 桌/椅/毯新比例；交付 8 图 + spec，待评审；见 P-09 卡 |
+| P-09 | 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯新比例，D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-09-scene-kit-v2 | 192dbc1 | 2026-12-24 | 公告栏 76×96 重绘 + hall v3 720×1280 + 桌/椅/毯新比例；交付 8 图 + spec，待评审；见 P-09 卡；PR #50 |
 
 ## 状态说明
 
@@ -485,6 +485,7 @@
 
 ### P-09 · 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯）
 
+- **PR**：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/50
 - **来源 / 基准**：D-026（总调度派单 `msg_a10495a9ab40`，2026-12-24）用户预览反馈；分支 `art/p-09-scene-kit-v2` 自 `origin/main` `192dbc1`；只动 `docs/art/p09/` 与台账/许可，不改 `src/` 代码、不动旧 `src/assets/scenes/`、不改 `ref/`（参考图只读，未入库）。
 - **坐标（LP，360×640 场景，2× 导出 720×1280）**：角色 40×56 锚点 (20,55)；公告栏 76×96 `{142,94,76,96}`（脚 190）；壁/地分界 y≈176；长桌 64×28 `{24,368,64,28}`；椅 24×36 `{296,360,24,36}`；地毯 112×64 `{124,424,112,64}`；PLAY_AREA `{minX:20,maxX:340,minY:240,maxY:600}`；SPAWN (180,470)；交互区 `{122,84,116,172}`。
 - **交付（2026-12-24，待评审）**：`docs/art/p09/spec.md` + `docs/art/p09/` 8 图：`hall.png` 720×1280 14,267 B 19 色 ≤32 色板（不透明背景）、`board.png` 152×192 2,210 B 15 色、`board-crest.png` 48×48 440 B 5 色、`table.png` 128×56 890 B 13 色、`chair.png` 48×72 535 B 7 色、`rug.png` 224×128 1,250 B 5 色（以上道具透明底 alpha 0/255 ≤16 色）、`hall-mock.png` 720×1280 42,113 B（含 20/40 LP 网格、rect 标注、壁地分界、PLAY_AREA/交互区/锚点）、`hall-mock-390.png` 390×844 21,654 B（1× 视口 + HUD/摇杆/交互键占位）。全部 1× 硬边手绘后 2× NEAREST；2× 逐块回验 = 1× 放大；道具色 ⊆ 16 色子集 ⊆ palette-p02v2 32 色；hall 19 色 ⊆ 32 色；无 AA、无 0/255 以外 alpha；`ref/` 未混入。

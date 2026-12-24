@@ -572,3 +572,11 @@
 - **发布表单控件**：`.board__sheet` 内 `.field__input/.field__area` 改浅纸底 hsl(36 58% 88%)、深墨字 hsl(260 20% 13%)（对比 13.5:1）、1px 深棕描边 hsl(25 40% 30%)，焦点 `box-shadow: 0 0 0 2px hsl(38 62% 42%)`；placeholder `rgba(46,36,32,0.55)`；`.field__input` `min-height:44px` 保触控；分类 `.board__sheet .chip` 未选纸底深字 / 选中金底 hsl(44 62% 60%) 深字 + 深棕 2px 内描边；字数计数样式保留。
 - **页签/chips/空态**：未选 `.board__tab/.board__chip` 浅象牙 hsl(34 45% 86%)（对木底约 7.6:1），选中金底深墨 hsl(28 34% 13%)（约 7.6–7.7:1）；空态话题段 `.topic-guide__title` 浅象牙、`__topic` 浅金、`__hint` 浅暖灰 hsl(34 34% 80%)（对深板底约 8:1）。
 - **测试**：`tests/skin.test.ts` 增第 8 例守住上述声明；verify 18/248；e2e 重跑 390+360 `errs=[]`、溢出列表空，重截 `t021-detail-390.png`（152,445 B）/ `t021-publish-390.png`（121,793 B）/ `t021-mine-empty-390.png`（106,426 B）/ `t021-list-390.png`（217,222 B）目检通过；zip 286,377 B / sha256 `be513def67d19f9ea25ea4028a78e90ad27a61ee24d2fa4d97bf27b154acb3cd`；audit 双 PASS。
+
+## D-032 · 2026-12-24 画面重做收口（P-02 v3 19 角色 + P-09/P-09b 场景 + P-10 UI + T-017~T-021）
+
+- **P-02 v3**：19 定稿角色全部落盘并可行走——`src/assets/characters/roster/` 19 目录（front.png 80×112、sheet.png 240×336 3×3、meta walkReady=true）、`roster.json` 19 条；每角色 40×56 单帧、24 色 ⊆ 32 色板、alpha 0/255、第 55 行透明、2× 最近邻、帧 0 = 已批准前视；像素工具 Pixelorama v1.2.5-stable（`.pxo` 9 帧×5 层可编辑保存）。批 1 PR #53 → 74b59bb、批 2 PR #57 → 664f183、批 3 PR #58 → 113e0b5。R2B 层变体取消（D-026）。
+- **P-09/P-09b**：大厅 720×1280 23 色 + 公告栏 152×192（参考图 #1 重绘）+ 桌椅毯新比例；5 图落 `src/assets/scenes/` 替换 v1（尺寸=rect×2）；P-09b 去掉 hall.png 墙中央与公告栏重复的大盾徽。PR #50 → 403e587、PR #54 → f8d76b5。
+- **P-10**：UI 套件 v2 13 槽位 ×(1×+@2x)=26 PNG + `ui-kit.json`（木框/纸卡/金蓝按钮/页签/chip/关闭/纹章/类别插画/羽毛笔）；24 色全在 v2 色板；PR #55 → 01414ec。
+- **前端**：T-017 大厅 v2（摇杆/交互键/行走/名册）PR #47 → 9831f0b；T-018 面板 v2 PR #49 → a6a1f20；T-019 真素材收口 PR #51 → 52f7038；T-020 舞台底座+摇杆常驻 PR #52 → 63056a5；T-021 换肤 PR #56 → 89ec09a（verify 18/248；zip 286,377 B sha256 be513def…）。
+- **状态**：四项预览反馈（行走动画/比例/元气骑士式布局/公告栏重绘）已全部落地；下一步重打包上传 redapp 出新预览码，等产品负责人真机预览意见（未见「预览通过」前不 submit）。

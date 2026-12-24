@@ -186,3 +186,13 @@
 - **恢复步骤**：`cd D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004`，`git checkout feat/t-007-accept-profile`；复跑 `pnpm verify && python scripts/pack_zip.py && python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip`；e2e 用 `python …/t007-e2e/e2e_t007.py "file:///D:/…/dist/index.html" <outdir>`。
 - **遗留**：接取无取消 / 删除（口径不含）；events 静默写失败；P-05 未交付；真机未跑；等总调度验收合并后把 TASKS T-007 行改 DONE 并写台账。
 - **下一步**：PR 开到 main 后回信 `msg_ab3fea4a06f2`；T-008 待派。
+
+## 2026-12-24 · T-007 验收合并（总调度）
+
+- **分支与基准**：feat/t-007-accept-profile（PR #22，e4cee7c claim → 823ac9c 实现）→ main `908e75c`。
+- **目标与边界**：S5 本地接取状态机 + 个人面板 + FR-008 本地事件；新增 key `guild:v1:accepted`；允许改 app.ts / hall.ts（仅入口回调）；未动 docs/art、src/assets、world、render、storage/xhs。
+- **变更**：`src/state/acceptedStore.ts`（新）、`src/platform/events.ts`（新）、`src/views/profile.ts`（新）、`src/domain/quest.ts`（AcceptedRecord / 上限 / canAcceptQuest / applyAccepted / adventureRank / filter accepted）、`src/views/board.ts`（详情四态 + 接取 + 5 chip）、`src/views/hall.ts`（HUD 个人面板按钮）、`src/app.ts`（showProfile + 埋点）、`src/style.css`（面板/接取样式）、`tests/*`（+3 新文件，144 用例）、`docs/{ARCHITECTURE,DECISIONS,TASKS}.md`（D-014）、`PROGRESS.md`、`HANDOFF.md`；本台账提交置 T-007 DONE 并补卡内结果注记。
+- **验证**：`pnpm verify` 13 文件 144 用例；zip 24,018 B；audit PASS；localStorage=0；app 16 色 / css 7 色；重跑 e2e_t007.py 全通（reload 持久化、events 无 PII、errs=[]）；目检截图。
+- **遗留与风险**：无取消接取 / 无删除；events 写失败静默；真机 preview 未跑；P-05 仍 CSS 占位；P-03 背景已入库但换图接入未做。
+- **恢复步骤**：读 AGENTS.md → git 核对 → 读 D-014 与 T-007 卡注记 → 派 T-008 侦察或场景换图代码任务；P 轨按 P-04 回信验收。
+- **下一步**：T-008（S6 任务单卡片 + postNote）；P-04 概念稿验收；场景换图代码任务；P-02 量产（待确认）→ P-05。

@@ -206,3 +206,13 @@
 - **恢复步骤**：`cd D:/VSCodeProjects/Adventurer-Guild-Pixel-Front`，`git checkout art/p-04-concept`，`python docs/art/tools/build_p04_concept.py --layers --assets`；核对 4 张量产 sha1（c13c64c1… / 445930ba… / 065b5511… / 00f907fa…）与评审板 e034f99f…。
 - **遗留**：PR #24 待总调度合并（P-04 置 DONE、写 D-015）；场景换图接入代码任务待派；P-02 量产等产品负责人确认；Q7 第二态本期不做。
 - **下一步**：总调度合并 → 派场景换图接入（assets.ts / render/scene.ts / hall.ts）。
+
+## 2026-12-24 · P-04 验收合并（总调度）
+
+- **分支与基准**：art/p-04-concept（PR #24，rebase 后 273159e claim → d67af1d 概念稿 → 9adb657 定稿 + 量产）→ main `c36afb9`。
+- **目标与边界**：4 张场景物件 PNG + spec / 评审板 / 脚本 + Q1 文档订正；未改代码、未动 scene.ts。
+- **变更**：`src/assets/scenes/{board,table,chair,rug}.png`（新增 3,015 / 812 / 697 / 3,036 B）、`docs/art/{p04-concept-sheet.png,p04-spec.md,p04-drafts/*,tools/build_p04_concept.py,style-guide.md,p03-spec.md,LICENSES.md}`、`docs/TASKS.md` P-04 行/卡、`PROGRESS.md`、`HANDOFF.md`；本台账提交置 P-04 DONE、补卡内验收注记、写 D-015。
+- **验证**：`--layers --assets` 复现同字节（临时 worktree 零差异）；PIL 校验尺寸/模式/色数；guild-hall.png 未变；评审板 v1.0 目检；`pnpm verify` 13 文件 144 用例。
+- **遗留与风险**：场景换图接入代码任务未派；无落地阴影；board-b 仅留档；P-06 / P-05 未交付；真机 preview 未跑。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-015 与 `p04-spec.md` v1.0 → 派场景换图接入任务或 P-06 概念稿；T-008 按口径验收。
+- **下一步**：场景换图接入（代码）；P-06 任务单卡片模板（概念稿）；P-02 量产（待确认）；T-008 验收。

@@ -231,3 +231,10 @@
 - **里程碑**：PR #34 合并（`f7f891e`）；P-07 DONE、D-022 落账；`public/manifest.json` name/description 同步为组 1 两串；`docs/release/{preview,submit}.example.json` 与 `RELEASE-CHECKLIST` §14 更新。
 - **验证**：--layers --assets 零差异；icon 512×512 RGB 8 色 2,058 B；cover 1080×1440 RGB 12 色 28,238 B；sheet v1.0 261,439 B；pnpm verify 15/194；pack_zip + audit + 官方 audit 复跑见 HANDOFF。
 - **下一任务**：T-015 卡片换模板在制；P-02 量产等审美确认；P-05 / P-08 待排；里程碑前用户扫码 preview/submit。
+
+## 2026-12-24 · T-015 · 卡片换模板（P-06 底图 + T1–T8）（实现，待验收）
+
+- **范围**：`src/render/card.ts`（模板通道 `drawTemplate`：`drawImage(frame,0,0,1080,1440)` + T1–T8 按 p06-spec §3（T1 54→44 top 竖居中块 / T2 36→26 ivory center / T3 32→22 无前缀 / T4 30 8 行 / T5 30 4 行 / T6 30→22 / T7 30→22 right 968 / T8 robeDark NOTE_TOPIC）；`loadCardFrame` 1500 ms 超时；`buildQuestCardDataUrl` async + 可注入 loader；失败降级 `drawPlaceholderCard` 仍 ok:true；`ZONES` 导出）；`src/views/board.ts` 3 处 await；`tests/card.test.ts` 重写（模板 + 降级 14 用例）、`tests/board.test.ts` stubCanvas 增 `drawImage` + `Image` 替身；D-021。
+- **验证**：`pnpm verify` PASS（15 文件 199 用例，较 T-014 +5）；`dist/app.js` 55.04 kB / `style.css` 10.91 kB；`pack_zip` 49,690 B / 10 files / sha256 `a570565f…`；`audit_zip` 与官方 `audit_artifact.py` PASS 0 warnings；hex 16/7；禁用 API grep 0；zip 含 `assets/cards/quest-card-frame.png`。`e2e_t008.py`（改本地 HTTP）全通过（卡片 PNG 133,571 B，data URI 178,118 字符）。`e2e_t015.py`（HTTP，390×844）示例 PNG 186,074 B / 最坏 126,216 B 均 1080×1440、两次 temp 1、notice 正确、`__errs=[]`、无禁词；两张 PNG 目检（标题/分类/谢礼/描述/交付说明/发布者/日期/话题全部落框对齐、无重影；最坏 T1 2 行 54px、T3 24px、T4 8 行、T5 4 行、无省略号）。
+- **风险 / 未验证**：真机 WebView 61 字体回退（最坏 T4 可能出 `…`，预期行为）；卡片 PNG / data URI 体积变大后真机 `writeTempFile` / `postNote` 接受度；相册授权留送审。
+- **下一步**：等 T-015 验收合并；P-07 上传件（美术师）；里程碑前用户扫码 preview/submit。

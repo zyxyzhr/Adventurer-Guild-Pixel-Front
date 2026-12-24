@@ -19,7 +19,7 @@
 
 ## 项目状态
 
-已完成：T-001…T-003（平台约束 / S0 脚手架 / S1 角色 ↔ Storage）、T-012（S1b 五维组合）、T-013（占位色板）、T-004（S2 场景 + 触控移动）、T-005（S3 任务大厅）、T-006（S4 发布任务）、T-007（S5 接取 + 个人面板 + 本地事件）、T-008（S6 任务单卡片 + postNote）、T-009（S7 评论区接单引导 + 话题引导）；**T-010（S8 合规审计 + 送审件）在制**。美工轨：P-01 色板、P-03 场景、P-04 家具、P-06 任务单卡片模板已定稿入库，P-02 主角精灵进行中，P-05 / P-07 / P-08 待交付。当前产物：`release/adventurer-guild-pixel-front-0.1.0.zip`（10 files，48,734 B），本地 `audit_zip.py` 与官方 `audit_artifact.py` 均 PASS；真机预览与送审待用户本人扫码（见 [发布与送审清单](docs/RELEASE-CHECKLIST.md)）。
+已完成：T-001…T-003（平台约束 / S0 脚手架 / S1 角色 ↔ Storage）、T-012（S1b 五维组合）、T-013（占位色板）、T-004（S2 场景 + 触控移动）、T-005（S3 任务大厅）、T-006（S4 发布任务）、T-007（S5 接取 + 个人面板 + 本地事件）、T-008（S6 任务单卡片 + postNote）、T-009（S7 评论区接单引导 + 话题引导）、T-010（S8 合规审计 + 送审件）、T-014（场景换图接入，2× 画布直贴 + y-sort）；**T-015（卡片换模板，P-06 底图 + T1–T8）在制**。美工轨：P-01 色板、P-03 场景、P-04 家具、P-06 任务单卡片模板已定稿入库，P-07 上传件（图标 / 封面 / submission.md，D-022）已定稿入库，P-02 主角精灵进行中，P-05 / P-08 待交付。当前产物：`release/adventurer-guild-pixel-front-0.1.0.zip`（10 files，49,690 B），本地 `audit_zip.py` 与官方 `audit_artifact.py` 均 PASS；真机预览与送审待用户本人扫码（见 [发布与送审清单](docs/RELEASE-CHECKLIST.md)）。
 
 ## 本地运行与验证
 
@@ -39,7 +39,7 @@
 
 - 完整逐条清单（本地审计 / 官方审计 / 禁用 API / 体积 / 色板 / 许可 / 隐私 / 披露文案 / 真机复核 / 送审步骤）：[docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md)。
 - 送审载荷模板：`docs/release/preview.example.json`、`docs/release/submit.example.json`（占位 fileId / md5，无凭证；`authorizations` 在 submit 载荷，不在包内 `manifest.json`，见 D-019）。
-- 上传件（图标 512×512、封面 3:4、名称 / 简介定稿）等 P-07；`redapp login / upload / preview / submit` 需用户本人扫码，当前未执行。
+- 上传件三件已就绪（`docs/release/{app-icon-512.png,app-cover-1080x1440.png,submission.md}`，D-022）；`redapp login / upload / preview / submit` 需用户本人扫码，当前未执行。
 ## 产品原则
 
 - 移动端优先，单手操作，适配窄屏。

@@ -1,26 +1,47 @@
 /**
- * 任务单卡片（T-008 / FR-009）：Canvas 1080×1440 程序化绘制（占位版式，P-06 模板未交付）。
+ * 任务单卡片（T-008 / FR-009；T-015 换 P-06 模板）。
  *
- * 边界：
- * - 颜色全部取 PALETTE.*（16 色板内），不写字面 hex；不引图片 / 字体 / 依赖。
- * - 不画二维码 / 外链 / 小红书 logo；文本不含任何网址。
+ * 模板通道（D-021）：
+ * - 异步加载 `./assets/cards/quest-card-frame.png`（1080×1440，P-06 底图，静态标签全部烘焙）；
+ *   加载失败或 1500 ms 超时 → 降级旧占位版式（仍返回 { ok:true }，不影响 postNote 流程）。
+ * - 模板上只画 T1–T8 八个动态区（docs/art/p06-spec.md §3 / §4.4），不重画任何静态字/线。
+ * - 颜色只用 PALETTE.ink / ivory / robeDark（= 01 / 02 / 14），不写字面 hex。
+ *
+ * 通用边界：
+ * - 不画二维码 / 外链 / logo；文本不含任何网址。
  * - 画布不挂 DOM；点击时生成 dataUrl（canvas.toDataURL("image/png")）。
- * - 拿不到 2D 上下文（如 jsdom）或 toDataURL 抛错 → ok:false，不抛异常。
+ * - 拿不到 2D 上下文（如 jsdom）或 toDataURL 抛错 → ok:false, reason:"no-image"，不抛异常。
  */
 
-import { categoryLabel, formatQuestDate, type Quest } from "../domain/quest";
+import { NOTE_TOPIC, categoryLabel, formatQuestDate, type Quest } from "../domain/quest";
 import { PALETTE } from "./avatar";
 
 export const CARD_W = 1080;
 export const CARD_H = 1440;
 
+/** P-06 模板底图路径（vite 递归复制 src/assets/ → dist/assets/）。 */
+export const FRAME_PATH = "./assets/cards/quest-card-frame.png";
+/** 模板加载超时（ms）：超时按失败处理，走占位版式。 */
+export const FRAME_TIMEOUT_MS = 1500;
+
 export type CardDataResult =
   | { ok: true; dataUrl: string; width: number; height: number }
   | { ok: false; reason: "no-image" };
 
-const FONT_STACK = "'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif";
+export type FrameLoader = () => Promise<HTMLImageElement | null>;
+
+// p06-spec §4.2 字体栈（双引号写法照规范）
+const FONT_STACK = '"PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
 const ELLIPSIS = "…";
 
+// 模板通道只用三色（01 / 02 / 14）
+const T = {
+  ink: PALETTE.ink,
+  ivory: PALETTE.ivory,
+  robeDark: PALETTE.robeDark,
+};
+
+// 占位通道沿用的旧取色表（T-008 版式）
 const C = {
   ink: PALETTE.ink,
   ivory: PALETTE.ivory,
@@ -34,6 +55,18 @@ const C = {
   robeDark: PALETTE.robeDark,
   spark: PALETTE.spark,
 };
+
+/** p06-spec §3 动态文字区（冻结坐标，不得改动；改先找美术师 + 总调度）。 */
+export const ZONES = {
+  title: { x: 112, y: 248, w: 856, h: 128 },
+  category: { x: 124, y: 428, w: 204, h: 68 },
+  reward: { x: 464, y: 428, w: 488, h: 68 },
+  description: { x: 112, y: 562, w: 856, h: 372 },
+  deliveryNote: { x: 112, y: 1000, w: 856, h: 196 },
+  publisher: { x: 204, y: 1220, w: 444, h: 52 },
+  date: { x: 740, y: 1220, w: 228, h: 52 },
+  topic: { x: 112, y: 1280, w: 856, h: 40 },
+} as const;
 
 interface WrapResult {
   lines: string[];
@@ -103,12 +136,181 @@ function fillText(
   ctx.fillText(text, x, y);
 }
 
-/** 在给定 2D 上下文中绘制任务单卡片；返回是否完整画完（无异常）。 */
-export function drawQuestCard(
+/* ---------- 模板加载（D-021 方案 A） ---------- */
+
+let framePromise: Promise<HTMLImageElement | null> | null = null;
+
+/**
+ * 加载 P-06 模板底图：成功缓存（整个会话复用一张图）；
+ * onerror / 1500 ms 超时 / 无 Image 环境 → resolve null（不缓存失败，下次可重试）。
+ */
+export function loadCardFrame(): Promise<HTMLImageElement | null> {
+  if (framePromise) return framePromise;
+  framePromise = new Promise<HTMLImageElement | null>((resolve) => {
+    if (typeof Image !== "function") {
+      framePromise = null;
+      resolve(null);
+      return;
+    }
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const done = (img: HTMLImageElement | null): void => {
+      if (settled) return;
+      settled = true;
+      if (timer !== null) clearTimeout(timer);
+      if (!img) framePromise = null;
+      resolve(img);
+    };
+    let img: HTMLImageElement;
+    try {
+      img = new Image();
+    } catch {
+      done(null);
+      return;
+    }
+    img.onload = () => done(img);
+    img.onerror = () => done(null);
+    timer = setTimeout(() => done(null), FRAME_TIMEOUT_MS);
+    try {
+      img.src = FRAME_PATH;
+    } catch {
+      done(null);
+    }
+  });
+  return framePromise;
+}
+
+/* ---------- 模板通道：T1–T8（p06-spec §3 / §4.2） ---------- */
+
+/** 单行区换行符策略（D-021）：\r?\n → 空格。 */
+function singleLineText(text: string): string {
+  return String(text == null ? "" : text).replace(/\r?\n/g, " ");
+}
+
+/**
+ * 单行区排版：先按步长 2 缩字号（maxPx → minPx），仍超宽则从尾部逐字删到
+ * measureText(s + "…") ≤ w 再加省略号。空串返回 null（跳过绘制）。
+ */
+function fitSingleLine(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  weight: number,
+  maxPx: number,
+  minPx: number,
+  maxWidth: number,
+): { text: string; px: number } | null {
+  const line = singleLineText(text);
+  if (line === "") return null;
+  let px = maxPx;
+  setFont(ctx, weight, px);
+  while (px > minPx && ctx.measureText(line).width > maxWidth) {
+    px -= 2;
+    setFont(ctx, weight, px);
+  }
+  if (ctx.measureText(line).width <= maxWidth) return { text: line, px };
+  const chars = Array.from(line);
+  while (chars.length > 0 && ctx.measureText(chars.join("") + ELLIPSIS).width > maxWidth) {
+    chars.pop();
+  }
+  return { text: chars.join("") + ELLIPSIS, px };
+}
+
+interface SingleZone {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function drawSingleZone(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  zone: SingleZone,
+  weight: number,
+  maxPx: number,
+  minPx: number,
+  align: "left" | "center" | "right",
+  color: string,
+): void {
+  const fit = fitSingleLine(ctx, text, weight, maxPx, minPx, zone.w);
+  if (!fit) return;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  const x = align === "left" ? zone.x : align === "right" ? zone.x + zone.w : zone.x + zone.w / 2;
+  const y = zone.y + zone.h / 2;
+  ctx.fillText(fit.text, x, y);
+}
+
+/** T1 标题：54→44（步长 2）找首个 ≤2 行未截断；到 44 仍超 → 第 2 行截断加「…」；竖向居中块。 */
+function drawTitle(ctx: CanvasRenderingContext2D, text: string): void {
+  const raw = String(text == null ? "" : text).replace(/\r\n/g, "\n");
+  if (raw === "") return;
+  const zone = ZONES.title;
+  let px = 54;
+  let wrap = { lines: [] as string[], truncated: false };
+  for (; px >= 44; px -= 2) {
+    setFont(ctx, 700, px);
+    wrap = wrapText(ctx, raw, zone.w, 2);
+    if (!wrap.truncated) break;
+  }
+  if (px < 44) px = 44;
+  setFont(ctx, 700, px);
+  const n = wrap.lines.length;
+  if (n === 0) return;
+  const lineH = 62;
+  const firstY = zone.y + (zone.h - n * lineH) / 2;
+  ctx.textBaseline = "top";
+  ctx.textAlign = "center";
+  ctx.fillStyle = T.ink;
+  wrap.lines.forEach((line, i) => {
+    ctx.fillText(line, zone.x + zone.w / 2, firstY + i * lineH);
+  });
+}
+
+/** 多行固定 30px 区（T4 / T5）：textBaseline = top，第 i 行 y = 框 y + i × 46；超行末行截断。 */
+function drawBlockZone(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  zone: SingleZone,
+  maxLines: number,
+): void {
+  const raw = String(text == null ? "" : text).replace(/\r\n/g, "\n");
+  if (raw === "") return;
+  setFont(ctx, 400, 30);
+  const wrap = wrapText(ctx, raw, zone.w, maxLines);
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+  ctx.fillStyle = T.ink;
+  wrap.lines.forEach((line, i) => {
+    ctx.fillText(line, zone.x, zone.y + i * 46);
+  });
+}
+
+/** 在模板上画 T1–T8（不画任何静态字/线；模板底图已烘焙）。 */
+function drawTemplate(
   ctx: CanvasRenderingContext2D,
   quest: Quest,
   nickname: string,
+  frame: HTMLImageElement,
 ): void {
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.drawImage(frame, 0, 0, CARD_W, CARD_H);
+
+  drawTitle(ctx, quest.title);
+  drawSingleZone(ctx, categoryLabel(quest.category), ZONES.category, 700, 36, 26, "center", T.ivory);
+  drawSingleZone(ctx, quest.rewardLabel, ZONES.reward, 700, 32, 22, "left", T.ink);
+  drawBlockZone(ctx, quest.description, ZONES.description, 8);
+  drawBlockZone(ctx, quest.deliveryNote, ZONES.deliveryNote, 4);
+  drawSingleZone(ctx, nickname, ZONES.publisher, 700, 30, 22, "left", T.ink);
+  drawSingleZone(ctx, formatQuestDate(quest.createdAt), ZONES.date, 700, 30, 22, "right", T.ink);
+  drawSingleZone(ctx, NOTE_TOPIC, ZONES.topic, 700, 30, 22, "left", T.robeDark);
+}
+
+/* ---------- 占位通道（降级版式，T-008 保留） ---------- */
+
+function drawPlaceholderCard(ctx: CanvasRenderingContext2D, quest: Quest, nickname: string): void {
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
 
@@ -212,8 +414,33 @@ export function drawQuestCard(
   ctx.textAlign = "left";
 }
 
-/** 生成任务单卡片 canvas；无 2D 上下文（jsdom / 不支持）→ null。 */
-export function renderQuestCard(quest: Quest, nickname: string): HTMLCanvasElement | null {
+/**
+ * 在给定 2D 上下文中绘制任务单卡片：传入模板图走 P-06 模板通道（T1–T8），
+ * 未传 / null 走占位版式。
+ */
+export function drawQuestCard(
+  ctx: CanvasRenderingContext2D,
+  quest: Quest,
+  nickname: string,
+  frame?: HTMLImageElement | null,
+): void {
+  if (frame) {
+    try {
+      drawTemplate(ctx, quest, nickname, frame);
+      return;
+    } catch {
+      // 模板绘制抛错（异常图片等）→ 回落占位版式
+    }
+  }
+  drawPlaceholderCard(ctx, quest, nickname);
+}
+
+/** 生成任务单卡片 canvas；无 2D 上下文（jsdom / 不支持）→ null。frame 未传走占位版式。 */
+export function renderQuestCard(
+  quest: Quest,
+  nickname: string,
+  frame?: HTMLImageElement | null,
+): HTMLCanvasElement | null {
   const canvas = document.createElement("canvas");
   canvas.width = CARD_W;
   canvas.height = CARD_H;
@@ -225,16 +452,30 @@ export function renderQuestCard(quest: Quest, nickname: string): HTMLCanvasEleme
   }
   if (!ctx) return null;
   try {
-    drawQuestCard(ctx, quest, nickname);
+    drawQuestCard(ctx, quest, nickname, frame);
   } catch {
     return null;
   }
   return canvas;
 }
 
-/** 生成卡片 PNG data URL；失败（无 canvas / toDataURL 抛错）→ { ok:false, reason:"no-image" }。 */
-export function buildQuestCardDataUrl(quest: Quest, nickname: string): CardDataResult {
-  const canvas = renderQuestCard(quest, nickname);
+/**
+ * 生成卡片 PNG data URL（D-021 方案 A，异步）。
+ * 先加载模板（可注入 loadFrame，默认 loadCardFrame；失败 / 超时 → null → 占位版式）；
+ * 失败仅当无 canvas / toDataURL 抛错 → { ok:false, reason:"no-image" }。
+ */
+export async function buildQuestCardDataUrl(
+  quest: Quest,
+  nickname: string,
+  loadFrame: FrameLoader = loadCardFrame,
+): Promise<CardDataResult> {
+  let frame: HTMLImageElement | null = null;
+  try {
+    frame = await loadFrame();
+  } catch {
+    frame = null;
+  }
+  const canvas = renderQuestCard(quest, nickname, frame);
   if (!canvas || typeof canvas.toDataURL !== "function") return { ok: false, reason: "no-image" };
   try {
     const dataUrl = canvas.toDataURL("image/png");

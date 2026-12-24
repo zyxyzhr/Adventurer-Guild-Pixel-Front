@@ -317,3 +317,14 @@
 - **实跑验证**：verify 15/194；pack_zip（manifest 改动后字节以台账 PR 输出为准）+ audit_zip / 官方 audit PASS；icon/cover 尺寸色数 PIL 核对；与 draft 同字节。
 - **遗留**：redapp 未装未登录，upload/preview/submit 未执行；相册/类别 code 待 config；真机 17 项；软键盘。
 - **下一步**：T-015 实现验收；里程碑前用户扫码 preview → submit。
+
+## 2026-12-24 · T-015 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-015-card-template` / origin/main `4769a3a`（claim `3b20be6` 先行；随后 rebase 到 `1c9f667`（P-07 合并 + manifest 同步），resolve HANDOFF / PROGRESS / DECISIONS 三份冲突：P-07 条目在前、T-015 在后，D-022 与 D-021 都保留；rebase 后 verify 15/199 不变，zip 49,690 B / unzipped 104,849 B / sha256 `a570565f…`）。
+- **目标与边界**：T-015 卡片换模板（D-021）：P-06 底图 + T1–T8、异步加载模板 + 失败降级占位；不改 p06-spec 坐标表、不改 `postNote`/`writeTempFile` 流程、不改 schema/键名/素材。
+- **变更**：`src/render/card.ts`、`src/views/board.ts`（3 处 await）、`tests/card.test.ts`（重写 14 用例）、`tests/board.test.ts`（stubCanvas + drawImage/Image 替身）、`docs/DECISIONS.md`（D-021）、`docs/TASKS.md`（T-015 卡口径 + 结果注记 + 行 REVIEW）、`docs/ARCHITECTURE.md`、`README.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **验证（真实数字）**：`pnpm verify` 15 文件 199 用例；`dist/app.js` 55.04 kB / `style.css` 10.91 kB；`pack_zip` 49,690 B（unzipped 104,849 B，10 files，sha256 `a570565fe84ea3663dda471363362177c29434c3e4510bc1420f7219c7d65aa0`）；`audit_zip` PASS 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warning；hex app 16 / css 7；`grep -c localStorage|clipboard|execCommand dist/app.js` = 0；`src/`+`tests/` 无 clipboard/execCommand；`git ls-files | grep ref/` 空；zip 内 `assets/cards/quest-card-frame.png` 20,399 B。
+- **e2e**：`scratch/t008-e2e/e2e_t008.py` 已改本地 HTTP（参数可为 dist 目录或 URL）并重跑全通过：卡片 PNG 133,571 B（`t008-card.png`）、data URI 178,118 字符、postNote 参数合规、失败/相册/缺失路径与事件断言不变、`__errs=[]`。新 `scratch/t015-e2e/e2e_t015.py`（HTTP，390×844）：示例任务 `card-sample-390.png` 186,074 B / 1080×1440（T1 1 行 T4 3 行 T5 1 行）；最坏 20/20/200/100/12 字 `card-worst-390.png` 126,216 B / 1080×1440（T1 2 行 54px、T3 24px、T4 8 行、T5 4 行、T6 12 字、无 `…`）；两次 `__tempFileDatas.length=1`、notice「已唤起发布页，发布结果以小红书为准。」、`__errs=[]`、无禁词；两张 PNG 目检通过（全部落框、与底图标签对齐、无重影）。
+- **风险 / 未验证**：真机 WebView 61 字体回退（T4 最坏可能 `…`，预期行为）；卡片 PNG / data URI 变大后 `writeTempFile` / `postNote` 真机接受度；相册授权留送审。
+- **恢复步骤**：`git status --short --branch` → `pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py release/…zip` → `python scratch/t008-e2e/e2e_t008.py D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004/dist <out>` → `python scratch/t015-e2e/e2e_t015.py <dist> <out>`（均本地 HTTP，勿 file://）。
+- **下一步**：等 T-015 验收合并；P-07 上传件交付后核对 manifest / 文案；里程碑前用户扫码 `redapp preview` / `submit`。

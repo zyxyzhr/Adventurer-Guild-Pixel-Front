@@ -705,6 +705,7 @@ describe("接取任务（T-007）", () => {
 
 const origGetContext = HTMLCanvasElement.prototype.getContext;
 const origToDataURL = HTMLCanvasElement.prototype.toDataURL;
+const origImage = (globalThis as unknown as { Image: unknown }).Image;
 
 function stubCanvas(ok = true): void {
   HTMLCanvasElement.prototype.getContext = (function () {
@@ -716,6 +717,7 @@ function stubCanvas(ok = true): void {
       textBaseline: "alphabetic",
       fillRect() {},
       strokeRect() {},
+      drawImage() {},
       fillText() {},
       measureText(text: string) {
         return { width: String(text).length * 30 };
@@ -727,11 +729,33 @@ function stubCanvas(ok = true): void {
   HTMLCanvasElement.prototype.toDataURL = (function () {
     return "data:image/png;base64,AAAA";
   }) as typeof HTMLCanvasElement.prototype.toDataURL;
+  // T-015：jsdom 的 Image 不触发 onload/onerror（会等 1500 ms 超时）→ 替身赋 src 即微任务触发 onload
+  class FakeImage {
+    onload: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    naturalWidth = 1080;
+    naturalHeight = 1440;
+    width = 1080;
+    height = 1440;
+    private _src = "";
+    get src(): string {
+      return this._src;
+    }
+    set src(v: string) {
+      this._src = v;
+      Promise.resolve().then(() => {
+        const cb = this.onload;
+        if (typeof cb === "function") cb();
+      });
+    }
+  }
+  (globalThis as unknown as { Image: unknown }).Image = FakeImage;
 }
 
 function restoreCanvas(): void {
   HTMLCanvasElement.prototype.getContext = origGetContext;
   HTMLCanvasElement.prototype.toDataURL = origToDataURL;
+  (globalThis as unknown as { Image: unknown }).Image = origImage;
 }
 
 function setXhs(x: unknown): void {

@@ -355,3 +355,12 @@
 - **e2e**：`scratch/t008-e2e/e2e_t008.py`（HTTP）全通过并新增 dist 上下文断言：`app_js_save_api_literal = {literal: 1, save_ctx_has_onclick: true, save_ctx_has_backtick_click: false}`；`album_sync = 1`、`album_call_count = 1`、`album_filepath_prefix = data:image/png;base64,`、`save_notice = 卡片已保存到相册，可手动发布笔记`、`err_after_save=""`、`errs=[]`；postNote / 失败 / 缺失 / 事件 / storage 断言不变。
 - **约束遵守**：未动素材、未动 P-05/P-02v2 文档、未写 `docs/release` fileId。
 - **下一步**：等验收合并 → 总调度重传 pkg、重跑 `preview --confirm`；如再被拒带新回执继续。
+
+## 2026-12-24 · P-05 · 像素美术师（Orca bot）概念稿 v0.1，待裁决
+- **分支与基准**：`art/p-05-concept` / origin/main `68bfa1e`（claim `3c4aa70`）。
+- **目标与边界**：P-05 概念评审稿；只写 `docs/art/` 与 TASKS P-05 行/卡 + LICENSES + PROGRESS/HANDOFF；不写 `src/assets/ui/`、不改 `src/`、`tests/`、`manifest`、style-guide 16 色本体、已入库 P-03/P-04/P-06/P-07。
+- **变更**：`docs/art/p05-concept-sheet.png`（1680×3289，268,391 B，sha1 `e021a7fc98ed…`）；`docs/art/p05-spec.md`；`docs/art/p05-drafts/`（13 件 ×1×/2× = 26 PNG 合计 5,269 B；mock-base 8 张 + rects.json；mock-after 6 张）；`docs/art/tools/build_p05_concept.py`（`--layers` / `--check` / `--assets` 预留）；`docs/art/tools/capture_p05_bases.py`；`docs/art/LICENSES.md`（+19 行）；`docs/TASKS.md`（P-05 行 REVIEW + 卡结果注记）；`PROGRESS.md`、`HANDOFF.md`。
+- **验证**：`--layers` 连跑两次 32 产物 sha1 全同；`--check` ok；16 色内 0 扩展色、alpha 0/255、2× NEAREST；单件最大 `panel-frame-2x` 318 B，合计 5,269 B；评审板 268,391 B ≤300 KB；目检通过；`pnpm verify` 15 files / 204 tests PASS。
+- **遗留与风险**：Q1–Q8 待总调度裁决；mock 为 PIL 合成（现状底图 = main 68bfa1e 的 CSS 截图，非浏览器实时）；border-image 真机行为留待换图任务；P4/P5 可裁。
+- **恢复步骤**：`git status --short --branch` → `git log -3 --oneline` → 读 `docs/art/p05-spec.md` §7 Q1–Q8 与 `p05-concept-sheet.png` → `python docs/art/tools/build_p05_concept.py --layers` 复跑对 sha1（spec §2 sha1 列）。
+- **下一步**：等总调度裁决 Q1–Q8；定稿 v1.0（Q 结果表 + `--assets` 量产 + 另开换图 T 任务）。

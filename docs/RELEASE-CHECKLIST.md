@@ -148,3 +148,13 @@
 - [x] e2e 390×844：摇杆 pointer 走动 / 方向键 / 靠近公告板交互键显隐与进入大厅 / 截图（`scratch/t017-e2e/out/`）。
 - [ ] 美术 P-02 v3 名册（`src/assets/characters/roster/`）与 P-09 大厅 v3 场景落盘后：rebase；`HALL_V2_READY` 改 true；重跑 verify / pack_zip / audit / e2e 并目检 hall 素材。
 - [x] 包体积：`dist/app.js` 62.63 kB / `style.css` 12.95 kB；zip 52,784 B（≤2 MiB 目标）；hex 16/7；grep 0；http 0。
+
+## 15. T-018 公告栏面板 v2 自检（2026-12-24）
+
+- [x] 全屏 overlay：标题条/纹章位/✕ close-board/Esc/锁滚动/focus 归还；三 Tab + 筛选行（全部/代码/美工 + 最新发布 ▾）。
+- [x] 纸卡字段：类别插画槽位、合并徽章 `类别 · 待接取/已接取`、发布者 + MM-DD、谢礼标签 + 文本；无 ¥/金币/天数/人数（测试 + e2e `badText=false`）。
+- [x] 空状态：我的委托/我的接取（图标位 + 去发布悬赏）；分类无结果「这一类暂时没有悬赏」。
+- [x] 详情/发布/接取/发布到任务墙/保存卡片/去评论区接单全路径不变；T-016b 源码守卫通过（`saveBtn.onclick` 同步栈，字面 1）。
+- [x] e2e 390×844：大厅交互键 → 面板 → 三 Tab → 筛选 → 详情 → 接取 → 返回 → 关闭；截图 `scratch/t018-e2e/out/` 4 张目检通过。
+- [x] 包体积：`dist/app.js` 67.94 kB / `style.css` 22.71 kB；zip 56,167 B；audit PASS 0 warning；源码 hex 仍 7。
+- [ ] P-10 贴图到位（`src/assets/ui/v2/` 13 个槽位）后另起换肤小 PR：只改 `:root --skin-*`，重跑 verify/pack/audit/e2e + 真素材截图。

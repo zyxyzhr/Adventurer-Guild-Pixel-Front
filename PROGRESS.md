@@ -18,3 +18,9 @@
 - **验证**：`pnpm verify` 17 文件 227 用例；`dist/app.js` 62.63 kB / `dist/style.css` 12.95 kB；`pack_zip` zip 52,784 B / 10 files / unzipped 114,492 B / sha256 `4a608b8c…`；`audit_zip.py` 与官方 `audit_artifact.py` PASS 0 warning；hex 16/7；grep 0；http 0；`saveImageToPhotosAlbum` 字面 =1。e2e_t017（390×844 HTTP）：摇杆走位 180,470→223,470、facing side、移动帧变化；键盘 ArrowUp 到 y=244 nearBoard → 交互键 enabled/data-near=1/hint 显示；点交互键进任务大厅 8 卡；返回回出生点且交互键隐藏；`errs=[]`；截图 `out/t017-hall-390.png`、`out/t017-near-board-390.png`。
 - **素材现状**：roster 目录与 P-09 场景未落盘 → 创建页空名册占位态、大厅走新 rect 代码占位（`HALL_V2_READY=false` + 道具尺寸守卫挡住 v1 素材）；美术落 main 后 rebase，名册自动出现，hall 改 true 复跑 e2e。
 - **下一步**：T-017 验收；等 P-02 v3 / P-09 素材落盘后 rebase 收口；T-018 公告栏面板待本单合并后另派。
+
+## 2026-12-24 · T-018 · 任务公告栏面板 v2（参考图 #2 结构 + P-10 槽位预留）（实现，待验收）
+
+- **范围**：`src/views/board.ts`（overlay/三 Tab/筛选行/纸卡/空态/底部发布悬赏；原 list/detail/publish 与全部动作/存储/事件保留）、`src/style.css`（S3 面板 v2 段：hsl/rgba 占位皮肤 + 13 个 `--skin-*` P-10 槽位，源码无新增 hex）；测试 `tests/board.test.ts`（旧文案断言同步 + T-018 新增 9 例）、`tests/app.test.ts`（任务大厅→任务公告栏文案）；e2e `scratch/t018-e2e/e2e_t018.py`。
+- **验证**：`pnpm verify` 17 文件 236 用例；`dist/app.js` 67.94 kB / `dist/style.css` 22.71 kB；`pack_zip` zip 56,167 B / 10 files / unzipped 129,554 B / sha256 `a555b339…`；`audit_zip.py` 与官方 `audit_artifact.py` PASS 0 warning；源码 style.css hex 7（dist css 72 = esbuild 转 hsl→hex）；grep localStorage/clipboard/execCommand 0；http 0；`saveImageToPhotosAlbum` 字面 1、`r.onclick=` 1。e2e_t018（390×844 HTTP）：大厅交互键开面板 → 三 Tab → 分类 代码 4/美工 4/全部 8 → 详情 → 接取 → 返回列表变已接取 → 关闭回大厅；`errs=[]`；截图 `out/t018-list-390.png`、`out/t018-mine-empty-390.png`、`out/t018-detail-390.png`、`out/t018-publish-390.png` 目检通过。
+- **下一步**：T-018 验收合并；P-10 素材到位后另起换肤小 PR（只改 `:root --skin-*` 槽位）；T-017 素材收口仍待 P-02 v3 名册 / P-09 场景落盘。

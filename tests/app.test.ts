@@ -309,7 +309,7 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
   it("点公告板热点进入任务大厅列表（8 条预置任务），可看详情，返回后回场景且位置重置", async () => {
     const root = await enterScene();
     (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
-    expect(root.textContent).toContain("任务大厅");
+    expect(root.textContent).toContain("任务公告栏");
     expect(root.querySelector(".scene")).toBeNull();
     expect(root.querySelector('[data-view="board"]')).toBeTruthy();
     expect(root.querySelectorAll(".quest-card").length).toBe(8);

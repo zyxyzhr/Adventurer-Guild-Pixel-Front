@@ -1,18 +1,20 @@
 /**
- * S3 任务大厅（T-005）：公告板列表 + 任务详情（纯信息展示）。
+ * S3 任务公告栏面板 v2（T-005 起，T-018 改版）：全屏木框面板 overlay。
  *
- * 结构（口径 Q4 / Q5 / Q6）：
- * - 视图内状态机 list / detail，`app.ts` 只传 profile / store / onBack。
- * - 列表 = 种子任务 + 只读合并的本地任务；筛选「全部 / 代码 / 美工 / 我发布的」；筛选后为空走空态。
- * - 详情只展示信息，不放接取 / 发布按钮（T-007 / T-008 再加）。
- * - 不写任何存储（store 只读，T-005 Q3）。
- * - 素材未交付（P-05）：全部 CSS 占位，只用 CSS 变量（不新增 hex、不新增图片）。
+ * 结构（T-018 口径 / D-028）：
+ * - 全屏面板覆盖大厅：标题条（纹章位 + 「冒险者公会 · 任务公告栏」+ ✕ 关闭）/ 三 Tab
+ *   （悬赏任务 / 我的委托 / 我的接取）/ 筛选行（全部 / 代码 / 美工 + 最新发布，仅悬赏任务 Tab）/
+ *   任务卡列表 / 底部固定「发布悬赏」区。
+ * - 原 list / detail / publish 状态机与全部数据流、存储、事件、T-015/T-016b 逻辑不变，仅换皮肤与结构。
+ * - 面板为 overlay：锁 body 滚动、focus 管理（打开聚焦面板，关闭归还焦点）、Esc 关闭。
+ * - 素材未交付（P-10）：木框/纸卡/按钮/图标全部 CSS（hsl/rgba）占位；--skin-* 变量集中管理贴图槽位，
+ *   缺图（默认 none）自动回落纯 CSS；不新增 hex、不新增图片。
  */
 
 import type { CharacterProfile } from "../domain/profile";
 import {
   NOTE_TOPIC,
-  QUEST_FILTERS,
+  QUEST_CATEGORIES,
   SEED_QUESTS,
   applyAccepted,
   buildCommentDraft,
@@ -66,10 +68,43 @@ export interface BoardOptions {
   cardBuilder?: (quest: Quest, nickname: string) => Promise<CardDataResult>;
 }
 
+/** 三个 Tab：悬赏任务（全部）/ 我的委托（我发布）/ 我的接取（我接取）。 */
+export type BoardTab = "all" | "mine" | "accepted";
+/** 悬赏任务 Tab 的分类筛选：全部 / 代码 / 美工。 */
+export type BoardCat = "all" | "code" | "art";
+
 export type BoardState =
-  | { screen: "list"; filter: QuestFilter }
+  | { screen: "list"; tab?: BoardTab; cat?: BoardCat; filter?: QuestFilter }
   | { screen: "detail"; id: string }
   | { screen: "publish" };
+
+type ListState = { screen: "list"; tab: BoardTab; cat: BoardCat };
+type InternalState = ListState | { screen: "detail"; id: string } | { screen: "publish" };
+
+const TABS: { id: BoardTab; label: string }[] = [
+  { id: "all", label: "悬赏任务" },
+  { id: "mine", label: "我的委托" },
+  { id: "accepted", label: "我的接取" },
+];
+
+/** 面板内分类短标签（「代码」/「美工」）：由 QUEST_CATEGORIES 派生，去掉「任务」后缀。 */
+function shortCategoryLabel(id: string): string {
+  return categoryLabel(id as Quest["category"]).replace(/任务$/, "");
+}
+
+const CATS: { id: BoardCat; label: string }[] = [
+  { id: "all", label: "全部" },
+  ...QUEST_CATEGORIES.map((c) => ({ id: c.id as BoardCat, label: shortCategoryLabel(c.id) })),
+];
+
+function normalizeList(filter: QuestFilter | undefined, tab?: BoardTab, cat?: BoardCat): ListState {
+  if (tab) return { screen: "list", tab, cat: cat || "all" };
+  if (filter === "mine") return { screen: "list", tab: "mine", cat: "all" };
+  if (filter === "accepted") return { screen: "list", tab: "accepted", cat: "all" };
+  if (filter === "code") return { screen: "list", tab: "all", cat: "code" };
+  if (filter === "art") return { screen: "list", tab: "all", cat: "art" };
+  return { screen: "list", tab: "all", cat: "all" };
+}
 
 export function renderBoard(options: BoardOptions): () => void {
   const { root, profile, store } = options;
@@ -78,10 +113,20 @@ export function renderBoard(options: BoardOptions): () => void {
 
   const main = el("main", "screen board");
   main.dataset.view = "board";
+  main.setAttribute("role", "dialog");
+  main.setAttribute("aria-modal", "true");
+  main.setAttribute("aria-label", "任务公告栏");
+  main.tabIndex = -1;
 
-  let state: BoardState = options.initial || { screen: "list", filter: "all" };
-  /** 记住列表当前筛选：进详情再返回时还回同一筛选（口径 Q4）。 */
-  let lastFilter: QuestFilter = state.screen === "list" ? state.filter : "all";
+  let state: InternalState;
+  if (options.initial && options.initial.screen === "list") {
+    state = normalizeList(options.initial.filter, options.initial.tab, options.initial.cat);
+  } else {
+    state = (options.initial as InternalState) || normalizeList("all");
+  }
+
+  /** 进详情前最后一次列表视图（Tab + 分类），返回列表时还原。 */
+  let lastList: ListState = state.screen === "list" ? { ...state } : normalizeList("all");
   let quests: Quest[] = mergeQuests(SEED_QUESTS, []);
   /** 只存本机发布的任务（已校验、publisher "me"）；发布后用写回结果整体替换（T-006）。 */
   let localQuests: Quest[] = [];
@@ -92,7 +137,7 @@ export function renderBoard(options: BoardOptions): () => void {
   let destroyed = false;
   /** 发布成功后的顶部一行提示（只活到下一次导航）。 */
   let publishedNotice: string | null = null;
-  /** 接取成功后的详情顶部提示（只活到下一次导航）。 */
+  /** 接取成功后的顶部提示（只活到下一次导航）。 */
   let acceptedNotice: string | null = null;
   /** 任务墙提示（T-008）：data-notice="posted" / "saved-card"（只活到下一次导航）。 */
   let postNotice: { kind: "posted" | "saved-card"; text: string } | null = null;
@@ -116,32 +161,32 @@ export function renderBoard(options: BoardOptions): () => void {
   let commentError: string | null = null;
   /** 重绘列表后要恢复的滚动位置；null = 不动。 */
   let pendingScroll: number | null = null;
+  /** 下一次 render 后把焦点放到面板（首开 / 换屏）。 */
+  let wantFocus = true;
+  /** 滚动容器（列表 / 详情 / 发布共用），切屏时重建。 */
+  let scrollEl: HTMLElement | null = null;
 
   function refreshQuests(): void {
     quests = applyAccepted(merged, accepted);
   }
 
   function currentScroll(): number {
+    if (scrollEl) return scrollEl.scrollTop > 0 ? scrollEl.scrollTop : 0;
     if (typeof window === "undefined") return 0;
     const y = typeof window.scrollY === "number" ? window.scrollY : 0;
     return y > 0 ? y : 0;
   }
 
   function applyScroll(y: number): void {
-    if (y <= 0) return;
-    if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
-      try {
-        window.scrollTo(0, y);
-      } catch {
-        // 极简环境（jsdom / 旧容器）不支持滚动时忽略
-      }
+    if (y <= 0 || !scrollEl) return;
+    try {
+      scrollEl.scrollTop = y;
+    } catch {
+      // 极简环境不支持滚动时忽略
     }
   }
 
-  function go(next: BoardState): void {
-    if (state.screen === "list" && next.screen === "detail") {
-      pendingScroll = currentScroll();
-    }
+  function clearTransient(): void {
     publishedNotice = null;
     acceptedNotice = null;
     postNotice = null;
@@ -149,106 +194,185 @@ export function renderBoard(options: BoardOptions): () => void {
     saveFallback = false;
     commentBusy = false;
     commentError = null;
+  }
+
+  function go(next: InternalState): void {
+    if (state.screen === "list" && next.screen === "detail") {
+      lastList = { ...state };
+      pendingScroll = currentScroll();
+    }
+    clearTransient();
     state = next;
+    wantFocus = true;
+    render();
+  }
+
+  function goList(view: ListState): void {
+    clearTransient();
+    lastList = { ...view };
+    state = { ...view };
+    scrollEl = null;
     render();
   }
 
   function render(): void {
     main.textContent = "";
     main.dataset.screen = state.screen;
+    delete main.dataset.quest;
+    delete main.dataset.count;
+    scrollEl = null;
+
+    const frame = el("div", "board__frame");
+    frame.appendChild(buildBar());
+    main.appendChild(frame);
+
     if (state.screen === "list") {
-      delete main.dataset.quest;
-      renderList(state.filter);
+      const view: ListState = state;
+      frame.appendChild(buildTabs(view));
+      const scroll = el("div", "board__scroll");
+      buildList(scroll, view);
+      frame.appendChild(scroll);
+      scrollEl = scroll;
+      frame.appendChild(buildFoot());
     } else if (state.screen === "detail") {
       main.dataset.quest = state.id;
-      renderDetail(state.id);
+      const scroll = el("div", "board__scroll board__scroll--detail");
+      buildDetail(scroll, state.id);
+      frame.appendChild(scroll);
+      scrollEl = scroll;
     } else {
-      delete main.dataset.quest;
-      delete main.dataset.count;
-      renderPublish();
+      const scroll = el("div", "board__scroll board__scroll--form");
+      buildPublish(scroll);
+      frame.appendChild(scroll);
+      scrollEl = scroll;
     }
+
     if (pendingScroll !== null) {
       const y = pendingScroll;
       pendingScroll = null;
-      if (state.screen === "list") applyScroll(y);
+      if (state.screen === "list" || state.screen === "detail") applyScroll(y);
+    }
+    if (wantFocus) {
+      wantFocus = false;
+      try {
+        main.focus({ preventScroll: true });
+      } catch {
+        // 极简环境不支持 focus 选项时忽略
+      }
     }
   }
 
-  function renderHead(title: string, sub: string): void {
-    const head = el("header", "screen__head");
-    head.appendChild(el("p", "eyebrow", "冒险者公会"));
-    head.appendChild(el("h1", "screen__title", title));
-    head.appendChild(el("p", "screen__sub", sub));
-    main.appendChild(head);
+  /** 标题条：纹章位（P-10 槽位）+ 「冒险者公会 · 任务公告栏」+ 关闭 ✕。 */
+  function buildBar(): HTMLElement {
+    const bar = el("header", "board__bar");
+    const crest = el("span", "board__crest");
+    crest.dataset.slot = "crest";
+    crest.setAttribute("aria-hidden", "true");
+    bar.appendChild(crest);
+
+    const title = el("h1", "board__title");
+    title.appendChild(el("span", "board__title-plain", "冒险者公会 · "));
+    title.appendChild(el("span", "board__title-gold", "任务公告栏"));
+    bar.appendChild(title);
+
+    const close = el("button", "board__close", "✕");
+    close.type = "button";
+    close.dataset.action = "close-board";
+    close.setAttribute("aria-label", "关闭公告栏");
+    close.onclick = () => options.onBack();
+    bar.appendChild(close);
+    return bar;
   }
 
-  function renderList(filter: QuestFilter): void {
-    lastFilter = filter;
+  /** 三 Tab：悬赏任务 / 我的委托 / 我的接取。 */
+  function buildTabs(view: ListState): HTMLElement {
+    const tabs = el("div", "board__tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "公告栏分区");
+    TABS.forEach((spec) => {
+      const on = spec.id === view.tab;
+      const btn = el("button", "board__tab" + (on ? " is-on" : ""));
+      btn.type = "button";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.dataset.tab = spec.id;
+      btn.dataset.filter = spec.id;
+      btn.appendChild(el("span", "board__tab-label", spec.label));
+      btn.addEventListener("click", () => {
+        if (state.screen === "list" && state.tab === spec.id && (spec.id !== "all" || state.cat === "all")) return;
+        pendingScroll = 0;
+        goList({ screen: "list", tab: spec.id, cat: "all" });
+      });
+      tabs.appendChild(btn);
+    });
+    return tabs;
+  }
 
-    renderHead("任务大厅", "本机预置 + 你本机发布的任务 · 冒险者 " + nickname);
+  /** 悬赏任务筛选行：分类 chips + 排序按钮（最新发布，唯一排序；静态展示）。 */
+  function buildFilterRow(view: ListState): HTMLElement {
+    const row = el("div", "board__filterrow");
+    const chips = el("div", "chips board__filters");
+    chips.setAttribute("role", "group");
+    chips.setAttribute("aria-label", "任务分类筛选");
+    CATS.forEach((spec) => {
+      const on = spec.id === view.cat;
+      const btn = el("button", "chip board__chip" + (on ? " is-on" : ""));
+      btn.type = "button";
+      btn.dataset.cat = spec.id;
+      // 兼容旧选择器：分类 code/art 继续带 data-filter；「全部」用 data-cat 避免与悬赏任务 Tab 重名。
+      if (spec.id !== "all") btn.dataset.filter = spec.id;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.appendChild(el("span", "chip__label", spec.label));
+      btn.addEventListener("click", () => {
+        if (state.screen === "list" && state.tab === "all" && state.cat === spec.id) return;
+        pendingScroll = 0;
+        goList({ screen: "list", tab: "all", cat: spec.id });
+      });
+      chips.appendChild(btn);
+    });
+    row.appendChild(chips);
 
+    const sort = el("button", "board__sort", "最新发布 ▾");
+    sort.type = "button";
+    sort.setAttribute("aria-label", "排序：最新发布");
+    sort.dataset.role = "sort";
+    row.appendChild(sort);
+    return row;
+  }
+
+  function buildList(scroll: HTMLElement, view: ListState): void {
     if (publishedNotice) {
       const notice = el("p", "publish__notice", publishedNotice);
       notice.dataset.notice = "published";
       notice.setAttribute("role", "status");
-      main.appendChild(notice);
+      scroll.appendChild(notice);
+    }
+    if (acceptedNotice) {
+      const notice = el("p", "publish__notice", acceptedNotice);
+      notice.dataset.notice = "accepted";
+      notice.setAttribute("role", "status");
+      scroll.appendChild(notice);
     }
 
-    const filters = el("div", "chips board__filters");
-    filters.setAttribute("role", "group");
-    filters.setAttribute("aria-label", "任务筛选");
-    QUEST_FILTERS.forEach((spec) => {
-      const on = spec.id === filter;
-      const btn = el("button", "chip board__chip" + (on ? " is-on" : ""));
-      btn.type = "button";
-      btn.dataset.filter = spec.id;
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.appendChild(el("span", "chip__label", spec.label));
-      btn.addEventListener("click", () => {
-        if (state.screen === "list" && state.filter === spec.id) return;
-        pendingScroll = 0;
-        publishedNotice = null;
-        acceptedNotice = null;
-        postNotice = null;
-        postError = null;
-        saveFallback = false;
-        commentBusy = false;
-        commentError = null;
-        state = { screen: "list", filter: spec.id };
-        render();
-      });
-      filters.appendChild(btn);
-    });
-    main.appendChild(filters);
+    if (view.tab === "all") scroll.appendChild(buildFilterRow(view));
 
-    const publish = el("button", "primary board__publish", "发布任务");
-    publish.type = "button";
-    publish.dataset.action = "publish";
-    publish.addEventListener("click", () => {
-      pendingScroll = 0;
-      go({ screen: "publish" });
-    });
-    main.appendChild(publish);
-
-    const visible = filterQuests(quests, filter);
+    let visible: Quest[];
+    if (view.tab === "all") {
+      visible = filterQuests(filterQuests(quests, "all"), view.cat);
+    } else {
+      visible = filterQuests(quests, view.tab);
+    }
+    // 最新发布：createdAt 降序（唯一排序，稳定）。
+    visible = visible.slice().sort((a, b) => b.createdAt - a.createdAt);
     main.dataset.count = String(visible.length);
 
     if (visible.length === 0) {
-      const stub = el("section", "stub board__empty");
-      const empty =
-        filter === "mine"
-          ? { title: "你还没有在本机发布过任务", hint: "点上面的「发布任务」写下第一条。" }
-          : filter === "accepted"
-            ? { title: "你还没有接取过任务", hint: "去「全部」里挑一条公会委托，点进详情就能接取。" }
-            : { title: "这一类暂时没有任务", hint: "换个筛选看看，或回到「全部」查看所有任务。" };
-      stub.appendChild(el("p", "stub__title", empty.title));
-      stub.appendChild(el("p", "stub__hint", empty.hint));
-      main.appendChild(stub);
+      scroll.appendChild(buildEmpty(view));
     } else {
       const list = el("div", "board__list");
       list.dataset.count = String(visible.length);
       visible.forEach((quest) => list.appendChild(buildCard(quest)));
-      main.appendChild(list);
+      scroll.appendChild(list);
     }
 
     const topic = el("section", "topic-guide");
@@ -264,29 +388,96 @@ export function renderBoard(options: BoardOptions): () => void {
         "在小红书搜索这个话题，能看到别人公开出来的任务单；这里列出的是你本机上的任务。",
       ),
     );
-    main.appendChild(topic);
+    scroll.appendChild(topic);
 
-    const back = el("button", "secondary", "返回公会场景");
+    // 兼容旧「返回公会场景」入口与测试（主关闭按钮为标题条 ✕ close-board）。
+    const back = el("button", "secondary board__leave", "返回公会场景");
     back.type = "button";
     back.dataset.action = "back";
     back.addEventListener("click", () => options.onBack());
-    main.appendChild(back);
+    scroll.appendChild(back);
   }
 
-  function buildCard(quest: Quest): HTMLButtonElement {
-    const card = el("button", "quest-card");
-    card.type = "button";
+  /** 空状态：我的委托 / 我的接取带「去发布」按钮；分类筛选无结果给提示。 */
+  function buildEmpty(view: ListState): HTMLElement {
+    const stub = el("section", "stub board__empty");
+    const art = el("span", "board__empty-art");
+    art.setAttribute("aria-hidden", "true");
+    stub.appendChild(art);
+
+    if (view.tab === "mine") {
+      stub.appendChild(el("p", "stub__title", "你还没有在本机发布过任务"));
+      stub.appendChild(el("p", "stub__hint", "点下面的「发布悬赏」写下第一条。"));
+      const goBtn = el("button", "primary board__empty-cta", "去发布悬赏");
+      goBtn.type = "button";
+      goBtn.dataset.action = "empty-publish";
+      goBtn.addEventListener("click", () => {
+        pendingScroll = 0;
+        go({ screen: "publish" });
+      });
+      stub.appendChild(goBtn);
+      return stub;
+    }
+    if (view.tab === "accepted") {
+      stub.appendChild(el("p", "stub__title", "你还没有接取过任务"));
+      stub.appendChild(el("p", "stub__hint", "去「悬赏任务」里挑一条公会委托，点进详情就能接取。"));
+      const goBtn = el("button", "primary board__empty-cta", "去发布悬赏");
+      goBtn.type = "button";
+      goBtn.dataset.action = "empty-publish";
+      goBtn.addEventListener("click", () => {
+        pendingScroll = 0;
+        go({ screen: "publish" });
+      });
+      stub.appendChild(goBtn);
+      return stub;
+    }
+    stub.appendChild(el("p", "stub__title", "这一类暂时没有悬赏"));
+    stub.appendChild(el("p", "stub__hint", "换个分类看看，或点「全部」查看所有悬赏。"));
+    return stub;
+  }
+
+  /** 底部固定区：金色主按钮「发布悬赏」+ 副标语。 */
+  function buildFoot(): HTMLElement {
+    const foot = el("footer", "board__foot");
+    const publish = el("button", "primary board__publish");
+    publish.type = "button";
+    publish.dataset.action = "publish";
+    const quill = el("span", "board__quill");
+    quill.dataset.slot = "icon-quill";
+    quill.setAttribute("aria-hidden", "true");
+    publish.appendChild(quill);
+    publish.appendChild(el("span", "board__publish-label", "发布悬赏"));
+    publish.addEventListener("click", () => {
+      pendingScroll = 0;
+      go({ screen: "publish" });
+    });
+    foot.appendChild(publish);
+    foot.appendChild(el("p", "board__tagline", "发布任务，让冒险者助你完成委托"));
+    return foot;
+  }
+
+  function buildCard(quest: Quest): HTMLElement {
+    const card = el("article", "quest-card");
     card.dataset.questId = quest.id;
+    card.dataset.cat = quest.category;
+    card.dataset.status = quest.status;
+
+    // 左：40×40 类别插画（P-10 槽位 cat-code / cat-art；缺图 CSS 占位像素风）
+    const icon = el("span", "quest-card__icon qc-icon qc-icon--" + quest.category);
+    icon.dataset.slot = "cat-" + quest.category;
+    icon.setAttribute("aria-hidden", "true");
+    card.appendChild(icon);
+
+    // 中：标题 + 徽章 + 元信息
+    const mid = el("div", "quest-card__main");
+    mid.appendChild(el("span", "quest-card__title", quest.title));
 
     const tags = el("span", "quest-card__tags");
     tags.appendChild(
-      el("span", "quest-badge quest-badge--" + quest.category, categoryLabel(quest.category)),
-    );
-    tags.appendChild(
       el(
         "span",
-        "quest-badge quest-badge--" + quest.status,
-        statusLabel(quest.status),
+        "quest-badge quest-badge--" + quest.category + " quest-badge--" + quest.status,
+        shortCategoryLabel(quest.category) + " · " + statusLabel(quest.status),
       ),
     );
     if (quest.publisher === "me") {
@@ -295,57 +486,90 @@ export function renderBoard(options: BoardOptions): () => void {
         tags.appendChild(el("span", "quest-badge quest-badge--posted", "已发任务墙"));
       }
     }
-    card.appendChild(tags);
+    mid.appendChild(tags);
 
-    card.appendChild(el("span", "quest-card__title", quest.title));
-    card.appendChild(
+    mid.appendChild(
       el(
         "span",
         "quest-card__meta",
-        [
-          publisherLabel(quest, nickname),
-          "谢礼：" + quest.rewardLabel,
-          formatQuestDate(quest.createdAt),
-        ].join(" · "),
+        "发布者：" + publisherLabel(quest, nickname) + " · " + formatQuestDate(quest.createdAt),
       ),
     );
+    card.appendChild(mid);
+
+    // 右：谢礼小标签 + 文本（不显示 ¥ / 金币 / 剩余天数 / 人数）+ 动作按钮
+    const side = el("div", "quest-card__side");
+    const reward = el("span", "quest-card__reward");
+    reward.appendChild(el("span", "quest-card__reward-k", "谢礼"));
+    reward.appendChild(el("span", "quest-card__reward-v", quest.rewardLabel));
+    side.appendChild(reward);
+
+    const acceptedIds = accepted.map((r) => r.id);
+    if (quest.publisher !== "me" && canAcceptQuest(quest, acceptedIds)) {
+      const take = el("button", "quest-card__act quest-card__act--blue", "接取任务");
+      take.type = "button";
+      take.dataset.action = "accept-card";
+      take.dataset.questId = quest.id;
+      take.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        acceptQuest(quest.id);
+      });
+      side.appendChild(take);
+      const err = el("span", "err quest-card__err");
+      err.dataset.err = "accept";
+      err.dataset.questId = quest.id;
+      side.appendChild(err);
+    } else {
+      const open = el("button", "quest-card__act quest-card__act--gold", "查看详情");
+      open.type = "button";
+      open.dataset.action = "detail";
+      open.dataset.questId = quest.id;
+      open.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        go({ screen: "detail", id: quest.id });
+      });
+      side.appendChild(open);
+    }
+    card.appendChild(side);
 
     card.addEventListener("click", () => go({ screen: "detail", id: quest.id }));
     return card;
   }
 
-  function renderDetail(id: string): void {
+  function buildDetail(scroll: HTMLElement, id: string): void {
     const backList = el("button", "secondary board__back", "← 返回列表");
     backList.type = "button";
     backList.dataset.action = "back-list";
-    backList.addEventListener("click", () => go({ screen: "list", filter: lastFilter }));
-    main.appendChild(backList);
+    backList.addEventListener("click", () => goList({ ...lastList }));
+    scroll.appendChild(backList);
 
     const quest = findQuest(quests, id);
     if (!quest) {
-      renderHead("任务不存在或已失效", "回列表重新挑一条吧。");
+      scroll.appendChild(buildPanelHead("任务不存在或已失效", "回列表重新挑一条吧。"));
       const stub = el("section", "stub board__missing");
       stub.appendChild(el("p", "stub__title", "这条任务找不到了"));
       stub.appendChild(
         el("p", "stub__hint", "可能是本地记录被清理或已经失效，返回列表可以看到其它任务。"),
       );
-      main.appendChild(stub);
+      scroll.appendChild(stub);
       return;
     }
 
-    renderHead(quest.title, categoryLabel(quest.category) + " · " + statusLabel(quest.status));
+    scroll.appendChild(
+      buildPanelHead(quest.title, categoryLabel(quest.category) + " · " + statusLabel(quest.status)),
+    );
 
     if (acceptedNotice) {
       const notice = el("p", "publish__notice", acceptedNotice);
       notice.dataset.notice = "accepted";
       notice.setAttribute("role", "status");
-      main.appendChild(notice);
+      scroll.appendChild(notice);
     }
     if (postNotice) {
       const notice = el("p", "publish__notice", postNotice.text);
       notice.dataset.notice = postNotice.kind;
       notice.setAttribute("role", "status");
-      main.appendChild(notice);
+      scroll.appendChild(notice);
     }
 
     const detail = el("div", "quest-detail");
@@ -357,9 +581,18 @@ export function renderBoard(options: BoardOptions): () => void {
     detail.appendChild(detailRow("状态", statusLabel(quest.status)));
     detail.appendChild(detailRow("发布者", publisherLabel(quest, nickname)));
     detail.appendChild(detailRow("发布时间", formatQuestDate(quest.createdAt)));
-    main.appendChild(detail);
+    scroll.appendChild(detail);
 
-    main.appendChild(buildDetailActions(quest));
+    scroll.appendChild(buildDetailActions(quest));
+  }
+
+  /** 详情 / 发布页的纸面标题（替代旧 screen__head）。 */
+  function buildPanelHead(title: string, sub: string): HTMLElement {
+    const head = el("header", "board__head");
+    head.appendChild(el("p", "eyebrow", "冒险者公会"));
+    head.appendChild(el("h2", "board__head-title", title));
+    head.appendChild(el("p", "board__head-sub", sub));
+    return head;
   }
 
   /** 详情底部操作区（T-007 Q3 / Q4 / Q5）：可接 → 接取按钮；自己发布 / 已接取 / 已被接走 → 说明行。 */
@@ -556,22 +789,30 @@ export function renderBoard(options: BoardOptions): () => void {
     if (err) err.textContent = commentError;
   }
 
-  /** 接取（T-007）：写 guild:v1:accepted 一次；成功留详情并重绘，写失败 / 满不静默覆盖状态。 */
+  /** 接取（T-007）：写 guild:v1:accepted 一次；成功重绘，写失败 / 满不静默覆盖状态。 */
   function acceptQuest(id: string): void {
     const quest = findQuest(quests, id);
     if (!quest) return;
     if (!canAcceptQuest(quest, accepted.map((r) => r.id))) return;
 
-    const btn = main.querySelector('[data-action="accept"]') as HTMLButtonElement | null;
-    const err = main.querySelector('[data-err="accept"]') as HTMLElement | null;
-    if (btn) btn.disabled = true;
+    const btns = Array.prototype.slice.call(
+      main.querySelectorAll('[data-action="accept"], [data-action="accept-card"]'),
+    ) as HTMLButtonElement[];
+    btns.forEach((b) => {
+      b.disabled = true;
+    });
+    const err =
+      (main.querySelector('[data-err="accept"]:not([data-quest-id])') as HTMLElement | null) ||
+      (main.querySelector('[data-err="accept"][data-quest-id="' + id + '"]') as HTMLElement | null);
     if (err) err.textContent = "";
 
     const at = options.now ? options.now() : Date.now();
     void appendAccepted(store, { id, at }, { max: options.acceptedMax }).then((res) => {
       if (destroyed) return;
       if (!res.ok) {
-        if (btn) btn.disabled = false;
+        btns.forEach((b) => {
+          b.disabled = false;
+        });
         if (err) {
           err.textContent =
             res.reason === "full"
@@ -694,17 +935,19 @@ export function renderBoard(options: BoardOptions): () => void {
       });
   }
 
-  function renderPublish(): void {
+  function buildPublish(scroll: HTMLElement): void {
     const backList = el("button", "secondary board__back", "← 返回列表");
     backList.type = "button";
     backList.dataset.action = "back-list";
-    backList.addEventListener("click", () => go({ screen: "list", filter: lastFilter }));
-    main.appendChild(backList);
+    backList.addEventListener("click", () => goList({ ...lastList }));
+    scroll.appendChild(backList);
 
-    renderHead("发布任务", "填好后只保存在本机，刷新也在；不会出现在别人的手机上。");
+    scroll.appendChild(buildPanelHead("发布任务", "填好后只保存在本机，刷新也在；不会出现在别人的手机上。"));
 
+    const sheet = el("div", "board__sheet");
+    scroll.appendChild(sheet);
     renderPublishForm({
-      mount: main,
+      mount: sheet,
       store,
       existingIds: quests.map((q) => q.id),
       max: options.localMax,
@@ -722,9 +965,10 @@ export function renderBoard(options: BoardOptions): () => void {
             (payload.lostOnReload ? "（当前环境不支持本地保存，刷新后会丢失）" : "（排在列表最前）"),
         );
         publishedNotice = parts.join(" ");
-        lastFilter = "mine";
+        lastList = { screen: "list", tab: "mine", cat: "all" };
         pendingScroll = 0;
-        state = { screen: "list", filter: "mine" };
+        state = { screen: "list", tab: "mine", cat: "all" };
+        wantFocus = true;
         render();
         void appendEvent(store, "quest_published");
       },
@@ -737,6 +981,20 @@ export function renderBoard(options: BoardOptions): () => void {
     row.appendChild(el("span", "quest-detail__k", key));
     row.appendChild(el("span", "quest-detail__v", value));
     return row;
+  }
+
+  // 面板 overlay：锁滚动 + Esc 关闭 + 焦点归还。
+  const prevActive = typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null;
+  const onKeyDown = (ev: KeyboardEvent): void => {
+    if (ev.key === "Escape" || ev.key === "Esc") {
+      ev.preventDefault();
+      options.onBack();
+    }
+  };
+  if (typeof document !== "undefined") {
+    document.addEventListener("keydown", onKeyDown);
+    document.documentElement.classList.add("board-open");
+    if (document.body) document.body.classList.add("board-open");
   }
 
   root.appendChild(main);
@@ -763,5 +1021,17 @@ export function renderBoard(options: BoardOptions): () => void {
 
   return () => {
     destroyed = true;
+    if (typeof document !== "undefined") {
+      document.removeEventListener("keydown", onKeyDown);
+      document.documentElement.classList.remove("board-open");
+      if (document.body) document.body.classList.remove("board-open");
+      if (prevActive && typeof prevActive.focus === "function") {
+        try {
+          prevActive.focus({ preventScroll: true });
+        } catch {
+          // 忽略
+        }
+      }
+    }
   };
 }

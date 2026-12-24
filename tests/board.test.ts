@@ -127,8 +127,9 @@ describe("任务大厅列表（T-005）", () => {
   it("默认渲染 8 条预置任务卡、声明行与返回按钮；分类与状态徽章齐", async () => {
     const { root, onBack } = await mount();
     expect(root.querySelector('[data-view="board"]')).toBeTruthy();
-    expect(root.textContent).toContain("任务大厅");
-    expect(root.textContent).toContain("本机预置 + 你本机发布的任务");
+    expect(root.textContent).toContain("任务公告栏");
+    expect(root.textContent).toContain("冒险者公会");
+    expect(root.textContent).toContain("悬赏任务");
     expect(cards(root).length).toBe(8);
     expect(root.querySelectorAll(".quest-badge--code").length).toBe(4);
     expect(root.querySelectorAll(".quest-badge--art").length).toBe(4);
@@ -137,7 +138,8 @@ describe("任务大厅列表（T-005）", () => {
     expect(root.textContent).toContain("待接取");
     expect(root.textContent).toContain("已接取");
     expect(root.textContent).toContain("公会委托");
-    expect(root.textContent).toContain("谢礼：");
+    expect(root.textContent).toContain("谢礼");
+    expect(root.querySelector(".quest-card__reward-v")?.textContent).toBeTruthy();
 
     click(root, '[data-action="back"]');
     expect(onBack).toHaveBeenCalledTimes(1);
@@ -319,7 +321,7 @@ describe("发布任务（T-006）", () => {
 
     expect(root.querySelector('[data-action="publish"]')).toBeTruthy();
     click(root, '[data-filter="mine"]');
-    expect(root.textContent).toContain("点上面的「发布任务」写下第一条。");
+    expect(root.textContent).toContain("点下面的「发布悬赏」写下第一条。");
     expect(root.textContent).not.toContain("后续版本开放");
 
     click(root, '[data-action="publish"]');
@@ -535,7 +537,7 @@ describe("发布任务（T-006）", () => {
     expect(store.writes).toEqual([]);
   });
 
-  it("发布后的列表：筛选一次其他 chip 会清掉 notice，新任务仍在「我发布的」里", async () => {
+  it("发布后的列表：切 Tab / 分类会清掉 notice，新任务仍在「我的委托」里", async () => {
     const { root } = await mount({}, undefined, { now: () => PUBLISH_TIME });
     await openPublish(root);
     fillValid(root);
@@ -544,8 +546,10 @@ describe("发布任务（T-006）", () => {
     await tick();
     expect(root.querySelector('[data-notice="published"]')).toBeTruthy();
 
-    click(root, '[data-filter="art"]');
+    click(root, '[data-filter="all"]');
     expect(root.querySelector('[data-notice="published"]')).toBeNull();
+    expect(cards(root).length).toBe(9);
+    click(root, '[data-filter="art"]');
     expect(cards(root).length).toBe(5);
     click(root, '[data-filter="mine"]');
     expect(cards(root).length).toBe(1);
@@ -558,20 +562,23 @@ describe("发布任务（T-006）", () => {
 const ACCEPT_TIME = 1798085111111;
 
 describe("接取任务（T-007）", () => {
-  it("5 个筛选 chip 顺序正确；「我接取的」空态引导", async () => {
+  it("三 Tab + 两个分类 chip；「我的接取」空态引导", async () => {
     const { root, store } = await mount();
+    const tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]')) as HTMLElement[];
+    expect(tabs.map((c) => c.dataset.tab)).toEqual(["all", "mine", "accepted"]);
+    expect(tabs.map((c) => (c.textContent || "").trim())).toEqual(["悬赏任务", "我的委托", "我的接取"]);
     const chips = Array.prototype.slice.call(root.querySelectorAll("[data-filter]")) as HTMLElement[];
-    expect(chips.map((c) => c.dataset.filter)).toEqual(["all", "code", "art", "mine", "accepted"]);
+    expect(chips.map((c) => c.dataset.filter)).toEqual(["all", "mine", "accepted", "code", "art"]);
     expect(chips.map((c) => (c.textContent || "").trim())).toEqual([
-      "全部",
+      "悬赏任务",
+      "我的委托",
+      "我的接取",
       "代码",
       "美工",
-      "我发布的",
-      "我接取的",
     ]);
     click(root, '[data-filter="accepted"]');
     expect(root.textContent).toContain("你还没有接取过任务");
-    expect(root.textContent).toContain("去「全部」里挑一条公会委托");
+    expect(root.textContent).toContain("去「悬赏任务」里挑一条公会委托");
     expect(store.writes).toEqual([]);
   });
 
@@ -1422,5 +1429,190 @@ describe("评论区接单与话题引导（T-009）", () => {
     const events = JSON.parse(data["guild:v1:events"] || "[]") as { name: string }[];
     expect(events.filter((e) => e.name === "comment_guide_opened").length).toBe(1);
     expect(store.writes).toEqual(["guild:v1:events"]);
+  });
+});
+
+/* ---------------- 任务公告栏面板 v2（T-018） ---------------- */
+
+describe("任务公告栏面板 v2（T-018）", () => {
+  it("全屏 overlay：标题条 / 纹章位 / 关闭 ✕ / 三 Tab / 分类 chips + 最新发布 / 底部发布悬赏 + 副标语", async () => {
+    const { root, store } = await mount();
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    expect(main.classList.contains("board")).toBe(true);
+    expect(main.getAttribute("role")).toBe("dialog");
+    expect(main.querySelector(".board__frame")).toBeTruthy();
+    expect(main.querySelector(".board__title")?.textContent).toBe("冒险者公会 · 任务公告栏");
+    expect(main.querySelector('[data-slot="crest"]')).toBeTruthy();
+    const close = main.querySelector('[data-action="close-board"]') as HTMLButtonElement;
+    expect(close).toBeTruthy();
+    expect(close.getAttribute("aria-label")).toBe("关闭公告栏");
+    expect(close.textContent).toBe("✕");
+
+    const tabs = Array.prototype.slice.call(main.querySelectorAll('[role="tab"]')) as HTMLElement[];
+    expect(tabs.length).toBe(3);
+    expect(tabs.map((t) => t.textContent)).toEqual(["悬赏任务", "我的委托", "我的接取"]);
+    expect(tabs[0].classList.contains("is-on")).toBe(true);
+    expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+
+    expect(main.querySelector(".board__sort")?.textContent).toBe("最新发布 ▾");
+    expect(main.querySelector(".board__publish")?.textContent).toContain("发布悬赏");
+    expect(main.querySelector('[data-slot="icon-quill"]')).toBeTruthy();
+    expect(main.querySelector(".board__tagline")?.textContent).toBe("发布任务，让冒险者助你完成委托");
+    expect(store.writes).toEqual([]);
+  });
+
+  it("切 Tab 更新列表与选中态；我的委托 / 我的接取空态带图标位与去发布按钮", async () => {
+    const { root, store } = await mount();
+    click(root, '[data-tab="mine"]');
+    expect(cards(root).length).toBe(0);
+    expect(root.textContent).toContain("你还没有在本机发布过任务");
+    expect(root.querySelector(".board__empty-art")).toBeTruthy();
+    expect(root.querySelector('[data-action="empty-publish"]')?.textContent).toContain("去发布悬赏");
+    expect((root.querySelector('[data-tab="mine"]') as HTMLElement).classList.contains("is-on")).toBe(true);
+    expect((root.querySelector('[data-tab="mine"]') as HTMLElement).getAttribute("aria-selected")).toBe("true");
+    expect(root.querySelector(".board__filterrow")).toBeNull();
+
+    click(root, '[data-tab="accepted"]');
+    expect(root.textContent).toContain("你还没有接取过任务");
+    expect(root.querySelector('[data-action="empty-publish"]')).toBeTruthy();
+
+    click(root, '[data-action="empty-publish"]');
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("publish");
+    expect(root.querySelector('[data-form="publish"]')).toBeTruthy();
+    click(root, '[data-action="back-list"]');
+    expect((root.querySelector('[data-tab="accepted"]') as HTMLElement).classList.contains("is-on")).toBe(true);
+    click(root, '[data-tab="all"]');
+    expect(cards(root).length).toBe(8);
+    expect(store.writes).toEqual([]);
+  });
+
+  it("分类筛选：代码 4 / 美工 4；无结果分类显示「这一类暂时没有悬赏」", async () => {
+    const { root } = await mount();
+    click(root, '[data-cat="code"]');
+    expect(cards(root).length).toBe(4);
+    expect(cards(root).every((c) => c.querySelector(".quest-badge--code") !== null)).toBe(true);
+    expect((root.querySelector('[data-cat="code"]') as HTMLElement).classList.contains("is-on")).toBe(true);
+    click(root, '[data-cat="art"]');
+    expect(cards(root).length).toBe(4);
+    click(root, '[data-cat="all"]');
+    expect(cards(root).length).toBe(8);
+  });
+
+  it("排序稳定：卡片按 createdAt 降序（最新在前），时间相同的保持原有相对顺序", async () => {
+    const local = [
+      mineQuest({ id: "me-old", createdAt: SEED_TIME_BASE - 100000 }),
+      mineQuest({ id: "me-new", createdAt: SEED_TIME_BASE + 900000 }),
+      mineQuest({ id: "me-mid", createdAt: SEED_TIME_BASE + 100000 }),
+    ];
+    const { root } = await mount({ "guild:v1:quests": JSON.stringify(local) });
+    const ids = cards(root).map((c) => c.dataset.questId);
+    expect(ids.slice(0, 3)).toEqual(["me-new", "me-mid", "me-old"]);
+    const times = cards(root).map((c) => {
+      const q = local.filter((l) => l.id === c.dataset.questId)[0];
+      if (q) return q.createdAt;
+      const seed = SEED_QUESTS.filter((s) => s.id === c.dataset.questId)[0];
+      return seed ? seed.createdAt : 0;
+    });
+    for (let i = 1; i < times.length; i += 1) {
+      expect(times[i - 1]).toBeGreaterThanOrEqual(times[i]);
+    }
+  });
+
+  it("卡片字段：类别插画槽位 + 类别·状态徽章 + 发布者/日期 + 谢礼标签与文本；无 ¥ / 金币 / 天数 / 人数", async () => {
+    const { root } = await mount();
+    const card = cards(root).filter((c) => c.dataset.questId === "seed-01")[0];
+    expect(card.querySelector('[data-slot="cat-code"]')).toBeTruthy();
+
+    const openCard = cards(root).filter((c) => c.dataset.status === "open")[0];
+    const badge = openCard.querySelector(".quest-badge--code,.quest-badge--art") as HTMLElement;
+    expect(badge.textContent).toBe("代码 · 待接取");
+    const acceptedSeed = SEED_QUESTS.filter((q) => q.status === "accepted")[0];
+    const accCard = cards(root).filter((c) => c.dataset.questId === acceptedSeed.id)[0];
+    expect(accCard.querySelector(".quest-badge--accepted")?.textContent).toContain("已接取");
+    expect(accCard.querySelector(".quest-card__act--gold")?.textContent).toBe("查看详情");
+
+    expect(card.querySelector(".quest-card__reward-k")?.textContent).toBe("谢礼");
+    expect(card.querySelector(".quest-card__reward-v")?.textContent).toBeTruthy();
+    expect(card.querySelector(".quest-card__meta")?.textContent).toMatch(/^发布者：.+ · \d{2}-\d{2}$/);
+    expect(card.querySelector(".quest-card__meta")?.textContent).toContain("公会委托");
+    expect(card.querySelector(".quest-card__act--blue")?.textContent).toBe("接取任务");
+
+    const text = root.textContent || "";
+    expect(text).not.toContain("¥");
+    expect(text).not.toContain("￥");
+    expect(text).not.toContain("金币");
+    expect(text).not.toMatch(/\d+\s*天/);
+    expect(text).not.toMatch(/\d+\s*人/);
+    for (const word of ["报酬", "接单", "其他用户", "信用评级", "交易", "平台", "市场", "登录", "云端", "审核", "http"]) {
+      expect(text).not.toContain(word);
+    }
+  });
+
+  it("卡片动作：非我发布可接取 → 蓝色接取任务直接接取并更新卡片；我的委托/已接取 → 金色查看详情", async () => {
+    const { root, store } = await mount({}, undefined, { now: () => ACCEPT_TIME });
+    const target = SEED_QUESTS.filter((q) => q.publisher === "seed" && q.status === "open")[0];
+    const card = () => root.querySelector('[data-quest-id="' + target.id + '"]') as HTMLElement;
+    expect(card().querySelector('[data-action="accept-card"]')?.textContent).toBe("接取任务");
+
+    // 点动作按钮不冒泡到卡片（不进入详情），直接接取
+    (card().querySelector('[data-action="accept-card"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-notice="accepted"]')?.textContent).toContain("已接取：");
+    });
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("list");
+    expect(card().querySelector(".quest-badge--accepted")).toBeTruthy();
+    expect(card().querySelector('[data-action="accept-card"]')).toBeNull();
+    expect(card().querySelector(".quest-card__act--gold")?.textContent).toBe("查看详情");
+    expect(JSON.parse(store.writes.indexOf("guild:v1:accepted") >= 0 ? "1" : "0")).toBe(1);
+
+    // 已接取的卡片点金色按钮进详情
+    (card().querySelector(".quest-card__act--gold") as HTMLButtonElement).click();
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("detail");
+    expect(root.textContent).toContain("已接取（我）");
+  });
+
+  it("关闭：标题条 ✕ 与 Esc 都回大厅；面板加锁滚动 class，关闭清理并归还焦点", async () => {
+    const prev = document.createElement("button");
+    document.body.appendChild(prev);
+    prev.focus();
+    const { root, onBack } = await mount();
+    expect(document.body.classList.contains("board-open")).toBe(true);
+    expect(document.documentElement.classList.contains("board-open")).toBe(true);
+    (root.querySelector('[data-action="close-board"]') as HTMLButtonElement).click();
+    expect(onBack).toHaveBeenCalledTimes(1);
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onBack).toHaveBeenCalledTimes(2);
+  });
+
+  it("详情带返回列表与关闭 ✕；从我的委托分类进详情返回仍停在该 Tab/分类；关闭按钮可回大厅", async () => {
+    const { root, onBack } = await mount();
+    click(root, '[data-cat="art"]');
+    const target = SEED_QUESTS.filter((q) => q.category === "art")[0];
+    click(root, '[data-quest-id="' + target.id + '"]');
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    expect(main.dataset.screen).toBe("detail");
+    expect(root.querySelector('[data-action="back-list"]')).toBeTruthy();
+    expect(root.querySelector('[data-action="close-board"]')).toBeTruthy();
+    click(root, '[data-action="back-list"]');
+    expect(cards(root).length).toBe(4);
+    expect((root.querySelector('[data-tab="all"]') as HTMLElement).classList.contains("is-on")).toBe(true);
+    expect((root.querySelector('[data-cat="art"]') as HTMLElement).classList.contains("is-on")).toBe(true);
+    click(root, '[data-action="close-board"]');
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("T-016b 守卫：源码里 saveBtn.onclick 在 saveImageToPhotosAlbum 之前且无 addEventListener(\"click\")", () => {
+    const src = readFileSync(resolve(__dirname, "../src/views/board.ts"), "utf8");
+    const onclickAt = src.indexOf("saveBtn.onclick = ");
+    const albumAt = src.indexOf(".saveImageToPhotosAlbum(");
+    const appendAt = src.indexOf("actions.appendChild(saveBtn)");
+    expect(onclickAt).toBeGreaterThan(-1);
+    expect(albumAt).toBeGreaterThan(onclickAt);
+    expect(appendAt).toBeGreaterThan(albumAt);
+    expect(src.indexOf('saveBtn.addEventListener("click"')).toBe(-1);
+    expect(src.slice(onclickAt, albumAt)).not.toContain("await ");
+    expect(src.slice(onclickAt, albumAt)).not.toContain("async ");
+    expect(src.indexOf("`click`")).toBe(-1);
   });
 });

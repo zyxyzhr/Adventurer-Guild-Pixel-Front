@@ -8,14 +8,15 @@
 - 持久化：`src/platform/storage.ts` 的 `KeyValueStore` 适配层 → `window.xhs.miniTool.setStorage/getStorage`（客户端 9.46+）；仅开发态（`import.meta.env.DEV`，构建时被剔除）回退 `localStorage`。
 - 平台能力优先级：`postNote`、`interactionOpenApi`（9.49+）、文件读写（9.49+）；云存储 / 排行榜为内测，不作依赖。
 
-## 当前实现（T-012 核实）
+## 当前实现（T-004 核实）
 
 - S0 空壳件：Vite 8 + TypeScript 7 工程（`pnpm verify` = tsc + vitest + vite build）。
-- S1 角色创建 ↔ Storage：`src/platform/xhs.ts`（buildVersion / clientVersion 判定）、`src/platform/storage.ts`（`KeyValueStore`：xhs / dev-browser / memory 三种）、`src/domain/profile.ts`（五张选项表、校验、v1→v2 升级）、`src/render/avatar.ts`（16×24 像素矩形合成 + canvas 绘制）、`src/state/profileStore.ts`（`guild:v1:profile` 读写 + 升级写回）、`src/app.ts`（create / hall 两个视图）。
+- S1 角色创建 ↔ Storage：`src/platform/xhs.ts`（buildVersion / clientVersion 判定）、`src/platform/storage.ts`（`KeyValueStore`：xhs / dev-browser / memory 三种）、`src/domain/profile.ts`（五张选项表、校验、v1→v2 升级）、`src/render/avatar.ts`（19×31 像素矩形合成 + canvas 绘制，D-008 基线）、`src/state/profileStore.ts`（`guild:v1:profile` 读写 + 升级写回）、`src/app.ts`（create / hall / board 视图切换）。
 - S1b 角色五维自由组合（T-012）：性别 × 种族 × 发型 × 服饰 × 职业（武器）共 384 组合，创建页实时像素预览。
 - `dist/` 产物：`index.html`、`app.js`（iife 经典脚本）、`style.css`、`manifest.json`。
-- 打包：`python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`（6,130 B）；`scripts/audit_zip.py` PASS，官方 `audit_artifact.py` PASS（4 files, 0 warnings）。
-- 尚未开始：World / Quest / Card / Analytics 模块（T-004 起）。
+- 打包：`python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`（8,858 B，T-004 后）；`scripts/audit_zip.py` PASS，官方 `audit_artifact.py` PASS（4 files, 0 warnings）。
+- S2 公会场景 + 触控移动（T-004）：`src/views/hall.ts`（360×640 逻辑坐标单屏 + 4 向虚拟方向键 + 公告板热点，挂载返回 cleanup）、`src/views/board.ts`（任务大厅占位入口，T-005 再实现本体）、`src/world/scene.ts`（逻辑尺寸 / 可走范围 / 出生点 / 热点与物件占位矩形）、`src/world/move.ts`（移动与边界夹紧纯函数）、`src/world/touch.ts`（方向键 → 方向映射）、`src/render/assets.ts`（按接口路径加载，缺失保持 null 不抛错）、`src/render/scene.ts`（背景 / 物件占位绘制与角色叠加）。角色位置不持久化，每次进场景回出生点。
+- 尚未开始：Quest / Card / Analytics 模块（T-005 起）。
 
 ## 模块
 
@@ -25,8 +26,8 @@
 | Platform | src/platform/xhs.ts | `window.xhs` 能力探测（方法 + buildVersion）、postNote / interactionOpenApi 封装 | — | 单测（假 miniTool） |
 | Storage | src/platform/storage.ts | 版本化读写、JSON 存值、异常处理 | guild:v1:* | 单测 + mock |
 | Character | src/domain/profile.ts、src/views/create.ts | 角色创建、五维选项表、校验、v1→v2 升级 | guild:v1:profile | 单测 + DOM 测试 |
-| Avatar | src/render/avatar.ts | 16×24 像素矩形合成（五维组合）+ canvas 绘制；无 canvas 时静默跳过 | — | 单测（384 组合边界）+ 截图 |
-| World | src/views/hall.ts、src/world/* | 场景、移动、热点 | 内存 | 触控测试 |
+| Avatar | src/render/avatar.ts | 19×31 像素矩形合成（五维组合）+ canvas 绘制；无 canvas 时静默跳过；`drawAvatarRect` 供场景复用 | — | 单测（384 组合边界）+ 截图 |
+| World | src/views/hall.ts、src/world/{scene,move,touch}.ts、src/render/{assets,scene}.ts | 公会场景（360×640 固定单屏）、4 向虚拟方向键、边界夹紧、公告板热点、任务大厅占位入口 | 内存（不持久化位置） | 单测（移动/热点/素材回落）+ jsdom 视图切换 + CDP 触控 e2e |
 | Quest | src/domain/quest.ts、src/views/board.ts 等 | 任务列表、详情、发布、接取 | guild:v1:quests | 状态机单测 |
 | Card | src/render/card.ts | Canvas 任务单卡片（1080×1440） | — | mock + 截图 |
 | Analytics | src/platform/events.ts | 本地事件（不上报） | guild:v1:events | 单测 |
@@ -62,8 +63,10 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 | `src/assets/ui/card-frame.png` | 1080×1440 | P-06 | 任务单卡片底图（T-008） |
 | `src/assets/audio/*.mp3` | — | P-08（可选） | 音效 / BGM |
 
-- 占位优先：素材未交前由代码轨用纯色块 / Canvas 同路径同尺寸占位，交付后按文件名替换。
-- 角色预览当前是 `src/render/avatar.ts` 的代码绘制占位（16×24 像素矩形合成，3× 缩放；角色逻辑尺寸基线已按 P-01 / D-008 改为 19×31，占位实现待 P-02 认领时对齐）；P-02 主角精灵需按 T-012 五维自由组合改为分层规格（见 P-02 任务卡备注）。
+- 占位优先：素材未交前由代码轨用代码 Canvas 占位（不往 `src/assets/` 放占位文件，该目录属美工轨写权限），交付后按接口路径替换。
+- 素材加载路径（T-004）：`src/render/assets.ts` 用页面相对路径字符串 `./assets/<接口路径去 src/ 前缀>` 加载（如 `./assets/scenes/guild-hall.png`）；lib 模式 iife 下不能用 `import.meta.url`，也不 `import` 素材（会被打 hash）。`vite.config.ts` 的自写 `guild-copy-src-assets` 插件在 `closeBundle` 把 `src/assets/` 复制到 `dist/assets/`，并设 `assetsInlineLimit: 0` 防止小图内联成 base64。加载失败 / 未交付时 `get()` 返回 `null`，渲染层回落代码占位，`drawImage` 抛错也不外泄。
+- 场景逻辑坐标：固定 360×640 单屏、不滚动、不跟随镜头；角色脚底为锚点，可走范围 `PLAY_AREA`（x 14..346 / y 220..616），出生点 (180, 520)；舞台由 JS 等比缩放到可用区域（不依赖 `aspect-ratio`）。背景像素倍率（P-01 3× 与 P-03 720×1280=2× 的冲突）待 P-01 审核，代码不写死倍率。
+- 角色预览与场景角色当前都是 `src/render/avatar.ts` 的代码占位（19×31 像素矩形合成，已按 D-008 对齐；创建页 5× 显示 95×155，场景内 1 逻辑像素 = 1 场景像素）；P-02 分层素材接口尚未冻结，角色分层接入不在 T-004 范围。
 - 许可：来源与许可登记在 `docs/art/LICENSES.md`；预算合计 ≤1.5 MiB。
 
 ## 运行边界（平台约束决定）

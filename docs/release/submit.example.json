@@ -6,17 +6,19 @@
     "若声明了相册权限，P-07 封面文案不得写「无需权限」。",
     "categories 必须且只能 1 个 code（游戏对应网页「休闲玩法」，CLI code 待 redapp config）。",
     "version 必须等于 zip 内 manifest.json 的 version（当前 0.1.0，三段数字）。",
-    "iconFileId / coverFileId 与 preview 共用同一组上传 fileId；图标 / 封面待 P-07 交付。",
+    "iconFileId / coverFileId 与 preview 共用同一组上传 fileId；图标 / 封面已交付并入库 docs/release/（P-07 v1.0 / D-022）；上传后填 fileId。",
     "提交时去掉本 _notes 字段；本文件不含任何凭证，凭证在 ~/.skillhub-upload（不入库）。"
   ],
   "appId": "<APP_ID（首次 submit 后由平台分配；也可不填由 CLI 推断，占位）>",
-  "appName": "冒险者公会",
-  "slogan": "待 P-07 定稿",
-  "iconFileId": "<P-07 图标 512×512 上传后的 fileId（占位）>",
-  "coverFileId": "<P-07 封面 3:4（1080×1440）上传后的 fileId（占位）>",
+  "appName": "冒险者公会：像素任务大厅",
+  "slogan": "像素大厅里发布与接取任务",
+  "iconFileId": "<P-07 图标 512×512 上传后的 fileId（占位；docs/release/app-icon-512.png）>",
+  "coverFileId": "<P-07 封面 3:4（1080×1440）上传后的 fileId（占位；docs/release/app-cover-1080x1440.png）>",
   "version": "0.1.0",
   "pkgFileId": "<redapp upload --type pkg 返回的 fileId（占位）>",
   "md5": "<redapp upload --type pkg 返回的 md5（占位）>",
-  "categories": ["<由 redapp config 返回的 categories[].code 中选 1 个（占位）>"],
+  "categories": [
+    "<由 redapp config 返回的 categories[].code 中选 1 个（占位）>"
+  ],
   "authorizations": []
 }

@@ -226,3 +226,8 @@
 - **验证**：`--layers --assets` 连跑两次 13 产物 sha1 全同；两图与 draft A 同字节（脚本 assert）；PIL 核 512×512 / 1080×1440 均 RGB（8 / 12 色，板外色 0）；评审板 261,439 B ≤300 KB 目检头部、图标 / 封面区、4× 局部、用色统计、右栏 11 段（含裁决 / 量产同字节）无重叠越界；`pnpm verify` 15 files / 194 tests PASS；未动 manifest / style-guide 16 色本体 / src/assets/ / 业务代码 / P-03 / P-04 / P-06。
 - **风险**：`manifest.json` 的 `name` / `description` 待总调度台账 PR 同步组 1 两串；`submit.example.json` 的 `slogan` / `iconFileId` / `coverFileId` / `categories` 仍为占位；`redapp` 未装未登录，上传 / 预览 / 送审未执行；若 T-010 后续声明相册权限属新增，封面 S1–S4 不提权限、文案不变。
 - **下一步**：总调度复核并合并 PR #34 → 台账 PR（P-07 DONE + D-022 + manifest 同步）→ T-010 送审按 `docs/release/submission.md` §7 预检 + `docs/RELEASE-CHECKLIST.md` §13 执行。
+
+## 2026-12-24 · P-07 DONE（上传件：图标 / 封面 / 名称简介）
+- **里程碑**：PR #34 合并（`f7f891e`）；P-07 DONE、D-022 落账；`public/manifest.json` name/description 同步为组 1 两串；`docs/release/{preview,submit}.example.json` 与 `RELEASE-CHECKLIST` §14 更新。
+- **验证**：--layers --assets 零差异；icon 512×512 RGB 8 色 2,058 B；cover 1080×1440 RGB 12 色 28,238 B；sheet v1.0 261,439 B；pnpm verify 15/194；pack_zip + audit + 官方 audit 复跑见 HANDOFF。
+- **下一任务**：T-015 卡片换模板在制；P-02 量产等审美确认；P-05 / P-08 待排；里程碑前用户扫码 preview/submit。

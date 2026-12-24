@@ -1,11 +1,15 @@
 {
-  "name": "冒险者公会",
+  "name": "冒险者公会：像素任务大厅",
   "title": "冒险者公会 · 像素前端",
-  "description": "创建像素角色，发布与接取任务",
+  "description": "像素大厅里发布与接取任务",
   "version": "0.1.0",
   "entry": "index.html",
   "type": "game",
-  "tags": ["像素", "游戏", "公会"],
+  "tags": [
+    "像素",
+    "游戏",
+    "公会"
+  ],
   "assets": [],
   "offline": true
 }

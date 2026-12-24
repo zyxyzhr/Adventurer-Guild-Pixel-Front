@@ -19,7 +19,7 @@
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
 | T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
-| T-014 | 场景换图接入（P-03 背景 + P-04 四物件） | T-007, P-03, P-04 | TODO | - | - | - | 代码轨；D-013 / D-015 |
+| T-014 | 场景换图接入（P-03 背景 + P-04 四物件） | T-007, P-03, P-04 | REVIEW | 前端工程师（Orca bot） | feat/t-014-scene-assets | d581a7d | 实现完成，待总调度验收（D-020；verify 15/194；HTTP e2e 通过） |
 | T-015 | 卡片换模板（P-06 底图 + T1–T8） | T-008, P-06 | TODO | - | - | - | 代码轨；D-016 / D-018 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
@@ -269,7 +269,18 @@
 - **负责人 / 分支 / 基准**：待认领（前端工程师）/ `feat/t-014-scene-assets` / 认领时 origin/main。
 - **依赖**：T-007（角色/世界坐标）、P-03（D-013）、P-04（D-015）均 DONE。
 - **关键约束**：素材路径 `./assets/scenes/*.png`（`copySrcAssets` 已递归复制，无需改配置）；逻辑坐标：毯中心 180,486 / 桌底 84,390 / 椅底 272,384 / 板底 180,214（均以底边中点/中心对齐，详见 `docs/art/p04-spec.md` §5）；叠放顺序固定；y-sort 只对角色与其身后/身前物件用落地 y；`PLAY_AREA` 14..346×220..616 与 `SPAWN` 180,520 不变；`PROP_RECTS` 与 `HOTSPOT` 若与冻结坐标冲突，以 p04-spec 为准并在卡内注明；不得加新 hex；不重绘素材。
+- **口径（D-020，总调度 msg_d2857e9d4cc7，A-Q1–A-Q8 照准）**：
+  - A-Q1 同意：`world/scene.ts` 坐标不动（四 rect 与 p04-spec §5 冻结表 0 偏差）；只加 `SCENE_SCALE = 2` 常量与注释（引用冻结表）；`tests/scene.test.ts` 加冻结值守卫（board 110,96 140×118 / table 28,332 112×58 / chair 250,322 44×62 / rug 96,432 168×108）。
+  - A-Q2 = A：backing store 720×1280 + 每帧 `setTransform(2,0,0,2,0,0)`（`typeof` 守卫）+ `imageSmoothingEnabled = false`；全部绘制仍写逻辑坐标 LP，背景与四物件 1:1 直贴；CSS `image-rendering: pixelated` 不动；触控 / 世界坐标 / `data-pos` 不变。
+  - A-Q3 = **A（解释订正 p04-spec §10 / p03-spec §9.2 的编号顺序，p04/p03 文档不改，写入 D-020 注记）**：公告板作为 y-sort 参与者，脚底 214，固定在桌/椅/角色之前（身后）绘制；顺序 = `背景 → 地毯 → 公告板 → y-sort(桌 390, 椅 384, 角色 pos.y)`，同 y 时角色后画（在上）；不采用字面「…角色 → 公告板」。
+  - A-Q4 同意：不动 `PLAY_AREA` / `SPAWN` / 移动逻辑，不加碰撞；「角色可穿过桌/椅、站在桌面区域」登记为已知限制（本卡 + HANDOFF），不另开任务。
+  - A-Q5 同意：热区不调整；320×568 下公告板热区可点写入 e2e。
+  - A-Q6 同意：保持现有渐进加载（占位帧 → 图到位重绘），不加 loading 屏。
+  - A-Q7 同意：`tests/assets.test.ts` 改/加断言（draw 顺序 = hall → rug → board → 桌椅角色交错记录；`setTransform(2,0,0,2,0,0)` 被调；`imageSmoothingEnabled === false`；pos y=370/388/520 三点 y-sort 相对次序；`drawImage` 抛错回落占位仍过）；`tests/scene.test.ts` 冻结坐标守卫；新 `e2e_t014.py` 走本地 HTTP（`python -m http.server` 绑 127.0.0.1 随机端口服务 `dist/`），390×844 + 320×568：`canvas.width===720 && height===1280`、≥3 采样点在 16 色板内且与素材一致、`[data-hotspot="board"]` 可点进大厅、方向键后 `data-pos` 变化、`scrollWidth===innerWidth`、`__errs=[]`；截图 4 张（初始 / 桌前 y≈370 / 公告板下 y≈222 / 320 初始）交总调度目检。T-014 起新 e2e 一律 HTTP（旧 `t004-e2e` 只截图可不改）。
+  - A-Q8 同意：卡修订（叠放口径、2× 画布硬要求、HTTP e2e、无碰撞已知限制、验收补单测与采样）。
+- **已知限制**：无碰撞（角色可穿过桌/椅/站在桌面区域，仅靠 y-sort 表现前后）；真机 WebView 61 未验证（只读 e2e 用 headless Edge）；frame 两维分别 floor 的 ≤1 px 比例舍入。
 - **验收**：`pnpm verify` PASS；390×844（及 320×568）e2e：场景截图与 P-03/P-04 原图一致（无拉伸模糊）、角色可在毯/桌/椅/板间移动且不穿过公告板热区遮挡、点公告板进任务大厅、角色 y-sort 在桌椅前后正确、无横向溢出；`pack_zip` + `audit_zip` PASS；`dist/app.js` hex 16 / css 7。
+- **结果注记（实现完成，待验收）**：`SCENE_SCALE=2`；canvas 720×1280；`drawScene` 每帧 `setTransform(2)` + `imageSmoothingEnabled=false`；顺序 `hall → rug → board → y-sort(chair 384, table 390, avatar pos.y；同 y 角色后画)`；`PLAY_AREA`/`SPAWN`/热区/世界坐标未动；无碰撞（已知限制）；D-020 落账。e2e 脚本 `scratch/t014-e2e/e2e_t014.py`（本地 HTTP）4 张截图：`t014-01-scene-initial-390.png` / `t014-02-behind-table-390.png` / `t014-03-under-board-390.png` / `t014-04-scene-initial-320.png`。实跑：verify 15 文件 194 用例；zip 48,859 B 10 files sha256 `74ce7cc0…`；audit_zip / 官方 audit PASS；hex 16/7；e2e 采样 8/8 匹配、`__errs=[]`。
 - **检查与回退**：revert PR 即回占位场景；素材文件在 `src/assets/scenes/` 已入库不删。
 
 ### T-015 · 卡片换模板（P-06 底图 + T1–T8）

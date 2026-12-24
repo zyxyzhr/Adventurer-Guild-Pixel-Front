@@ -284,3 +284,14 @@
 - **遗留**：P-07 上传件未交付；redapp 未装未登录；submit/preview 未执行；真机 17 项；软键盘；相册/类别 code 待 redapp config。
 - **恢复步骤**：`pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py release/adventurer-guild-pixel-front-0.1.0.zip` → `docs/RELEASE-CHECKLIST.md` §13。
 - **下一步**：T-014 / T-015 侦察 → 实现 → 验收；P-07 概念稿评审；里程碑前用户扫码 preview/submit。
+
+## 2026-12-24 · T-014 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-014-scene-assets` / origin/main `d581a7d`（claim `fcaed48` 先行）。
+- **目标与边界**：T-014 场景换图接入（D-020）：2× 画布 1:1 直贴 P-03 背景与 P-04 四物件 + 叠放 y-sort；不改坐标 / 素材 / 加载逻辑 / 热区 / `PLAY_AREA` / `SPAWN` / 移动；不加碰撞。
+- **变更**：`src/world/scene.ts`（`SCENE_SCALE=2` + 注释）、`src/render/scene.ts`（`drawScene` 叠放与变换）、`src/views/hall.ts`（canvas 720×1280）、`tests/assets.test.ts`、`tests/scene.test.ts`、`docs/DECISIONS.md`（D-020）、`docs/TASKS.md`（T-014 卡口径 + 结果注记 + 行状态 REVIEW）、`docs/ARCHITECTURE.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **验证（真实数字）**：`pnpm verify` 15 文件 194 用例；`pack_zip` 48,859 B（unzipped 102,344 B，10 files，sha256 `74ce7cc0c836b279e76a4f5d98d0955bc625a4ae102102c1264992901c94d4fc`）；`audit_zip` PASS 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warning；hex app 16 / css 7；`grep -c localStorage|clipboard|execCommand dist/app.js` = 0；`git ls-files | grep ref/` 空。
+- **e2e**：`scratch/t014-e2e/e2e_t014.py`（`python -m http.server` 绑 127.0.0.1 随机端口服务 `dist/`，headless Edge）：390×844 canvas 720×1280；采样 8/8 与参考合成一致且 ∈16 色板（wall `#7A4A24` / rug `#3F5C34` / board `#F4E0C8` / table `#96603A` / chair `#E2A675` 等）；角色包围盒 664/2356 px 与无角色参考不同；`data-pos` 180,520 → 86,372 → 181,225；公告板热区 390 (195,236) / 320 (160,169) 点击均进 `board` 视图；390/320 `scrollWidth===innerWidth`；`__errs=[]`；320 下 canvas CSS 192×343。截图（目检通过）：`t014-01-scene-initial-390.png`（初始，像素块锐利）、`t014-02-behind-table-390.png`（角色在桌后）、`t014-03-under-board-390.png`（角色在公告板前、盖住板下沿）、`t014-04-scene-initial-320.png`（320 无溢出）。
+- **已知限制**：无碰撞（角色可穿过桌/椅/站在桌面区域，只靠 y-sort 表现前后）；真机 WebView 61 未验证；frame 两维分别 floor 的 ≤1 px 比例舍入。
+- **恢复步骤**：`git status --short --branch` → `pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py release/…zip` → `python scratch/t014-e2e/e2e_t014.py <dist> <out>`（需本地 HTTP，勿 file://）。
+- **下一步**：等 T-014 验收合并；合并后读裁决开 T-015（`feat/t-015-card-template`，基准届时 origin/main，先 claim：`docs/TASKS.md` T-015 行 + 卡；D-021；B-Q2=A 异步 + 1500 ms 超时降级旧占位 + `stubCanvas` 加 `drawImage`/`Image` 替身；e2e 走 HTTP；示例/最坏两张 1080×1440 PNG 目检）。

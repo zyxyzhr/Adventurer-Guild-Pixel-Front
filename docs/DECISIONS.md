@@ -358,3 +358,21 @@
   - Q10 分支 `feat/t-010-release-audit`；Q11 数字按实跑报；Q12 名称「冒险者公会」（5/14）、简介以 P-07 定稿为准（`submit.example.json` 占位「待 P-07 定稿」）、manifest 现有 description 14 字不动、类别与相册 code 待 `redapp config`。
 - **影响**：`scripts/audit_zip.py`（25 条 + 自检）、`docs/RELEASE-CHECKLIST.md`（新）、`docs/release/*.example.json`（新）、`src/views/profile.ts` + `src/style.css`（披露块）、`tests/profilePanel.test.ts`（+1：191 → 192 用例）、`.gitignore`、`README.md`、`docs/ARCHITECTURE.md`、`docs/TASKS.md`、`PROGRESS.md`、`HANDOFF.md`；包 10 files / 48,734 B（P-06 素材入包后）。**无 schema / key / 运行时行为变化**，无新依赖 / 网络 / 外链 / innerHTML / 行内事件 / 新 hex。
 - **风险与回滚**：送审全链路未验证（需本人扫码）；相册 code 与类别 code 未确认；P-07 上传件缺；真机 17 项复核（见清单 §12）；含「报酬 / 接单」文案审核口径未知。回退：revert 本 PR 即可（纯文档 + 只增严的审计规则 + 静态披露块）。
+
+## D-020 · T-014 场景换图接入（2× 画布直贴 + 公告板 y-sort 深度顺序订正）
+
+- **日期 / 来源**：2026-12-24，项目总调度裁决 `msg_d2857e9d4cc7`（T-014/T-015 只读侦察回信 `msg_4eab1349b229`），基准 origin/main `d581a7d`，分支 `feat/t-014-scene-assets`。
+- **背景**：P-03 背景（720×1280）与 P-04 四物件（2×：280×236 / 224×116 / 88×124 / 336×216）已入库，但 `drawScene` 仍把 2× 素材缩到 360×640 逻辑画布绘制（`imageSmoothingEnabled` 默认 true → 重采样发糊，再被 CSS `pixelated` 放大）；且绘制顺序固定 rug → table → chair → board → 角色，角色永远盖在公告板/桌椅之上，没有 y-sort。
+- **侦察结论**：`src/world/scene.ts` 的 `HOTSPOTS`/`PROP_RECTS` 与 `docs/art/p04-spec.md` §5 冻结表逐项相等（0 偏差）；`src/render/assets.ts` 已挂 5 条 `./assets/scenes/*.png` 并由 `hall.ts` `createAssetStore({onReady:draw})` 加载；`copySrcAssets` 已递归复制 `scenes/`。T-014 不改坐标、不改加载。
+- **决定（A-Q1–A-Q8）**：
+  - A-Q1 坐标不动；`src/world/scene.ts` 加 `SCENE_SCALE = 2` 常量 + 冻结表注释；`tests/scene.test.ts` 加冻结值守卫（四 rect、锚点 486/390/384/214、2× 文件尺寸）。
+  - A-Q2 = A：canvas backing store 720×1280（`SCENE_W*SCENE_SCALE` × `SCENE_H*SCENE_SCALE`）；`drawScene` 每帧 `setTransform(SCENE_SCALE,0,0,SCENE_SCALE,0,0)`（`typeof` 守卫）+ `imageSmoothingEnabled = false`；全部绘制仍写逻辑坐标 LP，背景 720×1280 与四物件 2× 素材 **1:1 直贴不重采样**；CSS `image-rendering: pixelated`、DOM 百分比热区、`PLAY_AREA`/`SPAWN`/`data-pos` 全部不变。
+  - A-Q3 = **A（对 p04-spec §10 / p03-spec §9.2 编号顺序的解释订正，美术文档不改，只在此注记）**：公告板贴墙脚底 214，按 y-sort 深度语义「永远在角色身后」→ 画在桌/椅/角色**之前**；顺序 = `背景 → 地毯 → 公告板 → y-sort(椅 384, 桌 390, 角色 pos.y，升序绘制，同 y 角色后画在上)`。不采用字面「…角色 → 公告板（最上层）」——那会在角色走到 y 220..243、x 110..250 时让公告板盖住角色头顶最多 24 LP。脚底 y 由 `PROP_RECTS` 现算（`chair.y+chair.h=384`、`table.y+table.h=390`），不另写死。
+  - A-Q4 不动 `PLAY_AREA`/`SPAWN`/移动逻辑，不加道具碰撞；「角色可穿过桌/椅、站在桌面区域」登记为已知限制（本决策 + T-014 卡 + HANDOFF），不另开任务。
+  - A-Q5 `HOTSPOTS[0].rect = {110,96,140,118}` 与冻结 rect 相等，不改；320×568 下公告板热区可点写入 e2e。
+  - A-Q6 保持现有渐进加载（首帧代码占位 → 图片 onload 触发 `onReady` 重绘；本地 5 张 17.7 KB 一帧内到位），不加 loading 屏。
+  - A-Q7 `tests/assets.test.ts`：fakeCtx 记 `setTransform` 并暴露 `imageSmoothingEnabled`；断言 `setTransform(2,0,0,2,0,0)`、`imageSmoothingEnabled===false`、已加载时 draw 顺序 `hall → rug → board → chair → table`、y-sort 在 y=520/370/384/388/390/220 的完整交错次序（`fill`=角色，`draw`=道具）、drawImage 抛错回落不变；`tests/scene.test.ts` 冻结坐标守卫；新 `e2e_t014.py` 走本地 HTTP（`python -m http.server` 127.0.0.1 随机端口服务 `dist/`）——避免 `file://` 下 canvas taint。
+  - A-Q8 卡修订见 `docs/TASKS.md` T-014 卡。
+- **影响**：`src/world/scene.ts`（+`SCENE_SCALE` + 注释）、`src/render/scene.ts`（2× 变换/关平滑/叠放 y-sort）、`src/views/hall.ts`（canvas 720×1280）、`tests/assets.test.ts`、`tests/scene.test.ts`、文档（TASKS/PROGRESS/HANDOFF/ARCHITECTURE）。
+- **验证（真实数字）**：`pnpm verify` 15 文件 194 用例（较 T-010 +2）；`vite build` `dist/app.js` 52.57 kB / `dist/style.css` 10.91 kB；`pack_zip` zip 48,859 B / 10 files / unzipped 102,344 B / sha256 `74ce7cc0…`；`audit_zip` 与官方 `audit_artifact.py` 均 PASS 10 files 0 warnings；`dist/app.js` hex 16 / `style.css` 7；`grep -c localStorage|clipboard|execCommand dist/app.js` = 0；`git ls-files | grep ref/` 空。`e2e_t014.py`（HTTP，headless Edge）：390×844 canvas 720×1280、8 个采样点与「hall+毯+板+椅+桌」参考合成逐像素相等且全在 16 色板内、角色包围盒与参考合成差 664 px（角色已画在毯上）、`data-pos` 180,520 → 86,372（桌后）→ 181,225（板下）→ 公告板热点点击进 `board` 视图、320×568 下 `scrollWidth===innerWidth=320`、canvas css 192×343、公告板热区 (160,169) 可点进 `board`、`__errs=[]`；4 张截图目检（`t014-01-scene-initial-390.png` / `t014-02-behind-table-390.png` / `t014-03-under-board-390.png` / `t014-04-scene-initial-320.png`）：像素块锐利无模糊、桌后角色被桌遮住、板下角色盖住板下沿（未被板盖头）、320 无溢出。
+- **风险与回滚**：角色站在桌/椅 rect 内时会被画在道具后（无碰撞）；WebView 61 真机未验证（headless Edge 只读 e2e）；frame 两维分别 floor 的 ≤1 px 比例舍入；canvas 3.7 MB RGBA。回滚 = revert PR（素材仍在 `src/assets/scenes/`，代码回落 T-013 占位场景）。

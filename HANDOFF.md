@@ -138,3 +138,13 @@
 - **遗留与风险**：P-05 未交付（CSS 占位，换图另开任务）；FR-008 事件归 T-007；真机 `redapp preview` 未跑；种子文案审核口径待真机确认。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-011 与 T-005 任务卡结果注记 → 认领 T-006（发布表单）或等 P-02 审美确认派量产。
 - **下一步**：T-006（S4 发布任务）；P-02 量产（待产品负责人确认）；P-03 背景排产。
+
+## 2026-12-24 · T-006 · 前端工程师（Orca bot）
+
+- **分支与基准**：feat/t-006-publish-quest / `af865d0`（origin/main，含 T-005 台账合并 PR #16；worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004`）。
+- **目标与边界**：S4 发布任务（本地）：大厅列表加「发布任务」入口与表单（5 字段校验 + 归一化 + 计数）→ 写 `guild:v1:quests`（裸 `Quest[]`）→ 回列表筛「我发布的」+ notice；写失败不静默不跳转（D-005）；坏数据覆盖并提示；上限 50 条。不做 events（T-007）、接取/个人面板（T-007）、卡片/postNote（T-008）、编辑/删除（Q14）、不改 `docs/art/` / `src/assets/` / `hall` / `world` / `render` / `platform` / `CharacterProfile` schema / 不新增 key 或 hex。
+- **变更**：`src/domain/quest.ts`、`src/state/questStore.ts`、`src/views/publish.ts`（新）、`src/views/board.ts`、`src/style.css`、`tests/{quest,questStore,board,app}.test.ts`、`docs/{TASKS,ARCHITECTURE}.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **验证**：`pnpm verify` PASS（10 文件 109 用例）；zip 14,773 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7；390×844 CDP + mock `window.xhs` e2e（`scratch/t006-e2e/e2e_t006.py`）全通，含 `Page.reload` 持久化；截图目检。
+- **遗留与风险**：`isQuest` 新增谢礼 ≤20 / 交付说明 ≤100 上限（isQuest 不卡非空，表单必填）；`BoardOptions` 新增可选 `now` / `localMax` 供测试；`renderBoard` 初始态含 `publish`；50 条上限无删除入口；真机 `redapp preview` 与软键盘遮挡未跑；P-05 未交付（CSS 占位）。
+- **恢复步骤**：`git status --short --branch` → `pnpm install --frozen-lockfile` → `pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip` → CDP 390×844 + mock `window.xhs` e2e（`scratch/t006-e2e/e2e_t006.py`）。
+- **下一步**：等 T-006 验收；过审合并后 T-007（S5 接取 + 个人面板）或 T-008（任务单卡片 + postNote）。

@@ -29,7 +29,7 @@
 | Character | src/domain/profile.ts、src/views/create.ts | 角色创建、五维选项表、校验、v1→v2 升级 | guild:v1:profile | 单测 + DOM 测试 |
 | Avatar | src/render/avatar.ts | 19×31 像素矩形合成（五维组合）+ canvas 绘制；无 canvas 时静默跳过；`drawAvatarRect` 供场景复用 | — | 单测（384 组合边界）+ 截图 |
 | World | src/views/hall.ts、src/world/{scene,move,touch}.ts、src/render/{assets,scene}.ts | 公会场景（360×640 固定单屏）、4 向虚拟方向键、边界夹紧、公告板热点、任务大厅占位入口 | 内存（不持久化位置） | 单测（移动/热点/素材回落）+ jsdom 视图切换 + CDP 触控 e2e |
-| Quest | src/domain/quest.ts、src/state/questStore.ts、src/views/board.ts | 预置种子（代码常量）+ 任务列表 / 详情 / 筛选；发布与接取归 T-006 / T-007 | 读 guild:v1:quests（只读） | 单测（种子合法性 / 合并 / 容错）+ jsdom 视图测试 + CDP e2e |
+| Quest | src/domain/quest.ts、src/state/questStore.ts、src/views/board.ts、src/views/publish.ts | 预置种子（代码常量）+ 任务列表 / 详情 / 筛选 + 发布表单（T-006：归一化、校验、写本机）；接取与个人面板归 T-007 | 读 / 写 guild:v1:quests（T-005 只读，T-006 追加写入） | 单测（种子合法性 / 合并 / 容错 / 表单校验 / 追加写入）+ jsdom 视图测试 + CDP e2e |
 | Card | src/render/card.ts | Canvas 任务单卡片（1080×1440） | — | mock + 截图 |
 | Analytics | src/platform/events.ts | 本地事件（不上报） | guild:v1:events | 单测 |
 
@@ -41,18 +41,22 @@ key: guild:v1:profile   → CharacterProfile（schemaVersion: 2）
   // 选项表：GENDERS 2 / RACES 4 / HAIRS 4 / OUTFITS 4 / JOBS 3（src/domain/profile.ts）
   // v1（appearance + job）在 loadProfile 时由 upgradeProfile 升级并写回（D-007）
 
-key: guild:v1:quests    → Quest[]（T-005 只读；写入归 T-006）
+key: guild:v1:quests    → Quest[]（T-005 只读加载；T-006 起追加写入，裸数组不加 wrapper）
   { id, title, category: 'code' | 'art', description, rewardLabel, deliveryNote,
     publisher: 'me' | 'seed', status: 'open' | 'accepted', acceptedBy: null | 'me' | 'seed',
     createdAt, postedToNote?: true }
   // 种子任务（8 条，4 代码 + 4 美工，7 open + 1 accepted）是 src/domain/quest.ts 的代码常量，
-  // 不写进存储；该 key 只存用户自己发布的（publisher: 'me'）。T-005 只读加载并逐项校验，
+  // 不写进存储；该 key 只存用户自己发布的（publisher: 'me'）。读取时逐项校验，
   // 缺失 / 坏 JSON / 非数组 → 空数组，非法项丢弃（src/state/questStore.ts + mergeQuests）。
+  // T-006 写入（appendStoredQuest）：读出 → 只保留合法且 publisher 'me' 的项 → 追加新任务
+  // → 整体写回；id = me-<createdAt>（撞 id 加 -2、-3…），不写 postedToNote（T-008 才写）；
+  // 坏 JSON / 非数组视为空并直接覆盖（reset 提示），本机最多 50 条（QUEST_LOCAL_MAX），
+  // 满时不写；set 返回 false 由表单提示，不静默（D-005）。
 
 key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 ```
 
-- 字数上限对齐 `postNote`：标题 ≤20 字、描述 ≤200 字（正文总限 1000 字）。
+- 字数上限对齐 `postNote`：标题 ≤20 字、描述 ≤200 字（正文总限 1000 字）；发布表单另设谢礼 ≤20 字（`QUEST_REWARD_MAX`）、交付说明 ≤100 字（`QUEST_NOTE_MAX`），字数按 `.length`（UTF-16）计，`isQuest` 同卡这两项上限但不卡非空（表单负责必填）。
 - 配额：单 key ≤1MB、总 ≤10MB；100 条任务估算 <60KB。
 - iOS 上 `getStorage` 读不到 key 时 `data` 为 `null` 或 `""` → 都按无数据处理。
 

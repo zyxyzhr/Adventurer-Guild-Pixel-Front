@@ -10,6 +10,11 @@
 
 export const QUEST_TITLE_MAX = 20;
 export const QUEST_DESC_MAX = 200;
+/** 谢礼 / 交付说明上限（T-006 Q4）。 */
+export const QUEST_REWARD_MAX = 20;
+export const QUEST_NOTE_MAX = 100;
+/** 本机最多保存多少条自发布任务（T-006 Q10）。 */
+export const QUEST_LOCAL_MAX = 50;
 
 export const QUEST_CATEGORIES = [
   { id: "code", label: "代码任务" },
@@ -184,8 +189,8 @@ export function isQuest(v: unknown): v is Quest {
   if (!isNonEmptyString(q.title, QUEST_TITLE_MAX)) return false;
   if (typeof q.category !== "string" || !isQuestCategory(q.category)) return false;
   if (typeof q.description !== "string" || q.description.length > QUEST_DESC_MAX) return false;
-  if (typeof q.rewardLabel !== "string") return false;
-  if (typeof q.deliveryNote !== "string") return false;
+  if (typeof q.rewardLabel !== "string" || q.rewardLabel.length > QUEST_REWARD_MAX) return false;
+  if (typeof q.deliveryNote !== "string" || q.deliveryNote.length > QUEST_NOTE_MAX) return false;
   if (typeof q.publisher !== "string" || !isQuestPublisher(q.publisher)) return false;
   if (typeof q.status !== "string" || !isQuestStatus(q.status)) return false;
   const acceptedBy = q.acceptedBy;
@@ -256,4 +261,125 @@ export function filterQuests(list: readonly Quest[], filter: QuestFilter): Quest
 export function findQuest(list: readonly Quest[], id: string): Quest | null {
   const hit = list.filter((q) => q.id === id)[0];
   return hit || null;
+}
+
+/* ---------- 发布表单：归一化 / 校验 / 组装（T-006） ---------- */
+
+export interface QuestFormInput {
+  title: string;
+  category: string;
+  description: string;
+  rewardLabel: string;
+  deliveryNote: string;
+}
+
+export interface QuestFormErrors {
+  title?: string;
+  category?: string;
+  description?: string;
+  rewardLabel?: string;
+  deliveryNote?: string;
+  form?: string;
+}
+
+export function hasQuestErrors(errors: QuestFormErrors): boolean {
+  return Object.keys(errors).length > 0;
+}
+
+/** 单行字段：换行折成空格、多空格收敛、去首尾空白。 */
+function normalizeLine(raw: unknown): string {
+  return String(raw === null || raw === undefined ? "" : raw)
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\n\t]+/g, " ")
+    .replace(/ {2,}/g, " ")
+    .trim();
+}
+
+/** 多行字段：保留换行、行尾空白去掉、连续空行收敛为最多 1 个空行、去首尾空白（Q5）。 */
+function normalizeBlock(raw: unknown): string {
+  const text = String(raw === null || raw === undefined ? "" : raw).replace(/\r\n?/g, "\n");
+  const out: string[] = [];
+  let blanks = 0;
+  text.split("\n").forEach((line) => {
+    const clean = line.replace(/[ \t]+$/g, "");
+    if (clean.trim() === "") {
+      blanks += 1;
+      if (blanks <= 1 && out.length > 0) out.push("");
+      return;
+    }
+    blanks = 0;
+    out.push(clean);
+  });
+  return out.join("\n").trim();
+}
+
+/** 表单输入归一化（Q5 / Q6：字数按 .length 计）。 */
+export function normalizeQuestInput(raw: Partial<QuestFormInput> | Record<string, unknown>): QuestFormInput {
+  const src = raw as Record<string, unknown>;
+  return {
+    title: normalizeLine(src.title),
+    category: String(src.category === null || src.category === undefined ? "" : src.category).trim(),
+    description: normalizeBlock(src.description),
+    rewardLabel: normalizeLine(src.rewardLabel),
+    deliveryNote: normalizeBlock(src.deliveryNote),
+  };
+}
+
+/** 归一化后的必填 / 超长校验（Q3–Q5）；上限用 .length 兜底（jsdom 不执行 maxLength）。 */
+export function validateQuestInput(input: QuestFormInput): QuestFormErrors {
+  const errors: QuestFormErrors = {};
+
+  if (!input.title) errors.title = "请输入标题";
+  else if (input.title.length > QUEST_TITLE_MAX)
+    errors.title = "标题最多 " + QUEST_TITLE_MAX + " 个字";
+
+  if (!isQuestCategory(input.category)) errors.category = "请选择任务分类";
+
+  if (!input.description) errors.description = "请写一句任务描述";
+  else if (input.description.length > QUEST_DESC_MAX)
+    errors.description = "描述最多 " + QUEST_DESC_MAX + " 个字";
+
+  if (!input.rewardLabel) errors.rewardLabel = "请写一句谢礼（展示用，不用写真实金额）";
+  else if (input.rewardLabel.length > QUEST_REWARD_MAX)
+    errors.rewardLabel = "谢礼最多 " + QUEST_REWARD_MAX + " 个字";
+
+  if (!input.deliveryNote) errors.deliveryNote = "请写一下希望对方怎么交付";
+  else if (input.deliveryNote.length > QUEST_NOTE_MAX)
+    errors.deliveryNote = "交付说明最多 " + QUEST_NOTE_MAX + " 个字";
+
+  return errors;
+}
+
+/**
+ * 组装本机任务（Q7）：id = me-<createdAt>，撞 id 追加 -2、-3…；
+ * publisher "me" / status "open" / acceptedBy null；不写 postedToNote（T-008 才写）。
+ * 输入不合法（归一化后仍有错误）返回 null。
+ */
+export function buildLocalQuest(
+  input: QuestFormInput,
+  createdAt: number,
+  existingIds: readonly string[],
+): Quest | null {
+  const clean = normalizeQuestInput(input);
+  if (hasQuestErrors(validateQuestInput(clean)) || !isQuestCategory(clean.category)) return null;
+  const taken = existingIds.slice();
+  let id = "me-" + createdAt;
+  let n = 2;
+  while (taken.indexOf(id) !== -1) {
+    id = "me-" + createdAt + "-" + n;
+    n += 1;
+  }
+  const quest: Quest = {
+    id,
+    title: clean.title,
+    category: clean.category,
+    description: clean.description,
+    rewardLabel: clean.rewardLabel,
+    deliveryNote: clean.deliveryNote,
+    publisher: "me",
+    status: "open",
+    acceptedBy: null,
+    createdAt,
+  };
+  return isQuest(quest) ? quest : null;
 }

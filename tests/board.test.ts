@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createProfile } from "../src/domain/profile";
 import { SEED_QUESTS, SEED_TIME_BASE, type Quest } from "../src/domain/quest";
 import type { KeyValueStore } from "../src/platform/storage";
-import { renderBoard } from "../src/views/board";
+import { renderBoard, type BoardState } from "../src/views/board";
 
 interface Recorder extends KeyValueStore {
   writes: string[];
@@ -12,7 +12,7 @@ interface Recorder extends KeyValueStore {
 function fakeStore(data: Record<string, string> = {}): Recorder {
   const writes: string[] = [];
   return {
-    kind: "memory",
+    kind: "xhs",
     writes,
     async get(key: string): Promise<string | null> {
       return Object.prototype.hasOwnProperty.call(data, key) ? (data[key] as string) : null;
@@ -66,11 +66,23 @@ interface Mounted {
   onBack: ReturnType<typeof vi.fn>;
 }
 
-async function mount(data: Record<string, string> = {}, initial?: { screen: "detail"; id: string }): Promise<Mounted> {
+interface MountExtra {
+  now?: () => number;
+  localMax?: number;
+  failWrites?: boolean;
+}
+
+async function mount(data: Record<string, string> = {}, initial?: BoardState, extra: MountExtra = {}): Promise<Mounted> {
   const root = newRoot();
   const store = fakeStore(data);
+  if (extra.failWrites) {
+    store.set = async (key: string): Promise<boolean> => {
+      store.writes.push(key);
+      return false;
+    };
+  }
   const onBack = vi.fn();
-  renderBoard({ root, profile: PROFILE, store, onBack, initial });
+  renderBoard({ root, profile: PROFILE, store, onBack, initial, now: extra.now, localMax: extra.localMax });
   await tick();
   return { root, store, onBack };
 }
@@ -229,5 +241,283 @@ describe("任务详情（T-005 Q6 / Q11）", () => {
     click(root, '[data-action="back"]');
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(store.writes).toEqual([]);
+  });
+});
+
+/* ---------------- 发布任务（T-006） ---------------- */
+
+const PUBLISH_TIME = 1798084999999;
+
+function field(root: HTMLElement, name: string): HTMLInputElement | HTMLTextAreaElement {
+  const node = root.querySelector('[name="' + name + '"]') as HTMLInputElement | HTMLTextAreaElement | null;
+  if (!node) throw new Error("field not found: " + name);
+  return node;
+}
+
+function setField(root: HTMLElement, name: string, value: string): void {
+  const node = field(root, name);
+  node.value = value;
+  node.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function fillValid(root: HTMLElement, over: Partial<Record<"title" | "description" | "rewardLabel" | "deliveryNote", string>> = {}): void {
+  setField(root, "title", over.title ?? "帮我画一个像素招牌");
+  click(root, '[data-category="art"]');
+  setField(root, "description", over.description ?? "门口缺一块像素招牌，请帮忙画。");
+  setField(root, "rewardLabel", over.rewardLabel ?? "一杯热可可");
+  setField(root, "deliveryNote", over.deliveryNote ?? "给一张透明底 PNG。");
+}
+
+function submitForm(root: HTMLElement): void {
+  const form = root.querySelector('[data-form="publish"]') as HTMLFormElement | null;
+  if (!form) throw new Error("publish form not found");
+  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+}
+
+function errText(root: HTMLElement, name: string): string {
+  const node = root.querySelector('[data-err="' + name + '"]') as HTMLElement | null;
+  return node ? node.textContent || "" : "";
+}
+
+async function openPublish(root: HTMLElement): Promise<void> {
+  click(root, '[data-action="publish"]');
+  await tick();
+}
+
+describe("发布任务（T-006）", () => {
+  it("列表有发布按钮；mine 空态引导点发布按钮（旧「后续版本开放」已删）；进入 publish 且可返回原筛选", async () => {
+    const { root, store } = await mount();
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+
+    expect(root.querySelector('[data-action="publish"]')).toBeTruthy();
+    click(root, '[data-filter="mine"]');
+    expect(root.textContent).toContain("点上面的「发布任务」写下第一条。");
+    expect(root.textContent).not.toContain("后续版本开放");
+
+    click(root, '[data-action="publish"]');
+    expect(main.dataset.screen).toBe("publish");
+    expect(root.querySelector('[data-form="publish"]')).toBeTruthy();
+    const text = root.textContent || "";
+    expect(text).toContain("发布任务");
+    expect(text).toContain("谢礼（展示用，不用写真实金额）");
+    expect(text).not.toContain("报酬");
+    expect(text).not.toContain("接单");
+    expect(text).not.toContain("其他用户");
+
+    click(root, '[data-action="back-list"]');
+    expect(main.dataset.screen).toBe("list");
+    expect((root.querySelector('[data-filter="mine"]') as HTMLElement).classList.contains("is-on")).toBe(true);
+    expect(store.writes).toEqual([]);
+  });
+
+  it("空提交：标题 / 描述 / 谢礼 / 交付说明逐字段报错，不写存储，留在 publish", async () => {
+    const { root, store } = await mount();
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    await openPublish(root);
+
+    submitForm(root);
+    await tick();
+    expect(main.dataset.screen).toBe("publish");
+    expect(errText(root, "title")).toBe("请输入标题");
+    expect(errText(root, "description")).toBe("请写一句任务描述");
+    expect(errText(root, "rewardLabel")).toContain("谢礼");
+    expect(errText(root, "deliveryNote")).toBeTruthy();
+    expect(errText(root, "category")).toBe("");
+    expect(store.writes).toEqual([]);
+  });
+
+  it("合法提交：只写一次 guild:v1:quests、回列表筛「我发布的」、首卡 me-<createdAt> 带「我发布的」、notice、值已归一化", async () => {
+    const data: Record<string, string> = {};
+    const { root, store } = await mount(data, undefined, { now: () => PUBLISH_TIME });
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    await openPublish(root);
+
+    fillValid(root, { title: "  帮我画一个像素招牌  " });
+    expect((root.querySelector('[data-counter="title"]') as HTMLElement).textContent).toBe("13/20");
+    submitForm(root);
+    await tick();
+    await tick();
+
+    expect(main.dataset.screen).toBe("list");
+    expect(main.dataset.count).toBe("1");
+    expect(main.dataset.quest).toBeUndefined();
+    expect((root.querySelector('[data-filter="mine"]') as HTMLElement).classList.contains("is-on")).toBe(true);
+
+    const first = cards(root)[0];
+    expect(first.dataset.questId).toBe("me-" + PUBLISH_TIME);
+    expect(first.querySelector(".quest-badge--mine")).toBeTruthy();
+    expect(first.querySelector(".quest-badge--art")).toBeTruthy();
+    expect(first.textContent).toContain("帮我画一个像素招牌");
+    expect(first.textContent).toContain("小冒险家（我）");
+
+    const notice = root.querySelector('[data-notice="published"]') as HTMLElement | null;
+    expect(notice).toBeTruthy();
+    expect(notice!.textContent).toContain("已发布：帮我画一个像素招牌");
+    expect(notice!.textContent).toContain("排在列表最前");
+    expect(notice!.textContent).not.toContain("原记录已损坏");
+
+    click(root, '[data-filter="all"]');
+    expect(main.dataset.count).toBe("9");
+    expect(cards(root).length).toBe(9);
+    expect(cards(root)[0].dataset.questId).toBe("me-" + PUBLISH_TIME);
+    click(root, '[data-filter="mine"]');
+
+    expect(store.writes).toEqual(["guild:v1:quests"]);
+    const saved = JSON.parse(data["guild:v1:quests"]) as Quest[];
+    expect(saved.length).toBe(1);
+    expect(saved[0].id).toBe("me-" + PUBLISH_TIME);
+    expect(saved[0].title).toBe("帮我画一个像素招牌");
+    expect(saved[0].category).toBe("art");
+    expect(saved[0].publisher).toBe("me");
+    expect(saved[0].status).toBe("open");
+    expect(saved[0].acceptedBy).toBeNull();
+    expect(saved[0].createdAt).toBe(PUBLISH_TIME);
+    expect("postedToNote" in saved[0]).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(data, "guild:v1:events")).toBe(false);
+
+    // 新任务可以进详情，7 字段齐
+    click(root, '[data-quest-id="me-' + PUBLISH_TIME + '"]');
+    expect(main.dataset.screen).toBe("detail");
+    expect(root.textContent).toContain("给一张透明底 PNG。");
+    expect(root.querySelector('[data-action="accept"]')).toBeNull();
+  });
+
+  it("输入时不重绘：chips 选中态、焦点、计数器都不被顶掉；切筛选才清 notice", async () => {
+    const { root } = await mount();
+    await openPublish(root);
+
+    click(root, '[data-category="art"]');
+    const title = field(root, "title") as HTMLInputElement;
+    title.focus();
+    setField(root, "title", "abc");
+    setField(root, "description", "第一行\n第二行");
+
+    expect((root.querySelector('[data-category="art"]') as HTMLElement).getAttribute("aria-pressed")).toBe("true");
+    expect((root.querySelector('[data-category="code"]') as HTMLElement).getAttribute("aria-pressed")).toBe("false");
+    expect(title.value).toBe("abc");
+    expect(document.activeElement).toBe(title);
+    expect((root.querySelector('[data-counter="title"]') as HTMLElement).textContent).toBe("3/20");
+    expect((root.querySelector('[data-counter="description"]') as HTMLElement).textContent).toBe("7/200");
+
+    // 输入事件清掉本字段错误，不清其他字段错误
+    submitForm(root);
+    await tick();
+    expect(errText(root, "title")).toBe("");
+    expect(errText(root, "rewardLabel")).not.toBe("");
+    setField(root, "rewardLabel", "热可可");
+    expect(errText(root, "rewardLabel")).toBe("");
+    expect(errText(root, "deliveryNote")).not.toBe("");
+  });
+
+  it("超长兜底：jsdom 不执行 maxLength，校验拦下 21/201/21/101 字并标记计数", async () => {
+    const { root, store } = await mount();
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    await openPublish(root);
+
+    fillValid(root, {
+      title: "字".repeat(21),
+      description: "字".repeat(201),
+      rewardLabel: "字".repeat(21),
+      deliveryNote: "字".repeat(101),
+    });
+    expect((root.querySelector('[data-counter="title"]') as HTMLElement).classList.contains("is-over")).toBe(true);
+    submitForm(root);
+    await tick();
+
+    expect(main.dataset.screen).toBe("publish");
+    expect(errText(root, "title")).toBe("标题最多 20 个字");
+    expect(errText(root, "description")).toBe("描述最多 200 个字");
+    expect(errText(root, "rewardLabel")).toBe("谢礼最多 20 个字");
+    expect(errText(root, "deliveryNote")).toBe("交付说明最多 100 个字");
+    expect(store.writes).toEqual([]);
+  });
+
+  it("写失败（D-005）：留在 publish、表单内容保留、form 错误文案、按钮恢复可点、只尝试写一次", async () => {
+    const { root, store } = await mount({}, undefined, { failWrites: true, now: () => PUBLISH_TIME });
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    await openPublish(root);
+    fillValid(root);
+
+    submitForm(root);
+    await tick();
+    await tick();
+
+    expect(main.dataset.screen).toBe("publish");
+    expect(errText(root, "form")).toBe("保存失败，任务还没有发布；表单内容已保留，请再点一次。");
+    expect(field(root, "title").value).toBe("帮我画一个像素招牌");
+    expect((root.querySelector('[data-category="art"]') as HTMLElement).getAttribute("aria-pressed")).toBe("true");
+    const submit = root.querySelector('[data-action="publish-submit"]') as HTMLButtonElement;
+    expect(submit.disabled).toBe(false);
+    expect(submit.textContent).toBe("发布任务");
+    expect(store.writes).toEqual(["guild:v1:quests"]);
+    expect(root.querySelector('[data-notice="published"]')).toBeNull();
+  });
+
+  it("满配额（Q10）：不写、不跳转、form 给上限提示", async () => {
+    const data = { "guild:v1:quests": JSON.stringify([mineQuest({ id: "me-1" })]) };
+    const { root, store } = await mount(data, undefined, { localMax: 1, now: () => PUBLISH_TIME });
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    await openPublish(root);
+    fillValid(root);
+
+    submitForm(root);
+    await tick();
+    await tick();
+
+    expect(main.dataset.screen).toBe("publish");
+    expect(errText(root, "form")).toContain("最多保存 1 条任务");
+    expect(store.writes).toEqual([]);
+  });
+
+  it("坏数据（Q8）：发布成功后被覆盖为这一条，notice 提示原记录已损坏", async () => {
+    const data: Record<string, string> = { "guild:v1:quests": "{not-json" };
+    const { root } = await mount(data, undefined, { now: () => PUBLISH_TIME });
+    expect(cards(root).length).toBe(8);
+
+    await openPublish(root);
+    fillValid(root);
+    submitForm(root);
+    await tick();
+    await tick();
+
+    const notice = root.querySelector('[data-notice="published"]') as HTMLElement | null;
+    expect(notice).toBeTruthy();
+    expect(notice!.textContent).toContain("原记录已损坏，已重置为这条新任务。");
+    expect(notice!.textContent).toContain("已发布：帮我画一个像素招牌");
+    expect(cards(root).length).toBe(1);
+    expect((JSON.parse(data["guild:v1:quests"]) as Quest[]).length).toBe(1);
+    click(root, '[data-filter="all"]');
+    expect(cards(root).length).toBe(9);
+  });
+
+  it("取消返回：publish → 返回列表还回原筛选、零写入", async () => {
+    const { root, store } = await mount();
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    click(root, '[data-filter="code"]');
+    await openPublish(root);
+    setField(root, "title", "写了一半");
+    click(root, '[data-action="back-list"]');
+
+    expect(main.dataset.screen).toBe("list");
+    expect((root.querySelector('[data-filter="code"]') as HTMLElement).classList.contains("is-on")).toBe(true);
+    expect(cards(root).length).toBe(4);
+    expect(store.writes).toEqual([]);
+  });
+
+  it("发布后的列表：筛选一次其他 chip 会清掉 notice，新任务仍在「我发布的」里", async () => {
+    const { root } = await mount({}, undefined, { now: () => PUBLISH_TIME });
+    await openPublish(root);
+    fillValid(root);
+    submitForm(root);
+    await tick();
+    await tick();
+    expect(root.querySelector('[data-notice="published"]')).toBeTruthy();
+
+    click(root, '[data-filter="art"]');
+    expect(root.querySelector('[data-notice="published"]')).toBeNull();
+    expect(cards(root).length).toBe(5);
+    click(root, '[data-filter="mine"]');
+    expect(cards(root).length).toBe(1);
+    expect(cards(root)[0].dataset.questId).toBe("me-" + PUBLISH_TIME);
   });
 });

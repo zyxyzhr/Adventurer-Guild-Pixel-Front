@@ -18,7 +18,7 @@
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
-| T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | TODO | - | - | - | 美工轨 P-01 Q5/Q6 裁决（D-009）；avatar.ts 9 处色值 → 16 色 token；style.css 三处变量；P-01 已合并可开工 |
+| T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 认领中 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | TODO | - | - | - | 美工轨；先出概念评审稿（ref 647 方向，4–6 组）→ 过审再冻结分层接口并量产；19×31 占位已由 T-004 完成 |
 | P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 648） |
@@ -108,6 +108,11 @@
 ### T-013 · 占位色板 + CSS 变量对齐 16 色
 
 - **背景**：P-01 v1.0 定稿（D-009 Q5/Q6）——代码占位 `src/render/avatar.ts` 的 23 个色值归并进 16 色色板（9 处微调 / 复用，对应表见 `docs/art/style-guide.md` §1.2），`src/style.css` 的 CSS 变量对齐色板主色。只改色值与变量，不改布局与尺寸（角色仍 19×31）。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）· `feat/t-013-placeholder-palette` · `8eebbf5`（origin/main）。
+- **实现注记**：
+  - `src/render/avatar.ts` 新增导出 `PALETTE`（P-01 §1 的 16 个 token → hex，大写 hex）；`SKIN / OUT_MAIN / OUT_DARK / HAIR_COLOR` 与 `INK / BLADE / WOOD / GOLD / ORB / TUSK / STRING` 一律引用 `PALETTE.*`，不再有裸 hex；尺寸常量、坐标、`computeAvatar` / `drawAvatarRect` / `drawAvatar` 签名与绘制顺序不变。
+  - 映射按 §1.2：`human→sand`、`elf→ivory`、`dwarf→tan`、`orc→moss`；`plate 主→silver`、`plate 暗→plateDark`；`long→ink`；`BLADE→silver`、`WOOD→chestnut`、`GOLD→gold`、`ORB→spark`、`TUSK/STRING→ivory`；其余原样。
+  - `src/style.css`：`--accent #f0b34a → #E0C04A`、`--panel #1e1a2c → #1F1A24`、`.primary` 文字 `#1a1520 → #1F1A24`；`--bg/--ink/--muted/--line/--danger` 未动。
 - **可改**：`src/render/avatar.ts`（仅颜色常量与取色，按色板 token 命名）、`src/style.css`（`--accent` → `#E0C04A`、`--panel` → `#1F1A24`、`.primary` 文字 → `#1F1A24`；其余变量不动）、`tests/`（色值断言）、`docs/TASKS.md`（仅 T-013 行与任务卡）、`docs/ARCHITECTURE.md`、`PROGRESS.md`、`HANDOFF.md`。
 - **禁改**：不改 `docs/art/`、`src/assets/`；不改尺寸 / 布局 / 交互 / 文案；不改 `--bg/--ink/--muted/--line/--danger`；不引入依赖；不动 T-004 已合并的实现逻辑。
 - **验收**：`pnpm verify` 通过；`dist/app.js` 内不再出现旧色值（仅色板 16 色 hex）；`pack_zip` + `audit_zip` PASS；390×844 CDP 截图确认创建页预览与场景颜色正常；`grep -c localStorage dist/app.js` = 0。

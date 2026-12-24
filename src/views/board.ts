@@ -574,6 +574,11 @@ export function renderBoard(options: BoardOptions): () => void {
 
     const detail = el("div", "quest-detail");
     detail.dataset.questId = quest.id;
+    // 详情页类别位（P-10 槽位 cat-code / cat-art；复用卡片 40×40 插画槽）
+    const detailCat = el("span", "quest-card__icon quest-detail__cat qc-icon qc-icon--" + quest.category);
+    detailCat.dataset.slot = "cat-" + quest.category;
+    detailCat.setAttribute("aria-hidden", "true");
+    detail.appendChild(detailCat);
     detail.appendChild(detailRow("描述", quest.description));
     detail.appendChild(detailRow("交付说明", quest.deliveryNote));
     detail.appendChild(detailRow("谢礼", quest.rewardLabel));

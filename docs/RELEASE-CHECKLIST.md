@@ -157,7 +157,7 @@
 - [x] 详情/发布/接取/发布到任务墙/保存卡片/去评论区接单全路径不变；T-016b 源码守卫通过（`saveBtn.onclick` 同步栈，字面 1）。
 - [x] e2e 390×844：大厅交互键 → 面板 → 三 Tab → 筛选 → 详情 → 接取 → 返回 → 关闭；截图 `scratch/t018-e2e/out/` 4 张目检通过。
 - [x] 包体积：`dist/app.js` 67.94 kB / `style.css` 22.71 kB；zip 56,167 B；audit PASS 0 warning；源码 hex 仍 7。
-- [ ] P-10 贴图到位（`src/assets/ui/v2/` 13 个槽位）后另起换肤小 PR：只改 `:root --skin-*`，重跑 verify/pack/audit/e2e + 真素材截图。
+- [x] P-10 贴图到位（`src/assets/ui/v2/` 13 个槽位）后换肤 PR：T-021 接线 13 个 `--skin-*`（@2x 优先 + 九宫格 slice 源图像素 ×2 + 缺图回落 CSS），verify 18/247、pack/audit PASS、e2e 390+360 与 4 张截图目检（D-031）。
 
 ## 16. T-019 大厅 v2 真素材收口自检（2026-12-24）
 
@@ -168,4 +168,15 @@
 - [x] 行走动画逐像素对比 sheet：down 行 0 / up 行 1 / right 行 2 / left 行 2+flip 全 match（每方向 ≥3 帧，bad 0）。
 - [x] 交互键/摇杆/面板真素材复测：near=1 → 面板 8 卡 → 卡片接取 → 关闭回大厅；`errs=[]`。
 - [x] 数字：verify 17/239；`dist/app.js` 133.64 kB（lib 模式内联 roster ?url 为 data URL）/ `style.css` 22.71 kB；zip 160,631 B / 36 files / unzipped 261,468 B / sha256 `877b6715…`；audit_zip 与官方 audit PASS 0 warning；源码 hex 7；`saveImageToPhotosAlbum` 字面 1；localStorage 0、http 0。
-- [ ] P-10 贴图到位后另起换肤小 PR（只改 `:root --skin-*`）。
+- [x] P-10 贴图到位后换肤 PR（T-021；D-031；只接线 `--skin-*` 与换肤段 CSS，不改业务逻辑/素材）。
+
+## 17. T-021 P-10 UI 套件换肤自检（2026-12-24）
+
+- [x] `src/render/skin.ts` 从 `ui-kit.json` + `assets/ui/v2/*.png` 解析 13 槽位（优先 @2x），缺图/缺 manifest 不写变量→CSS 兜底 none；`main.ts` 启动 `applyUiSkin()`，`html.has-ui-skin` 仅在解析成功时添加。
+- [x] 九宫格：panel-frame/card-paper `border-image-slice: 32 fill`（@2x）width 16/12px；btn-gold/blue `24 fill` width 8px；tab `8 24 fill`、chip `6 16 fill`；全部 `image-rendering: pixelated`。
+- [x] 槽位落点：木框、纸卡（卡片/详情/发布内胆/空态/纸卡）、金蓝按钮（查看详情/发布/接取/次按钮）、页签、chips、关闭 X、纹章、羽毛笔、类别插画（卡片 + 详情 `.quest-detail__cat`）。
+- [x] 状态：`:active` brightness(.92)、`:disabled` grayscale+opacity、选中 brightness(1.04)；不改 DOM 事件/存储/文案；大厅 HUD/摇杆/交互键未换皮。
+- [x] 测试：`tests/skin.test.ts` 7 例（manifest 13、@2x 优先、回落、全缺、default 13 非 none、apply + class、CSS 规则）；`tests/board.test.ts` 详情类别位；verify 18 文件 247 用例。
+- [x] e2e `scratch/t021-e2e/e2e_t021.py`：390×844 开面板→我的委托空态→详情→发布→提交回列表→自己任务详情→关闭；360×640 换肤无横向溢出；`errs=[]`；截图 `t021-list-390.png`、`t021-detail-390.png`、`t021-publish-390.png`、`t021-mine-empty-390.png` 目检通过。
+- [x] 产物：dist app.js 224.57 kB（13 张 @2x base64 内联属预期）/ style.css 25.91 kB；zip 286,075 B / 69 files / unzipped 428,073 B / sha256 `ab00e77f9a7b5faa0ce01ab8b5a80f2af821f08a28e245100baf3d3ae628a6ba`；audit 双 PASS 0 warning；album 1、onclick= 2、localStorage 0、http 0、源码 hex 7。
+- [ ] 总调度验收合并 + 真机预览（T-015/T-016b 平台行为待用户本人扫码）。

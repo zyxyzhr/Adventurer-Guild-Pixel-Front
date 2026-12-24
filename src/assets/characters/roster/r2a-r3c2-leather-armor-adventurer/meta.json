@@ -1,0 +1,128 @@
+{
+ "id": "r2a-r3c2-leather-armor-adventurer",
+ "displayName": "棕色皮甲冒险者",
+ "row": 3,
+ "col": 2,
+ "race": "human",
+ "outfit": "leather",
+ "hair": "short_brown",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  6,
+  7,
+  33,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer",
+  "front2xFrom": "p02v2_r3c2_leather-armor-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2541,
+   "sha1": "651e95fac939f9cd94f6a00297e37bd288140d24"
+  }
+ },
+ "description": "棕色皮甲与护腕，腰侧小皮袋，短棕发，深棕长裤与靴；空手冒险者",
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 8195,
+  "sha1": "80b52886ec76f559a017ffed8c8a28040377b31a",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    6,
+    7,
+    33,
+    55
+   ],
+   [
+    6,
+    7,
+    33,
+    55
+   ],
+   [
+    6,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    34,
+    55
+   ],
+   [
+    7,
+    7,
+    34,
+    55
+   ],
+   [
+    7,
+    7,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/r2a-r3c2-leather-armor-adventurer.pxo",
+  "compare": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/compare.png"
+ }
+}

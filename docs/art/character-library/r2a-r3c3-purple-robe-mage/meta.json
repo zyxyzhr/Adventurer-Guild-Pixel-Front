@@ -1,0 +1,231 @@
+{
+ "name": "p02v2_r3c3_purple-robe-mage",
+ "role": "R3C3 紫袍法师（紫袍金边/长袍/黑长发）",
+ "status": "R2A 批 3 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 3 / row 3",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  27,
+  47
+ ],
+ "offset": [
+  6,
+  8
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  6,
+  8,
+  33,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#242125",
+  "#34211C",
+  "#312C33",
+  "#412923",
+  "#48342E",
+  "#393842",
+  "#253D73",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#85553E",
+  "#795E52",
+  "#6A58A0",
+  "#A06C54",
+  "#B38670",
+  "#D9A94E",
+  "#D0AE96",
+  "#F0D4BC"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 355,
+  "底色": 273,
+  "阴影": 200,
+  "高光": 85,
+  "道具": 57
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #D0AE96 at (19,20); pencil 2 px at (21, 26) and (23, 32); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#D0AE96",
+  "pixels": [
+   {
+    "at": [
+     21,
+     26
+    ],
+    "from": "#A06C54",
+    "to": "#D0AE96"
+   },
+   {
+    "at": [
+     23,
+     32
+    ],
+    "from": "#A06C54",
+    "to": "#D0AE96"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r3c3_purple-robe-mage.png": {
+   "bytes": 2096,
+   "sha1": "8a799d8d6c44d828128a5a46969b788aa18cd3cc"
+  },
+  "p02v2_r3c3_purple-robe-mage.pxo": {
+   "bytes": 7571,
+   "sha1": "111b8c6a59fb419bc8e5acd5f095e3911e33ca00"
+  },
+  "p02v2_r3c3_purple-robe-mage_2x.png": {
+   "bytes": 2505,
+   "sha1": "06f317613517ee284991ee6253057d4fb4453579"
+  },
+  "p02v2_r3c3_purple-robe-mage_compare.png": {
+   "bytes": 96928,
+   "sha1": "f006a2920e347222b94ea01669ae88d581894ec2"
+  },
+  "r2a-r3c3-purple-robe-mage.pxo": {
+   "bytes": 33793,
+   "sha1": "4efb161b63fdc5bd212f5ef881c4bb2e29017afd"
+  },
+  "sheet-1x.png": {
+   "bytes": 6954,
+   "sha1": "b28f3a7b12c31dc5a695e26ffd00f0aa22906f3b"
+  },
+  "compare.png": {
+   "bytes": 179974,
+   "sha1": "6f35b4dec2eadcb7d048b27e7ab339bacf91cf5e"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）",
+ "description": "紫色长袍配金色下摆与滚边，深色长发，腰间金扣腰带；长袍垂地",
+ "walk": {
+  "sheet": "sheet-1x.png",
+  "sheet2x": "src/assets/characters/roster/r2a-r3c3-purple-robe-mage/sheet.png",
+  "size1x": [
+   120,
+   168
+  ],
+  "size2x": [
+   240,
+   336
+  ],
+  "frames": 9,
+  "layers": 5,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameOrder": [
+   "front-idle",
+   "front-stepA",
+   "front-stepB",
+   "back-idle",
+   "back-stepA",
+   "back-stepB",
+   "side-idle",
+   "side-stepA",
+   "side-stepB"
+  ],
+  "frameBboxes": [
+   [
+    6,
+    8,
+    33,
+    55
+   ],
+   [
+    6,
+    8,
+    33,
+    55
+   ],
+   [
+    6,
+    8,
+    33,
+    55
+   ],
+   [
+    7,
+    8,
+    34,
+    55
+   ],
+   [
+    7,
+    8,
+    34,
+    55
+   ],
+   [
+    7,
+    8,
+    34,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ]
+  ],
+  "palette": "palette-p02v2.json",
+  "colors": 24,
+  "export": "Pixelorama v1.2.5-stable: --spritesheet --frames 1-3|4-6|7-9 --scale 1|2 (NEAREST); 3 row strips stitched",
+  "sha1": {
+   "r2a-r3c3-purple-robe-mage.pxo": "4efb161b63fdc5bd212f5ef881c4bb2e29017afd",
+   "sheet-1x.png": "b28f3a7b12c31dc5a695e26ffd00f0aa22906f3b",
+   "src/assets/characters/roster/r2a-r3c3-purple-robe-mage/sheet.png": "ef99d3451d3c06c267e39cad764b3e955aa2f505"
+  },
+  "note": "front-idle = approved R2A r3c3 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = alternating leg lift 2px (A screen-right leg, B screen-left leg) + free-arm swing; side step = 2-3px stride + arm swing; robe hem lifts 1px per side; left facing = engine mirror of right row",
+  "spec": "docs/art/p02-spec-v3.md",
+  "decision": "D-026"
+ }
+}

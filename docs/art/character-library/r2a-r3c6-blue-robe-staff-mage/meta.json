@@ -1,0 +1,231 @@
+{
+ "name": "p02v2_r3c6_blue-robe-staff-mage",
+ "role": "R3C6 蓝袍法杖法师（蓝袍金边/法杖宝珠/黑发）",
+ "status": "R2A 批 3 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 3 / row 3",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  32,
+  47
+ ],
+ "offset": [
+  4,
+  8
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  4,
+  8,
+  36,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#271B18",
+  "#242125",
+  "#34211C",
+  "#312C33",
+  "#412923",
+  "#4C3027",
+  "#393842",
+  "#253D73",
+  "#57382E",
+  "#6D4537",
+  "#85553E",
+  "#795E52",
+  "#A06C54",
+  "#B38670",
+  "#D9A94E",
+  "#D0AE96",
+  "#7FD6FF",
+  "#F0D4BC"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 420,
+  "底色": 274,
+  "阴影": 200,
+  "高光": 85,
+  "道具": 77
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #D0AE96 at (17,20); pencil 2 px at (15, 21) and (20, 23); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#D0AE96",
+  "pixels": [
+   {
+    "at": [
+     15,
+     21
+    ],
+    "from": "#B38670",
+    "to": "#D0AE96"
+   },
+   {
+    "at": [
+     20,
+     23
+    ],
+    "from": "#B38670",
+    "to": "#D0AE96"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r3c6_blue-robe-staff-mage.png": {
+   "bytes": 2293,
+   "sha1": "454c80ba2dcdffa659e0d445417af1cfba812f68"
+  },
+  "p02v2_r3c6_blue-robe-staff-mage.pxo": {
+   "bytes": 7925,
+   "sha1": "0e06f73d74e1142b7f66ea2d74727d4e110cc420"
+  },
+  "p02v2_r3c6_blue-robe-staff-mage_2x.png": {
+   "bytes": 2669,
+   "sha1": "e8d90b5f1bbab0c9a109c3fbadf823042acd321d"
+  },
+  "p02v2_r3c6_blue-robe-staff-mage_compare.png": {
+   "bytes": 91462,
+   "sha1": "93095428a6eabf25f2373dfc5114faf2c50b1458"
+  },
+  "r2a-r3c6-blue-robe-staff-mage.pxo": {
+   "bytes": 34832,
+   "sha1": "4f6a871254e802fbda0259b77d8a7988697570df"
+  },
+  "sheet-1x.png": {
+   "bytes": 7311,
+   "sha1": "c14a5b54c4c4724ef5eca02899e0c11437a827e4"
+  },
+  "compare.png": {
+   "bytes": 166105,
+   "sha1": "bba686434aafd52335e633a18d55e51b051c7546"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）",
+ "description": "蓝色长袍配金色滚边与腰带，后披深蓝披肩，黑色长发，手持木法杖，杖顶蓝白宝珠",
+ "walk": {
+  "sheet": "sheet-1x.png",
+  "sheet2x": "src/assets/characters/roster/r2a-r3c6-blue-robe-staff-mage/sheet.png",
+  "size1x": [
+   120,
+   168
+  ],
+  "size2x": [
+   240,
+   336
+  ],
+  "frames": 9,
+  "layers": 5,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameOrder": [
+   "front-idle",
+   "front-stepA",
+   "front-stepB",
+   "back-idle",
+   "back-stepA",
+   "back-stepB",
+   "side-idle",
+   "side-stepA",
+   "side-stepB"
+  ],
+  "frameBboxes": [
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ]
+  ],
+  "palette": "palette-p02v2.json",
+  "colors": 24,
+  "export": "Pixelorama v1.2.5-stable: --spritesheet --frames 1-3|4-6|7-9 --scale 1|2 (NEAREST); 3 row strips stitched",
+  "sha1": {
+   "r2a-r3c6-blue-robe-staff-mage.pxo": "4f6a871254e802fbda0259b77d8a7988697570df",
+   "sheet-1x.png": "c14a5b54c4c4724ef5eca02899e0c11437a827e4",
+   "src/assets/characters/roster/r2a-r3c6-blue-robe-staff-mage/sheet.png": "b4e82af8dd8ab0fdadd8c037b314a3b2e1c2ad78"
+  },
+  "note": "front-idle = approved R2A r3c6 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = alternating leg lift 2px (A screen-right leg, B screen-left leg) + free-arm swing; side step = 2-3px stride + arm swing; robe hem lifts 1px per side; left facing = engine mirror of right row",
+  "spec": "docs/art/p02-spec-v3.md",
+  "decision": "D-026"
+ }
+}

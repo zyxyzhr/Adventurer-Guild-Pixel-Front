@@ -1,0 +1,128 @@
+{
+ "id": "r2a-r3c7-green-hood-archer",
+ "displayName": "绿兜帽弓手",
+ "row": 3,
+ "col": 7,
+ "race": "human",
+ "outfit": "leather",
+ "hair": "short_brown",
+ "detail": "hood",
+ "job": "archer",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  5,
+  8,
+  35,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r3c7-green-hood-archer",
+  "front2xFrom": "p02v2_r3c7_green-hood-archer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2461,
+   "sha1": "c559ce6fd7cbcce1d0b16d09a1942af5814753e6"
+  }
+ },
+ "description": "绿色兜帽与披风，棕色皮甲、绿色裙摆与金扣腰带，棕色护腕与长靴，手持木长弓与弓弦",
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 7923,
+  "sha1": "a30a6396365909809ec6ad226e8754e80fa747c1",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r3c7-green-hood-archer/r2a-r3c7-green-hood-archer.pxo",
+  "compare": "docs/art/character-library/r2a-r3c7-green-hood-archer/compare.png"
+ }
+}

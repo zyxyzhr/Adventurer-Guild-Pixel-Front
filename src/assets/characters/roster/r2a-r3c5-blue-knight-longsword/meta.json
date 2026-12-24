@@ -1,0 +1,128 @@
+{
+ "id": "r2a-r3c5-blue-knight-longsword",
+ "displayName": "蓝甲长剑骑士",
+ "row": 3,
+ "col": 5,
+ "race": "human",
+ "outfit": "plate",
+ "hair": "short_brown",
+ "detail": "eyes",
+ "job": "knight",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  4,
+  8,
+  36,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r3c5-blue-knight-longsword",
+  "front2xFrom": "p02v2_r3c5_blue-knight-longsword"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2654,
+   "sha1": "f6cc8c5c527cb49f43c4e8ee9d77757b8bad95db"
+  }
+ },
+ "description": "蓝色胸甲与肩甲、白衫白裤，棕色长发，手持近身高度的长剑（剑刃浅色/棕护手）",
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 8801,
+  "sha1": "0b862a2592f431ceafe593cb2bf9179530f60f56",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/r2a-r3c5-blue-knight-longsword.pxo",
+  "compare": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/compare.png"
+ }
+}

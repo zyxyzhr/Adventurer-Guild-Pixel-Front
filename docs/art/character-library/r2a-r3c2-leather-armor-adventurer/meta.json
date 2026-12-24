@@ -1,0 +1,231 @@
+{
+ "name": "p02v2_r3c2_leather-armor-adventurer",
+ "role": "R3C2 棕色皮甲冒险者（皮甲/护腕/棕短发）",
+ "status": "R2A 批 3 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 3 / row 3",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  27,
+  48
+ ],
+ "offset": [
+  6,
+  7
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  6,
+  7,
+  33,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#271B18",
+  "#242125",
+  "#34211C",
+  "#312C33",
+  "#412923",
+  "#4C3027",
+  "#48342E",
+  "#393842",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#85553E",
+  "#795E52",
+  "#A06C54",
+  "#B38670",
+  "#D9A94E",
+  "#D0AE96",
+  "#F0D4BC"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 369,
+  "底色": 242,
+  "阴影": 177,
+  "高光": 75,
+  "道具": 122
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #D0AE96 at (21,21); pencil 2 px at (12, 23) and (26, 23); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#D0AE96",
+  "pixels": [
+   {
+    "at": [
+     12,
+     23
+    ],
+    "from": "#A06C54",
+    "to": "#D0AE96"
+   },
+   {
+    "at": [
+     26,
+     23
+    ],
+    "from": "#A06C54",
+    "to": "#D0AE96"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r3c2_leather-armor-adventurer.png": {
+   "bytes": 2322,
+   "sha1": "d8626ea4bec27049936f12348602ae6d01eb2f7d"
+  },
+  "p02v2_r3c2_leather-armor-adventurer.pxo": {
+   "bytes": 7699,
+   "sha1": "fb261f3d5fbfa190cf06ac94e84ecd0228f8b203"
+  },
+  "p02v2_r3c2_leather-armor-adventurer_2x.png": {
+   "bytes": 2541,
+   "sha1": "651e95fac939f9cd94f6a00297e37bd288140d24"
+  },
+  "p02v2_r3c2_leather-armor-adventurer_compare.png": {
+   "bytes": 94497,
+   "sha1": "af0aa7a8d7ec68cfd5cf0debb35b3ff765418268"
+  },
+  "r2a-r3c2-leather-armor-adventurer.pxo": {
+   "bytes": 33635,
+   "sha1": "668b61de5dd4a6b68b66014134a68b1f0c7ee703"
+  },
+  "sheet-1x.png": {
+   "bytes": 7056,
+   "sha1": "c3b2535e2b6c184c9245943b082406ed2c01d5a7"
+  },
+  "compare.png": {
+   "bytes": 175494,
+   "sha1": "402be139614fe583d97d8cbef795a6cc4eca9cae"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）",
+ "description": "棕色皮甲与护腕，腰侧小皮袋，短棕发，深棕长裤与靴；空手冒险者",
+ "walk": {
+  "sheet": "sheet-1x.png",
+  "sheet2x": "src/assets/characters/roster/r2a-r3c2-leather-armor-adventurer/sheet.png",
+  "size1x": [
+   120,
+   168
+  ],
+  "size2x": [
+   240,
+   336
+  ],
+  "frames": 9,
+  "layers": 5,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameOrder": [
+   "front-idle",
+   "front-stepA",
+   "front-stepB",
+   "back-idle",
+   "back-stepA",
+   "back-stepB",
+   "side-idle",
+   "side-stepA",
+   "side-stepB"
+  ],
+  "frameBboxes": [
+   [
+    6,
+    7,
+    33,
+    55
+   ],
+   [
+    6,
+    7,
+    33,
+    55
+   ],
+   [
+    6,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    34,
+    55
+   ],
+   [
+    7,
+    7,
+    34,
+    55
+   ],
+   [
+    7,
+    7,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "palette": "palette-p02v2.json",
+  "colors": 24,
+  "export": "Pixelorama v1.2.5-stable: --spritesheet --frames 1-3|4-6|7-9 --scale 1|2 (NEAREST); 3 row strips stitched",
+  "sha1": {
+   "r2a-r3c2-leather-armor-adventurer.pxo": "668b61de5dd4a6b68b66014134a68b1f0c7ee703",
+   "sheet-1x.png": "c3b2535e2b6c184c9245943b082406ed2c01d5a7",
+   "src/assets/characters/roster/r2a-r3c2-leather-armor-adventurer/sheet.png": "80b52886ec76f559a017ffed8c8a28040377b31a"
+  },
+  "note": "front-idle = approved R2A r3c2 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = alternating leg lift 2px (A screen-right leg, B screen-left leg) + free-arm swing; side step = 2-3px stride + arm swing; robe hem lifts 1px per side; left facing = engine mirror of right row",
+  "spec": "docs/art/p02-spec-v3.md",
+  "decision": "D-026"
+ }
+}

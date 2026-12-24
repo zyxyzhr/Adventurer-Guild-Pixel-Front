@@ -1,0 +1,231 @@
+{
+ "name": "p02v2_r3c7_green-hood-archer",
+ "role": "R3C7 绿兜帽弓手（绿兜帽披风/皮甲/长弓）",
+ "status": "R2A 批 3 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 3 / row 3",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  30,
+  47
+ ],
+ "offset": [
+  5,
+  8
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  5,
+  8,
+  35,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#271B18",
+  "#34211C",
+  "#412923",
+  "#4C3027",
+  "#48342E",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#85553E",
+  "#795E52",
+  "#5B7F4A",
+  "#A06C54",
+  "#B38670",
+  "#9CBB72",
+  "#D9A94E",
+  "#D0AE96",
+  "#F0D4BC",
+  "#EEDFCD"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 457,
+  "底色": 238,
+  "阴影": 173,
+  "高光": 74,
+  "道具": 67
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #D0AE96 at (17,19); pencil 2 px at (17, 29) and (18, 29); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#D0AE96",
+  "pixels": [
+   {
+    "at": [
+     17,
+     29
+    ],
+    "from": "#A06C54",
+    "to": "#D0AE96"
+   },
+   {
+    "at": [
+     18,
+     29
+    ],
+    "from": "#A06C54",
+    "to": "#D0AE96"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r3c7_green-hood-archer.png": {
+   "bytes": 2240,
+   "sha1": "9a9332e6fae4a48ef0726248c8bc28afebe1abf8"
+  },
+  "p02v2_r3c7_green-hood-archer.pxo": {
+   "bytes": 7619,
+   "sha1": "e48cffc4ec2e99a103c6db7ad99f39e983bfbd97"
+  },
+  "p02v2_r3c7_green-hood-archer_2x.png": {
+   "bytes": 2461,
+   "sha1": "c559ce6fd7cbcce1d0b16d09a1942af5814753e6"
+  },
+  "p02v2_r3c7_green-hood-archer_compare.png": {
+   "bytes": 87833,
+   "sha1": "000c89af8b47d24ba249702bec1387b0b6587b3d"
+  },
+  "r2a-r3c7-green-hood-archer.pxo": {
+   "bytes": 33232,
+   "sha1": "42531bfc100c30304a0f040c22aea87a7a5a83c7"
+  },
+  "sheet-1x.png": {
+   "bytes": 6679,
+   "sha1": "c71643316fee22f3d2f92aeaf06f1bacca749feb"
+  },
+  "compare.png": {
+   "bytes": 160473,
+   "sha1": "fd39e08771c074f0ac509ce2efd95cd2bbe2be70"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）",
+ "description": "绿色兜帽与披风，棕色皮甲、绿色裙摆与金扣腰带，棕色护腕与长靴，手持木长弓与弓弦",
+ "walk": {
+  "sheet": "sheet-1x.png",
+  "sheet2x": "src/assets/characters/roster/r2a-r3c7-green-hood-archer/sheet.png",
+  "size1x": [
+   120,
+   168
+  ],
+  "size2x": [
+   240,
+   336
+  ],
+  "frames": 9,
+  "layers": 5,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameOrder": [
+   "front-idle",
+   "front-stepA",
+   "front-stepB",
+   "back-idle",
+   "back-stepA",
+   "back-stepB",
+   "side-idle",
+   "side-stepA",
+   "side-stepB"
+  ],
+  "frameBboxes": [
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    8,
+    35,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ]
+  ],
+  "palette": "palette-p02v2.json",
+  "colors": 24,
+  "export": "Pixelorama v1.2.5-stable: --spritesheet --frames 1-3|4-6|7-9 --scale 1|2 (NEAREST); 3 row strips stitched",
+  "sha1": {
+   "r2a-r3c7-green-hood-archer.pxo": "42531bfc100c30304a0f040c22aea87a7a5a83c7",
+   "sheet-1x.png": "c71643316fee22f3d2f92aeaf06f1bacca749feb",
+   "src/assets/characters/roster/r2a-r3c7-green-hood-archer/sheet.png": "a30a6396365909809ec6ad226e8754e80fa747c1"
+  },
+  "note": "front-idle = approved R2A r3c7 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = alternating leg lift 2px (A screen-right leg, B screen-left leg) + free-arm swing; side step = 2-3px stride + arm swing; robe hem lifts 1px per side; left facing = engine mirror of right row",
+  "spec": "docs/art/p02-spec-v3.md",
+  "decision": "D-026"
+ }
+}

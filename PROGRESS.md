@@ -90,3 +90,10 @@
 - **验证**：PR #13（art/p-02-concept，5 提交）复核并合并 main `e810c25`；总调度本地复跑 `build_p02_concept.py --layers` 复现 116,197 B；`build_p02_assets.py --out <tmp>` 28 files / 5,864 B；`check_assets.py` PASS（28/28、union 16/16 色、alpha 0/255、非 Job bbox x6…24 y0…30、Job x21…26 y2…30、6/6 叠放等价、384 组合 bad 0）；美术师报 `pnpm verify` PASS（7 files / 56 tests + build）；评审板 v1.0 已目检。
 - **风险**：产品负责人审美确认未回（未回即按现稿推进量产）；16 色板无法袍蓝（用 13 暮紫）；共享层描边取男女基座交集使男性组合左侧墨线略多（目检无破形）。
 - **下一步**：产品负责人审美确认 → 派 P-02 量产（art/p-02-assets，28 张 PNG）；角色接入代码任务另开；前端 T-005（feat/t-005-quest-hall）进行中。
+
+## 2026-12-24 · T-005 · S3 任务大厅（预置任务 + 详情）
+
+- **范围**：新增 `src/domain/quest.ts`（`Quest`、8 条 `SEED_QUESTS` 代码常量、`isQuest`、`mergeQuests`、`filterQuests`、`findQuest`、文案与 `formatQuestDate`）、`src/state/questStore.ts`（`guild:v1:quests` 只读加载 + 容错）、重写 `src/views/board.ts`（list / detail 状态机 + 单选筛选 chip「全部 / 代码 / 美工 / 我发布的」+ 空态 / 无效 id 提示；详情纯信息展示）、`src/app.ts`（`showBoard` 多传 `store`，其余视图未动）、`src/style.css`（任务卡 / 徽章 / 详情，只用 `var(--*)`）、测试 `tests/{quest,questStore,board}.test.ts`（新）与 `tests/app.test.ts`（同步占位断言）。按 Q1–Q11：种子不落存储、`guild:v1:quests` 零写入、T-005 不碰 events、种子 4 代码 + 4 美工（7 open + 1 accepted `acceptedBy: "seed"`）、日期显示「12-24」、P-05 未交付走 CSS 占位。
+- **验证**：`pnpm verify` PASS（10 文件 85 用例）；`python scripts/pack_zip.py` → zip 12,398 B（sha256 f17e0473…）；`audit_zip.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16、`dist/style.css` distinct hex = 7；390×844 CDP + mock `window.xhs` e2e：hall 180,520 → 公告板 → 列表（注入本地任务时 9 卡、无本地任务 8 卡、`scrollWidth=390`、返回按钮可滚到）→ 筛选 我发布的 空态可达（`data-count=0`）→ 详情 7 字段齐、无接取 / 发布按钮 → 返回列表 → 返回场景 `data-pos=180,520`、`window.__errs=[]`；截图核验列表顶部 / 列表 / 空态 / 详情无横向溢出。
+- **风险**：仍为 CSS 占位（P-05 未交付）；P-06 卡片模板与 T-008 的 postNote 未做；真机 `redapp preview` 未跑；`mergeQuests` 规则（本地在前倒序、id 撞车留先到的本地一条、`publisher: "seed"` 混入本地数组会被丢弃）是 T-005 自定语义，T-006 写 `guild:v1:quests` 时须沿用。
+- **下一步**：等 T-005 验收（PR 待开 → 已开）；过审后 T-006（S4 发布任务）。

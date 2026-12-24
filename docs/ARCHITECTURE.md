@@ -16,7 +16,8 @@
 - `dist/` 产物：`index.html`、`app.js`（iife 经典脚本）、`style.css`、`manifest.json`。
 - 打包：`python scripts/pack_zip.py` → `release/adventurer-guild-pixel-front-0.1.0.zip`（8,858 B，T-004 后）；`scripts/audit_zip.py` PASS，官方 `audit_artifact.py` PASS（4 files, 0 warnings）。
 - S2 公会场景 + 触控移动（T-004）：`src/views/hall.ts`（360×640 逻辑坐标单屏 + 4 向虚拟方向键 + 公告板热点，挂载返回 cleanup）、`src/views/board.ts`（任务大厅占位入口，T-005 再实现本体）、`src/world/scene.ts`（逻辑尺寸 / 可走范围 / 出生点 / 热点与物件占位矩形）、`src/world/move.ts`（移动与边界夹紧纯函数）、`src/world/touch.ts`（方向键 → 方向映射）、`src/render/assets.ts`（按接口路径加载，缺失保持 null 不抛错）、`src/render/scene.ts`（背景 / 物件占位绘制与角色叠加）。角色位置不持久化，每次进场景回出生点。
-- 尚未开始：Quest / Card / Analytics 模块（T-005 起）。
+- S3 任务大厅（T-005）：`src/domain/quest.ts`（`Quest` 类型、8 条 `SEED_QUESTS` 代码常量、`isQuest` 校验、`mergeQuests` / `filterQuests` / `findQuest`、文案与 `formatQuestDate`）、`src/state/questStore.ts`（`guild:v1:quests` **只读**加载 + 容错，不写）、`src/views/board.ts`（重写：list / detail 状态机 + 筛选 chip「全部 / 代码 / 美工 / 我发布的」+ 空态 / 无效 id 提示；详情纯信息展示，无接取 / 发布按钮）。种子是代码常量（不落存储），列表 = 本地任务（`publisher: "me"`，按 `createdAt` 倒序）在前 + 种子在后，id 撞车只留一条；接口 `renderBoard({ root, profile, store, onBack, initial? })`，`app.ts` 只多传 `store`。P-05 未交付 → 全部 CSS 占位（只用 CSS 变量）。
+- 尚未开始：Card（`src/render/card.ts`，T-008）与 Analytics（`src/platform/events.ts`，T-007）模块。
 
 ## 模块
 
@@ -28,7 +29,7 @@
 | Character | src/domain/profile.ts、src/views/create.ts | 角色创建、五维选项表、校验、v1→v2 升级 | guild:v1:profile | 单测 + DOM 测试 |
 | Avatar | src/render/avatar.ts | 19×31 像素矩形合成（五维组合）+ canvas 绘制；无 canvas 时静默跳过；`drawAvatarRect` 供场景复用 | — | 单测（384 组合边界）+ 截图 |
 | World | src/views/hall.ts、src/world/{scene,move,touch}.ts、src/render/{assets,scene}.ts | 公会场景（360×640 固定单屏）、4 向虚拟方向键、边界夹紧、公告板热点、任务大厅占位入口 | 内存（不持久化位置） | 单测（移动/热点/素材回落）+ jsdom 视图切换 + CDP 触控 e2e |
-| Quest | src/domain/quest.ts、src/views/board.ts 等 | 任务列表、详情、发布、接取 | guild:v1:quests | 状态机单测 |
+| Quest | src/domain/quest.ts、src/state/questStore.ts、src/views/board.ts | 预置种子（代码常量）+ 任务列表 / 详情 / 筛选；发布与接取归 T-006 / T-007 | 读 guild:v1:quests（只读） | 单测（种子合法性 / 合并 / 容错）+ jsdom 视图测试 + CDP e2e |
 | Card | src/render/card.ts | Canvas 任务单卡片（1080×1440） | — | mock + 截图 |
 | Analytics | src/platform/events.ts | 本地事件（不上报） | guild:v1:events | 单测 |
 
@@ -40,10 +41,13 @@ key: guild:v1:profile   → CharacterProfile（schemaVersion: 2）
   // 选项表：GENDERS 2 / RACES 4 / HAIRS 4 / OUTFITS 4 / JOBS 3（src/domain/profile.ts）
   // v1（appearance + job）在 loadProfile 时由 upgradeProfile 升级并写回（D-007）
 
-key: guild:v1:quests    → Quest[]
+key: guild:v1:quests    → Quest[]（T-005 只读；写入归 T-006）
   { id, title, category: 'code' | 'art', description, rewardLabel, deliveryNote,
     publisher: 'me' | 'seed', status: 'open' | 'accepted', acceptedBy: null | 'me' | 'seed',
     createdAt, postedToNote?: true }
+  // 种子任务（8 条，4 代码 + 4 美工，7 open + 1 accepted）是 src/domain/quest.ts 的代码常量，
+  // 不写进存储；该 key 只存用户自己发布的（publisher: 'me'）。T-005 只读加载并逐项校验，
+  // 缺失 / 坏 JSON / 非数组 → 空数组，非法项丢弃（src/state/questStore.ts + mergeQuests）。
 
 key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 ```

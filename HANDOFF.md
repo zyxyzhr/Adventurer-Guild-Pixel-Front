@@ -118,3 +118,13 @@
 - **遗留与风险**：产品负责人审美确认未回；P-02 仍 IN_PROGRESS（量产阶段未开始）；不生成 manifest.json（命名与映射以 `docs/art/p02-spec.md` 为单一来源）。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 `docs/art/p02-spec.md` v1.0 与 D-010 → 若产品负责人确认已到，派 `art/p-02-assets`（新分支从最新 main），执行 `python docs/art/tools/build_p02_assets.py` 写 `src/assets/characters/` 并跑 `check_assets.py` + `pnpm verify`。
 - **下一步**：P-02 量产派单（待审美确认）；T-005（前端工程师，feat/t-005-quest-hall）进行中；角色接入代码任务待量产完成。
+
+## 2026-12-24 · T-005 · 前端工程师（Orca bot）
+
+- **分支与基准**：feat/t-005-quest-hall / `97afb5b`（origin/main，含 T-013 合并后的 main；worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004`）。
+- **目标与边界**：公告板占位 → 任务大厅本体（8 条预置种子 + 只读合并本机 `guild:v1:quests`；列表滚动 + 单选筛选；详情纯展示；空态 / 无效 id 提示）。不做发布表单（T-006）、接取状态机与个人面板（T-007）、任务单卡片与 postNote（T-008）、不写任何 storage key、不碰 events、不改 `docs/art/` / `src/assets/` / `hall` / `world` / `render` / profile schema。
+- **变更**：`src/domain/quest.ts`（新）、`src/state/questStore.ts`（新）、`src/views/board.ts`（重写）、`src/app.ts`（`showBoard` 传 store）、`src/style.css`（`.board__*` / `.quest-card*` / `.quest-badge*` / `.quest-detail*`，全 `var(--*)`）、`tests/{quest,questStore,board}.test.ts`（新）、`tests/app.test.ts`（同步）、`docs/{TASKS,ARCHITECTURE}.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **验证**：`pnpm verify` PASS（10 文件 85 用例）；zip 12,398 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7；390×844 CDP + mock `window.xhs` e2e 全通（见任务卡「结果注记」）；截图核验无横向溢出。
+- **遗留与风险**：P-05 UI 件未交付，全部 CSS 占位（换图另开任务）；`renderBoard` 多了可选 `initial`（测试 / 后续深链用）；`mergeQuests` 语义（本地倒序在前、id 撞车留本地、混入的 `publisher: "seed"` 丢弃、非法项静默丢弃）供 T-006 沿用；详情日期用本地时区 `mm-dd`；真机 `redapp preview` 未跑。
+- **恢复步骤**：`git status --short --branch` → `pnpm install --frozen-lockfile` → `pnpm verify` → `python scripts/pack_zip.py` → CDP 390×844 + mock `window.xhs` e2e（脚本 scratch/t005-e2e/e2e_t005.py）。
+- **下一步**：等 T-005 验收；过审合并后 T-006（S4 发布任务）。

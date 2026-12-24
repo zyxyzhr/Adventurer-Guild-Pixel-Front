@@ -36,5 +36,92 @@
    "bytes": 2711,
    "sha1": "9d9bd4da265bcba916bf11a49009d93c24abe333"
   }
+ },
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 8072,
+  "sha1": "791f6e23c532953c8a2688370946f5fff7be19a5",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    34,
+    55
+   ],
+   [
+    5,
+    5,
+    35,
+    55
+   ],
+   [
+    5,
+    5,
+    35,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r1c2-human-ponytail-adventurer/r2a-r1c2-human-ponytail-adventurer.pxo",
+  "compare": "docs/art/character-library/r2a-r1c2-human-ponytail-adventurer/compare.png"
  }
 }

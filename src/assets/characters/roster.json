@@ -107,8 +107,15 @@
    ],
    "frontBytes": 2711,
    "frontSha1": "9d9bd4da265bcba916bf11a49009d93c24abe333",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r1c2-human-ponytail-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r1c2-human-ponytail-adventurer/sheet-1x.png",
+   "sheetBytes": 8072,
+   "sheetSha1": "791f6e23c532953c8a2688370946f5fff7be19a5"
   },
   {
    "id": "r2a-r1c3-blue-coat-adventurer",
@@ -128,8 +135,15 @@
    ],
    "frontBytes": 2566,
    "frontSha1": "870159a85fe41d35278ba86dda3246c606fd5c17",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r1c3-blue-coat-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r1c3-blue-coat-adventurer/sheet-1x.png",
+   "sheetBytes": 8361,
+   "sheetSha1": "f629f5df56750d1ff8ed18ca587f40ea26dd86ac"
   },
   {
    "id": "r2a-r1c4-elf-green-cloak",
@@ -149,8 +163,15 @@
    ],
    "frontBytes": 2651,
    "frontSha1": "0c024bdd240991cf7059a0c0e4f1bdb877624045",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r1c4-elf-green-cloak/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r1c4-elf-green-cloak/sheet-1x.png",
+   "sheetBytes": 8150,
+   "sheetSha1": "713729d4de500d08332d252ca3381228c40a2450"
   },
   {
    "id": "r2a-r1c5-dwarf-brown-beard",
@@ -170,8 +191,15 @@
    ],
    "frontBytes": 2411,
    "frontSha1": "974cc91ed6f79cc0a80e7ca729064d625c5b85ea",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r1c5-dwarf-brown-beard/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/sheet-1x.png",
+   "sheetBytes": 7937,
+   "sheetSha1": "0789c119e7d403ba9b554eb6f00b4de0d734e799"
   },
   {
    "id": "r2a-r1c6-orc-red-loincloth",
@@ -191,8 +219,15 @@
    ],
    "frontBytes": 2632,
    "frontSha1": "11a1c4366dc3bc68f96009e3e9b819aa2fbddba5",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r1c6-orc-red-loincloth/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r1c6-orc-red-loincloth/sheet-1x.png",
+   "sheetBytes": 8631,
+   "sheetSha1": "140430bf34e9ca429a1a4f7f54696dc75f6829c8"
   },
   {
    "id": "r2a-r2c1-brown-hair-adventurer",
@@ -212,8 +247,15 @@
    ],
    "frontBytes": 2652,
    "frontSha1": "70c81bec54ff8f91eee91c39a57c7117332d95e6",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r2c1-brown-hair-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r2c1-brown-hair-adventurer/sheet-1x.png",
+   "sheetBytes": 8206,
+   "sheetSha1": "d0464c5ed060d966da6674b631e658a8e51c519c"
   },
   {
    "id": "r2a-r2c2-long-black-hair-adventurer",

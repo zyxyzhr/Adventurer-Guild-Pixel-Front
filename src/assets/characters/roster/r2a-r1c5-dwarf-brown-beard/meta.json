@@ -36,5 +36,92 @@
    "bytes": 2411,
    "sha1": "974cc91ed6f79cc0a80e7ca729064d625c5b85ea"
   }
+ },
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 7937,
+  "sha1": "0789c119e7d403ba9b554eb6f00b4de0d734e799",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    4,
+    19,
+    36,
+    55
+   ],
+   [
+    4,
+    19,
+    36,
+    55
+   ],
+   [
+    4,
+    19,
+    36,
+    55
+   ],
+   [
+    4,
+    19,
+    36,
+    55
+   ],
+   [
+    4,
+    19,
+    36,
+    55
+   ],
+   [
+    4,
+    19,
+    36,
+    55
+   ],
+   [
+    7,
+    16,
+    35,
+    55
+   ],
+   [
+    7,
+    16,
+    35,
+    55
+   ],
+   [
+    7,
+    16,
+    36,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/r2a-r1c5-dwarf-brown-beard.pxo",
+  "compare": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/compare.png"
  }
 }

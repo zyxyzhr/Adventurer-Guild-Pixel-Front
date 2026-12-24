@@ -102,8 +102,129 @@
   "p02v2_r1c4_elf-green-cloak_compare.png": {
    "bytes": 96884,
    "sha1": "e5eca9485f61261bdb9ecde9b9bbdedb906453d0"
+  },
+  "r2a-r1c4-elf-green-cloak.pxo": {
+   "bytes": 32274,
+   "sha1": "25f4a182f2a9be60d55c9788c0b4e847eca54a94"
+  },
+  "sheet-1x.png": {
+   "bytes": 5907,
+   "sha1": "049921455859e50ea563e2beec9d70abef1caad2"
+  },
+  "compare.png": {
+   "bytes": 176004,
+   "sha1": "76fbeb1f74ecff8a702e3db5684eec940af00828"
   }
  },
  "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
- "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）",
+ "walk": {
+  "sheet": "sheet-1x.png",
+  "sheet2x": "src/assets/characters/roster/r2a-r1c4-elf-green-cloak/sheet.png",
+  "size1x": [
+   120,
+   168
+  ],
+  "size2x": [
+   240,
+   336
+  ],
+  "frames": 9,
+  "layers": 5,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameOrder": [
+   "front-idle",
+   "front-stepA",
+   "front-stepB",
+   "back-idle",
+   "back-stepA",
+   "back-stepB",
+   "side-idle",
+   "side-stepA",
+   "side-stepB"
+  ],
+  "frameBboxes": [
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    4,
+    5,
+    34,
+    55
+   ],
+   [
+    4,
+    5,
+    35,
+    55
+   ],
+   [
+    4,
+    5,
+    35,
+    55
+   ]
+  ],
+  "palette": "palette-p02v2.json",
+  "colors": 24,
+  "export": "Pixelorama v1.2.5-stable: --spritesheet --frames 1-3|4-6|7-9 --scale 1|2 (NEAREST); 3 row strips stitched",
+  "sha1": {
+   "r2a-r1c4-elf-green-cloak.pxo": "25f4a182f2a9be60d55c9788c0b4e847eca54a94",
+   "sheet-1x.png": "049921455859e50ea563e2beec9d70abef1caad2",
+   "src/assets/characters/roster/r2a-r1c4-elf-green-cloak/sheet.png": "713729d4de500d08332d252ca3381228c40a2450"
+  },
+  "note": "front-idle = approved R2A r1c4 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = hair back + alternating leg lift 2px (A screen-right leg, B screen-left leg) + arm swing 1px; side step = 2-3px stride + arm swing 1px; left facing = engine mirror of right row",
+  "spec": "docs/art/p02-spec-v3.md",
+  "decision": "D-026"
+ }
 }

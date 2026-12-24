@@ -148,3 +148,22 @@ Pixelorama 实际操作记录：脚本生成 preedit `.pxo` → Pixelorama v1.2.
 - 运行时落库（`src/assets/characters/`）：`roster.json`（12 个定稿角色：id/显示名/row/col/race/outfit/hair/detail/job/front/sheet/walkReady）、`roster/<id>/front.png`（12 张 80×112 2×，合计 30,720 B）、`roster/<id>/meta.json`（12 个）、`roster/standard-r1c1/sheet.png`（240×336，2× 样张）+ 该目录 `meta.json` 的 `walk` 块。新增角色 = 加目录 + 在 `roster.json` 的 `characters[]` 追加条目，零硬编码。
 - 复核修正（2026-12-24）：背面 row1 stepA/B 补双腿交替（A 抬画面右脚 / B 抬画面左脚 2 px，裤脚/靴随动）+ 双臂 1 px + 发尾 ±1 px；其余 8 帧逐像素未变；rebase main `a6a1f20`，`pnpm verify` 17 文件 236 用例。
 - 未做：R2A 批 3（第 3 行 7 个前视）、其余 18 个行走 sheet、P-09 场景（另分支 `art/p-09-scene-kit-v2`）、style-guide 回写（待 v3 评审通过）。
+
+## P-02 v3 行走 sheet 批量第 1 批（D-026，6 角色，分支 `art/p-02-v3-walk-batch1`）
+
+接在 `standard-r1c1` 样张之后的首批量产：第 1 行剩余 5（`r2a-r1c2-human-ponytail-adventurer`、`r2a-r1c3-blue-coat-adventurer`、`r2a-r1c4-elf-green-cloak`、`r2a-r1c5-dwarf-brown-beard`、`r2a-r1c6-orc-red-loincloth`）+ 第 2 行 C1（`r2a-r2c1-brown-hair-adventurer`）。
+
+| 角色 | 1× sheet B | `.pxo` B | roster `sheet.png` B | `compare.png` B | 色数 |
+| --- | --- | --- | --- | --- | --- |
+| `r2a-r1c2-human-ponytail-adventurer` | 5,072 | 31,592 | 8,072 | 163,296 | 22 |
+| `r2a-r1c3-blue-coat-adventurer` | 4,996 | 31,403 | 8,361 | 176,627 | 24 |
+| `r2a-r1c4-elf-green-cloak` | 5,907 | 32,274 | 8,150 | 176,004 | 24 |
+| `r2a-r1c5-dwarf-brown-beard` | 5,588 | 30,712 | 7,937 | 143,487 | 24 |
+| `r2a-r1c6-orc-red-loincloth` | 5,389 | 32,307 | 8,631 | 159,144 | 24 |
+| `r2a-r2c1-brown-hair-adventurer` | 5,089 | 31,390 | 8,206 | 175,811 | 24 |
+
+- 合计：`.pxo` 189,678 B（六件 9 帧×5 层）、`sheet-1x.png` 32,041 B、roster `sheet.png` 49,357 B、`compare.png` 994,369 B（每张 143–177 KB，≤300 KB）。
+- 每角色文件：`<id>.pxo`（Pixelorama v1.2.5-stable 可重开 9 帧×5 层，帧序 front-idle/front-stepA/front-stepB/back-idle/back-stepA/back-stepB/side-idle/side-stepA/side-stepB，fps 8，循环 [1,0,2,0]）、`sheet-1x.png` 120×168、`compare.png` 1440×900、`meta.json` 追加 `walk`；roster 侧 `sheet.png` 240×336 + `meta.json` `walkReady=true` + `roster.json` 条目补 sheet/walk 字段。
+- 自检：54 帧 bbox 全 ⊆ x4..35/y5..54、第 55 行透明、alpha 0/255、色 ⊆ 32 色角色板（22/24 色）、2× 严格 2×2 最近邻、每帧 5 层合成=1×、帧 0 = 已批准 R2A 前视逐像素相同（5 层原样）；Pixelorama CLI 重开导出 1× 与自检逐像素一致；`pnpm verify` 17 文件 240 用例。
+- 行对比板：`r2a-row1-walk-compare.png`（第 1 行 6 角色：标准 + 批 1 五角色，完整）；`r2a-row2-walk-compare.png`（第 2 行：C1 完成，C2–C6 待后续批次）。
+- 未做：第 2 行 C2–C6（批 2，5 个）与第 3 行 7 个（批 3）；P-05 仍冻结；P-10 另派。

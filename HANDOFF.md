@@ -58,3 +58,9 @@
 - **数字**：verify 17/240；dist app.js 133.74 kB（gzip 68.12 kB，含 roster base64 属预期）/ style.css 23.10 kB；zip 160,785 B / 36 files / unzipped 261,953 B / sha256 `41d695c6175f10820514706b23954495652efa08ba5df2fa77b322c4f7130cf5`；audit_zip 与官方 audit_artifact PASS 0 warning；源码 hex 7；saveImageToPhotosAlbum 字面 1；localStorage 0、http 0。
 - **e2e**：`scratch/t020-e2e/e2e_t020.py` 390×844 与 360×640 双视口，`errs=[]`；实测 390 frame 390×693 bottomGap 76、背景 rgb(38,27,23)+渐变；摇杆 idle opacity 0.28 → 落指 active opacity 1 底盘跟随落点并走位 180,470→180,433 facing up → 松手回 idle 内联清空底盘回 (14,778)；near 时交互键 rect (304,754)-(368,818) 与摇杆底盘 overlap=false；面板 8 卡→关闭正常；360×640 frame 360×640 bottomGap 0。
 - **截图**（`scratch/t020-e2e/out/`）：`t020-hall-390.png`（63,382 B）、`t020-hall-360x640.png`（48,996 B）、`t020-hall-near-390.png`（75,149 B）、`t020-hall-390-rest.png`（63,077 B）目检通过。
+
+## 2026-12-24 · P-02 v3 批量第 1 批（6 个 3×3 行走 sheet，待评审；分支 art/p-02-v3-walk-batch1，基准 63056a5）
+- **状态**：已从最新 main `63056a5` 切 `art/p-02-v3-walk-batch1` 并落盘 6 个角色行走 sheet（r1c2..r1c6 + r2c1），待总调度/产品负责人复核。
+- **交付**：`docs/art/character-library/<id>/{<id>.pxo, sheet-1x.png, compare.png, meta.json}` + `src/assets/characters/roster/<id>/{sheet.png, meta.json}` + `roster.json`（+ `r2a-row1-walk-compare.png` / `r2a-row2-walk-compare.png`）；数字：.pxo 合计 189,678 B、sheet-1x 合计 32,041 B、roster sheet 合计 49,357 B、compare 合计 994,369 B；色数 22/24；verify 17/240 PASS。
+- **复现 / 恢复**：构建脚本在 scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p02v3/batch1/{batch_walk.py, export_batch1.py, update_meta_batch1.py, make_compare_batch1.py}`（不入库，与 standard-r1c1 walk 样张同流程）；`.pxo` 可被 Pixelorama v1.2.5-stable 重开（`--spritesheet --frames 1-3|4-6|7-9 --scale 1|2` 逐行导出后按行拼 3×3）；帧序 front-idle/front-stepA/front-stepB/back-idle/back-stepA/back-stepB/side-idle/side-stepA/side-stepB，5 层 线稿/底色/阴影/高光/道具。
+- **下一步**：复核通过后接批 2（第 2 行 C2–C6）与批 3（第 3 行 7 个）；P-05 仍冻结；P-10 UI 套件 v2 规格待派。

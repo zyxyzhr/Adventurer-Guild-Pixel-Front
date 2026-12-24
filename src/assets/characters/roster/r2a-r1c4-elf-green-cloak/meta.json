@@ -36,5 +36,92 @@
    "bytes": 2651,
    "sha1": "0c024bdd240991cf7059a0c0e4f1bdb877624045"
   }
+ },
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 8150,
+  "sha1": "713729d4de500d08332d252ca3381228c40a2450",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    5,
+    7,
+    34,
+    55
+   ],
+   [
+    4,
+    5,
+    34,
+    55
+   ],
+   [
+    4,
+    5,
+    35,
+    55
+   ],
+   [
+    4,
+    5,
+    35,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r1c4-elf-green-cloak/r2a-r1c4-elf-green-cloak.pxo",
+  "compare": "docs/art/character-library/r2a-r1c4-elf-green-cloak/compare.png"
  }
 }

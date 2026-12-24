@@ -18,7 +18,7 @@
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
-| T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 认领中 |
+| T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | REVIEW | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | `pnpm verify` PASS（7 文件 58 用例）；zip 8,955 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；被改旧色值在 avatar/CSS 侧 0 命中；390×844 CDP 截图 + 计算样式确认 3 处 CSS 变更与配色正常；场景占位 11 个非色板色 + CSS 2 处字面值待口径；PR 见链接 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | TODO | - | - | - | 美工轨；先出概念评审稿（ref 647 方向，4–6 组）→ 过审再冻结分层接口并量产；19×31 占位已由 T-004 完成 |
 | P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 648） |

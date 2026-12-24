@@ -3,9 +3,9 @@
   --bg: #14121a;
   --ink: #f4ecd8;
   --muted: #9a93a8;
-  --accent: #f0b34a;
+  --accent: #E0C04A;
   --line: #3b3452;
-  --panel: #1e1a2c;
+  --panel: #1F1A24;
   --danger: #ff7a7a;
 }
 
@@ -203,7 +203,7 @@ body {
   border: 0;
   border-radius: 10px;
   background: var(--accent);
-  color: #1a1520;
+  color: #1F1A24;
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 2px;

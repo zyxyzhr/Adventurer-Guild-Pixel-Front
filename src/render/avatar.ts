@@ -22,41 +22,71 @@ export const AVATAR_W = 19;
 export const AVATAR_H = 31;
 export const AVATAR_SCALE = 3;
 
+/**
+ * P-01 视觉规范 §1 的 16 色索引色板（token → hex）。
+ * 角色/场景等像素层的所有不透明像素只能取这里的颜色；色板外颜色需先在 style-guide §6 登记。
+ */
+export const PALETTE = {
+  ink: "#1F1A24",
+  ivory: "#F4E0C8",
+  sand: "#F0C08A",
+  tan: "#E2A675",
+  moss: "#9CBB72",
+  chestnut: "#7A4A24",
+  silver: "#CFD3DC",
+  gold: "#E0C04A",
+  tunic: "#5B7F4A",
+  tunicDark: "#3F5C34",
+  leather: "#96603A",
+  leatherDark: "#6D4426",
+  robe: "#6A58A0",
+  robeDark: "#463A70",
+  plateDark: "#69727E",
+  spark: "#7FD6FF",
+} as const;
+
 const SKIN: Record<RaceId, string> = {
-  human: "#f0c08a",
-  elf: "#f6d7b4",
-  dwarf: "#e2a675",
-  orc: "#9cbb72",
+  human: PALETTE.sand,
+  elf: PALETTE.ivory,
+  dwarf: PALETTE.tan,
+  orc: PALETTE.moss,
 };
 
 const OUT_MAIN: Record<OutfitId, string> = {
-  tunic: "#5b7f4a",
-  leather: "#96603a",
-  robe: "#6a58a0",
-  plate: "#9aa4b2",
+  tunic: PALETTE.tunic,
+  leather: PALETTE.leather,
+  robe: PALETTE.robe,
+  plate: PALETTE.silver,
 };
 
 const OUT_DARK: Record<OutfitId, string> = {
-  tunic: "#3f5c34",
-  leather: "#6d4426",
-  robe: "#463a70",
-  plate: "#69727e",
+  tunic: PALETTE.tunicDark,
+  leather: PALETTE.leatherDark,
+  robe: PALETTE.robeDark,
+  plate: PALETTE.plateDark,
 };
 
 const HAIR_COLOR: Record<HairId, string> = {
-  short: "#7a4a24",
-  long: "#26232e",
-  ponytail: "#cfd3dc",
-  buzz: "#e0c04a",
+  short: PALETTE.chestnut,
+  long: PALETTE.ink,
+  ponytail: PALETTE.silver,
+  buzz: PALETTE.gold,
 };
 
-const INK = "#1a1520";
-const BLADE = "#d7dee8";
-const WOOD = "#8a6a3a";
-const GOLD = "#b9862f";
-const ORB = "#7fd6ff";
-const TUSK = "#f4f1e4";
-const STRING = "#e8e2d0";
+/** 描边与眼睛（01 墨黑）。 */
+const INK = PALETTE.ink;
+/** 剑刃与金属高光（07 银灰）。 */
+const BLADE = PALETTE.silver;
+/** 木杆 / 法杖 / 弓身 / 剑柄（06 栗棕）。 */
+const WOOD = PALETTE.chestnut;
+/** 剑格等金属饰件（08 麦金）。 */
+const GOLD = PALETTE.gold;
+/** 法珠（16 魔法青）。 */
+const ORB = PALETTE.spark;
+/** 兽人獠牙（02 象牙）。 */
+const TUSK = PALETTE.ivory;
+/** 弓弦（02 象牙）。 */
+const STRING = PALETTE.ivory;
 
 /**
  * 用「像素矩形列表」描述一个 19×31 的角色；纯函数，无 DOM 依赖。

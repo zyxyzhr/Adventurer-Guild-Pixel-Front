@@ -1,0 +1,109 @@
+{
+ "name": "p02v2_r1c6_orc-red-loincloth",
+ "role": "R1C6 兽人（绿肤獠牙/红腰布）",
+ "status": "R2A 批 1 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 1 / row 1",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  32,
+  46
+ ],
+ "offset": [
+  4,
+  9
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  4,
+  9,
+  36,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#271B18",
+  "#242125",
+  "#34211C",
+  "#312C33",
+  "#412923",
+  "#4C3027",
+  "#48342E",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#85553E",
+  "#795E52",
+  "#B04A3E",
+  "#5B7F4A",
+  "#A06C54",
+  "#B38670",
+  "#D0AE96",
+  "#F0D4BC"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 360,
+  "底色": 189,
+  "阴影": 138,
+  "高光": 57,
+  "道具": 306
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #F0D4BC at (16,25); pencil 2 px at (16, 24) and (25, 24); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#F0D4BC",
+  "pixels": [
+   {
+    "at": [
+     16,
+     24
+    ],
+    "from": "#D0AE96",
+    "to": "#F0D4BC"
+   },
+   {
+    "at": [
+     25,
+     24
+    ],
+    "from": "#D0AE96",
+    "to": "#F0D4BC"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r1c6_orc-red-loincloth.png": {
+   "bytes": 2391,
+   "sha1": "25773c6b3a6748277bbe16a9088073836f6a8f65"
+  },
+  "p02v2_r1c6_orc-red-loincloth.pxo": {
+   "bytes": 7945,
+   "sha1": "a4e025ada2ac4a16ed5a0e0cfeded4a80d145f5c"
+  },
+  "p02v2_r1c6_orc-red-loincloth_2x.png": {
+   "bytes": 2632,
+   "sha1": "11a1c4366dc3bc68f96009e3e9b819aa2fbddba5"
+  },
+  "p02v2_r1c6_orc-red-loincloth_compare.png": {
+   "bytes": 87844,
+   "sha1": "20bd7422f42f0c31255dc6eca09d3bef80a82059"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+}

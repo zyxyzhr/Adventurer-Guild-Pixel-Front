@@ -1,0 +1,109 @@
+{
+ "name": "p02v2_r1c4_elf-green-cloak",
+ "role": "R1C4 金发精灵（绿披风尖耳）",
+ "status": "R2A 批 1 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 1 / row 1",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  29,
+  48
+ ],
+ "offset": [
+  5,
+  7
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  5,
+  7,
+  34,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#271B18",
+  "#242125",
+  "#34211C",
+  "#412923",
+  "#4C3027",
+  "#48342E",
+  "#393842",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#85553E",
+  "#795E52",
+  "#5B7F4A",
+  "#A06C54",
+  "#B38670",
+  "#D9A94E",
+  "#D0AE96",
+  "#F0D4BC"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 372,
+  "底色": 207,
+  "阴影": 150,
+  "高光": 62,
+  "道具": 249
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #D9A94E at (17,10); pencil 2 px at (13, 18) and (14, 18); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#D9A94E",
+  "pixels": [
+   {
+    "at": [
+     13,
+     18
+    ],
+    "from": "#F0D4BC",
+    "to": "#D9A94E"
+   },
+   {
+    "at": [
+     14,
+     18
+    ],
+    "from": "#F0D4BC",
+    "to": "#D9A94E"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r1c4_elf-green-cloak.png": {
+   "bytes": 2448,
+   "sha1": "ad121238fe32da8840311fc985606dcc15ed5076"
+  },
+  "p02v2_r1c4_elf-green-cloak.pxo": {
+   "bytes": 7867,
+   "sha1": "7054904c9b89f48db68b159193e721ee8a8bf699"
+  },
+  "p02v2_r1c4_elf-green-cloak_2x.png": {
+   "bytes": 2651,
+   "sha1": "0c024bdd240991cf7059a0c0e4f1bdb877624045"
+  },
+  "p02v2_r1c4_elf-green-cloak_compare.png": {
+   "bytes": 96884,
+   "sha1": "e5eca9485f61261bdb9ecde9b9bbdedb906453d0"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+}

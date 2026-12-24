@@ -1,0 +1,109 @@
+{
+ "name": "p02v2_r1c5_dwarf-brown-beard",
+ "role": "R1C5 矮人（棕胡须/甲）",
+ "status": "R2A 批 1 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 1 / row 1",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  32,
+  36
+ ],
+ "offset": [
+  4,
+  19
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  4,
+  19,
+  36,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#271B18",
+  "#242125",
+  "#34211C",
+  "#312C33",
+  "#412923",
+  "#4C3027",
+  "#48342E",
+  "#393842",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#85553E",
+  "#795E52",
+  "#A06C54",
+  "#B38670",
+  "#D9A94E",
+  "#D0AE96",
+  "#F0D4BC"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 308,
+  "底色": 233,
+  "阴影": 170,
+  "高光": 70,
+  "道具": 70
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #F0D4BC at (16,27); pencil 2 px at (15, 30) and (25, 30); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#F0D4BC",
+  "pixels": [
+   {
+    "at": [
+     15,
+     30
+    ],
+    "from": "#D0AE96",
+    "to": "#F0D4BC"
+   },
+   {
+    "at": [
+     25,
+     30
+    ],
+    "from": "#D0AE96",
+    "to": "#F0D4BC"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r1c5_dwarf-brown-beard.png": {
+   "bytes": 2308,
+   "sha1": "6a2c0a872a8415191c8c1ba63e7d67b361fb0ec0"
+  },
+  "p02v2_r1c5_dwarf-brown-beard.pxo": {
+   "bytes": 7509,
+   "sha1": "f4caf365cc90bdf5f06a7cc2914f96baf26b0833"
+  },
+  "p02v2_r1c5_dwarf-brown-beard_2x.png": {
+   "bytes": 2411,
+   "sha1": "974cc91ed6f79cc0a80e7ca729064d625c5b85ea"
+  },
+  "p02v2_r1c5_dwarf-brown-beard_compare.png": {
+   "bytes": 75552,
+   "sha1": "ccac8d5ab839405cee0779de0d063e567e22917f"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+}

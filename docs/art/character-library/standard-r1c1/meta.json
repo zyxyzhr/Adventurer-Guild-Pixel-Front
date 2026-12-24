@@ -1,0 +1,94 @@
+{
+ "name": "p02v2_r1c1_human-adventurer",
+ "role": "R1C1 标准人物（角色资产库基准）",
+ "approved": "2026-12-24 产品负责人",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  26,
+  50
+ ],
+ "offset": [
+  7,
+  5
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  5,
+  33,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "layers": {
+  "线稿": 371,
+  "底色": 213,
+  "阴影": 195,
+  "高光": 96,
+  "道具": 141
+ },
+ "palette_std24": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#271B18",
+  "#242125",
+  "#34211C",
+  "#312C33",
+  "#412923",
+  "#4C3027",
+  "#48342E",
+  "#393842",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#85553E",
+  "#795E52",
+  "#A06C54",
+  "#B38670",
+  "#D0AE96",
+  "#F0D4BC",
+  "#EEDFCD"
+ ],
+ "palette_supp8": {
+  "25": "moss #9CBB72",
+  "26": "forest #5B7F4A",
+  "27": "royal #3E63B0",
+  "28": "navy #253D73",
+  "29": "gold #D9A94E",
+  "30": "crimson #B04A3E",
+  "31": "robe #6A58A0",
+  "32": "spark #7FD6FF"
+ },
+ "palette_total": 32,
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper ivory #EEDFCD; pencil 2 px at (13,30),(27,32); Ctrl+S; CLI export 1x/2x NEAREST",
+ "files": {
+  "p02v2_r1c1_human-adventurer.png": {
+   "bytes": 2505,
+   "sha1": "25f667642f070dbaf909046f19c1cb1a6eb1be53"
+  },
+  "p02v2_r1c1_human-adventurer.pxo": {
+   "bytes": 8120,
+   "sha1": "239973ddfb2748e299580fcb4950038a1bf2bee9"
+  },
+  "p02v2_r1c1_human-adventurer_2x.png": {
+   "bytes": 2751,
+   "sha1": "489adeb9dce5b8c02c579fb26ba87bff73509914"
+  },
+  "p02v2_r1c1_standard-compare.png": {
+   "bytes": 111393,
+   "sha1": "33b90208eeb4c7549658306c0fb4ec75f9d05d65"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "python docs/art/tools/build_p02v2_standard.py --out <tmp> 生成 preedit（与最终库文件仅差 Pixelorama 编辑的 2 px）"
+}

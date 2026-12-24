@@ -50,3 +50,11 @@
 - **e2e**：`scratch/t019-e2e/e2e_t019.py`（390×844 headless Edge + HTTP dist）：创建页 12 角色自动发现、默认 standard-r1c1；选 r2a-r1c2 创建 → 大厅 front 逐像素一致（opaque 4168 / bad 0）、移动后仍 frame 0 静止一致；standard 真 hall（720×1280）及桌椅地毯叠放；行走 down/up/right/left 帧逐像素对比 sheet 全 match（含向左 flip）；靠近公告栏 pos 189,240 交互键出现 → 面板 8 卡 → 接取 → 关闭回大厅；`errs=[]`。
 - **截图**（`scratch/t019-e2e/out/`）：`t019-hall-stand-390.png`（45,146 B）、`t019-hall-near-board-390.png`（55,604 B）、`t019-walk-sheet-390.png`（43,007 B）、`t019-create-roster-390.png`（134,682 B）目检通过。
 - **未做**：P-10 换肤待素材；不改业务逻辑/存储；不碰 docs/art 与 src/assets；不部署。
+
+## 2026-12-24 · T-020 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-020-hall-polish` / origin/main `52f7038`（claim + 实现提交）。
+- **实现（D-030）**：选 a 舞台底座——`.scene` 背景 hsl(15 25% 12%) + `linear-gradient(180deg, hsl(16 26% 15%), hsl(15 25% 12%) 46%, hsl(15 24% 9%))`，`.scene__frame` 加 `box-shadow: 0 6px 0 hsl(15 30% 20%), 0 7px 0 hsl(15 28% 14%), 0 22px 26px rgba(0,0,0,0.42)`；摇杆常驻：DOM 初始 `joystick is-idle`，CSS 左下 `left:46px; bottom:calc(34px + env(safe-area-inset-bottom,0px))`、`display:block`、`opacity:0.28`，`.is-active opacity:1`；`onPointerUp` 加回 `is-idle` 并清空内联 left/top 回位；落指/死区/pointerId/capture 逻辑不变；交互键仍右下 22px/safe-area。
+- **数字**：verify 17/240；dist app.js 133.74 kB（gzip 68.12 kB，含 roster base64 属预期）/ style.css 23.10 kB；zip 160,785 B / 36 files / unzipped 261,953 B / sha256 `41d695c6175f10820514706b23954495652efa08ba5df2fa77b322c4f7130cf5`；audit_zip 与官方 audit_artifact PASS 0 warning；源码 hex 7；saveImageToPhotosAlbum 字面 1；localStorage 0、http 0。
+- **e2e**：`scratch/t020-e2e/e2e_t020.py` 390×844 与 360×640 双视口，`errs=[]`；实测 390 frame 390×693 bottomGap 76、背景 rgb(38,27,23)+渐变；摇杆 idle opacity 0.28 → 落指 active opacity 1 底盘跟随落点并走位 180,470→180,433 facing up → 松手回 idle 内联清空底盘回 (14,778)；near 时交互键 rect (304,754)-(368,818) 与摇杆底盘 overlap=false；面板 8 卡→关闭正常；360×640 frame 360×640 bottomGap 0。
+- **截图**（`scratch/t020-e2e/out/`）：`t020-hall-390.png`（63,382 B）、`t020-hall-360x640.png`（48,996 B）、`t020-hall-near-390.png`（75,149 B）、`t020-hall-390-rest.png`（63,077 B）目检通过。

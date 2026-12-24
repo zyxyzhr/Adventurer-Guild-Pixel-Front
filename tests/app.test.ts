@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { startApp, type AppOptions } from "../src/app";
 import { createStore, type KeyValueStore } from "../src/platform/storage";
@@ -195,7 +197,10 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     expect(root.querySelector(".scene__canvas")).toBeTruthy();
     expect(root.querySelector(".scene__chip")?.textContent).toContain("小冒险家");
     expect(root.querySelector('[data-action="open-profile"]')).toBeTruthy();
-    expect(root.querySelector(".joystick")).toBeTruthy();
+    const joyIdle = root.querySelector(".joystick") as HTMLElement;
+    expect(joyIdle).toBeTruthy();
+    expect(joyIdle.classList.contains("is-idle")).toBe(true);
+    expect(joyIdle.classList.contains("is-active")).toBe(false);
     expect(root.querySelector(".joystick__thumb")).toBeTruthy();
     expect(root.querySelector('[data-hotspot="board"]')).toBeTruthy();
     expect(root.querySelectorAll(".dpad__btn").length).toBe(0);
@@ -255,6 +260,9 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
       main.dispatchEvent(new MouseEvent("pointerdown", { clientX: 80, clientY: 600, bubbles: true, cancelable: true }));
       const joy = root.querySelector(".joystick") as HTMLElement;
       expect(joy.classList.contains("is-active")).toBe(true);
+      expect(joy.classList.contains("is-idle")).toBe(false);
+      expect(joy.style.left).toBe("80px");
+      expect(joy.style.top).toBe("600px");
       expect(joy.getAttribute("aria-hidden")).toBe("false");
 
       // 死区内轻微拖动：不动
@@ -273,6 +281,10 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
 
       main.dispatchEvent(new MouseEvent("pointerup", { clientX: 110, clientY: 600, bubbles: true }));
       expect(joy.classList.contains("is-active")).toBe(false);
+      expect(joy.classList.contains("is-idle")).toBe(true);
+      expect(joy.style.left).toBe("");
+      expect(joy.style.top).toBe("");
+      expect(joy.getAttribute("aria-hidden")).toBe("true");
       const posAfter = frame.dataset.pos;
       vi.advanceTimersByTime(400);
       expect(frame.dataset.pos).toBe(posAfter);
@@ -445,5 +457,29 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     expect((root2.querySelector('[data-section="accepted"]') as HTMLElement).textContent).toContain("公告板列表加分类筛选");
     localStorage.removeItem("guild:v1:accepted");
     localStorage.removeItem("guild:v1:events");
+  });
+});
+
+describe("大厅舞台底座与摇杆常驻样式（T-020 / D-030）", () => {
+  it("样式：.scene 暖深棕渐变底座 + frame 底座压条；.joystick 常驻淡显（is-idle）落指加深（is-active），左下安全区定位", () => {
+    const css = readFileSync(resolve(__dirname, "../src/style.css"), "utf8");
+    const sceneBlock = css.slice(css.indexOf("\n.scene {"), css.indexOf("\n.scene__frame {"));
+    expect(sceneBlock).toContain("background-color: hsl(15 25% 12%)");
+    expect(sceneBlock).toContain("linear-gradient(180deg, hsl(16 26% 15%)");
+    expect(sceneBlock).not.toContain("--bg");
+    const frameBlock = css.slice(css.indexOf("\n.scene__frame {"), css.indexOf("\n.scene__canvas {"));
+    expect(frameBlock).toContain("box-shadow: 0 6px 0 hsl(15 30% 20%)");
+    const joyBlock = css.slice(css.indexOf("\n.joystick {"), css.indexOf("\n.joystick__base {"));
+    expect(joyBlock).toContain("bottom: calc(34px + env(safe-area-inset-bottom, 0px))");
+    expect(joyBlock).toContain("display: block");
+    expect(joyBlock).toContain("opacity: 0.28");
+    expect(joyBlock).not.toContain("display: none");
+    expect(joyBlock).toContain(".joystick.is-idle");
+    expect(joyBlock).toContain(".joystick.is-active");
+    expect(joyBlock).toMatch(/\.joystick\.is-active \{\s*opacity: 1;/);
+    // 交互键在右下并避让底部安全区
+    const actionBlock = css.slice(css.indexOf("\n.scene__action {"), css.indexOf("\n.scene__action[aria-hidden"));
+    expect(actionBlock).toContain("right: 22px");
+    expect(actionBlock).toContain("env(safe-area-inset-bottom, 0px)");
   });
 });

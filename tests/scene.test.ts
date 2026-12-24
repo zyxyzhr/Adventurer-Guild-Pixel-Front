@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clampToPlay, isDir, spawn, stepMove, MOVE_SPEED, type Walker } from "../src/world/move";
-import { HOTSPOTS, PLAY_AREA, PROP_RECTS, SCENE_H, SCENE_W, SPAWN, hotspotAt, inRect, rectToPercent } from "../src/world/scene";
+import { HOTSPOTS, PLAY_AREA, PROP_RECTS, SCENE_H, SCENE_SCALE, SCENE_W, SPAWN, hotspotAt, inRect, rectToPercent } from "../src/world/scene";
 import { PAD_BUTTONS, dirOfButton } from "../src/world/touch";
 
 describe("场景移动（S2）", () => {
@@ -86,5 +86,27 @@ describe("场景移动（S2）", () => {
     expect(pct.top).toBe("10.000%");
     expect(pct.width).toBe("50.000%");
     expect(pct.height).toBe("50.000%");
+  });
+
+  it("冻结坐标守卫（T-014 / p04-spec §5）：四件 rect、锚点与 2× 画布倍率不变", () => {
+    expect(SCENE_SCALE).toBe(2);
+    expect(PROP_RECTS.board).toEqual({ x: 110, y: 96, w: 140, h: 118 });
+    expect(PROP_RECTS.table).toEqual({ x: 28, y: 332, w: 112, h: 58 });
+    expect(PROP_RECTS.chair).toEqual({ x: 250, y: 322, w: 44, h: 62 });
+    expect(PROP_RECTS.rug).toEqual({ x: 96, y: 432, w: 168, h: 108 });
+    expect(HOTSPOTS[0].rect).toEqual(PROP_RECTS.board);
+    // 脚底锚点：毯中心、桌底、椅底、板底（p04-spec §5）
+    expect(SPAWN).toEqual({ x: 180, y: 520 });
+    expect(PROP_RECTS.rug.x + PROP_RECTS.rug.w / 2).toBe(180);
+    expect(PROP_RECTS.rug.y + PROP_RECTS.rug.h / 2).toBe(486);
+    expect(PROP_RECTS.table.y + PROP_RECTS.table.h).toBe(390);
+    expect(PROP_RECTS.chair.y + PROP_RECTS.chair.h).toBe(384);
+    expect(PROP_RECTS.board.y + PROP_RECTS.board.h).toBe(214);
+    // 2× 素材尺寸 = rect × SCENE_SCALE
+    expect(PROP_RECTS.board.w * SCENE_SCALE).toBe(280);
+    expect(PROP_RECTS.board.h * SCENE_SCALE).toBe(236);
+    expect(PROP_RECTS.table.w * SCENE_SCALE).toBe(224);
+    expect(PROP_RECTS.chair.h * SCENE_SCALE).toBe(124);
+    expect(PROP_RECTS.rug.w * SCENE_SCALE).toBe(336);
   });
 });

@@ -207,3 +207,10 @@
 - **里程碑**：PR #32 合并（`8f5cb3a`）；T-010 DONE、D-019 落账（修订 D-016 Q12 措辞：authorizations 属送审载荷 submit.json）；台账新增 T-014（场景换图接入）、T-015（卡片换模板）。
 - **验证**：总调度复核 verify 15 文件 192 用例；zip 48,734 B / 10 files；audit_zip 与官方 audit_artifact 均 PASS；hex 16/7；禁用 API grep 0；320×568 + 390×844 e2e 四屏无溢出；披露块目检通过。
 - **下一任务**：T-014 / T-015 只读侦察派单；P-07 等美术师概念稿；P-02 量产等产品负责人审美确认；P-05 / P-08 待排。
+
+## 2026-12-24 · T-014 · 场景换图接入（P-03 背景 + P-04 四物件）（实现，待验收）
+
+- **范围**：`src/world/scene.ts`（+`SCENE_SCALE=2` 与 p04-spec §5 冻结表注释）；`src/render/scene.ts`（`drawScene` 每帧 `setTransform(2,0,0,2,0,0)` + `imageSmoothingEnabled=false`，2× 画布上按 LP 1:1 直贴背景与四物件；叠放改为 背景 → 地毯 → 公告板 → y-sort(椅 384, 桌 390, 角色 pos.y，同 y 角色在上)，D-020 对 p04 §10 编号顺序的解释订正）；`src/views/hall.ts`（canvas 720×1280）；`tests/assets.test.ts`（+setTransform/平滑/顺序/y-sort 六点交错断言）、`tests/scene.test.ts`（+冻结坐标守卫）；D-020。
+- **验证**：`pnpm verify` PASS（15 文件 194 用例，较 T-010 +2）；`dist/app.js` 52.57 kB / `style.css` 10.91 kB；`pack_zip` 48,859 B / 10 files / sha256 `74ce7cc0…`；`audit_zip` 与官方 `audit_artifact.py` PASS 0 warnings；hex 16/7；禁用 API grep 0。`e2e_t014.py`（本地 HTTP + headless Edge）390×844 + 320×568：canvas 720×1280、8 采样点与素材参考合成逐像素一致且全在 16 色板、角色包围盒差 664 px、走位 180,520→86,372（桌后）→181,225（板下）、公告板热点两宽度均可点进任务大厅、`scrollWidth===innerWidth`、`__errs=[]`；4 张截图目检（初始/桌后/板下/320 初始）像素锐利、遮挡正确、320 无溢出。
+- **风险 / 未验证**：无碰撞（角色可穿过桌/椅、站桌面区域，已知限制）；真机 WebView 61 未验证（只读 e2e 用 headless Edge）；frame 两维 floor 的 ≤1 px 舍入。
+- **下一步**：等 T-014 验收合并；T-015 卡片换模板（合并后开 `feat/t-015-card-template`，先 claim）。

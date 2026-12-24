@@ -1,9 +1,9 @@
-/** 公会场景渲染（S2）：用代码占位画背景与物件；素材到位时按接口路径换成图片。 */
+/** 公会场景渲染（S2 / T-014）：背景与四物件用已入库素材（2× 直贴），缺图 / 抛错回落代码占位。 */
 
 import type { CharacterProfile } from "../domain/profile";
 import { PALETTE, drawAvatarRect } from "./avatar";
 import type { AssetStore } from "./assets";
-import { PROP_RECTS, SCENE_H, SCENE_W, type Rect } from "../world/scene";
+import { PROP_RECTS, SCENE_H, SCENE_SCALE, SCENE_W, type Rect } from "../world/scene";
 
 // 场景占位配色（T-013）：全部取 P-01 的 16 色色板，经 PALETTE token 引用；11 层两两不同色。
 // 暖木色大厅方向：暗紫墙 + 栗棕墙裙 + 深褐地板 + 墨黑砖缝；地毯用铁灰配麦金边（避开角色服饰主色，
@@ -94,8 +94,12 @@ function drawProp(
 }
 
 /**
- * 画完整一帧场景：背景（素材或占位）→ 地毯 → 桌子 → 椅子 → 公告板 → 角色（最后画，站在最上层）。
- * 角色脚底锚点对齐 (pos.x, pos.y)：19×31 逻辑像素，左上 = (x - 9, y - 30)。
+ * 画完整一帧场景（T-014 换图接入 + D-020 叠放口径）。
+ * - 每帧重设 2× 变换与 `imageSmoothingEnabled=false`，全部绘制写逻辑坐标 LP：背景 720×1280、四物件 2× 素材都是 1:1 直贴。
+ * - 叠放顺序固定：背景 → 地毯 → 公告板（脚底 214，贴墙，永远在角色身后；D-020 对 p04-spec §10 编号顺序的解释订正）
+ *   → y-sort(桌 390 / 椅 384 / 角色 pos.y，升序绘制；同 y 时角色后画在上)
+ *   → UI（DOM 热区）。见 docs/art/p04-spec.md §5 / §10。
+ * - 角色脚底锚点对齐 (pos.x, pos.y)：19×31 逻辑像素，左上 = (x - 9, y - 30)。
  */
 export function drawScene(
   ctx: CanvasRenderingContext2D,
@@ -103,7 +107,12 @@ export function drawScene(
   pos: ScenePoint,
   assets: AssetStore,
 ): void {
+  if (typeof ctx.setTransform === "function") {
+    ctx.setTransform(SCENE_SCALE, 0, 0, SCENE_SCALE, 0, 0);
+  }
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, SCENE_W, SCENE_H);
+
   const hall = assets.get("hall");
   let paintedHall = false;
   if (hall) {
@@ -116,10 +125,22 @@ export function drawScene(
   }
   if (!paintedHall) drawBackground(ctx);
 
+  // 地毯最底；公告板贴墙（脚底 214）在桌/椅/角色之前（身后）画。
   drawProp(ctx, assets, "rug", PROP_RECTS.rug);
-  drawProp(ctx, assets, "table", PROP_RECTS.table);
-  drawProp(ctx, assets, "chair", PROP_RECTS.chair);
   drawProp(ctx, assets, "board", PROP_RECTS.board);
 
-  drawAvatarRect(ctx, profile, Math.round(pos.x) - 9, Math.round(pos.y) - 30, 1);
+  // 桌/椅/角色按「脚底 y」升序绘制：y 小 = 更远 = 先画；相等时角色后画（在道具上）。
+  const layer = [
+    { foot: PROP_RECTS.chair.y + PROP_RECTS.chair.h, order: 0, key: "chair" as const },
+    { foot: PROP_RECTS.table.y + PROP_RECTS.table.h, order: 0, key: "table" as const },
+    { foot: Math.round(pos.y), order: 1, key: "avatar" as const },
+  ];
+  layer.sort((a, b) => a.foot - b.foot || a.order - b.order);
+  layer.forEach((item) => {
+    if (item.key === "avatar") {
+      drawAvatarRect(ctx, profile, Math.round(pos.x) - 9, Math.round(pos.y) - 30, 1);
+    } else {
+      drawProp(ctx, assets, item.key, PROP_RECTS[item.key]);
+    }
+  });
 }

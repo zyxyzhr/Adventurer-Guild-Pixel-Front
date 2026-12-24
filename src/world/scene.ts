@@ -7,6 +7,13 @@
 export const SCENE_W = 360;
 export const SCENE_H = 640;
 
+/**
+ * 画布倍率（T-014）：1 逻辑像素（LP）= 2 个素材/画布像素，与 P-03 背景 720×1280、P-04 四物件 2× 文件一致。
+ * backing store 用 SCENE_W*2 × SCENE_H*2，经 setTransform(SCENE_SCALE,0,0,SCENE_SCALE,0,0) 后所有绘制仍写 LP，
+ * 素材 1:1 直贴不重采样。
+ */
+export const SCENE_SCALE = 2;
+
 export interface Rect {
   x: number;
   y: number;
@@ -33,7 +40,7 @@ export const HOTSPOTS: readonly Hotspot[] = [
   { id: "board", label: "公告板", rect: { x: 110, y: 96, w: 140, h: 118 } },
 ];
 
-/** 场景物件占位布局（逻辑像素）。 */
+/** 场景物件占位布局（逻辑像素）。T-014 核实：四组 rect 与 docs/art/p04-spec.md §5 冻结表逐项相等（0 偏差）。 */
 export const PROP_RECTS = {
   board: HOTSPOTS[0].rect,
   table: { x: 28, y: 332, w: 112, h: 58 },

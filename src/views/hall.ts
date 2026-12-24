@@ -8,7 +8,7 @@ import { genderLabel, hairLabel, jobLabel, outfitLabel, raceLabel } from "../dom
 import { createAssetStore } from "../render/assets";
 import { drawScene } from "../render/scene";
 import { spawn, stepMove, type Dir, type Walker } from "../world/move";
-import { HOTSPOTS, SCENE_H, SCENE_W, rectToPercent, type Hotspot } from "../world/scene";
+import { HOTSPOTS, SCENE_H, SCENE_SCALE, SCENE_W, rectToPercent, type Hotspot } from "../world/scene";
 import { PAD_BUTTONS, dirOfButton } from "../world/touch";
 import { el } from "./dom";
 
@@ -59,10 +59,11 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   const frame = el("div", "scene__frame");
   frame.dataset.pos = SPAWN_TEXT();
 
+  // T-014：backing store 用 2×（720×1280），drawScene 每帧 setTransform(2) 后仍按 LP 绘制，素材 1:1 直贴。
   const canvas = document.createElement("canvas");
   canvas.className = "scene__canvas";
-  canvas.width = SCENE_W;
-  canvas.height = SCENE_H;
+  canvas.width = SCENE_W * SCENE_SCALE;
+  canvas.height = SCENE_H * SCENE_SCALE;
   canvas.setAttribute("aria-label", "公会大厅场景");
   frame.appendChild(canvas);
 

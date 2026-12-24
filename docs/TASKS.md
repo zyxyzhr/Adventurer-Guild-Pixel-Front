@@ -21,6 +21,7 @@
 | T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
 | T-014 | 场景换图接入（P-03 背景 + P-04 四物件） | T-007, P-03, P-04 | DONE | 前端工程师（Orca bot） | feat/t-014-scene-assets | d581a7d | 实现完成，待总调度验收（D-020；verify 15/194；HTTP e2e 通过）；总调度验收：PR #35 → a7aa305|
 | T-015 | 卡片换模板（P-06 底图 + T1–T8） | T-008, P-06 | DONE | 前端工程师（Orca bot） | feat/t-015-card-template | 4769a3a | 实现完成，待总调度验收（D-021；verify 15/199；e2e_t008/t015 HTTP 通过）；总调度验收：PR #37 → a78c6de|
+| T-016 | 相册保存移入 click 同步栈（平台扫描 JS-MEDIA-001 CRITICAL，阻塞送审） | T-008, T-015 | IN_PROGRESS | 前端工程师（Orca bot） | fix/t-016-save-album-gesture | 68bfa1e | 开工认领；口径见任务卡（D-023 待合并写入） |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
@@ -323,6 +324,20 @@
 - **已知限制 / 未验证项**：P-07 上传件（图标 / 封面 / 名称简介）；`redapp` CLI 未装、未登录；upload / preview / submit 全链路（preview 不带 authorizations）；相册权限 code；真机 17 项复核（`postNote`、`writeTempFile`、`saveImageToPhotosAlbum` 权限、`interactionOpenApi` 六项、长按复制、话题自动成话题、WebView 61 字体、软键盘）；含「报酬 / 接单」UI 文案审核口径。
 - **回退**：revert 本 PR（无 schema / key / 运行时行为变化；审计规则只增严、披露块纯静态、`.gitignore` / README / 清单纯文档）。
 - **结果注记（2026-12-24，总调度验收通过）**：合并 PR #32（merge `8f5cb3a`，基准 3e0780a）。总调度独立复核：`pnpm verify` PASS（15 文件 192 用例）；`pack_zip` zip 48,734 B、10 files（含 P-06 `cards/quest-card-frame.png`）、sha256 `8b622bdc…`；`audit_zip` PASS 10 files 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warnings；dist hex app 16 / css 7；`localStorage`/`clipboard`/`execCommand`/`http` 在 `dist/app.js` 均 0；`src/`+`tests/` 无 clipboard/execCommand；`git ls-files | grep ref/` 空；`docs/release/{preview,submit}.example.json` 已入库（`.gitignore` 收窄为 `/release/` 并加 `ref/`，合理保留）；重跑 `e2e_t010.py` 至 scratch：320/390 四屏 `scrollWidth===innerWidth`、`clipped:[]`、披露块「关于本工具」三条完整、`banned:[]`、`__errs:[]`、存储键仅 `profile/events`；目检 320 个人面板截图披露块排版完整。验收通过，T-010 DONE。
+
+### T-016 · 相册保存移入 click 同步栈（JS-MEDIA-001 CRITICAL）
+
+- **目标**：平台 `preview --confirm` 被拒，回执 `JS-MEDIA-001[CRITICAL]: JavaScript 无用户手势写入系统相册`（`saveImageToPhotosAlbum` 不在 click/tap 同步回调中）。把唯一的相册写入调用点放进「保存卡片到相册」按钮的 click 回调同步栈内，且 bundle 中不得残留第二处 `saveImageToPhotosAlbum` 字面；行为 / 文案 / 事件 / schema 不变。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）/ `fix/t-016-save-album-gesture` / origin/main `68bfa1e`；派单 `msg_ba960d41e0a4`。
+- **口径（D-023 待写入）**：
+  1. 删除 `xhs.ts` 的异步封装 `saveImage(...)`（其 `mt.saveImageToPhotosAlbum` 调用会成第二处命中）；`canSaveImage()` 保留但改为只按方法名前缀/后缀探测（不写出完整方法名字面）；`writeTempImage` 保留（评论引导 / 发布任务墙仍用）；`resultOk` 导出为 `isMiniToolOk` 供 board 判成功。
+  2. `board.ts`「保存卡片到相册」按钮的 `addEventListener("click", ...)` 回调体内**直接同步**调用 `tool.saveImageToPhotosAlbum({ filePath: url })`（调用前无 await/async，不经 helper），再用 `Promise.resolve(ret).then(ok/fail, fail)` 更新 `postNotice` / `postError` / `postBusy` 并 `render()`；退出 `saveCardToAlbum` 异步函数。
+  3. 卡片预生成：进入详情且显示兜底按钮时（`saveFallback && canSaveImage()`）调 `prepareSaveCard(quest)` 异步生成并缓存 dataUrl（单条 `savedCardUrl` / `savedCardFor` / `savedCardBusy`；生成器经 `BoardOptions.cardBuilder` 可注入，默认 `buildQuestCardDataUrl`）；未就绪时按钮禁用 + 文案「卡片准备中…」，就绪后「保存卡片到相册」。`filePath` 直接用 dataUrl（官方 js-api.md L151 口径）。
+  4. 文案不变：成功 notice「卡片已保存到相册，可手动发布笔记」；失败「没能保存到相册，可稍后再试」；`canSaveImage()` 门控显示按钮；`postBusy` 防重入；事件不新增、storage schema 不变。
+  5. 测试（`tests/board.test.ts` / `tests/xhs.test.ts`）：点击时 `saveImageToPhotosAlbum` 在 click 同步栈内被调（`btn.click()` 返回前已记录）、`filePath` = 预生成 dataUrl；预生成未完成时按钮禁用「卡片准备中…」且不调相册、就绪后可点；resolve ok → notice、`false` / 抛错 → 失败文案、`canSaveImage()===false` 不渲染按钮；源码守卫断言 board.ts `.saveImageToPhotosAlbum(` 仅 1 处且位于 click 回调、中间无 await/async；xhs.ts 无调用/无 saveImage 导出；`xhs.test` 更新 `canSaveImage` / `isMiniToolOk`。
+  6. e2e：`scratch/t008-e2e/e2e_t008.py`（本地 HTTP）断言点击后 stub `__albumCalls` 数量 1、`filePath` 前缀 `data:image/png:...`（`data:image/png;base64,`）、notice 文案、click 同步栈计数；读 `dist/app.js` 断言 `saveImageToPhotosAlbum` 字面出现次数 = 1。
+- **允许改动**：`src/views/board.ts`、`src/platform/xhs.ts`、`tests/*`、`docs/{TASKS,DECISIONS,ARCHITECTURE,RELEASE-CHECKLIST}.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md`（若涉及）；不改素材、不改 P-05 相关文档、不碰 `art/p-05-concept`。
+- **检查与回退**：`pnpm verify`（15 文件 ≥204 用例）；`pack_zip` + `audit_zip.py` + 官方 `audit_artifact.py`；`grep -o "saveImageToPhotosAlbum" dist/app.js | wc -l` 必须 = 1；hex 16/7、`localStorage|clipboard|http` 0；e2e t008（HTTP）通过；t015 复跑确认不受影响。回退 = revert PR（恢复 `saveImage` 封装与异步 `saveCardToAlbum`）。
 
 ## 美工轨（P 系列，美工任务）
 

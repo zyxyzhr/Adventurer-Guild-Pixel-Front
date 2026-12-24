@@ -158,3 +158,12 @@
 - **遗留与风险**：本机 50 条上限且无删除/编辑入口；软键盘遮挡待真机；P-05 仍 CSS 占位；真机 preview 未跑。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-012 与 T-006 任务卡结果注记 → 认领 T-007（S5 接取 + 个人面板 + events）或等 P-02 审美确认派量产。
 - **下一步**：T-007（S5）；P-02 量产（待产品负责人确认）；P-03 定稿+量产验收；T-008。
+
+## 2026-12-24 · P-03 定稿 + 量产（像素美术师）
+
+- **分支与基准**：art/p-03-concept（PR #17，基准 af865d0；3 提交：36f0b76 claim → 4f768b1 概念稿 → 定稿+量产）。
+- **变更**：`src/assets/scenes/guild-hall.png`（新增，量产，与 `docs/art/p03-scene-draft.png` 同字节）；`docs/art/p03-concept-sheet.png`（v1.0，107,562 B）；`docs/art/p03-spec.md` v1.0（§10 裁决 Q1–Q7、§11 复现与 sha1）；`docs/art/tools/build_p03_concept.py`（头部/面板状态文字 v1.0、裁决结果表、`--assets`）；`docs/art/LICENSES.md`；`docs/TASKS.md` P-03 行 REVIEW + 卡结果注记；PROGRESS / HANDOFF。
+- **自检**：`python docs/art/tools/build_p03_concept.py --layers --assets` 连跑同 sha1（board 0498b6cf…；draft/prod aacd2d10…，10,114 B）；A 12 色 / B 11 / C 10、off=0、留位 hits 0、scene.ts 坐标断言过；`pnpm verify` PASS（10/85）。
+- **遗留**：P-04 物件（公告板/桌椅/地毯）未出图（留位空着）；夜态 `guild-hall-night.png` 未做（Q7）；P-02 量产待产品负责人审美确认。
+- **恢复步骤**：`git checkout main && git pull` → 读 D-013、`docs/art/p03-spec.md` v1.0 → P-04 任务卡落尺寸/锚点后派 P-04 概念稿（背景坐标见 p03-spec §3）。
+- **下一步**：合并 PR #17；P-02 量产优先于新派单；P-04 概念稿。

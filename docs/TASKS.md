@@ -21,7 +21,7 @@
 | T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
-| P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 648） |
+| P-03 | 公会场景背景 720×1280 | P-01 | REVIEW | 像素美术师（Orca bot） | art/p-03-concept | af865d0 | 定稿+量产（v1.0，Q1–Q7 裁决）：`src/assets/scenes/guild-hall.png` 720×1280 RGB（不透明）10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿；评审板 `p03-concept-sheet.png` v1.0（107,562 B）；`p03-spec.md` v1.0；`build_p03_concept.py --layers --assets` 连跑两遍同 sha1（board 0498b6cf… / prod aacd2d10…）；`pnpm verify` PASS（10/85） |
 | P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 649–652）；坐标/热点与代码轨冻结 |
 | P-05 | UI 件（按钮 / 面板 / 图标） | P-01 | TODO | - | - | - | 美工轨；T-005 以纯 CSS 占位推进、不阻塞；P-05 交付后另开换图任务 |
 | P-06 | 任务单卡片模板 1080×1440 | P-01 | TODO | - | - | - | 美工轨；T-008 前 |
@@ -221,12 +221,16 @@
 - **武器逐像素边界（2026-12-24 概念稿实测回写，D-010 已批准）**：Job 层不透明像素（含 1px 描边）允许范围 x ∈ [6, 27]、y ∈ [0, 31]（32×32 画布内；左不越 19×31 左边 x = 6、顶不越 y = 0、右侧到 x ≤ 27）；实测 6 组最右 x = 26（长弓）、最高 y = 2（法杖宝珠）、最低 y = 30，未越界。详见 `docs/art/p02-spec.md` §3。
 - **概念稿 v1.0 审核通过（2026-12-24，PR #13 合并 main e810c25，D-010）**：`docs/art/p02-concept-sheet.png`（v1.0，116,197 B）+ `docs/art/p02-spec.md` v1.0（§6 Q1–Q9 裁决表）；量产脚本 `docs/art/tools/build_p02_assets.py`（28 张 32×32）与 `check_assets.py` 已提交并试跑（28/28、最大 281 B、合计 5,864 B、384 组合 0 坏例），未写 `src/assets/`。下一步：产品负责人审美确认 → 派 art/p-02-assets（28 张 PNG 落 `src/assets/characters/`）→ 另开代码接入任务。
 - **供给节点**：概念稿已过审（2026-12-24，D-010）；量产待产品负责人审美确认后派单；S2 场景已合并（角色仍代码占位），素材接入待量产交付后另开代码任务。
+- **结果注记（2026-12-24，v1.0 审核通过）**：总调度复核通过并裁决 Q1–Q7（Q1 主方案 A 石墙 03/02/04 + 木梁柱 + 公会旗 + 盾牌 + 赤褐木板地板 + 入口木门槛，B/C 备选不入库；Q2 墙 24..204（180 LP）/ 地板 204..632（428 LP）；Q3 入口木门槛保留（140..220 × 618..632，PLAY_AREA 外仅装饰）；Q4 四周 8 LP 深色外框保留；Q5 P-04 建议采纳（毯 168×108@96,432、桌 112×58@28,332、椅 44×62@250,322、公告板 140×118@110,96 贴墙；叠放 毯→桌/椅→角色 y-sort→公告板；P-04 卡再冻结）；Q6 量产 720×1280 直出；Q7 夜态另派）。定稿+量产落盘：`src/assets/scenes/guild-hall.png`（720×1280 RGB 不透明，10,114 B，sha1 `aacd2d10b4d239f46caee173d10e18be5df21de0` = `docs/art/p03-scene-draft.png` 同字节）；评审板 v1.0（107,562 B，头部/面板状态文字改「v1.0（已审核通过 · 2026-12-24）」、面板「待拍板 Q」改裁决结果表）；`p03-spec.md` v1.0（§10 裁决结果表、§11 sha1、§12 变更记录）；`build_p03_concept.py` 加 `--assets`；`LICENSES.md` 登记量产 PNG；PROGRESS / HANDOFF 已追加。自检：A 12 色 / B 11 / C 10，off=0，留位框 hits 全 0（未画死 P-04 物件），scene.ts 坐标硬断言过；`pnpm verify` PASS（10 files / 85 tests + vite build）。PR #17（art/p-03-concept，3 提交）待总调度合并并写 D-012。
 
 ### P-03 · 公会场景背景
 
 - **交付**：`src/assets/scenes/guild-hall.png`，720×1280 PNG（逻辑 360×640 ×2），≤150 KB。
 - **验收**：尺寸与体积达标；与 P-04 物件在 390×844 视口下位置对得上（截图确认）。
 - **供给节点**：T-004 换图前。
+- **素材需求（2026-12-24 总调度派单）**：① 素材名：`src/assets/scenes/guild-hall.png`（量产路径；本轮概念稿写 `docs/art/p03-concept-sheet.png` + `docs/art/p03-spec.md`，不写 `src/assets/`）。② 尺寸：720×1280 PNG（逻辑 360×640 ×2，1 LP = 2 文件像素），最终 ≤150 KB；16 色强制（style-guide §1）、alpha 仅 0/255、零抗锯齿；概念评审板 ≤300 KB。③ 描述：像素风公会大厅室内场景**背景层**——俯视/斜俯视木地板大厅 + 室内墙面静态结构（墙、墙裙、地板、柱/装饰等），参照 ref 648；**不画可交互/可叠放物件**（公告板、桌椅、地毯由 P-04 单独出图叠放），须为它们留位并给版面坐标。
+- **坐标约束（src/world/scene.ts，逻辑 360×640）**：公告板热点 x110 y96 140×118（上方墙面区）；桌 x28 y332 112×58；椅 x250 y322 44×62；地毯 x96 y432 168×108；出生点 SPAWN (180,520)；可行走 PLAY_AREA x14…346 / y220…616。即 y<~220 为墙面区（含公告板位），y≥220 为地板活动区。
+- **概念稿阶段（2026-12-24 认领）**：先交概念评审稿（1 主方案 + 1–2 备选同板对比，含 4× 局部、390×844 视口模拟、16 色色板条与用色统计、留位框）+ `docs/art/p03-spec.md`（分区坐标表 / 用色映射 / 导出规则 / 体积预算 / 自检项 / P-04 建议 / 待拍板 Q）+ `docs/art/tools/build_p03_concept.py`（程序化可复现，`--layers` 复跑同字节）；本轮只改 `docs/art/` 与本行/本卡，不写 `src/assets/`、不改代码；过审后再派量产（`art/p-03-assets` 落 `src/assets/scenes/guild-hall.png`）。
 
 ### P-04 · 场景物件
 

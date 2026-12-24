@@ -18,5 +18,14 @@
 | `docs/art/p03-spec.md` | 自制（文字草案） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-03 概念稿规格（分区坐标 / 用色映射 / 导出 / 自检 / P-04 建议 / 待拍板 Q） |
 | `docs/art/tools/build_p03_concept.py` | 自制（Python + Pillow 脚本） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | 生成 p03 评审板与场景稿，解析 src/world/scene.ts 并输出自检断言；字体引用系统已装微软雅黑/Consolas（不随仓库分发） |
 | `src/assets/scenes/guild-hall.png` | 自制（由 `docs/art/tools/build_p03_concept.py --assets` 生成；与 `docs/art/p03-scene-draft.png` 同字节） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | **P-03 正式素材**：公会大厅场景背景层，720×1280 RGB（不透明），10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿；Q1 选定主方案 A（B/C 备选不入库） |
+| `docs/art/p04-concept-sheet.png` | 自制（由 `docs/art/tools/build_p04_concept.py` 生成） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 概念评审稿 v0.1：4 物件 2× 原尺寸 + 720×1280 合成对齐 + 4× 局部 + 390×844 视口 + 用色统计 + 自检 / Q；纯像素程序化生成，未使用参考图像素 |
+| `docs/art/p04-drafts/board.png` | 自制（同上脚本；2× 候选稿，逻辑 140×118 @ 110,96） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 公告板主方案 A（绿毡 + 木框 + 角包 + 盾徽 + 5 纸单），280×236 RGBA，3,015 B；候选，未写 src/assets |
+| `docs/art/p04-drafts/board-b.png` | 自制（同上脚本；2× 候选稿，备选 B） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 公告板备选 B（软木 + 素框 + 5 纸，无盾徽），280×236 RGBA，2,786 B；**仅评审板留档、不入库**（待 Q2 裁决） |
+| `docs/art/p04-drafts/table.png` | 自制（同上脚本；2× 候选稿，逻辑 112×58 @ 28,332） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 桌，224×116 RGBA，812 B；候选，未写 src/assets |
+| `docs/art/p04-drafts/chair.png` | 自制（同上脚本；2× 候选稿，逻辑 44×62 @ 250,322） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 椅（正面），88×124 RGBA，697 B；候选，未写 src/assets |
+| `docs/art/p04-drafts/rug.png` | 自制（同上脚本；2× 候选稿，逻辑 168×108 @ 96,432） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 地毯（象牙边带 + 菱形徽章），336×216 RGBA，3,036 B；候选，未写 src/assets |
+| `docs/art/p04-drafts/composite.png` | 自制（同上脚本；guild-hall.png + 4 物件按逻辑坐标合成） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 合成对齐图 720×1280 RGB，16,338 B；背景为已入库 `src/assets/scenes/guild-hall.png`（sha1 aacd2d10…） |
+| `docs/art/p04-spec.md` | 自制（文字草案） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 概念稿规格 v0.1（坐标锚点 / bbox / 用色 / 导出 / 体积 / 自检 / 叠放 / Q1–Q9 / 复现） |
+| `docs/art/tools/build_p04_concept.py` | 自制（Python + Pillow 脚本） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | 生成 p04 评审板、4 张候选稿与合成图，解析 src/world/scene.ts 并输出自检断言；字体引用系统已装微软雅黑 / Consolas（不随仓库分发） |
 
 > 正式素材（P-02…P-07）交付时逐件在下方追加。

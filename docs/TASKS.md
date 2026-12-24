@@ -12,7 +12,7 @@
 | T-004 | S2 公会场景 + 触控移动 | T-003 | DONE | 前端工程师（Orca bot） | feat/t-004-guild-scene-touch | 26037c2 | 验收通过并合并 PR #8（merge 08fa917）；`pnpm verify` PASS（7 文件 56 tests）；zip 8,858 B；audit_zip / 官方 audit PASS；390×844 CDP 三视图截图核验；详见任务卡「结果注记」 |
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-004 | DONE | 前端工程师（Orca bot） | feat/t-005-quest-hall（PR #14 已合并 848dde1） | 22ba1ce | 总调度复核通过并合并：`pnpm verify` PASS（10 文件 85 tests）；zip 12,398 B；audit PASS；390×844 CDP e2e（列表 8 种子、空态可达、详情 7 字段、返回 pos=180,520）；零写入；详见任务卡「结果注记」 |
 | T-006 | S4 发布任务（本地） | T-005 | DONE | 前端工程师（Orca bot） | feat/t-006-publish-quest（PR #18 已合并 098d990） | af865d0 | 总调度复核通过并合并：`pnpm verify` PASS（10 文件 109 tests）；zip 14,773 B；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（发布 → 列表首卡 me-… → 详情 → 返回 180,520 → reload 后仍在），零 events 写入；详见任务卡「结果注记」 |
-| T-007 | S5 接取任务 + 个人面板 | T-006 | TODO | - | - | - | 切片 S5 |
+| T-007 | S5 接取任务 + 个人面板 | T-006 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-007-accept-profile | e6c71a2 | 开工认领；口径见任务卡（Q1–Q17，D-014） |
 | T-008 | S6 任务单卡片 + postNote | T-006 | TODO | - | - | - | 切片 S6 |
 | T-009 | S7 评论接单 + 话题引导 | T-008 | TODO | - | - | - | 切片 S7 |
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
@@ -181,6 +181,35 @@
   - **jsdom 覆盖 vs CDP 真跑**：jsdom 覆盖写失败（`set` 返回 false → 表单文案保留输入按钮恢复）、满配额（`localMax:1`）、坏数据 reset 提示、超长兜底（jsdom 不执行 `maxLength`）、输入不重绘（chips 选中态 / 焦点 / 计数）、取消返回原筛选、`writes` 仅 `guild:v1:quests`；CDP 真跑上述主链路、真实触摸与 `Input.insertText`、reload 持久化（headless 下没有真软键盘，键盘遮挡仍待真机）。
   - **遗留**：P-05 UI 件未交付（CSS 占位）；无删除/编辑入口（Q14，50 条上限为已知限制）；真机 `redapp preview` 未跑；`BoardOptions.store` 语义由只读改为读写。
   - **总调度验收（2026-12-24，PR #18 合并 main `098d990`）**：t004 worktree 独立复跑 `pnpm verify` PASS（10 文件 109 用例）；`pack_zip` → zip 14,773 B；`audit_zip` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7（新增样式全 `var(--*)`，无新 hex 行）；`src/app.ts` 未改；重跑 `scratch/t006-e2e/e2e_t006.py`：发布表单空/填、提交后 `screen=list` `count=1` 筛 `mine`、notice、详情 7 字段无操作按钮、返回场景 `180,520` `errors=[]`、`Page.reload` 后 9 卡首卡同 id 且 `reload_mine_cards=1`、`reload_events=null`；目检发布表单与发布后列表截图无溢出。口径裁决写入 D-012。
+
+### T-007 · S5 接取任务 + 个人面板（+ FR-008 本地事件）
+
+- **目标**：任务大厅本地接取状态机（AC-005：可接种子 open 任务、不可接自己发布、不可重复接取、刷新后仍在）；新增个人面板（AC-006：角色资料 / 我发布的 / 我接取的 / 确定性成长反馈）；落地 FR-008 本地事件 `guild:v1:events`（AC-008：可读、不上报、无 PII）。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）· `feat/t-007-accept-profile` · `e6c71a2`（origin/main，含 T-006 DONE 与 P-03 合并）。
+- **依赖**：T-006（DONE）；D-001 / D-005 / D-007 / D-011 / D-012 / D-013。口径记 D-014。
+- **口径（2026-12-24，总调度裁决 Q1–Q17 照推荐）**：
+  - Q1 新增 key `guild:v1:accepted`（裸数组 `{ id: string, at: number }[]`，上限 `QUESTS_ACCEPTED_MAX = 50`）；`loadAccepted` 缺失 / 空串 / 坏 JSON / 非数组 / get 抛错 → `[]`，只留合法项（id 非空 ≤64、at 有限数），重复记录去重保留最早一条；D-005 key 约定在 ARCHITECTURE 补一行。
+  - Q2 完全不碰 `guild:v1:quests` 与 `mergeQuests`；`applyAccepted(quests, accepted)` 纯函数运行时合成，只对 `publisher:"seed"` 且 `status:"open"` 且 `acceptedBy===null` 的项应用 `{ status:"accepted", acceptedBy:"me" }`（返回新对象，不改入参 / 种子常量），未知 id 忽略，已 accepted（含 `seed-04`）不覆盖。
+  - Q3 已被接走（accepted 且 `acceptedBy !== "me"`）不渲染 `[data-action="accept"]`，状态行「已被接取（公会委托）」。
+  - Q4 自己发布（`publisher:"me"`）不渲染接取按钮，说明行「这是你发布的任务，等别的冒险者来接吧」。
+  - Q5 不做二次确认，一点即接；不用 `window.confirm`。
+  - Q6 坏 JSON / 非数组 → 覆盖为 `[新记录]` 并带 `reset` 标记，详情提示「原记录已损坏，已重置为这条接取记录。」；写失败 → 留详情、`[data-err="accept"]`「保存失败，任务还没有接取；请再点一次。」按钮恢复；满 50 → 不写、提示「本机接取记录已满（50 条），暂时不能再接取。」。
+  - Q7 接取成功留在详情页：状态即时「已接取」、按钮消失、顶部 notice「已接取：<标题>」（`data-notice` 风格同 T-006）。
+  - Q8 新增筛选 chip「我接取的」（id `accepted`，判 `acceptedBy === "me"`），5 项顺序 全部 / 代码 / 美工 / 我发布的 / 我接取的；`mine`、`accepted` 空态各一句引导；390 宽 5 chip 不溢出（优先一行）。
+  - Q9 大厅 HUD 入口按钮 `[data-action="open-profile"]`「个人面板」；`HallOptions` 加必填 `onOpenProfile: () => void`；新 `src/views/profile.ts`（`renderProfilePanel`）；`app.ts` 加 `showProfile(session, profile)`（`clearView` → 挂 → `onBack: () => showHall(...)`）；只此一个入口。
+  - Q10 面板头像复用 `drawAvatar` 95×155 canvas（jsdom 无 canvas 静默跳过）。
+  - Q11 成长反馈纯函数 `adventureRank(publishedCount, acceptedCount)`：`score = published*2 + accepted`；`level = 1 + min(4, floor(score/2))`（1..5）；称号 1 见习 / 2 正式 / 3 资深 / 4 精锐 / 5 传说；面板显示「冒险等级 Lv.<n> · <称号>」+「已发布 n 条 · 已接取 m 条」+ 免责行「本地统计，仅作成长反馈，不代表真实信用或交易。」；不造「完成数」。
+  - Q12 事件 5 个 `character_created / board_opened / quest_published / quest_accepted / profile_opened`（snake_case，只增不改）；`EVENT_MAX = 100` 保留最新（append 后 `slice(-100)`）；不加 `quest_viewed`。
+  - Q13 events 写失败静默（吞掉、不弹错、不阻塞主流程）；边界：D-005「写失败不得静默」约束用户数据（profile / quests / accepted），events 是自用遥测不在此列；写入 ARCHITECTURE 与 D-014。
+  - Q14 events 只存 `{ t, name }`，不含昵称 / 任务 id / 标题 / 五维 / 设备信息。
+  - Q15 可改范围见下。Q16 更新旧断言：`tests/board.test.ts` 种子 open 详情必须有 `[data-action="accept"]`（me / 已接取 / accepted-by-seed 仍无）；`tests/app.test.ts` T-006 冒烟 events 从 null 改非空数组；`questStore.test.ts` 的「events 零写入」限定在 `appendStoredQuest`。Q17 `QUESTS_ACCEPTED_MAX = 50`、`EVENT_MAX = 100`。
+  - 细则：`character_created` 在 `persistAndEnter` 保存成功后（成功路径一次）；`board_opened` 每次进任务大厅一次（`showBoard` / `renderBoard` 只一处，回列表 / 切筛选不重复记）；`quest_published` 发布成功分支；`quest_accepted` 接取写入成功后（写失败 / 满不记）；`profile_opened` 每次进个人面板一次；每次埋点 = 对 events key 一次 `set`，失败静默，不影响主流程返回值。`appendAccepted` 语义照 `appendStoredQuest`（读 → 过滤合法 → 同 id `{ok:true, already:true}` 不写 → 满 `full` → 写回裸数组 → `write-failed`；只写 `guild:v1:accepted`）。接取成功后同一 `quests` 数组重新 `applyAccepted` 合成，列表徽章与「我接取的」chip 计数同步。面板「我发布的」= `localQuests`（isQuest 过滤后）；「我接取的」= accepted 记录 join 合成后任务（按 `at` 倒序）；空态：发布「还没发布过任务，去任务大厅点「发布任务」试试。」、接取「还没接取过任务，去任务大厅看看公会委托吧。」；计数与列表一致。面板加载 `Promise.all([loadStoredQuests, loadAccepted])`，到达后重绘。文案红线：不用「报酬 / 接单 / 其他用户」「信用评级」，不暗示跨用户共享。
+- **可改**：`src/domain/quest.ts`；`src/state/questStore.ts` 或新建 `src/state/acceptedStore.ts`（二选一，回信说明）；`src/platform/events.ts`（新）；`src/views/board.ts`；`src/views/profile.ts`（新）；`src/views/hall.ts`（仅入口按钮与回调，不动场景 / 绘图 / 热点）；`src/app.ts`（`showProfile` + 三处埋点 + 传 `onOpenProfile`）；`src/style.css`（只用 `var(--*)`、不新增 hex 行）；`tests/*`（含改旧断言）；`docs/{ARCHITECTURE,TASKS,DECISIONS}.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **禁改**：`docs/art/`、`src/assets/`、P 系列行与美工任务卡；`guild:v1:quests` / `profile` 键名与 `CharacterProfile` / `Quest` schema；除 `guild:v1:accepted` 外不新增 key；不写 `postedToNote`；不动 `src/platform/{storage,xhs}.ts`、`src/world/*`、`src/render/*`、ENTRY；不引入依赖 / 网络 / 外链 / innerHTML / 行内事件 / 新增 hex；不做 T-008 任务单卡片 / postNote、T-009、T-010；不做编辑 / 删除 / 取消接取。
+- **依赖与风险**：依赖 T-006（DONE）与 D-011 / D-012。风险：旧断言（T-005 详情无 accept、T-006 零 events）必须同步改；`applyAccepted` 必须返回新对象不改种子常量；接取写入失败不能改 UI 状态；events 写入失败不得抛出；新 CSS 不得引入字面 hex；面板从大厅进 → `hall.ts` / `app.ts` 需新增参数（测试 fake `HallOptions` 同步）。
+- **验收**：`pnpm verify` PASS（新增：`canAcceptQuest` / `applyAccepted` / `adventureRank` / 5 项筛选；`acceptedStore` 或 `questStore` 的 `loadAccepted` 容错、`appendAccepted` 成功 / already 不写 / full / reset / write-failed、只写 `guild:v1:accepted`；`events` 顺序 / 100 上限 / 静默 / 只存 `{t,name}`；board 接取全流程 + 写失败 + 自己任务不可接 + 已接走不可接 + 重复不写 + 5 chip；面板字段 / 计数 / 空态 / canvas 不崩；app 核心流程事件序列 + 不含昵称标题）；`pack_zip` + `audit_zip` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7；390×844 CDP + mock `window.xhs`：大厅「个人面板」入口 → 面板 `scrollWidth=390`、昵称 / 五维 / 成长 / 空态 → 返回 → 公告板 → 详情 seed open 有「接取任务」→ 接取成功详情「已接取」+ notice、`xhs:guild:v1:accepted` 1 条、`xhs:guild:v1:events` 含 `board_opened` / `quest_accepted` → 列表徽章「已接取」、chip「我接取的」`count=1`、5 chip 不溢出 → 自己发布任务详情无接取按钮 → 发布一条后 events 含 `quest_published` → `Page.reload` 后接取态与面板记录仍在（`INIT_SCRIPT` 不覆盖 accepted / events / quests）→ events JSON 不含昵称与任务标题、`window.__errs=[]`；截图目检。
+- **检查与回退**：纯新增 key（`guild:v1:accepted` + 已有 `guild:v1:events`），无数据迁移；`guild:v1:quests` 与种子格式不变；回退 = revert 本任务提交（`guild:v1:accepted` / `guild:v1:events` 留存但旧代码忽略）。
+- **已知限制**：无取消接取 / 无删除；面板只显示本机数据；真机软键盘 / `redapp preview` / 官方 audit 未跑；P-05 UI 件未交付仍 CSS 占位；成长数值为本地展示，不代表真实信用或交易。
 
 ## 美工轨（P 系列，美工任务）
 

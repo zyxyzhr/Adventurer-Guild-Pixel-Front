@@ -5,9 +5,14 @@ import {
   QUEST_NOTE_MAX,
   QUEST_REWARD_MAX,
   QUEST_TITLE_MAX,
+  QUESTS_ACCEPTED_MAX,
+  QUEST_FILTERS,
   SEED_QUESTS,
   SEED_TIME_BASE,
+  adventureRank,
+  applyAccepted,
   buildLocalQuest,
+  canAcceptQuest,
   categoryLabel,
   filterQuests,
   findQuest,
@@ -15,6 +20,7 @@ import {
   hasQuestErrors,
   isQuest,
   mergeQuests,
+  normalizeAcceptedList,
   normalizeQuestInput,
   publisherLabel,
   statusLabel,
@@ -291,5 +297,96 @@ describe("buildLocalQuest（T-006 Q7：id 与字段形状）", () => {
     expect(buildLocalQuest({ ...valid, title: "" }, 1000, [])).toBeNull();
     expect(buildLocalQuest({ ...valid, title: "字".repeat(QUEST_TITLE_MAX + 1) }, 1000, [])).toBeNull();
     expect(buildLocalQuest({ ...valid, category: "text" }, 1000, [])).toBeNull();
+  });
+});
+
+/* ---------------- 接取记录与成长反馈（T-007） ---------------- */
+
+describe("接取状态机（T-007 Q1 / Q2 / Q8 / Q17）", () => {
+  const seedOpen = SEED_QUESTS.filter((q) => q.status === "open")[0];
+  const seedTaken = SEED_QUESTS.filter((q) => q.status === "accepted")[0];
+  const mine: Quest = {
+    id: "me-1",
+    title: "我发布的任务",
+    category: "code",
+    description: "描述",
+    rewardLabel: "热可可",
+    deliveryNote: "交付",
+    publisher: "me",
+    status: "open",
+    acceptedBy: null,
+    createdAt: SEED_TIME_BASE + 1,
+  };
+
+  it("常量与筛选表：上限 50、5 项筛选", () => {
+    expect(QUESTS_ACCEPTED_MAX).toBe(50);
+    expect(QUEST_FILTERS.map((f) => f.id)).toEqual(["all", "code", "art", "mine", "accepted"]);
+    expect(QUEST_FILTERS.map((f) => f.label)).toEqual(["全部", "代码", "美工", "我发布的", "我接取的"]);
+  });
+
+  it("normalizeAcceptedList：过滤非法项、同 id 保留最早 at", () => {
+    expect(
+      normalizeAcceptedList([
+        { id: "seed-01", at: 9 },
+        { id: "seed-02", at: 4 },
+        { id: "seed-01", at: 2 },
+        { id: "", at: 1 },
+        { id: "x".repeat(65), at: 1 },
+        { id: "seed-03", at: "3" },
+        null,
+      ]),
+    ).toEqual([
+      { id: "seed-01", at: 2 },
+      { id: "seed-02", at: 4 },
+    ]);
+  });
+
+  it("canAcceptQuest：只接种子 open 且未在我接取记录里的任务", () => {
+    expect(canAcceptQuest(seedOpen, [])).toBe(true);
+    expect(canAcceptQuest(seedOpen, [seedOpen.id])).toBe(false);
+    expect(canAcceptQuest(seedTaken, [])).toBe(false);
+    expect(canAcceptQuest(mine, [])).toBe(false);
+  });
+
+  it("applyAccepted：返回新对象不改入参 / 种子；未知 id 与已 accepted 不覆盖；me 任务不应用", () => {
+    const before = JSON.stringify(SEED_QUESTS);
+    const seeds = mergeQuests(SEED_QUESTS, []);
+    const out = applyAccepted(seeds, [
+      { id: seedOpen.id, at: 1 },
+      { id: seedTaken.id, at: 2 },
+      { id: "seed-unknown", at: 3 },
+    ]);
+    expect(JSON.stringify(SEED_QUESTS)).toBe(before);
+    const hit = findQuest(out, seedOpen.id)!;
+    expect(hit.status).toBe("accepted");
+    expect(hit.acceptedBy).toBe("me");
+    expect(hit).not.toBe(findQuest(seeds, seedOpen.id));
+    const taken = findQuest(out, seedTaken.id)!;
+    expect(taken.acceptedBy).toBe("seed");
+    expect(taken.status).toBe("accepted");
+
+    const withMine = [mine].concat(seeds);
+    const out2 = applyAccepted(withMine, [{ id: "me-1", at: 1 }]);
+    expect(findQuest(out2, "me-1")!.acceptedBy).toBeNull();
+    expect(findQuest(out2, "me-1")!.status).toBe("open");
+  });
+
+  it("filterQuests(\"accepted\")：只回我接取的任务", () => {
+    const list = applyAccepted(mergeQuests(SEED_QUESTS, []), [{ id: seedOpen.id, at: 1 }]);
+    const accepted = filterQuests(list, "accepted");
+    expect(accepted.length).toBe(1);
+    expect(accepted[0].id).toBe(seedOpen.id);
+    expect(filterQuests(list, "all").length).toBe(8);
+  });
+
+  it("adventureRank：score = 发布×2 + 接取，level 1..5，称号表", () => {
+    expect(adventureRank(0, 0)).toEqual({ score: 0, level: 1, title: "见习" });
+    expect(adventureRank(1, 0)).toEqual({ score: 2, level: 2, title: "正式" });
+    expect(adventureRank(0, 1)).toEqual({ score: 1, level: 1, title: "见习" });
+    expect(adventureRank(2, 1)).toEqual({ score: 5, level: 3, title: "资深" });
+    expect(adventureRank(3, 1)).toEqual({ score: 7, level: 4, title: "精锐" });
+    expect(adventureRank(4, 1)).toEqual({ score: 9, level: 5, title: "传说" });
+    expect(adventureRank(50, 50).level).toBe(5);
+    expect(adventureRank(-3, NaN)).toEqual({ score: 0, level: 1, title: "见习" });
   });
 });

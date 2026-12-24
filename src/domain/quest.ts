@@ -15,6 +15,10 @@ export const QUEST_REWARD_MAX = 20;
 export const QUEST_NOTE_MAX = 100;
 /** 本机最多保存多少条自发布任务（T-006 Q10）。 */
 export const QUEST_LOCAL_MAX = 50;
+/** 本机最多保存多少条接取记录（T-007 Q1 / Q17）。 */
+export const QUESTS_ACCEPTED_MAX = 50;
+/** 接取记录里任务 id 的最大长度（T-007 Q1）。 */
+export const ACCEPTED_ID_MAX = 64;
 
 export const QUEST_CATEGORIES = [
   { id: "code", label: "代码任务" },
@@ -40,14 +44,15 @@ export interface Quest {
   postedToNote?: true;
 }
 
-/** 任务大厅筛选：全部 / 代码 / 美工 / 我发布的（T-005 Q4）。 */
-export type QuestFilter = "all" | "code" | "art" | "mine";
+/** 任务大厅筛选：全部 / 代码 / 美工 / 我发布的 / 我接取的（T-005 Q4 / T-007 Q8）。 */
+export type QuestFilter = "all" | "code" | "art" | "mine" | "accepted";
 
 export const QUEST_FILTERS = [
   { id: "all", label: "全部" },
   { id: "code", label: "代码" },
   { id: "art", label: "美工" },
   { id: "mine", label: "我发布的" },
+  { id: "accepted", label: "我接取的" },
 ] as const;
 
 /** 种子任务的固定时间基准：2026-12-24 12:00（UTC+08:00）——不取 Date.now()，保证测试与截图稳定（T-005 Q7 / Q11）。 */
@@ -251,10 +256,11 @@ export function mergeQuests(seeds: readonly Quest[], mine: readonly unknown[]): 
   return out;
 }
 
-/** 列表筛选（Q4）：全部 / 代码 / 美工 / 我发布的。 */
+/** 列表筛选（Q4 / T-007 Q8）：全部 / 代码 / 美工 / 我发布的 / 我接取的。 */
 export function filterQuests(list: readonly Quest[], filter: QuestFilter): Quest[] {
   if (filter === "all") return list.slice();
   if (filter === "mine") return list.filter((q) => q.publisher === "me");
+  if (filter === "accepted") return list.filter((q) => q.acceptedBy === "me");
   return list.filter((q) => q.category === filter);
 }
 
@@ -382,4 +388,86 @@ export function buildLocalQuest(
     createdAt,
   };
   return isQuest(quest) ? quest : null;
+}
+
+/* ---------- 接取记录与成长反馈（T-007） ---------- */
+
+/** 一条本地接取记录：只存任务 id 与接取时间，不拷贝任务快照（T-007 Q1）。 */
+export interface AcceptedRecord {
+  id: string;
+  at: number;
+}
+
+export function isAcceptedRecord(v: unknown): v is AcceptedRecord {
+  if (!v || typeof v !== "object") return false;
+  const r = v as Record<string, unknown>;
+  if (typeof r.id !== "string") return false;
+  const id = r.id.trim();
+  if (id.length === 0 || id.length > ACCEPTED_ID_MAX) return false;
+  if (typeof r.at !== "number" || !isFinite(r.at)) return false;
+  return true;
+}
+
+/**
+ * 归一化接取记录数组（T-007 Q1）：只留合法项；同 id 去重并保留最早一条（at 最小）。
+ */
+export function normalizeAcceptedList(raw: readonly unknown[]): AcceptedRecord[] {
+  const out: AcceptedRecord[] = [];
+  const index: Record<string, number> = {};
+  raw.forEach((item) => {
+    if (!isAcceptedRecord(item)) return;
+    const rec: AcceptedRecord = { id: item.id.trim(), at: item.at };
+    const at = Object.prototype.hasOwnProperty.call(index, rec.id) ? index[rec.id] : -1;
+    if (at === -1) {
+      index[rec.id] = out.length;
+      out.push(rec);
+    } else if (rec.at < out[at].at) {
+      out[at] = rec;
+    }
+  });
+  return out;
+}
+
+/**
+ * 运行时把接取记录合成到任务列表（T-007 Q2）：返回新数组 / 新对象，不改入参或种子常量。
+ * 只对 publisher "seed" 且 open 且 acceptedBy null 的项应用为 { status:"accepted", acceptedBy:"me" }；
+ * 未知 id 忽略；已 accepted 的项（含 seed-04）不覆盖。
+ */
+export function applyAccepted(quests: readonly Quest[], accepted: readonly AcceptedRecord[]): Quest[] {
+  const ids: Record<string, true> = {};
+  accepted.forEach((rec) => {
+    if (isAcceptedRecord(rec)) ids[rec.id] = true;
+  });
+  return quests.map((q) => {
+    if (!ids[q.id]) return q;
+    if (q.publisher !== "seed") return q;
+    if (q.status !== "open" || q.acceptedBy !== null) return q;
+    return { ...q, status: "accepted", acceptedBy: "me" };
+  });
+}
+
+/** 当前能否接取这条任务（T-007 口径）：只接种子 open 且未被接取、且未在我接取记录里的任务。 */
+export function canAcceptQuest(quest: Quest, acceptedIds: readonly string[]): boolean {
+  if (quest.publisher !== "seed") return false;
+  if (quest.status !== "open" || quest.acceptedBy !== null) return false;
+  return acceptedIds.indexOf(quest.id) === -1;
+}
+
+/* ---------- 基础成长反馈（T-007 Q11） ---------- */
+
+export const RANK_TITLES = ["见习", "正式", "资深", "精锐", "传说"] as const;
+
+export interface AdventureRank {
+  score: number;
+  level: number;
+  title: string;
+}
+
+/** 确定性成长规则：score = 发布数×2 + 接取数；level = 1 + min(4, floor(score/2))；local 展示，不涉真实信用/交易。 */
+export function adventureRank(publishedCount: number, acceptedCount: number): AdventureRank {
+  const p = isFinite(publishedCount) && publishedCount > 0 ? Math.floor(publishedCount) : 0;
+  const a = isFinite(acceptedCount) && acceptedCount > 0 ? Math.floor(acceptedCount) : 0;
+  const score = p * 2 + a;
+  const level = 1 + Math.min(4, Math.floor(score / 2));
+  return { score, level, title: RANK_TITLES[level - 1] };
 }

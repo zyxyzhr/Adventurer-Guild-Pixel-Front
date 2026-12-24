@@ -471,3 +471,42 @@ export function adventureRank(publishedCount: number, acceptedCount: number): Ad
   const level = 1 + Math.min(4, Math.floor(score / 2));
   return { score, level, title: RANK_TITLES[level - 1] };
 }
+
+/* ---------- 任务墙笔记模板（T-008 Q4 / Q5） ---------- */
+
+export const NOTE_CONTENT_MAX = 1000;
+
+/** 小红书笔记话题标签（D-003 A 层）。 */
+export const NOTE_TOPIC = "#冒险者公会任务单";
+
+/** 笔记标题：直接用任务标题并卡上限（任务标题本就 ≤ QUEST_TITLE_MAX）。 */
+export function buildNoteTitle(quest: Quest): string {
+  return quest.title.slice(0, QUEST_TITLE_MAX);
+}
+
+/**
+ * 笔记正文模板（≤ NOTE_CONTENT_MAX）：
+ * 话题首行 + 【任务】【分类】【谢礼】【描述】【交付说明】 + 发布者 / 发布日期 + 末句。
+ * 红线：不含「报酬 / 接单 / 其他用户 / 信用评级」、不含外链。
+ */
+export function buildNoteContent(quest: Quest, nickname: string): string {
+  const lines = [
+    NOTE_TOPIC,
+    "",
+    "【任务】" + quest.title,
+    "【分类】" + categoryLabel(quest.category),
+    "【谢礼】" + quest.rewardLabel,
+    "",
+    "【描述】",
+    quest.description,
+    "",
+    "【交付说明】",
+    quest.deliveryNote,
+    "",
+    "发布者：" + nickname,
+    "发布日期：" + formatQuestDate(quest.createdAt),
+    "",
+    "这是我在「冒险者公会」小工具里发布的任务单；想接的话，欢迎在评论区留言。",
+  ];
+  return lines.join("\n").slice(0, NOTE_CONTENT_MAX);
+}

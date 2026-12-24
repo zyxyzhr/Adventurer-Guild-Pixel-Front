@@ -6,12 +6,16 @@ import {
   QUEST_REWARD_MAX,
   QUEST_TITLE_MAX,
   QUESTS_ACCEPTED_MAX,
+  NOTE_CONTENT_MAX,
+  NOTE_TOPIC,
   QUEST_FILTERS,
   SEED_QUESTS,
   SEED_TIME_BASE,
   adventureRank,
   applyAccepted,
   buildLocalQuest,
+  buildNoteContent,
+  buildNoteTitle,
   canAcceptQuest,
   categoryLabel,
   filterQuests,
@@ -388,5 +392,65 @@ describe("接取状态机（T-007 Q1 / Q2 / Q8 / Q17）", () => {
     expect(adventureRank(4, 1)).toEqual({ score: 9, level: 5, title: "传说" });
     expect(adventureRank(50, 50).level).toBe(5);
     expect(adventureRank(-3, NaN)).toEqual({ score: 0, level: 1, title: "见习" });
+  });
+});
+
+describe("任务墙笔记模板（T-008 Q4 / Q5）", () => {
+  const quest: Quest = {
+    id: "me-1",
+    title: "帮我画一张公会徽章草图",
+    category: "art",
+    description: "像素风，颜色别太亮。",
+    rewardLabel: "一袋橘子",
+    deliveryNote: "交付说明：发我一张图就好。",
+    publisher: "me",
+    status: "open",
+    acceptedBy: null,
+    createdAt: SEED_TIME_BASE,
+  };
+
+  it("常量：NOTE_CONTENT_MAX = 1000，话题为 #冒险者公会任务单", () => {
+    expect(NOTE_CONTENT_MAX).toBe(1000);
+    expect(NOTE_TOPIC).toBe("#冒险者公会任务单");
+  });
+
+  it("buildNoteTitle：等于标题，超长卡到 QUEST_TITLE_MAX", () => {
+    expect(buildNoteTitle(quest)).toBe("帮我画一张公会徽章草图");
+    const long = { ...quest, title: "超长标题".repeat(10) };
+    expect(buildNoteTitle(long).length).toBe(QUEST_TITLE_MAX);
+  });
+
+  it("buildNoteContent：含模板各段、话题首行、发布者/日期与末句", () => {
+    const text = buildNoteContent(quest, "小冒险家");
+    expect(text.split("\n")[0]).toBe("#冒险者公会任务单");
+    expect(text).toContain("【任务】帮我画一张公会徽章草图");
+    expect(text).toContain("【分类】美工任务");
+    expect(text).toContain("【谢礼】一袋橘子");
+    expect(text).toContain("【描述】\n像素风，颜色别太亮。");
+    expect(text).toContain("【交付说明】\n交付说明：发我一张图就好。");
+    expect(text).toContain("发布者：小冒险家");
+    expect(text).toContain("发布日期：" + formatQuestDate(quest.createdAt));
+    expect(text).toContain("这是我在「冒险者公会」小工具里发布的任务单；想接的话，欢迎在评论区留言。");
+    expect(text.length).toBeLessThanOrEqual(NOTE_CONTENT_MAX);
+  });
+
+  it("buildNoteContent：名称截断到 ≤1000；不含红线词与 http", () => {
+    const long: Quest = {
+      ...quest,
+      title: "标".repeat(20),
+      description: "描".repeat(200),
+      deliveryNote: "交".repeat(100),
+    };
+    const text = buildNoteContent(long, "昵称".repeat(6));
+    expect(text.length).toBeLessThanOrEqual(NOTE_CONTENT_MAX);
+    for (const word of ["报酬", "接单", "其他用户", "信用评级", "http", "已发布成功", "已通过审核"]) {
+      expect(text).not.toContain(word);
+    }
+    // 超限输入被 slice 到 1000（防御，实际表单限长到不了这里）
+    const over = {
+      ...long,
+      description: "描".repeat(2000),
+    } as unknown as Quest;
+    expect(buildNoteContent(over, "小冒险家").length).toBe(NOTE_CONTENT_MAX);
   });
 });

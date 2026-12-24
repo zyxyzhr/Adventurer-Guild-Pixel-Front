@@ -730,3 +730,22 @@ body {
   border: 1px dashed var(--line);
   border-radius: 10px;
 }
+
+/* T-008：任务墙（发布到任务墙按钮区 / 已发徽章 / 状态行 / 相册兜底） */
+.quest-badge--posted {
+  background: var(--line);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.quest-actions__hint--posted {
+  color: var(--accent);
+}
+.quest-actions .quest-actions__hint--posted + .err,
+.quest-actions [data-err="post-note"] {
+  word-break: break-word;
+}
+.quest-actions [data-action="post-note"],
+.quest-actions [data-action="save-card"] {
+  width: 100%;
+  min-height: 48px;
+}

@@ -14,6 +14,8 @@ import {
   QUEST_FILTERS,
   SEED_QUESTS,
   applyAccepted,
+  buildNoteContent,
+  buildNoteTitle,
   canAcceptQuest,
   categoryLabel,
   filterQuests,
@@ -29,8 +31,10 @@ import {
 } from "../domain/quest";
 import { appendEvent } from "../platform/events";
 import type { KeyValueStore } from "../platform/storage";
+import { canSaveImage, postQuestNote, saveImage, writeTempImage } from "../platform/xhs";
+import { buildQuestCardDataUrl } from "../render/card";
 import { appendAccepted, loadAccepted } from "../state/acceptedStore";
-import { loadStoredQuests } from "../state/questStore";
+import { loadStoredQuests, markPostedToNote } from "../state/questStore";
 import { el } from "./dom";
 import { renderPublishForm, type PublishedPayload } from "./publish";
 
@@ -78,6 +82,14 @@ export function renderBoard(options: BoardOptions): () => void {
   let publishedNotice: string | null = null;
   /** 接取成功后的详情顶部提示（只活到下一次导航）。 */
   let acceptedNotice: string | null = null;
+  /** 任务墙提示（T-008）：data-notice="posted" / "saved-card"（只活到下一次导航）。 */
+  let postNotice: { kind: "posted" | "saved-card"; text: string } | null = null;
+  /** 任务墙错误提示（[data-err="post-note"]），写失败不静默（D-005）。 */
+  let postError: string | null = null;
+  /** 是否显示「保存卡片到相册」兜底按钮（postNote 不可用 / 失败且容器有相册能力）。 */
+  let saveFallback = false;
+  /** 任务墙请求进行中（防连点）。 */
+  let postBusy = false;
   /** 重绘列表后要恢复的滚动位置；null = 不动。 */
   let pendingScroll: number | null = null;
 
@@ -108,6 +120,9 @@ export function renderBoard(options: BoardOptions): () => void {
     }
     publishedNotice = null;
     acceptedNotice = null;
+    postNotice = null;
+    postError = null;
+    saveFallback = false;
     state = next;
     render();
   }
@@ -168,6 +183,9 @@ export function renderBoard(options: BoardOptions): () => void {
         pendingScroll = 0;
         publishedNotice = null;
         acceptedNotice = null;
+        postNotice = null;
+        postError = null;
+        saveFallback = false;
         state = { screen: "list", filter: spec.id };
         render();
       });
@@ -230,6 +248,9 @@ export function renderBoard(options: BoardOptions): () => void {
     );
     if (quest.publisher === "me") {
       tags.appendChild(el("span", "quest-badge quest-badge--mine", "我发布的"));
+      if (quest.postedToNote === true) {
+        tags.appendChild(el("span", "quest-badge quest-badge--posted", "已发任务墙"));
+      }
     }
     card.appendChild(tags);
 
@@ -277,6 +298,12 @@ export function renderBoard(options: BoardOptions): () => void {
       notice.setAttribute("role", "status");
       main.appendChild(notice);
     }
+    if (postNotice) {
+      const notice = el("p", "publish__notice", postNotice.text);
+      notice.dataset.notice = postNotice.kind;
+      notice.setAttribute("role", "status");
+      main.appendChild(notice);
+    }
 
     const detail = el("div", "quest-detail");
     detail.dataset.questId = quest.id;
@@ -299,6 +326,36 @@ export function renderBoard(options: BoardOptions): () => void {
 
     if (quest.publisher === "me") {
       actions.appendChild(el("p", "quest-actions__hint", "这是你发布的任务，等别的冒险者来接吧"));
+
+      const post = el(
+        "button",
+        "primary",
+        quest.postedToNote === true ? "再次发布到任务墙" : "发布到任务墙",
+      );
+      post.type = "button";
+      post.dataset.action = "post-note";
+      post.disabled = postBusy;
+      post.addEventListener("click", () => void postToWall(quest.id));
+      actions.appendChild(post);
+
+      if (quest.postedToNote === true) {
+        actions.appendChild(
+          el("p", "quest-actions__hint quest-actions__hint--posted", "已发过任务墙 · 以小红书实际发布结果为准"),
+        );
+      }
+
+      const err = el("p", "err");
+      err.dataset.err = "post-note";
+      err.textContent = postError || "";
+      actions.appendChild(err);
+
+      if (saveFallback && canSaveImage()) {
+        const saveBtn = el("button", "secondary", "保存卡片到相册");
+        saveBtn.type = "button";
+        saveBtn.dataset.action = "save-card";
+        saveBtn.addEventListener("click", () => void saveCardToAlbum(quest.id));
+        actions.appendChild(saveBtn);
+      }
       return actions;
     }
     if (quest.acceptedBy === "me") {
@@ -355,6 +412,113 @@ export function renderBoard(options: BoardOptions): () => void {
       render();
       if (!res.already) void appendEvent(store, "quest_accepted");
     });
+  }
+
+  /** 发布到任务墙（T-008）：生成卡片 → postNote 唤起 → 成功即记事件并 mark postedToNote。不承诺审核结果。 */
+  async function postToWall(id: string): Promise<void> {
+    if (postBusy || destroyed) return;
+    const quest = findQuest(quests, id);
+    if (!quest || quest.publisher !== "me") return;
+
+    postNotice = null;
+    postError = null;
+    saveFallback = false;
+    postBusy = true;
+    const btn = main.querySelector('[data-action="post-note"]') as HTMLButtonElement | null;
+    const err = main.querySelector('[data-err="post-note"]') as HTMLElement | null;
+    if (btn) btn.disabled = true;
+    if (err) err.textContent = "";
+
+    const card = buildQuestCardDataUrl(quest, nickname);
+    if (!card.ok) {
+      postBusy = false;
+      postError = "这张卡片没能生成（当前环境不支持画布），换台设备再试。";
+      if (btn) btn.disabled = false;
+      if (err) err.textContent = postError;
+      return;
+    }
+
+    const tempPath = await writeTempImage(card.dataUrl);
+    if (destroyed) return;
+    const imageUrl = tempPath || card.dataUrl;
+    const res = await postQuestNote({
+      title: buildNoteTitle(quest),
+      content: buildNoteContent(quest, nickname),
+      pageType: "photo_publish",
+      mediaInfo: { image_resources: [{ url: imageUrl }] },
+    });
+    if (destroyed) return;
+
+    if (!res.ok) {
+      postBusy = false;
+      postError =
+        res.reason === "unavailable"
+          ? "当前版本不支持唤起笔记发布页；可以先保存卡片图片，再在小红书里手动发布笔记。"
+          : "没能唤起笔记发布页，请再试一次；也可以先保存卡片图片再手动发布。";
+      saveFallback = canSaveImage();
+      render();
+      return;
+    }
+
+    void appendEvent(store, "quest_posted_to_note");
+    const marked = await markPostedToNote(store, quest.id);
+    if (destroyed) return;
+    postBusy = false;
+    postNotice = { kind: "posted", text: "已唤起发布页，发布结果以小红书为准。" };
+
+    if (marked.ok) {
+      saveFallback = false;
+      localQuests = marked.quests;
+      merged = mergeQuests(SEED_QUESTS, localQuests);
+      refreshQuests();
+      postError = null;
+      render();
+      return;
+    }
+
+    if (marked.reason === "write-failed") {
+      postError = "发布页已唤起；本地「已发任务墙」标记没保存成功（不影响发布页，刷新后可能看不到标记）。";
+      render();
+      return;
+    }
+
+    postError = "本地找不到这条任务了，标记没保存；返回列表刷新看看。";
+    void loadStoredQuests(store).then((reloaded) => {
+      if (destroyed) return;
+      localQuests = reloaded.filter(isQuest).filter((q) => q.publisher === "me");
+      merged = mergeQuests(SEED_QUESTS, localQuests);
+      refreshQuests();
+      render();
+    });
+  }
+
+  /** 保存卡片到相册（T-008 Q8 兜底）：dataUrl → writeTempFile（若有）→ saveImageToPhotosAlbum。 */
+  async function saveCardToAlbum(id: string): Promise<void> {
+    if (postBusy || destroyed) return;
+    const quest = findQuest(quests, id);
+    if (!quest || quest.publisher !== "me") return;
+
+    postError = null;
+    postBusy = true;
+    const card = buildQuestCardDataUrl(quest, nickname);
+    if (!card.ok) {
+      postBusy = false;
+      postError = "这张卡片没能生成（当前环境不支持画布），换台设备再试。";
+      render();
+      return;
+    }
+    const tempPath = await writeTempImage(card.dataUrl);
+    if (destroyed) return;
+    const ok = await saveImage(tempPath || card.dataUrl);
+    if (destroyed) return;
+    postBusy = false;
+    if (ok) {
+      postNotice = { kind: "saved-card", text: "卡片已保存到相册，可手动发布笔记" };
+      postError = null;
+    } else {
+      postError = "没能保存到相册，可稍后再试";
+    }
+    render();
   }
 
   function renderPublish(): void {

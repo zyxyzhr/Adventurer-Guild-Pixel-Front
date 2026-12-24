@@ -13,7 +13,7 @@
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-004 | DONE | 前端工程师（Orca bot） | feat/t-005-quest-hall（PR #14 已合并 848dde1） | 22ba1ce | 总调度复核通过并合并：`pnpm verify` PASS（10 文件 85 tests）；zip 12,398 B；audit PASS；390×844 CDP e2e（列表 8 种子、空态可达、详情 7 字段、返回 pos=180,520）；零写入；详见任务卡「结果注记」 |
 | T-006 | S4 发布任务（本地） | T-005 | DONE | 前端工程师（Orca bot） | feat/t-006-publish-quest（PR #18 已合并 098d990） | af865d0 | 总调度复核通过并合并：`pnpm verify` PASS（10 文件 109 tests）；zip 14,773 B；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（发布 → 列表首卡 me-… → 详情 → 返回 180,520 → reload 后仍在），零 events 写入；详见任务卡「结果注记」 |
 | T-007 | S5 接取任务 + 个人面板 | T-006 | DONE | 前端工程师（Orca bot） | feat/t-007-accept-profile（PR #22 已合并 908e75c） | e6c71a2 | 总调度复核通过并合并：`pnpm verify` PASS（13 文件 144 用例）；zip 24,018 B（5 files）；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（面板空态/已接取→接取 seed-01 留详情+notice+accepted 1 条→chip 我接取的 count=1→reload 后仍在→再接 seed-02→发布自己任务无接取按钮→events 9 条 5 事件含 quest_published 无 PII→errs=[]）；D-014 已记录 |
-| T-008 | S6 任务单卡片 + postNote | T-006 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-008-note-card | 9669380 | 开工认领；口径见任务卡（Q1–Q12，D-016） |
+| T-008 | S6 任务单卡片 + postNote | T-006 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-008-note-card | 9669380 | 实现完成待验收：verify 15 文件 179 用例、zip 34,311 B / audit PASS、app 16 色 / css 7 色 / localStorage 0、e2e_t008 全通；口径 D-016；遗留见任务卡 |
 | T-009 | S7 评论接单 + 话题引导 | T-008 | TODO | - | - | - | 切片 S7 |
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |

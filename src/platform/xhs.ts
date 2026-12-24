@@ -3,6 +3,19 @@
  * 只读取环境与能力，不在这里做任何写入。
  */
 
+export interface PostNoteImageResource {
+  url: string;
+}
+
+export interface PostNoteOptions {
+  title: string;
+  content: string;
+  pageType?: string;
+  mediaInfo: {
+    image_resources?: PostNoteImageResource[];
+  };
+}
+
 export interface MiniToolLike {
   setStorage?(opts: { key: string; data: string }): Promise<{ errMsg?: string }> | { errMsg?: string };
   getStorage?(opts: { key: string }): Promise<{ data?: unknown }> | { data?: unknown };
@@ -11,6 +24,14 @@ export interface MiniToolLike {
     | LaunchOptions
     | null
     | undefined;
+  /** 打开笔记发布页（T-008；契约见 kit js-api.md，10.24 基线；真机复核列未验证）。 */
+  postNote?(opts: PostNoteOptions): Promise<unknown> | unknown;
+  /** 把 data URI 写成临时文件，返回 { filePath }（T-008 薄封装用，失败按无处理）。 */
+  writeTempFile?(opts: { data: string }): Promise<{ filePath?: string }> | { filePath?: string };
+  /** 保存图片到系统相册（T-008 兜底；需 photos 授权，T-010 送审时勾选）。 */
+  saveImageToPhotosAlbum?(
+    opts: { filePath: string },
+  ): Promise<{ errMsg?: string }> | { errMsg?: string };
 }
 
 export interface LaunchOptions {
@@ -61,5 +82,60 @@ export async function getBuildVersion(): Promise<number> {
     return readBuildVersion(await mt.getLaunchOptions());
   } catch {
     return 0;
+  }
+}
+
+/* ---------- T-008 任务墙：postNote / writeTempFile / saveImageToPhotosAlbum 薄封装 ---------- */
+
+/** 容器返回成功判定：不抛；无 errMsg 或 errMsg 以 `:ok` 结尾算成功（契约见 kit js-api.md）。 */
+function resultOk(res: unknown): boolean {
+  if (res === false) return false;
+  if (!res || typeof res !== "object") return true;
+  const msg = (res as { errMsg?: unknown }).errMsg;
+  if (typeof msg !== "string" || msg === "") return true;
+  return /:ok\s*$/.test(msg);
+}
+
+export type PostNoteResult = { ok: true } | { ok: false; reason: "unavailable" | "failed" };
+
+/** 唤起小红书笔记发布页（成功只代表发布页已唤起，不代表审核通过）。 */
+export async function postQuestNote(opts: PostNoteOptions): Promise<PostNoteResult> {
+  const mt = getMiniTool();
+  if (!mt || typeof mt.postNote !== "function") return { ok: false, reason: "unavailable" };
+  try {
+    const res = await mt.postNote(opts);
+    return resultOk(res) ? { ok: true } : { ok: false, reason: "failed" };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+/** 把 data URI 写成临时文件换取 filePath；不可用 / 失败 / 无 filePath → null（调用方回退 data URI）。 */
+export async function writeTempImage(dataUrl: string): Promise<string | null> {
+  const mt = getMiniTool();
+  if (!mt || typeof mt.writeTempFile !== "function") return null;
+  try {
+    const res = await mt.writeTempFile({ data: dataUrl });
+    const path = res && typeof res.filePath === "string" ? res.filePath : "";
+    return path || null;
+  } catch {
+    return null;
+  }
+}
+
+/** 当前容器能否保存图片到相册（决定是否显示「保存卡片到相册」兜底按钮）。 */
+export function canSaveImage(): boolean {
+  const mt = getMiniTool();
+  return !!mt && typeof mt.saveImageToPhotosAlbum === "function";
+}
+
+/** 保存图片到系统相册；不可用 / 失败 → false。 */
+export async function saveImage(filePath: string): Promise<boolean> {
+  const mt = getMiniTool();
+  if (!mt || typeof mt.saveImageToPhotosAlbum !== "function") return false;
+  try {
+    return resultOk(await mt.saveImageToPhotosAlbum({ filePath }));
+  } catch {
+    return false;
   }
 }

@@ -1,0 +1,128 @@
+{
+ "id": "r2a-r3c6-blue-robe-staff-mage",
+ "displayName": "蓝袍法杖法师",
+ "row": 3,
+ "col": 6,
+ "race": "human",
+ "outfit": "robe",
+ "hair": "long_dark",
+ "detail": "eyes",
+ "job": "mage",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  4,
+  8,
+  36,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage",
+  "front2xFrom": "p02v2_r3c6_blue-robe-staff-mage"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2669,
+   "sha1": "e8d90b5f1bbab0c9a109c3fbadf823042acd321d"
+  }
+ },
+ "description": "蓝色长袍配金色滚边与腰带，后披深蓝披肩，黑色长发，手持木法杖，杖顶蓝白宝珠",
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 8763,
+  "sha1": "b4e82af8dd8ab0fdadd8c037b314a3b2e1c2ad78",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    4,
+    8,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/r2a-r3c6-blue-robe-staff-mage.pxo",
+  "compare": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/compare.png"
+ }
+}

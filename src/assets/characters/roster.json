@@ -396,6 +396,202 @@
    "sheet1x": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/sheet-1x.png",
    "sheetBytes": 7256,
    "sheetSha1": "97df1664c08f648cdf192e21a9c3026fa3bb0902"
+  },
+  {
+   "id": "r2a-r3c1-blue-tunic-adventurer",
+   "displayName": "蓝衣金边冒险者",
+   "row": 3,
+   "col": 1,
+   "race": "human",
+   "outfit": "tunic",
+   "hair": "short_brown",
+   "detail": "eyes",
+   "job": "none",
+   "sourceDir": "docs/art/character-library/r2a-r3c1-blue-tunic-adventurer",
+   "front": "roster/r2a-r3c1-blue-tunic-adventurer/front.png",
+   "frontSize": [
+    80,
+    112
+   ],
+   "frontBytes": 2274,
+   "frontSha1": "b418e48406a7390ea86825e4fd93ec0abd7ad20b",
+   "sheet": "roster/r2a-r3c1-blue-tunic-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r3c1-blue-tunic-adventurer/sheet-1x.png",
+   "sheetBytes": 7635,
+   "sheetSha1": "4131c2724098930f40df9d8fac643140744d9f97"
+  },
+  {
+   "id": "r2a-r3c2-leather-armor-adventurer",
+   "displayName": "棕色皮甲冒险者",
+   "row": 3,
+   "col": 2,
+   "race": "human",
+   "outfit": "leather",
+   "hair": "short_brown",
+   "detail": "eyes",
+   "job": "none",
+   "sourceDir": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer",
+   "front": "roster/r2a-r3c2-leather-armor-adventurer/front.png",
+   "frontSize": [
+    80,
+    112
+   ],
+   "frontBytes": 2541,
+   "frontSha1": "651e95fac939f9cd94f6a00297e37bd288140d24",
+   "sheet": "roster/r2a-r3c2-leather-armor-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/sheet-1x.png",
+   "sheetBytes": 8195,
+   "sheetSha1": "80b52886ec76f559a017ffed8c8a28040377b31a"
+  },
+  {
+   "id": "r2a-r3c3-purple-robe-mage",
+   "displayName": "紫袍法师",
+   "row": 3,
+   "col": 3,
+   "race": "human",
+   "outfit": "robe",
+   "hair": "long_dark",
+   "detail": "eyes",
+   "job": "mage",
+   "sourceDir": "docs/art/character-library/r2a-r3c3-purple-robe-mage",
+   "front": "roster/r2a-r3c3-purple-robe-mage/front.png",
+   "frontSize": [
+    80,
+    112
+   ],
+   "frontBytes": 2505,
+   "frontSha1": "06f317613517ee284991ee6253057d4fb4453579",
+   "sheet": "roster/r2a-r3c3-purple-robe-mage/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r3c3-purple-robe-mage/sheet-1x.png",
+   "sheetBytes": 8370,
+   "sheetSha1": "ef99d3451d3c06c267e39cad764b3e955aa2f505"
+  },
+  {
+   "id": "r2a-r3c4-silver-plate-knight",
+   "displayName": "银甲骑士",
+   "row": 3,
+   "col": 4,
+   "race": "human",
+   "outfit": "plate",
+   "hair": "short_brown",
+   "detail": "eyes",
+   "job": "knight",
+   "sourceDir": "docs/art/character-library/r2a-r3c4-silver-plate-knight",
+   "front": "roster/r2a-r3c4-silver-plate-knight/front.png",
+   "frontSize": [
+    80,
+    112
+   ],
+   "frontBytes": 2252,
+   "frontSha1": "634c4b30411b5813f5a4876efcd908329cf05267",
+   "sheet": "roster/r2a-r3c4-silver-plate-knight/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r3c4-silver-plate-knight/sheet-1x.png",
+   "sheetBytes": 7654,
+   "sheetSha1": "399d6330bcc3e70d12fbe16ae3eb93c08aeced6c"
+  },
+  {
+   "id": "r2a-r3c5-blue-knight-longsword",
+   "displayName": "蓝甲长剑骑士",
+   "row": 3,
+   "col": 5,
+   "race": "human",
+   "outfit": "plate",
+   "hair": "short_brown",
+   "detail": "eyes",
+   "job": "knight",
+   "sourceDir": "docs/art/character-library/r2a-r3c5-blue-knight-longsword",
+   "front": "roster/r2a-r3c5-blue-knight-longsword/front.png",
+   "frontSize": [
+    80,
+    112
+   ],
+   "frontBytes": 2654,
+   "frontSha1": "f6cc8c5c527cb49f43c4e8ee9d77757b8bad95db",
+   "sheet": "roster/r2a-r3c5-blue-knight-longsword/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/sheet-1x.png",
+   "sheetBytes": 8801,
+   "sheetSha1": "0b862a2592f431ceafe593cb2bf9179530f60f56"
+  },
+  {
+   "id": "r2a-r3c6-blue-robe-staff-mage",
+   "displayName": "蓝袍法杖法师",
+   "row": 3,
+   "col": 6,
+   "race": "human",
+   "outfit": "robe",
+   "hair": "long_dark",
+   "detail": "eyes",
+   "job": "mage",
+   "sourceDir": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage",
+   "front": "roster/r2a-r3c6-blue-robe-staff-mage/front.png",
+   "frontSize": [
+    80,
+    112
+   ],
+   "frontBytes": 2669,
+   "frontSha1": "e8d90b5f1bbab0c9a109c3fbadf823042acd321d",
+   "sheet": "roster/r2a-r3c6-blue-robe-staff-mage/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/sheet-1x.png",
+   "sheetBytes": 8763,
+   "sheetSha1": "b4e82af8dd8ab0fdadd8c037b314a3b2e1c2ad78"
+  },
+  {
+   "id": "r2a-r3c7-green-hood-archer",
+   "displayName": "绿兜帽弓手",
+   "row": 3,
+   "col": 7,
+   "race": "human",
+   "outfit": "leather",
+   "hair": "short_brown",
+   "detail": "hood",
+   "job": "archer",
+   "sourceDir": "docs/art/character-library/r2a-r3c7-green-hood-archer",
+   "front": "roster/r2a-r3c7-green-hood-archer/front.png",
+   "frontSize": [
+    80,
+    112
+   ],
+   "frontBytes": 2461,
+   "frontSha1": "c559ce6fd7cbcce1d0b16d09a1942af5814753e6",
+   "sheet": "roster/r2a-r3c7-green-hood-archer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r3c7-green-hood-archer/sheet-1x.png",
+   "sheetBytes": 7923,
+   "sheetSha1": "a30a6396365909809ec6ad226e8754e80fa747c1"
   }
  ]
 }

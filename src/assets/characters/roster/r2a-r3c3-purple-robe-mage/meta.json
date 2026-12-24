@@ -1,0 +1,128 @@
+{
+ "id": "r2a-r3c3-purple-robe-mage",
+ "displayName": "紫袍法师",
+ "row": 3,
+ "col": 3,
+ "race": "human",
+ "outfit": "robe",
+ "hair": "long_dark",
+ "detail": "eyes",
+ "job": "mage",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  6,
+  8,
+  33,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r3c3-purple-robe-mage",
+  "front2xFrom": "p02v2_r3c3_purple-robe-mage"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2505,
+   "sha1": "06f317613517ee284991ee6253057d4fb4453579"
+  }
+ },
+ "description": "紫色长袍配金色下摆与滚边，深色长发，腰间金扣腰带；长袍垂地",
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 8370,
+  "sha1": "ef99d3451d3c06c267e39cad764b3e955aa2f505",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    6,
+    8,
+    33,
+    55
+   ],
+   [
+    6,
+    8,
+    33,
+    55
+   ],
+   [
+    6,
+    8,
+    33,
+    55
+   ],
+   [
+    7,
+    8,
+    34,
+    55
+   ],
+   [
+    7,
+    8,
+    34,
+    55
+   ],
+   [
+    7,
+    8,
+    34,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ],
+   [
+    5,
+    5,
+    36,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r3c3-purple-robe-mage/r2a-r3c3-purple-robe-mage.pxo",
+  "compare": "docs/art/character-library/r2a-r3c3-purple-robe-mage/compare.png"
+ }
+}

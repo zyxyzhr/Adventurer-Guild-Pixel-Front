@@ -1,0 +1,128 @@
+{
+ "id": "r2a-r3c4-silver-plate-knight",
+ "displayName": "银甲骑士",
+ "row": 3,
+ "col": 4,
+ "race": "human",
+ "outfit": "plate",
+ "hair": "short_brown",
+ "detail": "eyes",
+ "job": "knight",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  6,
+  8,
+  34,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r3c4-silver-plate-knight",
+  "front2xFrom": "p02v2_r3c4_silver-plate-knight"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2252,
+   "sha1": "634c4b30411b5813f5a4876efcd908329cf05267"
+  }
+ },
+ "description": "银灰板甲配大肩甲与胸甲高光，深色内衬，短棕发，棕色腰带与护腿",
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 7654,
+  "sha1": "399d6330bcc3e70d12fbe16ae3eb93c08aeced6c",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    6,
+    8,
+    34,
+    55
+   ],
+   [
+    6,
+    8,
+    34,
+    55
+   ],
+   [
+    6,
+    8,
+    34,
+    55
+   ],
+   [
+    6,
+    8,
+    34,
+    55
+   ],
+   [
+    6,
+    8,
+    34,
+    55
+   ],
+   [
+    6,
+    8,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r3c4-silver-plate-knight/r2a-r3c4-silver-plate-knight.pxo",
+  "compare": "docs/art/character-library/r2a-r3c4-silver-plate-knight/compare.png"
+ }
+}

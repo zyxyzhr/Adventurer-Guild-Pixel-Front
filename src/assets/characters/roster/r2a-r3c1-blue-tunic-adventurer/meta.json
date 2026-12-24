@@ -1,0 +1,128 @@
+{
+ "id": "r2a-r3c1-blue-tunic-adventurer",
+ "displayName": "蓝衣金边冒险者",
+ "row": 3,
+ "col": 1,
+ "race": "human",
+ "outfit": "tunic",
+ "hair": "short_brown",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  8,
+  33,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r3c1-blue-tunic-adventurer",
+  "front2xFrom": "p02v2_r3c1_blue-tunic-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2274,
+   "sha1": "b418e48406a7390ea86825e4fd93ec0abd7ad20b"
+  }
+ },
+ "description": "深蓝短衣带金边与棕背带，短棕发，腰间棕带，棕色长靴；空手冒险者",
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 7635,
+  "sha1": "4131c2724098930f40df9d8fac643140744d9f97",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    7,
+    8,
+    33,
+    55
+   ],
+   [
+    7,
+    8,
+    33,
+    55
+   ],
+   [
+    7,
+    8,
+    33,
+    55
+   ],
+   [
+    7,
+    8,
+    33,
+    55
+   ],
+   [
+    7,
+    8,
+    33,
+    55
+   ],
+   [
+    7,
+    8,
+    33,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r3c1-blue-tunic-adventurer/r2a-r3c1-blue-tunic-adventurer.pxo",
+  "compare": "docs/art/character-library/r2a-r3c1-blue-tunic-adventurer/compare.png"
+ }
+}

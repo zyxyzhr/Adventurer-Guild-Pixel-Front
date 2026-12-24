@@ -125,8 +125,8 @@
 
 ## 14. 未达成项（本轮不做 / 阻塞）
 
-- [ ] P-07 上传件：图标 512×512（1:1，PNG/JPG，≤5 MiB）、封面 3:4（≤10 MiB，文案须与最终 `authorizations` 一致：若声明相册权限不得写「无需权限」）、名称 / 简介定稿 → **依赖像素美术师 P-07**。当前：`docs/release/` 无图标 / 封面图；`submit.example.json` 的 `slogan` 写「待 P-07 定稿」。
+- [x] P-07 上传件已交付（D-022，PR #34 → `f7f891e`）：`docs/release/app-icon-512.png`（512×512，2,058 B）、`docs/release/app-cover-1080x1440.png`（1080×1440，28,238 B）、`docs/release/submission.md`（名称「冒险者公会：像素任务大厅」12 字 / 简介「像素大厅里发布与接取任务」12 字，组 1）；上传与 fileId 仍待用户扫码后执行。原缺项说明：**依赖像素美术师 P-07**。当前：`docs/release/` 无图标 / 封面图；`submit.example.json` 的 `slogan` 写「待 P-07 定稿」。
 - [ ] `redapp` CLI 未安装、未登录、未上传、未 preview、未 submit（用户扫码属里程碑前人动作）。
 - [ ] 类别 / 相册权限 code 未确认（需 `redapp config`）。
 - [ ] 真机 17 项复核（见 §12）。
-- [ ] 名称 / 简介：`public/manifest.json` 现有 `name`「冒险者公会」（5/14）、`description`「创建像素角色，发布与接取任务」（14/14）本轮未动；`appName` 定为「冒险者公会」，简介以 P-07 定稿为准，若不同后续小改。
+- [x] 名称 / 简介：`public/manifest.json` 已同步为组 1：`name`「冒险者公会：像素任务大厅」（12/14）、`description`「像素大厅里发布与接取任务」（12/14）；`docs/release/{preview,submit}.example.json` 的 `appName`/`slogan` 已填组 1（fileId / md5 / categories 占位待上传后替换）；`title` 仍为「冒险者公会 · 像素前端」（12 字）。

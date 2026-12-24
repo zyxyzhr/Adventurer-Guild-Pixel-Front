@@ -311,3 +311,9 @@
 - **遗留与风险**：`manifest.json` 的 `name` / `description` 由总调度台账 PR 同步组 1；`submit.example.json` 占位（`slogan` / `iconFileId` / `coverFileId` / `categories`）送审前替换；`redapp` 未装未登录，上传 / 预览 / 送审未执行；相册 authorizations 若新增不影响封面 S1–S4。
 - **恢复步骤**：`git status --short --branch` → `git log -3 --oneline` → 读 `docs/DECISIONS.md` D-022 与 `docs/art/p07-spec.md` v1.0 → `python docs/art/tools/build_p07_concept.py --layers --assets` 复跑对 sha1 → 读 `docs/release/submission.md` §7 与 `docs/RELEASE-CHECKLIST.md` §13。
 - **下一步**：等总调度复核合并 PR #34；台账 PR 同步 manifest；T-010 送审（用户本人扫码）用 `docs/release/` 三件。
+
+## 2026-12-24 · P-07 验收合并（PR #34）+ manifest 同步
+- **变更**：`docs/release/app-icon-512.png`（2,058 B sha1 503c6db1…）、`docs/release/app-cover-1080x1440.png`（28,238 B sha1 cf218c25…）、`docs/release/submission.md`、`docs/art/{p07-spec.md,p07-concept-sheet.png,p07-drafts/*,tools/build_p07_concept.py,LICENSES.md}`、D-022、TASKS；台账 PR 同步 `public/manifest.json`（name/description → 组 1 12/12 字）与 `docs/release/*.example.json`、`RELEASE-CHECKLIST` §14。
+- **实跑验证**：verify 15/194；pack_zip（manifest 改动后字节以台账 PR 输出为准）+ audit_zip / 官方 audit PASS；icon/cover 尺寸色数 PIL 核对；与 draft 同字节。
+- **遗留**：redapp 未装未登录，upload/preview/submit 未执行；相册/类别 code 待 config；真机 17 项；软键盘。
+- **下一步**：T-015 实现验收；里程碑前用户扫码 preview → submit。

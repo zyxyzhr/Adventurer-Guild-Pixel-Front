@@ -27,7 +27,7 @@
 | P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | DONE | 像素美术师（Orca bot） | art/p-04-concept（PR #24 已合并 c36afb9） | 9669380 | 总调度复核通过并合并：量产 `src/assets/scenes/{board,table,chair,rug}.png`（280×236 3,015 B / 224×116 812 B / 88×124 697 B / 336×216 3,036 B；RGBA8、12/6/8/8 色全 ∈ 16 色板、off 0、2×2、bbox 全在 rect 内、合计 7,560 B）；评审板 v1.0 118,906 B、p04-spec v1.0（Q1–Q9 裁决表）、`--layers --assets` 复现同字节；Q1 订正 style-guide/p03-spec 为 2×；`pnpm verify` PASS（13 文件 144 用例）；D-015 |
 | P-05 | UI 件（按钮 / 面板 / 图标） | P-01 | TODO | - | - | - | 美工轨；T-005 以纯 CSS 占位推进、不阻塞；P-05 交付后另开换图任务 |
 | P-06 | 任务单卡片模板 1080×1440 | P-01 | DONE | 像素美术师（Orca bot） | art/p-06-concept（PR #28 已合并 1165cd6） | 7507a66 | 总调度复核通过并合并：量产 `src/assets/cards/quest-card-frame.png`（1080×1440 RGB 20,399 B 11/16 色 off 0 sha1 ba432ded… = draft 同字节）；评审板 v1.0 234,240 B、p06-spec v1.0（Q1–Q9 全 A、T1–T8 坐标表与代码交接清单）；`--layers --assets` 复现同字节；旧路径废止并改 TASKS；`pnpm verify` PASS（15 文件 191 用例）；D-018；换模板代码任务另派 |
-| P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | REVIEW | 像素美术师（Orca bot） | art/p-07-uploads | 4769a3a | 2026-12-24 定稿 v1.0（D-022 Q1–Q7 全 A，组 1 文案）：量产 `docs/release/app-icon-512.png`（2,058 B sha1 `503c6db1…`）/ `app-cover-1080x1440.png`（28,238 B `cf218c25…`）/ `submission.md`（6,019 B `69fcf3db…`）；板 v1.0 261,439 B `f8297ca3…`；连跑两次 sha1 全同；`pnpm verify` 15/194 PASS；manifest 由总调度台账 PR 同步；T-010 前 |
+| P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | DONE | 像素美术师（Orca bot） | art/p-07-uploads | 4769a3a | 2026-12-24 定稿 v1.0（D-022 Q1–Q7 全 A，组 1 文案）：量产 `docs/release/app-icon-512.png`（2,058 B sha1 `503c6db1…`）/ `app-cover-1080x1440.png`（28,238 B `cf218c25…`）/ `submission.md`（6,019 B `69fcf3db…`）；板 v1.0 261,439 B `f8297ca3…`；连跑两次 sha1 全同；`pnpm verify` 15/194 PASS；manifest 由总调度台账 PR 同步；T-010 前；总调度验收：PR #34 → f7f891e|
 | P-08 | （可选）BGM / 音效 | - | TODO | - | - | - | 美工轨，可选，后续 |
 
 ## 状态说明
@@ -403,6 +403,7 @@
 - **交付**：图标 512×512（1:1）、封面 3:4、名称 / 简介文案（各 ≤14 字）+ 与真实权限一致的封面文案。
 - **验收**：平台上限内（图标 ≤5 MiB、封面 ≤10 MiB）；文案 ≤14 字；与实装权限一致（12-22 起未勾选权限会被拦截）。
 - **供给节点**：T-010 前。
+- **总调度验收（2026-12-24，DONE）**：合并 PR #34（merge `f7f891e`，基准 4769a3a）。独立复核：`build_p07_concept.py --layers --assets` 连跑零差异（13 产物 sha1 全同）；`docs/release/app-icon-512.png` 512×512 RGB 8 色 2,058 B sha1 503c6db1… = draft；`app-cover-1080x1440.png` 1080×1440 RGB 12 色 28,238 B sha1 cf218c25… = draft；`submission.md` 6,019 B；sheet v1.0 261,439 B sha1 f8297ca3…；PIL 复核尺寸/模式/色数；`pnpm verify` PASS（15 文件 194 用例）；台账 PR 同步 `public/manifest.json` name/description 为组 1 两串（12/12 字）并更新 `docs/release/{preview,submit}.example.json` 与 `RELEASE-CHECKLIST` §14。
 
 ### P-08 · （可选）BGM / 音效
 

@@ -56,6 +56,6 @@
 - [ ] 图标 `docs/release/app-icon-512.png`：512×512（1:1）、PNG RGB 不透明、2,058 B ≤ 5 MiB、无文字、64px 缩略可辨、sha1 `503c6db13ede3b018af7e491e6a37eaf63c0abfc`。
 - [ ] 封面 `docs/release/app-cover-1080x1440.png`：1080×1440（3:4 精确）、PNG RGB 不透明、无透明边、28,238 B ≤ 10 MiB、无二维码 / URL / logo、sha1 `cf218c251d4b01674f56de42226959b091d8f243`。
 - [ ] 文案：名称 / 简介 = 组 1（12 / 12 字）；封面 S1–S4 与实装一致、无红线词（脚本 `check_copy()` 硬断言）。
-- [ ] `submit.json`：`slogan` 取封面定稿标语或名称（`submit.example.json` 当前 `slogan` 为「待 P-07 定稿」占位，送审时替换）；`categories` 1 个 code（`redapp config`）；`authorizations` 见 §4。
+- [ ] `submit.json`：`submit.example.json` 已按 D-022 填 `appName`/`slogan`（组 1 名称 / 简介）；`iconFileId`/`coverFileId`/`pkgFileId`/`md5`/`categories` 占位待上传后替换；`authorizations` 见 §4。
 - [ ] 复跑核对：`python docs/art/tools/build_p07_concept.py --layers --assets` 连跑两次，两图与 `submission.md` sha1 全同。
 - [ ] 两图上传后记 `fileId`（图标 / 封面各一，预览与送审共用，见 `docs/RELEASE-CHECKLIST.md` §13）。

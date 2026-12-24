@@ -243,3 +243,10 @@
 - **里程碑**：PR #37 合并（`a78c6de`），rebase 到 1c9f667；T-015 DONE、D-021 落账。至此两张换图代码任务（T-014 / T-015）与美工轨 P-06 / P-07 全部完成。
 - **验证**：verify 15/199；zip 49,690 B / 10 files；audit + 官方 audit PASS；hex 16/7；e2e_t008 与 e2e_t015（HTTP）通过；示例/最坏 PNG 目检通过。
 - **下一步**：P-02 量产等产品负责人审美确认；P-05（UI 件）、P-08（音频，需扩 audit 白名单）待排；里程碑前用户扫码 preview → submit。
+
+## 2026-12-24 · T-016 · 相册保存移入 click 同步栈（JS-MEDIA-001 CRITICAL）（实现，待验收）
+
+- **范围**：`src/platform/xhs.ts`（删异步 `saveImage`；`canSaveImage` 只按方法名前缀/后缀探测；导出 `isMiniToolOk`）、`src/views/board.ts`（删 `saveCardToAlbum`；加 `prepareSaveCard` 预生成 dataUrl 缓存 + `BoardOptions.cardBuilder?`；兜底按钮未就绪禁用「卡片准备中…」，就绪后 click 回调同步直接调 `tool.saveImageToPhotosAlbum({ filePath: url })`，`.then` 更新 notice/error/busy 并重绘；全包唯一调用点）、`tests/board.test.ts`（+4：同步栈与 dataUrl、悬置预生成禁用/就绪、抛错、无按钮、源码守卫）、`tests/xhs.test.ts`（canSaveImage / isMiniToolOk）、D-023。
+- **验证**：`pnpm verify` 15 文件 204 用例（+5）；`dist/app.js` 55.56 kB / `style.css` 10.91 kB；`pack_zip` zip 49,948 B / 10 files / unzipped 105,368 B / sha256 `83515f04…`；zip 内 app.js 55,561 B；`audit_zip` 与官方 `audit_artifact.py` PASS 0 warnings；`grep -o saveImageToPhotosAlbum dist/app.js | wc -l` = 1（zip 内 = 1）；hex 16/7；grep localStorage/clipboard/http 0。e2e_t008（HTTP）全通过：`album_sync=1`、`album_call_count=1`、`filePath` 前缀 `data:image/png;base64,`、notice「卡片已保存到相册，可手动发布笔记」、`errs=[]`；e2e_t015 复跑示例 186,074 B / 最坏 126,216 B 不受影响。
+- **风险**：平台可能还有其它未列扫描规则；真机 `saveImageToPhotosAlbum` 接受 dataUrl 待验证（否则预生成期换 writeTempFile 路径，调用点不动）。
+- **下一步**：等 T-016 验收合并；总调度重传 pkg 重跑 preview。

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createProfile } from "../src/domain/profile";
 import {
@@ -9,6 +11,7 @@ import {
   type Quest,
 } from "../src/domain/quest";
 import type { KeyValueStore } from "../src/platform/storage";
+import type { CardDataResult } from "../src/render/card";
 import { renderBoard, type BoardState } from "../src/views/board";
 
 interface Recorder extends KeyValueStore {
@@ -77,6 +80,7 @@ interface MountExtra {
   localMax?: number;
   acceptedMax?: number;
   failWrites?: boolean;
+  cardBuilder?: (quest: Quest, nickname: string) => Promise<CardDataResult>;
 }
 
 async function mount(data: Record<string, string> = {}, initial?: BoardState, extra: MountExtra = {}): Promise<Mounted> {
@@ -98,6 +102,7 @@ async function mount(data: Record<string, string> = {}, initial?: BoardState, ex
     now: extra.now,
     localMax: extra.localMax,
     acceptedMax: extra.acceptedMax,
+    cardBuilder: extra.cardBuilder,
   });
   await tick();
   return { root, store, onBack };
@@ -947,35 +952,88 @@ describe("任务墙：发布到任务墙（T-008）", () => {
     expect(data["guild:v1:quests"]).toBe(JSON.stringify([mineQuest()]));
   });
 
-  it("兜底：点「保存卡片到相册」→ saveImage 收到 filePath，成功 notice", async () => {
+  it("兜底（T-016）：卡片预生成就绪后点「保存卡片到相册」→ 相册 API 在 click 同步栈内被直接调用，filePath 为 dataUrl", async () => {
     stubCanvas();
     const saved: unknown[] = [];
+    let inClick = false;
+    let calledSyncing = false;
     installMiniTool({
       async postNote() {
         return { errMsg: "postNote:fail" };
       },
-      async writeTempFile() {
-        return { filePath: "wxfile://tmp/card.png" };
-      },
       async saveImageToPhotosAlbum(opts: unknown) {
         saved.push(opts);
+        if (inClick) calledSyncing = true;
         return { errMsg: "saveImageToPhotosAlbum:ok" };
       },
     });
     const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
     click(root, '[data-action="post-note"]');
     await vi.waitFor(() => {
-      expect(root.querySelector('[data-action="save-card"]')).not.toBeNull();
+      const btn = root.querySelector('[data-action="save-card"]') as HTMLButtonElement | null;
+      expect(btn).not.toBeNull();
+      expect(btn!.disabled).toBe(false);
+      expect(btn!.textContent).toBe("保存卡片到相册");
     });
-    click(root, '[data-action="save-card"]');
+    const btn = root.querySelector('[data-action="save-card"]') as HTMLButtonElement;
+    inClick = true;
+    btn.click();
+    inClick = false;
+    // 同步返回前已调用（click 回调同步栈内直接调相册 API）
+    expect(saved.length).toBe(1);
+    expect(calledSyncing).toBe(true);
+    const filePath = (saved[0] as { filePath: string }).filePath;
+    expect(filePath.indexOf("data:image/png;base64,")).toBe(0);
     await vi.waitFor(() => {
       expect(root.querySelector('[data-notice="saved-card"]')).not.toBeNull();
     });
-    expect(saved).toEqual([{ filePath: "wxfile://tmp/card.png" }]);
+    expect(saved.length).toBe(1);
     expect((root.querySelector('[data-notice="saved-card"]') as HTMLElement).textContent).toBe(
       "卡片已保存到相册，可手动发布笔记",
     );
     expect(errText(root, "post-note")).toBe("");
+  });
+
+  it("兜底（T-016）：预生成未完成 → 按钮禁用显示「卡片准备中…」，不调相册；就绪后变可点", async () => {
+    stubCanvas();
+    const saved: unknown[] = [];
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:fail" };
+      },
+      async saveImageToPhotosAlbum(opts: unknown) {
+        saved.push(opts);
+        return { errMsg: "saveImageToPhotosAlbum:ok" };
+      },
+    });
+    let resolveCard: (v: CardDataResult) => void = () => undefined;
+    const pending = new Promise<CardDataResult>((res) => {
+      resolveCard = res;
+    });
+    const { root } = await mount(mineData(), { screen: "detail", id: "me-1" }, {
+      cardBuilder: () => pending,
+    });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-action="save-card"]')).not.toBeNull();
+    });
+    const btn = root.querySelector('[data-action="save-card"]') as HTMLButtonElement;
+    // 初始详情未显示兜底按钮；失败后按钮出现，此时预生成仍未完成
+    expect(btn.textContent).toBe("卡片准备中…");
+    expect(btn.disabled).toBe(true);
+    btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    btn.click();
+    expect(saved).toEqual([]);
+    expect(root.querySelector('[data-notice="saved-card"]')).toBeNull();
+
+    resolveCard({ ok: true, dataUrl: "data:image/png;base64,PRE", width: 1080, height: 1440 });
+    await vi.waitFor(() => {
+      const ready = root.querySelector('[data-action="save-card"]') as HTMLButtonElement;
+      expect(ready.disabled).toBe(false);
+      expect(ready.textContent).toBe("保存卡片到相册");
+    });
+    click(root, '[data-action="save-card"]');
+    expect(saved).toEqual([{ filePath: "data:image/png;base64,PRE" }]);
   });
 
   it("相册保存失败 → 错误文案", async () => {
@@ -991,13 +1049,76 @@ describe("任务墙：发布到任务墙（T-008）", () => {
     const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
     click(root, '[data-action="post-note"]');
     await vi.waitFor(() => {
-      expect(root.querySelector('[data-action="save-card"]')).not.toBeNull();
+      const btn = root.querySelector('[data-action="save-card"]') as HTMLButtonElement | null;
+      expect(btn).not.toBeNull();
+      expect(btn!.disabled).toBe(false);
     });
     click(root, '[data-action="save-card"]');
     await vi.waitFor(() => {
       expect(errText(root, "post-note")).toBe("没能保存到相册，可稍后再试");
     });
     expect(root.querySelector('[data-notice="saved-card"]')).toBeNull();
+  });
+
+  it("相册保存抛错 → 错误文案", async () => {
+    stubCanvas();
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:fail" };
+      },
+      saveImageToPhotosAlbum() {
+        throw new Error("boom");
+      },
+    });
+    const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      const btn = root.querySelector('[data-action="save-card"]') as HTMLButtonElement | null;
+      expect(btn).not.toBeNull();
+      expect(btn!.disabled).toBe(false);
+    });
+    click(root, '[data-action="save-card"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "post-note")).toBe("没能保存到相册，可稍后再试");
+    });
+    expect(root.querySelector('[data-notice="saved-card"]')).toBeNull();
+  });
+
+  it("相册不可用（canSaveImage false）→ 不渲染兜底按钮", async () => {
+    stubCanvas();
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:fail" };
+      },
+    });
+    const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "post-note")).toContain("没能唤起笔记发布页");
+    });
+    expect(root.querySelector('[data-action="save-card"]')).toBeNull();
+  });
+
+  it("JS-MEDIA-001 源码守卫：board.ts 相册调用仅 1 处且在 click 回调同步栈内；xhs.ts 不再有封装调用", () => {
+    const boardSrc = readFileSync(resolve(__dirname, "../src/views/board.ts"), "utf8");
+    const callRe = /\.saveImageToPhotosAlbum\s*\(/g;
+    const boardCalls = boardSrc.match(callRe) ?? [];
+    expect(boardCalls.length).toBe(1);
+    const callIdx = boardSrc.search(/\.saveImageToPhotosAlbum\s*\(/);
+    const clickIdx = boardSrc.indexOf('saveBtn.addEventListener("click"');
+    const appendIdx = boardSrc.indexOf("actions.appendChild(saveBtn)");
+    expect(clickIdx).toBeGreaterThan(-1);
+    expect(callIdx).toBeGreaterThan(clickIdx);
+    expect(callIdx).toBeLessThan(appendIdx);
+    // click 回调体里相册调用前不得出现 await
+    const between = boardSrc.slice(clickIdx, callIdx);
+    expect(between).not.toMatch(/\bawait\b/);
+    expect(between).not.toMatch(/\basync\b/);
+
+    const xhsSrc = readFileSync(resolve(__dirname, "../src/platform/xhs.ts"), "utf8");
+    expect(xhsSrc).not.toMatch(/\.saveImageToPhotosAlbum\s*\(/);
+    expect(xhsSrc).not.toMatch(/export\s+async\s+function\s+saveImage\b/);
+    expect(xhsSrc).toContain("export function canSaveImage(): boolean");
   });
 
   it("postNote 已唤起但写标记失败（D-005 不静默）：notice + 错误文案 + 事件已记", async () => {

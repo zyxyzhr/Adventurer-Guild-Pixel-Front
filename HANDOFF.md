@@ -334,3 +334,14 @@
 - **实跑验证**：verify 15/199；zip 49,690 B、10 files、sha256 a570565f…；audit PASS；hex 16/7；e2e_t015 两张 1080×1440 PNG（186,074 / 126,216 B）目检通过；e2e_t008 全通过（卡片 PNG 133,571 B）。
 - **遗留**：真机 WebView 61 字体回退（最坏 T4 可能出 …）；卡片 PNG/data URI 变大后 writeTempFile/postNote 真机接受度待复核。
 - **下一步**：P-02 量产（待审美确认）；P-05 / P-08 排期；用户扫码 preview → submit。
+
+## 2026-12-24 · T-016 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`fix/t-016-save-album-gesture` / origin/main `68bfa1e`（claim `5ce50da` 先行）。
+- **触发**：平台 `preview --confirm` 拒绝（真实回执）：`JS-MEDIA-001[CRITICAL]: 相册写入调用不在 click/tap 等明确用户手势回调中（saveImageToPhotosAlbum）`。
+- **变更**：`src/platform/xhs.ts`、`src/views/board.ts`、`tests/board.test.ts`、`tests/xhs.test.ts`、`docs/DECISIONS.md`（D-023）、`docs/TASKS.md`（T-016 行 REVIEW + 卡口径 + 结果注记）、`docs/ARCHITECTURE.md`、`docs/RELEASE-CHECKLIST.md`（§12 真机项 + §12b 扫描约定）、`README.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **方案要点**：`saveImage` 删除；`canSaveImage` 前缀/后缀探测（不写完整方法名）；`prepareSaveCard` 进入详情且出现兜底按钮时异步生成 dataUrl 缓存（`BoardOptions.cardBuilder` 可注入）；按钮未就绪禁用「卡片准备中…」；唯一调用点 `tool.saveImageToPhotosAlbum({ filePath: url })` 在 click 回调同步栈内，调用前无 await/async；`filePath` 用 dataUrl；`Promise.resolve(ret).then` 处理成功/失败/抛错；文案与事件/schema 不变。
+- **验证（真实数字）**：`pnpm verify` 15 文件 204 用例；`dist/app.js` 55.56 kB / `style.css` 10.91 kB；`pack_zip` 49,948 B / 10 files / unzipped 105,368 B / sha256 `83515f04d8df52c6c1f09e7b7d175119f652c7edfc53bc19f82f8c22068e892f`；zip 内 `dist/app.js` 55,561 B；`audit_zip` PASS 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warning；`grep -o "saveImageToPhotosAlbum" dist/app.js | wc -l` = 1（zip 内 = 1）；hex 16/7；grep `localStorage|clipboard|execCommand` = 0；`http` 0；`git ls-files | grep ref/` 空。
+- **e2e**：`scratch/t008-e2e/e2e_t008.py`（已改本地 HTTP）新增断言全过：`album_sync=1`（页面内同步 `b.click()` 后立即读计数增量为 1）、`album_call_count=1`、`album_filepath_prefix=data:image/png;base64,`、`save_notice=卡片已保存到相册，可手动发布笔记`、`err_after_save=""`、`errs=[]`、`app_js_save_api_literal=1`（读 dist/app.js）；postNote / 失败 / 缺失 / 事件 / storage 断言不变。`scratch/t015-e2e/e2e_t015.py` 复跑：示例 186,074 B / 最坏 126,216 B 均 1080×1440，`__errs=[]`、无禁词（不受影响）。
+- **风险 / 未验证**：平台扫描可能还有其它规则；真机 `saveImageToPhotosAlbum({ filePath: dataUrl })` 是否接受（官方 js-api.md L151 口径）；若必须 temp path，改预生成期 `writeTempFile` 备好路径、click 内同步传 preparedPath。
+- **下一步**：等总调度验收合并 → 重传 pkg、重跑 `preview --confirm`；如再被拒带新回执继续。

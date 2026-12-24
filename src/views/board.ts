@@ -399,7 +399,9 @@ export function renderBoard(options: BoardOptions): () => void {
         saveBtn.type = "button";
         saveBtn.dataset.action = "save-card";
         saveBtn.disabled = !ready || postBusy;
-        saveBtn.addEventListener("click", () => {
+        // T-016b：平台扫描器按字面找 "click" / 'click' 或 .onclick，不认压缩后的反引号 click；
+        // 用 onclick 绑定，保证产物保留 .onclick 且相册调用在其同步回调内（JS-MEDIA-001）。
+        saveBtn.onclick = () => {
           if (postBusy || destroyed) return;
           const err = main.querySelector('[data-err="post-note"]') as HTMLElement | null;
           const url = savedCardFor === quest.id ? savedCardUrl : null;
@@ -448,7 +450,7 @@ export function renderBoard(options: BoardOptions): () => void {
               render();
             },
           );
-        });
+        };
         actions.appendChild(saveBtn);
       }
       return actions;

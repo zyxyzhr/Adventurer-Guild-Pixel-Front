@@ -250,3 +250,10 @@
 - **验证**：`pnpm verify` 15 文件 204 用例（+5）；`dist/app.js` 55.56 kB / `style.css` 10.91 kB；`pack_zip` zip 49,948 B / 10 files / unzipped 105,368 B / sha256 `83515f04…`；zip 内 app.js 55,561 B；`audit_zip` 与官方 `audit_artifact.py` PASS 0 warnings；`grep -o saveImageToPhotosAlbum dist/app.js | wc -l` = 1（zip 内 = 1）；hex 16/7；grep localStorage/clipboard/http 0。e2e_t008（HTTP）全通过：`album_sync=1`、`album_call_count=1`、`filePath` 前缀 `data:image/png;base64,`、notice「卡片已保存到相册，可手动发布笔记」、`errs=[]`；e2e_t015 复跑示例 186,074 B / 最坏 126,216 B 不受影响。
 - **风险**：平台可能还有其它未列扫描规则；真机 `saveImageToPhotosAlbum` 接受 dataUrl 待验证（否则预生成期换 writeTempFile 路径，调用点不动）。
 - **下一步**：等 T-016 验收合并；总调度重传 pkg 重跑 preview。
+
+## 2026-12-24 · T-016b · 相册保存按钮改 `.onclick`（压缩后反引号 `click` 不被平台扫描器识别）（实现，待验收）
+
+- **根因**：总调度 7 探针实测（p1–p7）：扫描器按字面找 `"click"` / `'click'` / `.onclick`，不认 Vite/esbuild 压缩输出的 `` `click` ``；T-016 同步栈逻辑正确（p7 同构 PASS）。
+- **范围**：`src/views/board.ts`（保存按钮 `saveBtn.addEventListener("click", ...)` → `saveBtn.onclick = () => {...}`，回调体不变）、`tests/board.test.ts`（守卫改断 `saveBtn.onclick = `、无旧绑定、相册调用 1 处位于 onclick 内且其间无 await/async/`` `click` ``）、`docs/DECISIONS.md`（D-023 补段：探针矩阵与结论）、`docs/TASKS.md`（T-016b 行 REVIEW + 卡 + 结果注记）、`docs/RELEASE-CHECKLIST.md` §12b、`README.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **验证**：`pnpm verify` 15 文件 204 用例；`dist/app.js` 55.54 kB / `style.css` 10.91 kB；`pack_zip` zip 49,954 B / 10 files / unzipped 105,350 B / sha256 `9192cf33…`；zip 内 app.js 55,543 B；`audit_zip` 与官方 `audit_artifact.py` PASS 0 warnings；`grep -o "saveImageToPhotosAlbum" dist/app.js | wc -l` = 1（zip 内 = 1）；dist 上下文 `…r.disabled=!n||y,r.onclick=()=>{…let a=i,s;try{s=a.saveImageToPhotosAlbum({filePath:n})}…`，无 `` `click` ``；hex 16/7；grep 0；http 0。e2e_t008（HTTP）全通过：`album_sync=1`、`album_call_count=1`、`filePath` 前缀 `data:image/png;base64,`、notice 正确、`errs=[]`、`save_ctx_has_onclick=true`、`save_ctx_has_backtick_click=false`。
+- **下一步**：等 T-016b 验收合并 → 总调度重传 pkg、重跑 preview 出预览码。

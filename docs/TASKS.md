@@ -22,7 +22,7 @@
 | T-014 | 场景换图接入（P-03 背景 + P-04 四物件） | T-007, P-03, P-04 | DONE | 前端工程师（Orca bot） | feat/t-014-scene-assets | d581a7d | 实现完成，待总调度验收（D-020；verify 15/194；HTTP e2e 通过）；总调度验收：PR #35 → a7aa305|
 | T-015 | 卡片换模板（P-06 底图 + T1–T8） | T-008, P-06 | DONE | 前端工程师（Orca bot） | feat/t-015-card-template | 4769a3a | 实现完成，待总调度验收（D-021；verify 15/199；e2e_t008/t015 HTTP 通过）；总调度验收：PR #37 → a78c6de|
 | T-016 | 相册保存移入 click 同步栈（JS-MEDIA-001 CRITICAL） | T-008, T-015 | REVIEW | 前端工程师（Orca bot） | fix/t-016-save-album-gesture | 68bfa1e | 实现完成待验收（D-023；verify 15/204；dist app.js 相册字面 =1；e2e_t008/t015 HTTP 通过）|
-| T-016b | 相册保存按钮改 `.onclick`（平台扫描不认压缩后反引号 `click`） | T-016 | IN_PROGRESS | 前端工程师（Orca bot） | fix/t-016b-click-literal | 69e3e14 | 开工认领；口径见任务卡 |
+| T-016b | 相册保存按钮改 `.onclick`（平台扫描不认压缩后反引号 `click`） | T-016 | REVIEW | 前端工程师（Orca bot） | fix/t-016b-click-literal | 69e3e14 | 实现完成待验收（D-023 补段；verify 15/204；dist `.onclick=` 上下文、相册字面 =1；e2e_t008 HTTP `album_sync=1`） |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
@@ -343,7 +343,7 @@
 
 ### T-016b · 相册保存按钮改 `.onclick`（平台扫描不认压缩后反引号 `click`）
 
-- **目标**：总调度用真实平台 preview 做 7 个最小探针矩阵定位根因：平台扫描器按字面找 `"click"` / `'click'` 或 `.onclick`，不认 Vite/esbuild 压缩后输出的反引号 `` `click` ``（`r.addEventListener(\`click\`,()=>{…})`）→ T-016 同步栈逻辑正确（探针 p7 同构 PASS）但仍被判 JS-MEDIA-001。本任务把保存按钮的绑定改为 `.onclick`（不依赖压缩器引号风格），产物字面出现 `.onclick=` 且相册调用仍在其同步回调内。
+- **目标**：总调度用真实平台 preview 做 7 个最小探针矩阵定位根因：平台扫描器按字面找 `"click"` / `'click'` 或 `.onclick`，不认 Vite/esbuild 压缩后输出的反引号 `` `click` ``（`r.addEventListener(`click`,()=>{…})`）→ T-016 同步栈逻辑正确（探针 p7 同构 PASS）但仍被判 JS-MEDIA-001。本任务把保存按钮的绑定改为 `.onclick`（不依赖压缩器引号风格），产物字面出现 `.onclick=` 且相册调用仍在其同步回调内。
 - **负责人 / 分支 / 基准**：前端工程师（Orca bot）/ `fix/t-016b-click-literal` / origin/main `69e3e14`；派单 `msg_ff0e57b83d9e`。
 - **口径（D-023 补段）**：
   1. `src/views/board.ts` 兜底按钮绑定由 `saveBtn.addEventListener("click", () => {...})` 改为 `saveBtn.onclick = () => {...}`；回调体内结构与 T-016 完全一致（调用前无 await/async，同步直接 `tool.saveImageToPhotosAlbum({ filePath: url })`）。其余 `addEventListener("click"` 按钮不动。
@@ -352,6 +352,7 @@
   4. 文档：D-023 补探针矩阵 p1–p7 与根因结论；TASKS 新增 T-016b 行 + 卡；RELEASE-CHECKLIST §12b 加「压缩产物必须保留 `.onclick` 或字面 `"click"`」；PROGRESS / HANDOFF / README 状态。
   5. 验收数字：`pnpm verify`（文件/用例）、`pack_zip`（zip 字节/files/sha256、zip 内 app.js 字节）、`audit_zip` + 官方 `audit_artifact.py` PASS、`grep -o 'saveImageToPhotosAlbum' dist/app.js | wc -l` = 1、dist 中 `.onclick=` 上下文片段、hex 16/7、grep 0、e2e 报告。
 - **允许改动**：`src/views/board.ts`、`tests/*`、`docs/{TASKS,DECISIONS,ARCHITECTURE,RELEASE-CHECKLIST}.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md`（若涉及）、scratch e2e；不改素材、不动 P-05 / P-02v2 文档、不写 `docs/release` 的 fileId。
+- **结果注记（实现完成，待验收）**：`board.ts` 保存按钮改 `saveBtn.onclick = () => {...}`（其余按钮不动）；`tests/board.test.ts` 守卫改断言 `saveBtn.onclick = `、无旧 `saveBtn.addEventListener("click"`、相册调用仅 1 处且在 onclick 回调内、其间无 await/async 与 `` `click` ``；e2e `e2e_t008.py` 加 dist 上下文断言。实跑：verify 15/204；`dist/app.js` 55.54 kB；zip 49,954 B / 10 files / unzipped 105,350 B / sha256 `9192cf33…`；zip 内 app.js 55,543 B，`saveImageToPhotosAlbum` 字面 =1，上下文 `r.onclick=()=>{…s=a.saveImageToPhotosAlbum({filePath:n})…}`、无 `` `click` ``；audit PASS；e2e `album_sync=1`、`album_call_count=1`、`filePath` 前缀 data URI、notice 正确、`errs=[]`、`save_ctx_has_onclick=true`、`save_ctx_has_backtick_click=false`。
 - **检查与回退**：回滚 = revert PR（恢复 `addEventListener("click", ...)`）。
 
 ## 美工轨（P 系列，美工任务）

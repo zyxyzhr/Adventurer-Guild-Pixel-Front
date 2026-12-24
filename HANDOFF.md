@@ -345,3 +345,13 @@
 - **e2e**：`scratch/t008-e2e/e2e_t008.py`（已改本地 HTTP）新增断言全过：`album_sync=1`（页面内同步 `b.click()` 后立即读计数增量为 1）、`album_call_count=1`、`album_filepath_prefix=data:image/png;base64,`、`save_notice=卡片已保存到相册，可手动发布笔记`、`err_after_save=""`、`errs=[]`、`app_js_save_api_literal=1`（读 dist/app.js）；postNote / 失败 / 缺失 / 事件 / storage 断言不变。`scratch/t015-e2e/e2e_t015.py` 复跑：示例 186,074 B / 最坏 126,216 B 均 1080×1440，`__errs=[]`、无禁词（不受影响）。
 - **风险 / 未验证**：平台扫描可能还有其它规则；真机 `saveImageToPhotosAlbum({ filePath: dataUrl })` 是否接受（官方 js-api.md L151 口径）；若必须 temp path，改预生成期 `writeTempFile` 备好路径、click 内同步传 preparedPath。
 - **下一步**：等总调度验收合并 → 重传 pkg、重跑 `preview --confirm`；如再被拒带新回执继续。
+
+## 2026-12-24 · T-016b · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`fix/t-016b-click-literal` / origin/main `69e3e14`（claim `4c1c45e` 先行；T-016 已合并 69e3e14）。
+- **根因（总调度实测）**：平台扫描器按字面找 `"click"` / `'click'` / `.onclick`，不认压缩后反引号 `` `click` ``（p3/p5 REJECT；p1/p2/p4/p6/p7 PASS，p7 即我们压缩后结构仅换双引号）。
+- **变更**：`src/views/board.ts`（仅保存按钮绑定改 `saveBtn.onclick = () => {...}`，闭合 `};`；回调体同 T-016 同步调用）、`tests/board.test.ts`（守卫更新）、`docs/DECISIONS.md`（D-023 补段）、`docs/TASKS.md`（T-016b 行 REVIEW + 卡 + 结果注记）、`docs/RELEASE-CHECKLIST.md` §12b、`README.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **验证（真实数字）**：`pnpm verify` 15 文件 204 用例；`dist/app.js` 55.54 kB / `style.css` 10.91 kB；`pack_zip` 49,954 B / 10 files / unzipped 105,350 B / sha256 `9192cf33e89e25ccb3c794139c7388169e797e0279cf435c9ed46c9856851543`；zip 内 `dist/app.js` 55,543 B；`audit_zip` PASS 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warning；`grep -o "saveImageToPhotosAlbum" dist/app.js | wc -l` = 1（zip 内 = 1）；dist 上下文（约 140 字符）：`.onclick=()=>{if(y||p)return;let t=o.querySelector(`[data-err="post-note"]`),n=x===e.id?b:null;…}` 后 `let a=i,s;try{s=a.saveImageToPhotosAlbum({filePath:n})}…`，无 `` `click` ``；hex 16/7；grep `localStorage|clipboard|execCommand` = 0；`http` 0。
+- **e2e**：`scratch/t008-e2e/e2e_t008.py`（HTTP）全通过并新增 dist 上下文断言：`app_js_save_api_literal = {literal: 1, save_ctx_has_onclick: true, save_ctx_has_backtick_click: false}`；`album_sync = 1`、`album_call_count = 1`、`album_filepath_prefix = data:image/png;base64,`、`save_notice = 卡片已保存到相册，可手动发布笔记`、`err_after_save=""`、`errs=[]`；postNote / 失败 / 缺失 / 事件 / storage 断言不变。
+- **约束遵守**：未动素材、未动 P-05/P-02v2 文档、未写 `docs/release` fileId。
+- **下一步**：等验收合并 → 总调度重传 pkg、重跑 `preview --confirm`；如再被拒带新回执继续。

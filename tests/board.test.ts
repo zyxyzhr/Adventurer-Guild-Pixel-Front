@@ -1099,21 +1099,26 @@ describe("任务墙：发布到任务墙（T-008）", () => {
     expect(root.querySelector('[data-action="save-card"]')).toBeNull();
   });
 
-  it("JS-MEDIA-001 源码守卫：board.ts 相册调用仅 1 处且在 click 回调同步栈内；xhs.ts 不再有封装调用", () => {
+  it("JS-MEDIA-001/016b 源码守卫：board.ts 相册调用仅 1 处且在 saveBtn.onclick 同步回调内；xhs.ts 不再有封装调用", () => {
     const boardSrc = readFileSync(resolve(__dirname, "../src/views/board.ts"), "utf8");
     const callRe = /\.saveImageToPhotosAlbum\s*\(/g;
     const boardCalls = boardSrc.match(callRe) ?? [];
     expect(boardCalls.length).toBe(1);
     const callIdx = boardSrc.search(/\.saveImageToPhotosAlbum\s*\(/);
-    const clickIdx = boardSrc.indexOf('saveBtn.addEventListener("click"');
+    // T-016b：必须用 .onclick 绑定（压缩后反引号 `click` 不被平台扫描器识别）
+    const clickIdx = boardSrc.indexOf("saveBtn.onclick = ");
     const appendIdx = boardSrc.indexOf("actions.appendChild(saveBtn)");
     expect(clickIdx).toBeGreaterThan(-1);
     expect(callIdx).toBeGreaterThan(clickIdx);
     expect(callIdx).toBeLessThan(appendIdx);
-    // click 回调体里相册调用前不得出现 await
+    // 相册调用不得再包在 addEventListener("click" 内
+    const oldBind = boardSrc.indexOf('saveBtn.addEventListener("click"');
+    expect(oldBind).toBe(-1);
+    // onclick 回调体里相册调用前不得出现 await / async（同步栈）
     const between = boardSrc.slice(clickIdx, callIdx);
     expect(between).not.toMatch(/\bawait\b/);
     expect(between).not.toMatch(/\basync\b/);
+    expect(between).not.toContain("`click`");
 
     const xhsSrc = readFileSync(resolve(__dirname, "../src/platform/xhs.ts"), "utf8");
     expect(xhsSrc).not.toMatch(/\.saveImageToPhotosAlbum\s*\(/);

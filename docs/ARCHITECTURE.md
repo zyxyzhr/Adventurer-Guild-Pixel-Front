@@ -91,7 +91,7 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 | `src/assets/scenes/guild-hall.png` | 720×1280 | P-03 | 公会场景背景 |
 | `src/assets/scenes/board.png`、`chair.png`、`table.png`、`rug.png` | 随 P-01 | P-04 | 场景物件（公告板为热点） |
 | `src/assets/ui/*` | — | P-05 | CSS 画不出的 UI 件 |
-| `src/assets/ui/card-frame.png` | 1080×1440 | P-06 | 任务单卡片底图（T-008） |
+| `src/assets/cards/quest-card-frame.png` | 1080×1440 | P-06 | 任务单卡片模板底图（D-018；旧口径 `src/assets/ui/card-frame.png` 废止） |
 | `src/assets/audio/*.mp3` | — | P-08（可选） | 音效 / BGM |
 
 - 占位优先：素材未交前由代码轨用代码 Canvas 占位（不往 `src/assets/` 放占位文件，该目录属美工轨写权限），交付后按接口路径替换。

@@ -256,3 +256,13 @@
 - **遗留与风险**：真机 interactionOpenApi 六项未验证（见 TASKS 卡）；P-06 模板未合并（换模板另派）；场景换图未接入。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-017 与 ARCHITECTURE S7 段 → 派 T-010 只读侦察（S8 合规 + 送审件；注意 P-07 上传件未交付、manifest photos 授权待勾）→ 查看 PR #28 P-06 定稿。
 - **下一步**：T-010 侦察；P-06 定稿验收；场景换图 / 卡片换模板代码任务；P-02 量产待确认。
+
+## 2026-12-24 · P-06 验收合并（总调度）
+
+- **分支与基准**：art/p-06-concept（PR #28，df8c0a2 claim → 3d44699 概念稿 → 77205aa 定稿 + 量产；rebase 后基准 7507a66）→ main `1165cd6`。
+- **目标与边界**：卡片模板底图 1080×1440 + spec v1.0 坐标表 + 评审板 v1.0 + 脚本 `--assets`；未改代码（渲染换模板另派）。
+- **变更**：`src/assets/cards/quest-card-frame.png`（新，20,399 B）、`docs/art/{p06-concept-sheet.png,p06-spec.md,p06-drafts/*,tools/build_p06_concept.py,LICENSES.md}`、`docs/TASKS.md` P-06 行/卡、`PROGRESS.md`、`HANDOFF.md`；本台账提交置 P-06 DONE、补验收注记、写 D-018（Q1–Q9 全 A）、改 ARCHITECTURE 素材表旧路径为 `src/assets/cards/quest-card-frame.png`。
+- **验证**：`--layers --assets` 复现同字节（临时 worktree 零差异）；PIL 校验；评审板 v1.0 目检；`pnpm verify` 15 文件 191 用例。
+- **遗留与风险**：代码渲染字体真机未验证；无头像区；T-008 占位卡片待换模板；P-07 上传件未交付；T-010 侦察在途。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-018 与 `p06-spec.md` v1.0 §3 → 派「卡片换模板」代码任务与 P-07 概念稿；T-010 侦察回信后裁决。
+- **下一步**：卡片换模板（代码）；P-07 上传件（美术师）；T-010 裁决与实现；场景换图接入；P-02 量产待确认。

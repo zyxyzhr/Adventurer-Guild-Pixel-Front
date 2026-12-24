@@ -14,7 +14,7 @@
 | T-006 | S4 发布任务（本地） | T-005 | DONE | 前端工程师（Orca bot） | feat/t-006-publish-quest（PR #18 已合并 098d990） | af865d0 | 总调度复核通过并合并：`pnpm verify` PASS（10 文件 109 tests）；zip 14,773 B；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（发布 → 列表首卡 me-… → 详情 → 返回 180,520 → reload 后仍在），零 events 写入；详见任务卡「结果注记」 |
 | T-007 | S5 接取任务 + 个人面板 | T-006 | DONE | 前端工程师（Orca bot） | feat/t-007-accept-profile（PR #22 已合并 908e75c） | e6c71a2 | 总调度复核通过并合并：`pnpm verify` PASS（13 文件 144 用例）；zip 24,018 B（5 files）；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（面板空态/已接取→接取 seed-01 留详情+notice+accepted 1 条→chip 我接取的 count=1→reload 后仍在→再接 seed-02→发布自己任务无接取按钮→events 9 条 5 事件含 quest_published 无 PII→errs=[]）；D-014 已记录 |
 | T-008 | S6 任务单卡片 + postNote | T-006 | DONE | 前端工程师（Orca bot） | feat/t-008-note-card（PR #26 已合并 da562e2） | 503a269 | 总调度复核通过并合并：verify 15 文件 179 用例；zip 34,311 B（9 files）audit PASS 0 warning；localStorage 0；app 16 色 / css 7 色；card.ts 无字面 hex；xhs.ts 仅 +76 行（不改现有函数）；e2e_t008 重跑全通（postNote title 7 / content 144 / photo_publish / 1 图 / 无 http；postedToNote:true 其余字段不变；events quest_posted_to_note 6 名无 PII；reload 保持；再次发起 quests 仍 1 条；种子无按钮；失败兜底保存相册）；卡片 PNG 1080×1440 128,363 B 目检通过；口径 D-016 |
-| T-009 | S7 评论接单 + 话题引导 | T-008 | TODO | - | - | - | 切片 S7 |
+| T-009 | S7 评论接单 + 话题引导 | T-008 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-009-comment-guide | 7507a66 | 实现完成待验收：verify 15 文件 191 用例、zip 35,210 B / audit PASS、app 16 色 / css 7 色 / clipboard 0 / localStorage 0、e2e_t009 全通；口径 D-017；遗留见任务卡 |
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
@@ -238,6 +238,27 @@
 - **检查与回退**：回退 = revert 本 PR（schema 无变化；已写入的 `postedToNote:true` `isQuest` 已允许，向后兼容）；风险 = postNote / writeTempFile 返回形态未真机核（kit 基线为据）、相册 `photos` 授权须 T-010 勾选、容器中文字体未验证。
 - **已知限制（未验证项，真机复核）**：`postNote` 实际返回对象 / 错误码；用户取消发布时回调行为；`writeTempFile` 行为；`saveImageToPhotosAlbum` 权限弹窗；WebView 61 容器中文字体渲染；P-06 未交付 → 卡片为 16 色占位版式。
 - **总调度验收（2026-12-24，PR #26 合并 main `da562e2`）**：独立重跑 `pnpm verify`（15 文件 179 用例）、`pack_zip`（34,311 B）、`audit_zip` PASS、hex 计数 16/7、`grep localStorage` 0、`src/render/card.ts` 字面 hex 0 且无 http、`src/platform/xhs.ts` diff 仅 +76 行无删除、`app.ts`/`storage.ts` 未改；重跑 `e2e_t008.py` 报告核对（postNote 参数 title「我的第一条任务」7 字 / content 144 字首行 `#冒险者公会任务单` 末句评论区 / `photo_publish` / 1 张图 `wxfile://tmp/card.png`；quests 该条 10 字段 + `postedToNote:true` 其余不变；notice 与状态行、按钮「再次发布到任务墙」；再次发起 quests 仍 1 条、`quest_posted_to_note` 第 2 次；种子详情无按钮；reject 失败文案 + 保存相册兜底 notice；缺失 postNote 文案）；目检卡片 PNG（1080×1440，各字段齐、中文正常、无溢出）与详情前后截图（390 宽无横向溢出）。
+
+
+### T-009 · S7 评论区接单引导 + 话题引导（FR-010 / AC-010）
+
+- **目标**：非 me 且可接取的种子任务详情提供「去评论区接单」（`interactionOpenApi` `post_comment` 草稿：文本 + 可选本机卡图 filePath + snapshot ≤2KB）；不可用 / 失败给可选中话术 + 手动指引；任务大厅列表底部与接单区展示可选中话题 `#冒险者公会任务单`。不破坏 D-001 / D-014，不改 schema。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）/ `feat/t-009-comment-guide` / origin/main `7507a66`；依赖 T-008（D-016）、T-007（D-014）。
+- **口径（D-017，总调度 msg_1ae3d5224cba，Q1–Q11 全部照准推荐）**：
+  - Q1 = A：不改 schema（Quest 不加 noteId / noteUrl）；me 任务不加评论区引导；仅非 me 且可接取任务给评论区接单区（postNote 不返回 noteId、`interactionOpenApi` 无目标笔记字段、外链红线）。
+  - Q2 = A：仅「非 me 且 `status==="open"` 且 `acceptedBy===null` 且 `canAcceptQuest`」的详情渲染评论区接单区；按钮「去评论区接单」secondary `[data-action="comment-guide"]`，放在「接取任务」primary 之后；说明行「想在小红书让对方看到你接了？可以去这条任务的笔记评论区留言」。措辞红线例外（仅此一处，记入 D-017）：允许「接单」出现在本按钮及必要说明中；其余 UI 仍禁「报酬 / 接单 / 其他用户 / 信用评级 / 交易」。`acceptedBy==="me"` / 已被接走分支 T-007 文案不动。同步改 `tests/board.test.ts` 旧 「种子详情不含接单」断言并加「可接详情必有『去评论区接单』按钮」。
+  - Q3 = A：`src/platform/xhs.ts` 仅追加类型 `CommentMediaBean` / `CommentDraftPayload` / `InteractionOpenApiOptions` / `InteractionOpenApiResult`、`MiniToolLike.interactionOpenApi?` 与 `canOpenComment` / `openCommentDraft`；旧函数零改动。调用：`{ payload: { action: "post_comment", content: 话术, media_bean?: [{ media_type: "image", cover_image_url: filePath }], miniToolSnapshotInfo: JSON.stringify({ v: 1, q: quest.id }).slice(0, 2048) }, saveToAlbum: false }`；`media_bean` 仅当卡片生成成功且 `writeTempImage` 拿到 filePath 时附 1 张（data URI 不可传，失败只传文字）；成功 = 不抛且（无 errMsg 或 `:ok` 结尾）且 `routed !== false`；`routed === false` → `not-routed`；无 `interactionOpenApi` 或（同步 buildVersion 可读且低于 9490）→ `unavailable`。
+  - Q4 = A：详情常驻可选中话术块 `<p data-role="comment-draft">`（`-webkit-user-select: text; user-select: text`）+ 说明「长按选中上面的留言，复制后到小红书对应任务的笔记评论区粘贴」+ 可选中话题行；按钮仅 `canOpenComment()` 为真时渲染；失败 → `[data-err="comment-guide"]`「没能唤起评论区；可以长按选中上面的留言，复制后到小红书里手动评论。」；`commentBusy` 防连点；成功不弹 notice（容器会关小工具）；导航 / 切筛选清空；不写任何存储。
+  - Q5 = A：`src/domain/quest.ts` 加 `COMMENT_DRAFT_MAX = 120`、`buildCommentDraft(quest, nickname)` = `"嗨，我是" + nickname + "。这条「" + quest.title + "」我想接！会按交付说明来做～"` 再 `slice(0, 120)`；结尾不附话题、无红线词与 http、不写「一定 / 保证」。
+  - Q6 = A：`board.ts` 列表底部（返回按钮前）静态块 `.topic-guide`：标题「去小红书逛逛任务墙」+ 可选中话题（`NOTE_TOPIC`）+ 说明「在小红书搜索这个话题，能看到别人公开出来的任务单；这里列出的是你本机上的任务。」；种子可接详情接单区再放一行同样可选中话题；`hall.ts` 不改；不用 `share`；纯静态不记事件；话题块 `--spark` 不作为大面积底色。
+  - Q7 = A：`EVENT_NAMES` 末尾追加 `comment_guide_opened`（共 7 个）；点击按钮即记一次（成功 / 失败 / not-routed 都记，失败不另记；话题静态不记）；`tests/events.test.ts` 固定名单改 7 个。
+  - Q8 = A：可改 = `src/views/board.ts`、`src/platform/xhs.ts`（仅追加）、`src/domain/quest.ts`、`src/platform/events.ts`（+1 名）、`src/style.css`（仅 `var(--*)` 无新 hex）、`tests/*`、`docs/{ARCHITECTURE,TASKS,DECISIONS}.md`、`PROGRESS.md`、`HANDOFF.md`。禁改：`docs/art/`、`src/assets/`、P 行、`guild:v1:*` 与 schema、`world/*`、`render/*`、`platform/storage.ts`、`xhs.ts` 现有函数行为、ENTRY、`hall.ts`、`manifest.json`；不引依赖 / 网络 / 外链 / innerHTML / 行内事件 / 新 hex；源码注释测试文案不得出现 `clipboard` / `execCommand`；不做 T-010；不改发布表单；不做编辑 / 删除。
+  - Q9：六项真机未验证项照实写进任务卡与 HANDOFF（`interactionOpenApi` 宿主上下文 / 返回字段 / snapshot 读取入口 / media_bean 用 writeTempFile 产物是否被接受 / 调用后小工具被关闭的返回路径 / WebView 61 长按选中复制）。
+  - Q10：验收必跑 `pnpm verify`、`pack_zip`、`audit_zip`、`grep -c clipboard dist/app.js`=0、`grep -c localStorage dist/app.js`=0、hex 16/7；e2e_t009.py（390×844 + mock `window.xhs.miniTool`）覆盖：可接种子详情按钮与话术块、点击参数合规、writeTempFile 缺失时无 media_bean 仍调、routed:false / reject / errMsg fail 文案、无 interactionOpenApi 时按钮不渲染而话术块仍在、列表底部话题块可见、事件 7 名无 PII、`window.__errs=[]`、无横向溢出、截图目检。
+  - Q11：me 详情、`acceptedBy==="me"`、已被接走分支均不加评论区接单区。
+- **细则**：`data-role="comment-draft"` 文案同时含昵称与任务标题，e2e 断言等于 `buildCommentDraft` 结果；接单区只放可接分支；「接取任务」按钮与 T-007 行为完全不动。
+- **已知限制（未验证项，真机复核）**：① `interactionOpenApi` 宿主上下文（评论落到哪条笔记）；② 返回字段是否 `{ routed, savedToAlbum, albumFailReason? }` 及 `routed:false` 的 errMsg 形态；③ `miniToolSnapshotInfo` 读取入口（kit 未写明）；④ `media_bean` 用 `writeTempFile` 产物是否被评论侧接受；⑤ 调用后小工具被关闭、用户从评论区返回路径；⑥ WebView 61 长按选中复制（device-capabilities 记「长按菜单已禁用」与「可选中文本」并存）。
+- **回退**：revert 本 PR（无 schema / key 变化；新事件旧代码忽略；话题块与接单区纯展示无写入）。
 
 ## 美工轨（P 系列，美工任务）
 

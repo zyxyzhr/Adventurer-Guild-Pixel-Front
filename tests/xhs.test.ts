@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  canOpenComment,
   canSaveImage,
+  openCommentDraft,
   postQuestNote,
   saveImage,
   writeTempImage,
@@ -99,5 +101,71 @@ describe("xhs 任务墙封装（T-008 Q3）", () => {
 
     setMiniTool({ postNote() { return undefined; } });
     expect(canSaveImage()).toBe(false);
+  });
+});
+
+
+describe("xhs 评论区封装（T-009 Q3）", () => {
+  const OPTS = {
+    payload: {
+      action: "post_comment" as const,
+      content: "话术",
+      miniToolSnapshotInfo: JSON.stringify({ v: 1, q: "seed-01" }),
+    },
+    saveToAlbum: false,
+  };
+
+  it("无 window.xhs / 无 interactionOpenApi → canOpenComment false、openCommentDraft unavailable", async () => {
+    expect(canOpenComment()).toBe(false);
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: false, reason: "unavailable" });
+    setMiniTool({ postNote() { return undefined; } });
+    expect(canOpenComment()).toBe(false);
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: false, reason: "unavailable" });
+  });
+
+  it("同步 buildVersion：< 9490 不可用；≥ 9490 或不可读 → 可用", () => {
+    const w = window as unknown as { xhs?: unknown };
+    w.xhs = {
+      miniTool: { interactionOpenApi() { return undefined; } },
+      launchOptions: { miniToolEnv: { buildVersion: 9480000 } },
+    };
+    expect(canOpenComment()).toBe(false);
+    w.xhs = {
+      miniTool: { interactionOpenApi() { return undefined; } },
+      launchOptions: { miniToolEnv: { buildVersion: 9490000 } },
+    };
+    expect(canOpenComment()).toBe(true);
+    w.xhs = { miniTool: { interactionOpenApi() { return undefined; } } };
+    expect(canOpenComment()).toBe(true);
+  });
+
+  it("openCommentDraft：参数原样传递；成功判定与 routed:false / 失败分支", async () => {
+    const calls: unknown[] = [];
+    setMiniTool({
+      async interactionOpenApi(o: unknown) {
+        calls.push(o);
+        return { routed: true, savedToAlbum: false };
+      },
+    });
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: true });
+    expect(calls).toEqual([OPTS]);
+
+    setMiniTool({ async interactionOpenApi() { return { routed: false }; } });
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: false, reason: "not-routed" });
+
+    setMiniTool({ async interactionOpenApi() { return { errMsg: "interactionOpenApi:fail bad" }; } });
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: false, reason: "failed" });
+
+    setMiniTool({ async interactionOpenApi() { return false; } });
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: false, reason: "failed" });
+
+    setMiniTool({ async interactionOpenApi(): Promise<unknown> { throw new Error("boom"); } });
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: false, reason: "failed" });
+
+    setMiniTool({ async interactionOpenApi() { return { errMsg: "interactionOpenApi:ok" }; } });
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: true });
+
+    setMiniTool({ async interactionOpenApi() { return undefined; } });
+    expect(await openCommentDraft(OPTS)).toEqual({ ok: true });
   });
 });

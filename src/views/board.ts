@@ -11,9 +11,11 @@
 
 import type { CharacterProfile } from "../domain/profile";
 import {
+  NOTE_TOPIC,
   QUEST_FILTERS,
   SEED_QUESTS,
   applyAccepted,
+  buildCommentDraft,
   buildNoteContent,
   buildNoteTitle,
   canAcceptQuest,
@@ -31,7 +33,14 @@ import {
 } from "../domain/quest";
 import { appendEvent } from "../platform/events";
 import type { KeyValueStore } from "../platform/storage";
-import { canSaveImage, postQuestNote, saveImage, writeTempImage } from "../platform/xhs";
+import {
+  canOpenComment,
+  canSaveImage,
+  openCommentDraft,
+  postQuestNote,
+  saveImage,
+  writeTempImage,
+} from "../platform/xhs";
 import { buildQuestCardDataUrl } from "../render/card";
 import { appendAccepted, loadAccepted } from "../state/acceptedStore";
 import { loadStoredQuests, markPostedToNote } from "../state/questStore";
@@ -90,6 +99,10 @@ export function renderBoard(options: BoardOptions): () => void {
   let saveFallback = false;
   /** 任务墙请求进行中（防连点）。 */
   let postBusy = false;
+  /** 评论区接单唤起进行中（T-009 防连点）。 */
+  let commentBusy = false;
+  /** 评论区接单唤起失败提示（[data-err="comment-guide"]，T-009）。 */
+  let commentError: string | null = null;
   /** 重绘列表后要恢复的滚动位置；null = 不动。 */
   let pendingScroll: number | null = null;
 
@@ -123,6 +136,8 @@ export function renderBoard(options: BoardOptions): () => void {
     postNotice = null;
     postError = null;
     saveFallback = false;
+    commentBusy = false;
+    commentError = null;
     state = next;
     render();
   }
@@ -186,6 +201,8 @@ export function renderBoard(options: BoardOptions): () => void {
         postNotice = null;
         postError = null;
         saveFallback = false;
+        commentBusy = false;
+        commentError = null;
         state = { screen: "list", filter: spec.id };
         render();
       });
@@ -222,6 +239,21 @@ export function renderBoard(options: BoardOptions): () => void {
       visible.forEach((quest) => list.appendChild(buildCard(quest)));
       main.appendChild(list);
     }
+
+    const topic = el("section", "topic-guide");
+    topic.dataset.role = "topic-guide";
+    topic.appendChild(el("h2", "topic-guide__title", "去小红书逛逛任务墙"));
+    const topicTag = el("p", "topic-guide__topic", NOTE_TOPIC);
+    topicTag.dataset.role = "topic-tag";
+    topic.appendChild(topicTag);
+    topic.appendChild(
+      el(
+        "p",
+        "topic-guide__hint",
+        "在小红书搜索这个话题，能看到别人公开出来的任务单；这里列出的是你本机上的任务。",
+      ),
+    );
+    main.appendChild(topic);
 
     const back = el("button", "secondary", "返回公会场景");
     back.type = "button";
@@ -376,7 +408,87 @@ export function renderBoard(options: BoardOptions): () => void {
     const err = el("p", "err");
     err.dataset.err = "accept";
     actions.appendChild(err);
+    actions.appendChild(buildCommentGuide(quest));
     return actions;
+  }
+
+  /** 评论区接单区（T-009 Q2 / Q4）：说明行 + 条件按钮 + 可选中话术 + 话题行；不写存储。 */
+  function buildCommentGuide(quest: Quest): HTMLElement {
+    const guide = el("div", "comment-guide");
+    guide.dataset.role = "comment-guide";
+    guide.appendChild(
+      el("p", "quest-actions__hint", "想在小红书让对方看到你接了？可以去这条任务的笔记评论区留言"),
+    );
+
+    if (canOpenComment()) {
+      const btn = el("button", "secondary", "去评论区接单");
+      btn.type = "button";
+      btn.dataset.action = "comment-guide";
+      btn.disabled = commentBusy;
+      btn.addEventListener("click", () => void openCommentGuide(quest.id));
+      guide.appendChild(btn);
+
+      const err = el("p", "err");
+      err.dataset.err = "comment-guide";
+      err.textContent = commentError || "";
+      guide.appendChild(err);
+    }
+
+    const draft = el("p", "comment-draft", buildCommentDraft(quest, nickname));
+    draft.dataset.role = "comment-draft";
+    guide.appendChild(draft);
+
+    guide.appendChild(
+      el("p", "comment-guide__hint", "长按选中上面的留言，复制后到小红书对应任务的笔记评论区粘贴"),
+    );
+
+    const topic = el("p", "topic-guide__topic", NOTE_TOPIC);
+    topic.dataset.role = "topic-line";
+    guide.appendChild(topic);
+    guide.appendChild(
+      el("p", "comment-guide__hint", "也可以在小红书搜索这个话题，看看别人公开出来的任务单。"),
+    );
+    return guide;
+  }
+
+  /** 唤起评论区并带评论草稿（T-009 Q3 / Q4 / Q7）：卡图 filePath 可选；点击即记事件；失败给手动指引文案。 */
+  async function openCommentGuide(id: string): Promise<void> {
+    if (commentBusy || destroyed) return;
+    const quest = findQuest(quests, id);
+    if (!quest || quest.publisher === "me") return;
+    if (!canAcceptQuest(quest, accepted.map((r) => r.id))) return;
+
+    commentError = null;
+    commentBusy = true;
+    const btn = main.querySelector('[data-action="comment-guide"]') as HTMLButtonElement | null;
+    const err = main.querySelector('[data-err="comment-guide"]') as HTMLElement | null;
+    if (btn) btn.disabled = true;
+    if (err) err.textContent = "";
+
+    let media: { media_type: "image"; cover_image_url: string }[] | undefined;
+    const card = buildQuestCardDataUrl(quest, nickname);
+    if (card.ok) {
+      const tempPath = await writeTempImage(card.dataUrl);
+      if (destroyed) return;
+      if (tempPath) media = [{ media_type: "image", cover_image_url: tempPath }];
+    }
+
+    void appendEvent(store, "comment_guide_opened");
+    const res = await openCommentDraft({
+      payload: {
+        action: "post_comment",
+        content: buildCommentDraft(quest, nickname),
+        ...(media ? { media_bean: media } : {}),
+        miniToolSnapshotInfo: JSON.stringify({ v: 1, q: quest.id }).slice(0, 2048),
+      },
+      saveToAlbum: false,
+    });
+    if (destroyed) return;
+    commentBusy = false;
+    if (btn) btn.disabled = false;
+    if (res.ok) return;
+    commentError = "没能唤起评论区；可以长按选中上面的留言，复制后到小红书里手动评论。";
+    if (err) err.textContent = commentError;
   }
 
   /** 接取（T-007）：写 guild:v1:accepted 一次；成功留详情并重绘，写失败 / 满不静默覆盖状态。 */

@@ -510,3 +510,19 @@ export function buildNoteContent(quest: Quest, nickname: string): string {
   ];
   return lines.join("\n").slice(0, NOTE_CONTENT_MAX);
 }
+
+
+/* ---------- 评论区接单话术模板（T-009 Q5，D-017） ---------- */
+
+export const COMMENT_DRAFT_MAX = 120;
+
+/**
+ * 评论区接单草稿（≤ COMMENT_DRAFT_MAX）：含昵称与任务标题。
+ * 红线：不含「报酬 / 接单 / 其他用户 / 信用评级 / 交易 / 已发布成功 / 已通过审核」、不含外链、不写「一定 / 保证」。
+ */
+export function buildCommentDraft(quest: Quest, nickname: string): string {
+  return ("嗨，我是" + nickname + "。这条「" + quest.title + "」我想接！会按交付说明来做～").slice(
+    0,
+    COMMENT_DRAFT_MAX,
+  );
+}

@@ -3,6 +3,7 @@
 用法（仓库根目录）：
     python docs/art/tools/build_p04_concept.py --layers            # 出评审板 + 候选稿 + 合成图 + 打印自检
     python docs/art/tools/build_p04_concept.py --dump <dir>        # 额外导出 4× 局部 / 视口模拟 / 合成图供目检
+    python docs/art/tools/build_p04_concept.py --layers --assets   # 概念稿/定稿：重出板 + 候选稿 + 合成图，并把 4 张按同字节写入 src/assets/scenes/
     python docs/art/tools/build_p04_concept.py --no-board          # 只出候选稿与合成图（调试）
 
 产物（docs/art/）：
@@ -73,7 +74,8 @@ EXPECT = {
     "rug": {"x": 96, "y": 432, "w": 168, "h": 108},
 }
 # P-03 主方案 A 的已入库背景（只读；合成对齐用；sha1 固定以发现漂移）
-BG_PATH = os.path.join(REPO, "src", "assets", "scenes", "guild-hall.png")
+ASSET_DIR = os.path.join(REPO, "src", "assets", "scenes")
+BG_PATH = os.path.join(ASSET_DIR, "guild-hall.png")
 BG_SHA1 = "aacd2d10b4d239f46caee173d10e18be5df21de0"
 
 # P-03 分区（逻辑坐标；y 向下）
@@ -798,7 +800,7 @@ def phone_mock(comp720: Image.Image, scene_ts: dict) -> Image.Image:
 
 
 def build_board(comp720: Image.Image, exports: dict[str, Image.Image], alt_export: Image.Image,
-                checks: dict, scene_ts: dict, comp_sha1: str, out_path: str):
+                checks: dict, scene_ts: dict, comp_sha1: str, out_path: str, asset_note: str = ""):
     BG, PANEL, LINE, MUTED, TEXT, GOLD = "#14121A", "#1E1A2C", "#3B3452", "#9A93A8", "#F4ECD8", "#E0C04A"
     f_cn = lambda s: _font("msyh.ttc", s)
     f_bd = lambda s: _font("msyhbd.ttc", s)
@@ -810,10 +812,16 @@ def build_board(comp720: Image.Image, exports: dict[str, Image.Image], alt_expor
     d = ImageDraw.Draw(img)
 
     d.text((28, 20), "ADVENTURER GUILD · PIXEL FRONT", font=f_monob(12), fill=GOLD)
-    d.text((28, 38), "P-04 场景物件（公告板 / 桌 / 椅 / 地毯）· 概念评审稿 v0.1（待审核）", font=f_bd(29), fill=TEXT)
-    d.text((28, 84), "4 件候选稿按 2× 出图：RGBA 透明底 · 16 色 · alpha 仅 0/255 · 2×2 零抗锯齿 · 单件 ≤16 KB ｜ 合成对齐基于已入库 guild-hall.png · 公告板 A 主 / B 备选",
-           font=f_cn(13), fill=MUTED)
-    d.line([(28, 116), (W - 28, 116)], fill=LINE)
+    ttl = "P-04 场景物件（公告板 / 桌 / 椅 / 地毯）· 概念评审稿 v1.0（已审核通过 · 2026-12-24）"
+    assert d.textlength(ttl, font=f_bd(29)) <= W - 56, "title too wide"
+    d.text((28, 38), ttl, font=f_bd(29), fill=TEXT)
+    sub1 = "定稿 v1.0：Q1–Q9 裁决 9/9（D-015）· 2× 出图（1 LP = 2 文件像素，同背景倍率）· RGBA 8-bit · 16 色板 · alpha 仅 0/255 · 2×2 零抗锯齿 · 单件 ≤16 KB"
+    assert d.textlength(sub1, font=f_cn(13)) <= W - 56, "sub1 too wide"
+    d.text((28, 80), sub1, font=f_cn(13), fill=MUTED)
+    sub2 = "A 入库 · B 仅留档 · 量产落盘 src/assets/scenes/{board,table,chair,rug}.png（与 draft 同字节）｜ 合成对齐基于已入库 guild-hall.png"
+    assert d.textlength(sub2, font=f_cn(13)) <= W - 56, "sub2 too wide"
+    d.text((28, 98), sub2, font=f_cn(13), fill=MUTED)
+    d.line([(28, 120), (W - 28, 120)], fill=LINE)
 
     # ---- 左：② 合成对齐图 720×1280 ----
     img.paste(comp720, (28, 140))
@@ -827,8 +835,8 @@ def build_board(comp720: Image.Image, exports: dict[str, Image.Image], alt_expor
     # 公告板 A / B
     paste_on_checker(img, exports["board"], 28, 1482)
     d.rectangle([27, 1481, 28 + 280, 1482 + 236], outline=LINE, width=1)
-    d.text((28, 1722), "公告板 A 主 280×236 @ (220,192)", font=f_cn(11), fill=TEXT)
-    d.text((28, 1738), "逻辑 140×118 @ (110,96)", font=f_cn(11), fill=MUTED)
+    d.text((28, 1722), "公告板 A 主 280×236 @ (220,192) · 已入库", font=f_cn(11), fill=TEXT)
+    d.text((28, 1738), "逻辑 140×118 @ (110,96) → src/assets/scenes/board.png", font=f_cn(11), fill=MUTED)
     paste_on_checker(img, alt_export, 340, 1482)
     d.rectangle([339, 1481, 340 + 280, 1482 + 236], outline=LINE, width=1)
     d.text((340, 1722), "公告板 B 备选（软木 + 素框）280×236", font=f_cn(11), fill=MUTED)
@@ -836,14 +844,14 @@ def build_board(comp720: Image.Image, exports: dict[str, Image.Image], alt_expor
     # 地毯 / 桌 / 椅
     paste_on_checker(img, exports["rug"], 28, 1764)
     d.rectangle([27, 1763, 28 + 336, 1764 + 216], outline=LINE, width=1)
-    d.text((28, 1984), "地毯 336×216 @ (192,864) · 逻辑 168×108 @ (96,432)", font=f_cn(11), fill=TEXT)
+    d.text((28, 1984), "地毯 336×216 @ (192,864) · 逻辑 168×108 @ (96,432) · 已入库", font=f_cn(11), fill=TEXT)
     paste_on_checker(img, exports["table"], 384, 1764)
     d.rectangle([383, 1763, 384 + 224, 1764 + 116], outline=LINE, width=1)
-    d.text((384, 1884), "桌 224×116 @ (56,664)", font=f_cn(11), fill=TEXT)
+    d.text((384, 1884), "桌 224×116 @ (56,664) · 已入库", font=f_cn(11), fill=TEXT)
     d.text((384, 1900), "逻辑 112×58 @ (28,332)", font=f_cn(11), fill=MUTED)
     paste_on_checker(img, exports["chair"], 620, 1764)
     d.rectangle([619, 1763, 620 + 88, 1764 + 124], outline=LINE, width=1)
-    d.text((620, 1892), "椅 88×124", font=f_cn(11), fill=TEXT)
+    d.text((620, 1892), "椅 88×124 · 已入库", font=f_cn(11), fill=TEXT)
     d.text((620, 1908), "@ (500,644)", font=f_cn(11), fill=MUTED)
     d.text((620, 1924), "逻辑 44×62", font=f_cn(11), fill=MUTED)
 
@@ -961,6 +969,8 @@ def build_board(comp720: Image.Image, exports: dict[str, Image.Image], alt_expor
         f"scene.ts 硬断言：SCENE 360×640 / PLAY_AREA 14…346×220…616 / 4 rect 一致 √",
         f"体积：板 {bc['bytes']} B · 桌 {tc['bytes']} B · 椅 {cc['bytes']} B · 毯 {rc['bytes']} B（≤16384 B）√",
         f"合成对位：背景 sha1 {BG_SHA1[:8]}… 未改 · composite {comp_sha1[:8]}… 720×1280 √",
+        asset_note or "量产：未落盘",
+        "裁决：Q1–Q9 = 9/9 采纳推荐（D-015）· spec v1.0 · sheet v1.0 √",
     ]:
         wrap_block(None, t)
 
@@ -976,32 +986,23 @@ def build_board(comp720: Image.Image, exports: dict[str, Image.Image], alt_expor
     wrap_block(None, "背景 guild-hall.png → 地毯 → 桌 / 椅 → 角色 y-sort（脚底）→ 公告板（贴墙，脚底 214）→ UI / 热点描边 / 对话气泡")
 
     ly += 4
-    line("待拍板 Q1–Q9（推荐 = 本稿现做法）", f_bd(13), GOLD, 22)
+    line("裁决结果（v1.0 · 2026-12-24 · 总调度受权裁决 · D-015；详见 p04-spec）", f_bd(13), GOLD, 22)
     qs = [
-        ("Q1 文件倍率（与 P-03 文档有冲突）：",
-         "派单给 2× 文件尺寸（280×236 等），但 style-guide §2.4 与 p03-spec §9.1 写「P-04 1 LP = 1 文件像素」；本稿按派单 2× 出图。推荐 A) 采用 2×，定稿时同步改那两处文字（或记 D-014）；B) 维持 1×（文件减半，合成需放大）。"),
-        ("Q2 公告板主方案：",
-         "A（本稿主方案）绿毡 10 + 木框 06/12 + 金属角包 15/07 + 金钉 08 + 顶盾徽（07/15/08 与 P-03 盾同族）+ 5 张羊皮纸；B（备选）软木 04 + 素木框 + 5 纸无盾徽。推荐 A，B 仅评审板留档不入库。"),
-        ("Q3 公告板文字：",
-         "仅「不可读」横线（标题 04/12 粗条 + 正文 12 细线），无真实文字。推荐 A) 保持不可读（像素下不可读、避免文案冻结）；B) 要可读文字（需文案，字号与 16 色约束有风险）。"),
-        ("Q4 盾徽与纸张数量：",
-         "主方案 A：顶盾徽 1 + 纸 5（大 2 小 3，其中 1 张黄化 03、1 张带绿印）。推荐接受；若要少些纸可减到 4 张（列备选）。"),
-        ("Q5 桌 / 椅成对 & 桌面道具：",
-         "桌 / 椅同木色系（06/11/12 + 04 高光 + 08 钉）成套；桌面不放道具（书 / 杯）。推荐维持，通用单件后续可叠 UI 或 P-05 道具。"),
-        ("Q6 地毯到边缘 / 流苏：",
-         "本稿 168×108 满框、四角 10 LP 倒角、无流苏（= 热点矩形满对齐）。推荐维持；加流苏需四周内缩 3 LP（通知尺寸会偏小）。"),
-        ("Q7 第二态（公告板 / 椅）：",
-         "本期不做，保持单态（公告板无「已查看」、椅无「被占」）。推荐 A) 不做，另派；B) 现在加（需扩任务卡与体积预算）。"),
-        ("Q8 阴影：",
-         "画在物件内部像素里：桌 / 椅脚底 01 接触影、纸单 2 LP 投影；地毯不投影。推荐 A) 内部像素（无半透明 / 单件自含）；B) 不画，合成时另叠。"),
-        ("Q9 PNG 导出模式 / 位深：",
-         "本稿 RGBA 8-bit/通道（PNG-32，alpha 0/255，按派单）。推荐 A) RGBA；B) 索引 PNG-8 + tRNS（style-guide §1「优先 PNG-8」，更小但需测浏览器 tRNS）。"),
+        ("Q1 = A：", "采用 2× 文件（1 LP = 2 文件像素，与背景同倍率），逻辑 rect ×2 落位；本 PR 内已订正 style-guide §2.4 场景物件行与 p03-spec §9 导出规则（注明 D-015）。"),
+        ("Q2 = A：", "公告板主方案 A 定稿入库（绿毡 10 + 栗棕框 06/12 + 角包 15/07 + 金钉 08 + 顶盾徽 + 5 纸）；B（软木 04）仅评审板留档，不入库。"),
+        ("Q3 = A：", "纸单保持不可读横线（标题粗条 + 断词细线），无真实文字。"),
+        ("Q4 = A：", "顶盾徽 ×1 + 纸 5（大 2 小 3；1 张黄化 03、1 张带绿印）。"),
+        ("Q5 = A：", "桌椅同木色系成套（06/11/12 + 04 高光 + 08 钉），桌面不放道具。"),
+        ("Q6 = A：", "地毯满框 168×108、四角 10 LP 倒角、无流苏。"),
+        ("Q7 = A：", "本期不做第二态（公告板 / 椅保持单态）。"),
+        ("Q8 = A：", "阴影画在物件内部像素：纸单 2 LP 投影 01；桌 / 椅 01 描边收边；地毯不投影。"),
+        ("Q9 = A：", "RGBA 8-bit/通道（PNG-32，透明底 alpha 仅 0/255）。"),
     ]
     for label, body in qs:
         wrap_gold(label, body)
 
     line("复现：python docs/art/tools/build_p04_concept.py --layers --dump <dir>", f_cn(10), MUTED, 18)
-    d.text((W - 28 - 350, H - 24), "docs/art/p04-concept-sheet.png · 生成：tools/build_p04_concept.py",
+    d.text((W - 28 - 430, H - 24), "docs/art/p04-concept-sheet.png（v1.0）· tools/build_p04_concept.py --layers --assets",
            font=f_cn(10), fill=MUTED)
 
     img = reduce_board_palette(img)
@@ -1040,6 +1041,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--dump", help="导出目录（4× 局部 / 视口模拟 / 合成图 / 候选稿副本）")
     ap.add_argument("--no-board", action="store_true")
     ap.add_argument("--layers", action="store_true", help="打印逐件自检（默认行为）")
+    ap.add_argument("--assets", action="store_true", help="把 4 张候选稿按同字节写入 src/assets/scenes/（需先过自检）")
     args = ap.parse_args(argv)
 
     scene_ts = read_scene_ts()
@@ -1080,6 +1082,22 @@ def main(argv: list[str]) -> int:
     comp_sha1 = sha1_file(comp_path)
     print(f"composite: {comp_path} ({os.path.getsize(comp_path)} bytes) sha1={comp_sha1}")
 
+    if args.assets:
+        os.makedirs(ASSET_DIR, exist_ok=True)
+        for k in LAYER_ORDER:
+            src_p = os.path.join(DRAFTS, f"{k}.png")
+            dst_p = os.path.join(ASSET_DIR, f"{k}.png")
+            data = open(src_p, "rb").read()
+            open(dst_p, "wb").write(data)
+            assert sha1_file(dst_p) == sha1_file(src_p), (k, dst_p)
+            print(f"[assets] {dst_p} ({len(data)} B) sha1={sha1_file(dst_p)} == draft")
+
+    asset_ok = sum(1 for k in LAYER_ORDER
+                   if os.path.exists(os.path.join(ASSET_DIR, f"{k}.png"))
+                   and sha1_file(os.path.join(ASSET_DIR, f"{k}.png")) == sha1_file(os.path.join(DRAFTS, f"{k}.png")))
+    asset_note = (f"量产 src/assets/scenes/{{board,table,chair,rug}}.png 与 draft 同字节（{asset_ok}/4）√" if asset_ok == 4
+                  else f"量产未落盘（--assets 后重出；当前 {asset_ok}/4）")
+
     if args.dump:
         os.makedirs(args.dump, exist_ok=True)
         comp.save(os.path.join(args.dump, "composite.png"))
@@ -1093,7 +1111,7 @@ def main(argv: list[str]) -> int:
 
     if not args.no_board:
         out_board = os.path.join(ART, "p04-concept-sheet.png")
-        build_board(comp, exports, alt_export, checks, scene_ts, comp_sha1, out_board)
+        build_board(comp, exports, alt_export, checks, scene_ts, comp_sha1, out_board, asset_note)
         print(f"board: {out_board} ({os.path.getsize(out_board)} bytes)")
     return 0
 

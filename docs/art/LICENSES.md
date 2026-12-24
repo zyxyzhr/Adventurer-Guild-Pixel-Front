@@ -27,5 +27,8 @@
 | `docs/art/p04-drafts/composite.png` | 自制（同上脚本；guild-hall.png + 4 物件按逻辑坐标合成） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 合成对齐图 720×1280 RGB，16,338 B；背景为已入库 `src/assets/scenes/guild-hall.png`（sha1 aacd2d10…） |
 | `docs/art/p04-spec.md` | 自制（文字草案） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-04 概念稿规格 v0.1（坐标锚点 / bbox / 用色 / 导出 / 体积 / 自检 / 叠放 / Q1–Q9 / 复现） |
 | `docs/art/tools/build_p04_concept.py` | 自制（Python + Pillow 脚本） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | 生成 p04 评审板、4 张候选稿与合成图，解析 src/world/scene.ts 并输出自检断言；字体引用系统已装微软雅黑 / Consolas（不随仓库分发） |
-
+| `src/assets/scenes/board.png` | 自制（`docs/art/tools/build_p04_concept.py --layers --assets` 生成；与 `docs/art/p04-drafts/board.png` 同字节） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | **P-04 正式素材**：公告板主方案 A（绿毡 + 木框 + 角包 + 盾徽 + 5 纸），280×236 RGBA 8-bit，3,015 B，12/16 色、板外色 0、alpha 仅 0/255、2×2 零抗锯齿；Q1 = 2×（1 LP = 2 文件像素）、Q2 = 主方案 A 入库（B 仅留档）；sha1 c13c64c1… |
+| `src/assets/scenes/table.png` | 自制（同上脚本；与 `docs/art/p04-drafts/table.png` 同字节） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | **P-04 正式素材**：桌，224×116 RGBA 8-bit，812 B，6/16 色、off 0、alpha 0/255、2×2；sha1 445930ba… |
+| `src/assets/scenes/chair.png` | 自制（同上脚本；与 `docs/art/p04-drafts/chair.png` 同字节） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | **P-04 正式素材**：椅（正面），88×124 RGBA 8-bit，697 B，8/16 色、off 0、alpha 0/255、2×2；sha1 065b5511… |
+| `src/assets/scenes/rug.png` | 自制（同上脚本；与 `docs/art/p04-drafts/rug.png` 同字节） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | **P-04 正式素材**：地毯（象牙边带 + 菱形徽章），336×216 RGBA 8-bit，3,036 B，8/16 色、off 0、alpha 0/255、2×2；sha1 00f907fa… |
 > 正式素材（P-02…P-07）交付时逐件在下方追加。

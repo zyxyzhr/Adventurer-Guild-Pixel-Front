@@ -188,3 +188,10 @@
 - **验证**：`pnpm verify` 15 文件 191 用例；zip 35,210 B（9 files）audit PASS；hex 16/7；localStorage / clipboard / execCommand 0；重跑 `e2e_t009.py` 全通过并核对 report.json；seed-01 详情截图目检。
 - **风险 / 未验证**：真机 `interactionOpenApi` 宿主上下文 / 返回字段 / snapshot 读取入口 / media_bean 接受度 / 调用后小工具被关 / WebView 61 长按复制。
 - **下一步**：T-010（S8 合规审计 + 送审件，依赖 T-009 已齐）；场景换图接入（P-03/P-04，待派）；卡片换模板（待 P-06 合并后派）；P-06 定稿在制；P-02 量产待确认。
+
+## 2026-12-24 · P-06 · 任务单卡片模板 v1.0（定稿 + 量产，验收合并）
+
+- **范围**：1080×1440 卡片底图（深色木框 + 象牙纸 + 深林绿横幅 + 盾徽，16 色 11 色用色 0 板外色）落盘 `src/assets/cards/quest-card-frame.png`；`p06-spec.md` v1.0（T1–T8 坐标/字号/行高/行数/溢出规则 + 代码交接清单）；评审板 v1.0（234,240 B）；旧路径 `src/assets/ui/card-frame.png` / `docs/art/card-layout.md` 废止（D-018）。
+- **验证**：总调度临时 worktree 重跑 `--layers --assets` 零差异（模板 A 20,399 B `ba432ded…`、sheet 234,240 B `e2b4a36f…`）；PIL 核 1080×1440 RGB 11 色；目检评审板 v1.0 头部与 sample-a / sample-worst；PR #28 合并 main `1165cd6`；`pnpm verify` PASS（15 文件 191 用例）。
+- **风险**：代码 fillText 字体依赖容器系统字体（真机未验证）；无头像区；T-008 代码占位卡片待换模板。
+- **下一步**：换模板代码任务（cards/quest-card-frame.png + p06-spec 坐标表替换 `src/render/card.ts` 占位版式）；P-07 上传件概念稿；T-010 侦察已派（基准 100fbf1）；P-02 量产待确认。

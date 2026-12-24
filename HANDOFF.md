@@ -90,3 +90,13 @@
 - **遗留**：T-013 待派前端工程师；P-02 概念稿待派像素美术师（先概念后量产）；`ref/` 6 张参考图仅本地不入库（登记见 `docs/art/reference-notes.md`）；`scripts/audit_zip.py` 的 ALLOWED_SUFFIXES 仍不含 `.mp3`（P-08 时处理）；真机 `redapp preview` 待里程碑前扫码。
 - **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify`；主工作区已回 main；前端 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004` 可删。
 - **下一步**：派 T-013 给前端工程师；派 P-02 概念评审稿给像素美术师。
+
+## 2026-12-24 · T-013 · 前端工程师（Orca bot）
+
+- **分支与基准**：feat/t-013-placeholder-palette / `8eebbf5`（origin/main，含 P-01 v1.0 与 D-009）。
+- **目标与边界**：角色占位色板对齐 P-01 的 16 色（§1.2 对应表），`src/style.css` 三处颜色对齐；不改尺寸/布局/交互/文案，不改 `--bg/--ink/--muted/--line/--danger`，不改 `docs/art/`、`src/assets/`，不引依赖，不动 T-004 的逻辑。
+- **变更**：`src/render/avatar.ts`（导出 `PALETTE`；取色全部走 token；裸 hex 清零）、`src/render/scene.ts`（场景占位 11 色改 `PALETTE.*`）、`src/style.css`（`--accent`/`--panel`/`.primary` + `.avatar__canvas`、`.scene__hotspot`、`.scene__frame` 字面值改 vars）、`tests/avatar.test.ts`（旧 hex 断言 + 2 条新断言）、`docs/{TASKS,ARCHITECTURE}.md`、`PROGRESS.md`、`HANDOFF.md`（含总调度 2026-12-24 口径并入的追加提交）。
+- **验证**：`pnpm verify` PASS（7 文件 58 用例）；zip 8,955 B、`audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；旧色值（被改的 9 个 + `#f0b34a`）在 avatar/CSS 侧 0 命中；390×844 CDP 截图 + 计算样式确认 `--accent/--panel/.primary` 已变，创建页一屏、场景 e2e 仍通过。
+- **遗留与风险**：~~scene.ts 场景占位 11 个非色板 hex、CSS 2 处字面值~~ → 已按总调度 2026-12-24 裁决并入本 PR 追加提交（scene 11 色改 `PALETTE.*`、`.avatar__canvas` → `var(--panel)`、`.scene__hotspot` → `rgba(224,192,74,…)`、`.scene__frame` → `var(--bg)`）；`--bg/--ink/--muted/--line/--danger` 按 D-009 Q5 保留；真机 `redapp preview` 仍未跑。
+- **恢复步骤**：`git status --short --branch` → `pnpm install --frozen-lockfile` → `pnpm verify` → `python scripts/pack_zip.py` → CDP 390×844 + mock `window.xhs`。
+- **下一步**：等 T-013 验收；T-005 或 P-02 概念稿。

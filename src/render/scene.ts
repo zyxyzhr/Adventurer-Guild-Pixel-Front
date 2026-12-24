@@ -1,21 +1,24 @@
 /** 公会场景渲染（S2）：用代码占位画背景与物件；素材到位时按接口路径换成图片。 */
 
 import type { CharacterProfile } from "../domain/profile";
-import { drawAvatarRect } from "./avatar";
+import { PALETTE, drawAvatarRect } from "./avatar";
 import type { AssetStore } from "./assets";
 import { PROP_RECTS, SCENE_H, SCENE_W, type Rect } from "../world/scene";
 
-const WALL = "#2a2338";
-const WALL_TRIM = "#3b3452";
-const FLOOR = "#3b3247";
-const FLOOR_LINE = "#342c40";
-const RUG = "#5a2f3a";
-const RUG_TRIM = "#7a4050";
-const WOOD = "#6d4426";
-const WOOD_DARK = "#4c2f1a";
-const BOARD = "#4a3b2a";
-const BOARD_INNER = "#6b563a";
-const PAPER = "#e8e2d0";
+// 场景占位配色（T-013）：全部取 P-01 的 16 色色板，经 PALETTE token 引用；11 层两两不同色。
+// 暖木色大厅方向：暗紫墙 + 栗棕墙裙 + 深褐地板 + 墨黑砖缝；地毯用铁灰配麦金边（避开角色服饰主色，
+// 角色出生点就在地毯上，地毯不能与法袍/布衣/皮甲同色），公告板银灰框 + 深林绿底 + 象牙纸。
+const WALL = PALETTE.robeDark;
+const WALL_TRIM = PALETTE.chestnut;
+const FLOOR = PALETTE.leatherDark;
+const FLOOR_LINE = PALETTE.ink;
+const RUG = PALETTE.plateDark;
+const RUG_TRIM = PALETTE.gold;
+const WOOD = PALETTE.tan;
+const WOOD_DARK = PALETTE.leather;
+const BOARD = PALETTE.silver;
+const BOARD_INNER = PALETTE.tunicDark;
+const PAPER = PALETTE.ivory;
 
 export interface ScenePoint {
   x: number;

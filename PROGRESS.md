@@ -118,3 +118,10 @@
 - **验证**：总调度在 t004 worktree 独立复跑 `pnpm verify` PASS（10 文件 109 用例）；`pack_zip` → zip 14,773 B；`audit_zip` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` 16 色 / `dist/style.css` 7 色；重跑 `e2e_t006.py`（390×844 + mock xhs，`Input.insertText` + `Page.reload`）：空提交 4 条错误、提交后 `count=1` 筛 mine 首卡 `me-…`、notice、详情 7 字段、返回场景 180,520 `errors=[]`、reload 后 9 卡首卡仍在且 `events=null`；目检发布表单与发布后列表截图无横向溢出。PR #18 合并 main `098d990`。
 - **风险**：本机 50 条上限且无删除入口（已知限制）；`isQuest` 新增谢礼/交付说明上限（无存量数据）；软键盘遮挡未在真机验证；种子/表单文案审核口径待 T-010。
 - **下一步**：T-007（S5 接取任务 + 个人面板 + FR-008 events，依赖 T-006 已 DONE）；P-02 量产待审美确认；P-03 定稿+量产待验收合并；T-008 待排。
+
+## 2026-12-24 · P-03 · 公会场景背景（概念稿 v1.0 审核通过 + 量产落盘）
+
+- **范围**：P-03 概念评审稿 v0.1 → v1.0（总调度受权裁决 Q1–Q7：主方案 A 石墙 + 旗/盾；B/C 备选不入库），量产落盘 `src/assets/scenes/guild-hall.png`；`docs/art/p03-spec.md` v1.0（§10 裁决结果表）；评审板状态文字改 v1.0 重出（107,562 B）；`build_p03_concept.py` 加 `--assets`；LICENSES 登记量产 PNG。
+- **验证**：`python docs/art/tools/build_p03_concept.py --layers --assets` 连跑两次产物 sha1 相同（board `0498b6cf…` 107,562 B；draft = `src/assets/scenes/guild-hall.png` = `aacd2d10…` 10,114 B）；自检 A 12/16 色、B 11、C 10，off=0，留位框 hits 全 0，scene.ts 坐标硬断言过；量产 PNG 720×1280 RGB（无 alpha 通道，不透明）、12 色 0 板外色、2×2 对齐零抗锯齿；`pnpm verify` PASS（10 files / 85 tests + vite build）。PR #17（art/p-03-concept）待合并。
+- **风险**：P-04 物件未交付（背景留位空着）；夜态未做（Q7 另派）；P-02 量产仍等产品负责人审美确认。
+- **下一步**：总调度合并 PR #17 并写 D-013；P-04 提案（尺寸/锚点已在 p03-spec §9 获采纳，正式冻结在 P-04 任务卡）；P-02 量产（art/p-02-assets）优先于新派单。

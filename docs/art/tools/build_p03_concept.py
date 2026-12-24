@@ -672,8 +672,8 @@ def build_board(scenes: dict, checks: dict, scene_ts: dict, out_path: str):
     d = ImageDraw.Draw(img)
 
     d.text((28, 20), "ADVENTURER GUILD · PIXEL FRONT", font=f_monob(12), fill=GOLD)
-    d.text((28, 38), "P-03 公会场景背景 · 概念评审稿 v0.1（待审核）", font=f_bd(30), fill=TEXT)
-    d.text((28, 84), "720×1280（逻辑 360×640 ×2）· 16 色 · alpha 仅 0/255 · 墙面区 y<204 / 地板活动区 y≥204 · 主方案 A + 备选 B / C",
+    d.text((28, 38), "P-03 公会场景背景 · 概念评审稿 v1.0（已审核通过 · 2026-12-24）", font=f_bd(30), fill=TEXT)
+    d.text((28, 84), "720×1280（逻辑 360×640 ×2）· 16 色 · alpha 仅 0/255 · 墙面区 y<204 / 地板活动区 y≥204 · 主方案 A（选定）· 备选 B / C（不入库）· 量产 src/assets/scenes/guild-hall.png",
            font=f_cn(14), fill=MUTED)
     d.line([(28, 116), (W - 28, 116)], fill=LINE)
 
@@ -685,8 +685,8 @@ def build_board(scenes: dict, checks: dict, scene_ts: dict, out_path: str):
            font=f_cn(13), fill=MUTED)
 
     # ---- 左下：备选 B / C（1 LP = 1 px） ----
-    d.text((28, 1458), "备选 B · 深木护墙 + 壁灯（暖调）", font=f_bd(14), fill=GOLD)
-    d.text((398, 1458), "备选 C · 石墙 + 蓝月高窗 + 窗光", font=f_bd(14), fill=GOLD)
+    d.text((28, 1458), "备选 B（不入库）· 深木护墙 + 壁灯", font=f_bd(14), fill=GOLD)
+    d.text((398, 1458), "备选 C（不入库）· 石墙 + 蓝月高窗", font=f_bd(14), fill=GOLD)
     for key, x in (("B", 28), ("C", 398)):
         im = scenes[key].resize((360, 640), Image.NEAREST)
         img.paste(im, (x, 1480))
@@ -755,31 +755,6 @@ def build_board(scenes: dict, checks: dict, scene_ts: dict, out_path: str):
         d.text((TX + indent, ly), txt, font=font or f_cn(10), fill=col)
         ly += dy
 
-    line("自检（脚本硬断言）", f_bd(13), GOLD, 22)
-    for t in [
-        f"尺寸 {FW}×{FH} = 360×640 ×2 √  alpha 全 255（背景层不透明）√",
-        f"用色 {checks['A']['colors']}/16 · 板外色 0 √ 零抗锯齿（全部 2×2 块）",
-        "scene.ts 常量一致：SCENE 360×640 / PLAY_AREA 14…346×220…616 / SPAWN 180,520 √",
-        f"PLAY_AREA 全在木地板区（{BAND_FLOOR[0]}…{BAND_FLOOR[1]}）√",
-        "留位框（公告板 / 桌 / 椅 / 地毯）内装饰像素 = 0 √",
-        "公告板留位 110,96 140×118 在墙面区（y 下限 214 ≤ 204+10）√",
-        f"文件体积 p03-scene-draft.png = {SCENE_DRAFT_BYTES} B（限 ≤150 KB）",
-    ]:
-        line(t, f_cn(10), TEXT, 19)
-
-    ly += 6
-    line("分区（逻辑坐标，y 向下）", f_bd(13), GOLD, 22)
-    rows = [
-        ("外框", "四周 8 LP：墨线 01 + 栗棕 06（1..7）+ 内墨线（7..8/352）"),
-        ("天花梁", "y 8..24（栗棕 06 + 金钉 08，底墨线 01）"),
-        ("石墙", "y 24..152（暖沙 03 石砌 + 象牙 02 上沿高光 + 赭褐 04 暗缝）"),
-        ("腰线", "y 152..158（栗棕 06 + 墨线 01 + 赤褐 11 受光沿）"),
-        ("墙裙", "y 158..192（栗棕 06 木板 + 深褐 12 竖缝）"),
-        ("踢脚线", "y 192..204（深褐 12 + 墨线 01）"),
-        ("木地板", "y 204..632（赤褐 11 主板 + 栗棕 06 旧板 + 赭褐 04 亮板/受光线 + 深褐 12 板缝；墙脚阴影 204..210）"),
-        ("门槛", "x 140..220, y 618..632（入口木门槛，在 PLAY_AREA.maxY=616 之外）"),
-        ("留位", "公告板 110,96 140×118 · 桌 28,332 112×58 · 椅 250,322 44×62 · 地毯 96,432 168×108"),
-    ]
     maxw = W - 28 - TX - 8
 
     def wrap_block(label, v):
@@ -795,6 +770,32 @@ def build_board(scenes: dict, checks: dict, scene_ts: dict, out_path: str):
             ly += 16
         ly += 2
 
+    line("自检（脚本硬断言）", f_bd(13), GOLD, 22)
+    for t in [
+        f"尺寸 {FW}×{FH} = 360×640 ×2 √  alpha 全 255（背景层不透明）√",
+        f"用色 {checks['A']['colors']}/16 · 板外色 0 √ 零抗锯齿（全部 2×2 块）",
+        "scene.ts 常量一致：SCENE 360×640 / PLAY_AREA 14…346×220…616 / SPAWN 180,520 √",
+        f"PLAY_AREA 全在木地板区（{BAND_FLOOR[0]}…{BAND_FLOOR[1]}）√",
+        "留位框（公告板 / 桌 / 椅 / 地毯）内装饰像素 = 0 √",
+        "公告板留位 110,96 140×118 在墙面区（y 下限 214 ≤ 204+10）√",
+        f"体积 p03-scene-draft.png = {SCENE_DRAFT_BYTES} B（限 ≤150 KB）√",
+        "量产 src/assets/scenes/guild-hall.png 与 draft 同字节（同 sha1）",
+    ]:
+        wrap_block(None, t)
+
+    ly += 6
+    line("分区（逻辑坐标，y 向下）", f_bd(13), GOLD, 22)
+    rows = [
+        ("外框", "四周 8 LP：墨线 01 + 栗棕 06（1..7）+ 内墨线（7..8/352）"),
+        ("天花梁", "y 8..24（栗棕 06 + 金钉 08，底墨线 01）"),
+        ("石墙", "y 24..152（暖沙 03 石砌 + 象牙 02 上沿高光 + 赭褐 04 暗缝）"),
+        ("腰线", "y 152..158（栗棕 06 + 墨线 01 + 赤褐 11 受光沿）"),
+        ("墙裙", "y 158..192（栗棕 06 木板 + 深褐 12 竖缝）"),
+        ("踢脚线", "y 192..204（深褐 12 + 墨线 01）"),
+        ("木地板", "y 204..632（赤褐 11 主板 + 栗棕 06 旧板 + 赭褐 04 亮板/受光线 + 深褐 12 板缝；墙脚阴影 204..210）"),
+        ("门槛", "x 140..220, y 618..632（入口木门槛，在 PLAY_AREA.maxY=616 之外）"),
+        ("留位", "公告板 110,96 140×118 · 桌 28,332 112×58 · 椅 250,322 44×62 · 地毯 96,432 168×108"),
+    ]
     for k, v in rows:
         wrap_block(k + "：", v)
 
@@ -808,7 +809,7 @@ def build_board(scenes: dict, checks: dict, scene_ts: dict, out_path: str):
         wrap_block(None, t)
 
     ly += 6
-    line("对 P-04 的建议（详见 p03-spec §5）", f_bd(13), GOLD, 22)
+    line("对 P-04 的建议（Q5 采纳；详见 p03-spec §9）", f_bd(13), GOLD, 22)
     for t in [
         "叠放：地毯 → 桌 / 椅 → 公告板（贴墙）→ 角色（按脚底 y 排序）；公告板热点 = 同框 110,96 140×118",
         "逻辑尺寸 / 锚点：公告板 140×118 脚底中心 (180,214) · 桌 112×58 (84,390) · 椅 44×62 (272,384) · 地毯 168×108 (180,486)",
@@ -817,16 +818,20 @@ def build_board(scenes: dict, checks: dict, scene_ts: dict, out_path: str):
         wrap_block(None, t)
 
     ly += 6
-    line("待拍板 Q（详见 p03-spec §6）", f_bd(13), GOLD, 22)
+    line("裁决结果（v1.0 · 2026-12-24 · 总调度受权裁决；详见 p03-spec §10）", f_bd(13), GOLD, 22)
     for t in [
-        "Q1 主方案：A 石墙木梁 / B 深木护墙 / C 蓝月高窗（可组合：A 为主，C 的窗光可后置）",
-        "Q2 墙地比例：墙 24..204（180 LP）+ 地板 204..632（428 LP）是否合适",
-        "Q3 底部入口木门槛（x140..220 y618..632）是否保留",
-        "Q4 四周边框 8 LP 深色外框是否保留（与 UI 深底 #14121A 衔接）",
-        "Q5 P-04 物件尺寸 / 锚点 / 叠放顺序是否采纳上表建议",
-        "Q6 量产导出：720×1280（2×）直接命名 src/assets/scenes/guild-hall.png，不再缩图",
+        "Q1 主方案 A（石墙 + 旗/盾）；B / C 备选不入库（仅评审板留档）",
+        "Q2 墙地比例：墙 24..204（180 LP）/ 地板 204..632（428 LP）采纳",
+        "Q3 入口木门槛保留（x140..220, y618..632；PLAY_AREA 之外仅装饰）",
+        "Q4 四周 8 LP 深色外框保留（与 UI #14121A 衔接）",
+        "Q5 P-04 建议采纳（尺寸 / 锚点 / 叠放；P-04 任务卡再冻结）",
+        "Q6 量产 720×1280 直出 src/assets/scenes/guild-hall.png（不再缩图）",
+        "Q7 夜态 guild-hall-night.png 本期不做，另派",
     ]:
         wrap_block(None, t)
+
+    ly += 4
+    line("状态：v1.0 已审核通过（2026-12-24）· 量产已落盘 src/assets/scenes/guild-hall.png", f_cn(10), GOLD, 18)
 
     line("复现：python docs/art/tools/build_p03_concept.py --layers", f_cn(10), MUTED, 18)
     d.text((W - 28 - 330, H - 24), "docs/art/p03-concept-sheet.png · 生成：tools/build_p03_concept.py",
@@ -874,6 +879,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--dump", help="导出目录（场景 PNG + 4× 局部）")
     ap.add_argument("--no-board", action="store_true")
     ap.add_argument("--layers", action="store_true", help="打印逐变体自检（默认行为）")
+    ap.add_argument("--assets", action="store_true", help="把主方案 A 写为量产 src/assets/scenes/guild-hall.png（与 draft 同字节）")
     args = ap.parse_args(argv)
 
     scene_ts = read_scene_ts()
@@ -896,6 +902,14 @@ def main(argv: list[str]) -> int:
     global SCENE_DRAFT_BYTES
     SCENE_DRAFT_BYTES = os.path.getsize(out_png)
     print(f"scene draft: {out_png} ({SCENE_DRAFT_BYTES} bytes)")
+
+    if args.assets:
+        import shutil
+        prod = os.path.join(REPO, "src", "assets", "scenes", "guild-hall.png")
+        os.makedirs(os.path.dirname(prod), exist_ok=True)
+        shutil.copyfile(out_png, prod)
+        same = open(prod, "rb").read() == open(out_png, "rb").read()
+        print(f"prod: {prod} ({os.path.getsize(prod)} bytes) same_as_draft={same}")
 
     if args.dump:
         os.makedirs(args.dump, exist_ok=True)

@@ -17,5 +17,6 @@
 | `docs/art/p03-scene-draft.png` | 自制（同上脚本；主方案 A 场景稿 720×1280） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-03 场景草案（量产 `src/assets/scenes/guild-hall.png` 的候选，过审后另派量产） |
 | `docs/art/p03-spec.md` | 自制（文字草案） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-03 概念稿规格（分区坐标 / 用色映射 / 导出 / 自检 / P-04 建议 / 待拍板 Q） |
 | `docs/art/tools/build_p03_concept.py` | 自制（Python + Pillow 脚本） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | 生成 p03 评审板与场景稿，解析 src/world/scene.ts 并输出自检断言；字体引用系统已装微软雅黑/Consolas（不随仓库分发） |
+| `src/assets/scenes/guild-hall.png` | 自制（由 `docs/art/tools/build_p03_concept.py --assets` 生成；与 `docs/art/p03-scene-draft.png` 同字节） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | **P-03 正式素材**：公会大厅场景背景层，720×1280 RGB（不透明），10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿；Q1 选定主方案 A（B/C 备选不入库） |
 
 > 正式素材（P-02…P-07）交付时逐件在下方追加。

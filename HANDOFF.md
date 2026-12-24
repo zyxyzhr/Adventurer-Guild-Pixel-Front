@@ -246,3 +246,13 @@
 - **遗留与风险**：真机 `interactionOpenApi` 宿主上下文 / 返回字段 / snapshot 读取入口 / `media_bean` 用 writeTempFile 产物 / 调用后小工具关闭返回路径 / WebView 61 长按选中复制。
 - **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip`。
 - **下一步**：T-009 验收；T-010（真机与窄屏、合规审计、送审件、`photos` 授权）。
+
+## 2026-12-24 · T-009 验收合并（总调度）
+
+- **分支与基准**：feat/t-009-comment-guide（PR #29，48d3bd5 claim → a2a146b 实现；基准 7507a66）→ main `86d6c97`。
+- **目标与边界**：非 me 可接详情接单区（`interactionOpenApi` 评论草稿 + 可选中话术 + 话题行）+ 列表底部话题块；不改 schema / 键名 / hall.ts / manifest；不改 T-007 接取与既有分支文案。
+- **变更**：`src/platform/xhs.ts`、`src/domain/quest.ts`、`src/platform/events.ts`、`src/views/board.ts`、`src/style.css`、tests（board / xhs / quest / events，共 15 文件 191 用例）、docs D-017 / ARCHITECTURE / TASKS / PROGRESS / HANDOFF；本台账提交置 T-009 DONE 并补验收注记。
+- **验证（真实数字）**：`pnpm verify` 15 文件 191 用例；`pack_zip` 35,210 B（unzipped 80,675 B，9 files）；`audit_zip` PASS 0 warning；hex 16/7；localStorage / clipboard / execCommand 0；重跑 `e2e_t009.py` 全通过（__commentCalls[0] action post_comment / content 38 字 / media_bean wxfile://tmp/card.png / snapshot 21 B / saveToAlbum false；三种失败文案 + 按钮恢复 + events 4 次；无 writeTempFile 仍调；低版本与无 API 无按钮话术仍在；seed-04 / 已接取无接单区；`window.__errs=[]`；scrollW 390）；截图目检。
+- **遗留与风险**：真机 interactionOpenApi 六项未验证（见 TASKS 卡）；P-06 模板未合并（换模板另派）；场景换图未接入。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-017 与 ARCHITECTURE S7 段 → 派 T-010 只读侦察（S8 合规 + 送审件；注意 P-07 上传件未交付、manifest photos 授权待勾）→ 查看 PR #28 P-06 定稿。
+- **下一步**：T-010 侦察；P-06 定稿验收；场景换图 / 卡片换模板代码任务；P-02 量产待确认。

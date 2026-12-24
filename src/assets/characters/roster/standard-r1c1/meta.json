@@ -1,0 +1,126 @@
+{
+ "id": "standard-r1c1",
+ "displayName": "人类冒险者（标准人物）",
+ "row": 1,
+ "col": 1,
+ "race": "human",
+ "outfit": "tunic",
+ "hair": "short_brown",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  5,
+  33,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/standard-r1c1",
+  "front2xFrom": "p02v2_r1c1_human-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2751,
+   "sha1": "489adeb9dce5b8c02c579fb26ba87bff73509914"
+  }
+ },
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 9356,
+  "sha1": "14267c57069e0c5a1f0567b6f7dac8fb5fb5e9cf",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    7,
+    5,
+    33,
+    55
+   ],
+   [
+    7,
+    5,
+    33,
+    55
+   ],
+   [
+    7,
+    5,
+    33,
+    55
+   ],
+   [
+    7,
+    5,
+    33,
+    55
+   ],
+   [
+    7,
+    5,
+    33,
+    55
+   ],
+   [
+    7,
+    5,
+    33,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/standard-r1c1/standard-r1c1.pxo",
+  "compare": "docs/art/character-library/standard-r1c1/compare.png"
+ }
+}

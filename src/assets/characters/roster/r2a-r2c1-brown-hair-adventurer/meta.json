@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r2c1-brown-hair-adventurer",
+ "displayName": "棕发男冒险者",
+ "row": 2,
+ "col": 1,
+ "race": "human",
+ "outfit": "tunic",
+ "hair": "short_brown",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  7,
+  33,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r2c1-brown-hair-adventurer",
+  "front2xFrom": "p02v2_r2c1_brown-hair-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2652,
+   "sha1": "70c81bec54ff8f91eee91c39a57c7117332d95e6"
+  }
+ }
+}

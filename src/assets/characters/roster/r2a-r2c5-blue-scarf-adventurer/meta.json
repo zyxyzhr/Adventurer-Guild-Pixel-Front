@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r2c5-blue-scarf-adventurer",
+ "displayName": "蓝围巾冒险者",
+ "row": 2,
+ "col": 5,
+ "race": "human",
+ "outfit": "leather",
+ "hair": "short_dark",
+ "detail": "mask",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  7,
+  32,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r2c5-blue-scarf-adventurer",
+  "front2xFrom": "p02v2_r2c5_blue-scarf-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2401,
+   "sha1": "027ce921a3a6ce8399273f2c6e701169dbdaebec"
+  }
+ }
+}

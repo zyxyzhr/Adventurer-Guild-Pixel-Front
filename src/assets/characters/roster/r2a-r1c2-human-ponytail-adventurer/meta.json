@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r1c2-human-ponytail-adventurer",
+ "displayName": "棕发马尾人类冒险者",
+ "row": 1,
+ "col": 2,
+ "race": "human",
+ "outfit": "tunic",
+ "hair": "ponytail_brown",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  5,
+  5,
+  36,
+  55
+ ],
+ "colors": 22,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r1c2-human-ponytail-adventurer",
+  "front2xFrom": "p02v2_r1c2_human-ponytail-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2711,
+   "sha1": "9d9bd4da265bcba916bf11a49009d93c24abe333"
+  }
+ }
+}

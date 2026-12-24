@@ -61,3 +61,13 @@
 - **遗留与风险**：`guild:v1:profile` 仍是 key 名（值是 schemaVersion 2）；真机 `redapp preview` 未跑；P-02 分层精灵规格待美工认领时更新。
 - **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py`。
 - **下一步**：T-004（S2 公会场景 + 触控移动），未认领。
+
+## 2026-12-23 · P-01 规格修订 · Hermes Agent
+
+- **分支与基准**：docs/p-01-spec-19x31 / `1f51a30`。
+- **目标与边界**：按设计稿 19×31 更新 P-01 规格；只改文档，不动代码。
+- **变更**：`docs/TASKS.md`（P-01 目标 + 尺寸基线、P-02 备注）、`docs/DECISIONS.md`（D-008）、`docs/ARCHITECTURE.md`（占位注记）、`PROGRESS.md`、`HANDOFF.md`。
+- **验证**：`pnpm verify` PASS（38 tests）。
+- **遗留与风险**：`src/render/avatar.ts` 占位仍是 16×24，P-02 认领时改 19×31。
+- **恢复步骤**：`git status --short --branch` → `pnpm verify`。
+- **下一步**：P-01（视觉规范，19×31 基线）或 T-004。

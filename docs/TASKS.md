@@ -18,7 +18,7 @@
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
-| T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | REVIEW | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | `pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
+| T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | TODO | - | - | - | 美工轨；先出概念评审稿（ref 647 方向，4–6 组）→ 过审再冻结分层接口并量产；19×31 占位已由 T-004 完成 |
 | P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 648） |
@@ -117,6 +117,7 @@
 - **禁改**：不改 `docs/art/`、`src/assets/`；不改尺寸 / 布局 / 交互 / 文案；不改 `--bg/--ink/--muted/--line/--danger`；不引入依赖；不动 T-004 已合并的实现逻辑。
 - **验收**：`pnpm verify` 通过；`dist/app.js` 内不再出现旧色值（仅色板 16 色 hex）；`pack_zip` + `audit_zip` PASS；390×844 CDP 截图确认创建页预览与场景颜色正常；`grep -c localStorage dist/app.js` = 0。
 - **口径补充（2026-12-24，总调度裁决）**：遗留 1（`src/render/scene.ts` 场景占位 11 色）与遗留 2（CSS 两处旧字面值）并入本任务同一 PR，追加提交完成：场景 11 色全部换成 `PALETTE.*`（墙 `robeDark`／墙裙 `chestnut`／地板 `leatherDark`／砖缝 `ink`／地毯 `plateDark`／毯边 `gold`／木 `tan`／木暗 `leather`／公告板框 `silver`／板内 `tunicDark`／纸 `ivory`，两两不同色，避开角色服饰主色）；`.avatar__canvas` 背景 → `var(--panel)`；`.scene__hotspot` 的 `rgba(240,179,74,…)` → `rgba(224,192,74,…)`；`.scene__frame` 背景 `#0b0a10` → `var(--bg)`（清掉 CSS 规则体里最后一处非色板字面量）。`--bg/--ink/--muted/--line/--danger` 五个 CSS 变量按 D-009 Q5 保持原值（CSS 层语义色，不进像素层）。
+- **结果注记（2026-12-24）**：验收通过并合并 PR #11（merge 0c09c29）。总调度复核：`pnpm verify` PASS（7 文件 58 tests）、zip 8,891 B + audit PASS、`localStorage` 0、`dist/app.js` distinct hex 恰为 16 色板、390×844 CDP 截图核验创建页 / 场景配色。口径落定：① 场景占位 11 色映射（地毯用 `plateDark` 而非 `robe`，避免出生点处与紫袍同色）；② 接受 `.scene__frame` 背景改 `var(--bg)`；③ `style.css` 的 5 个变量（`--bg` #14121A、`--ink` #F4ECD8、`--muted` #9A93A8、`--line` #3B3452、`--danger` #FF7A7A）按 D-009 Q5 保留在 16 色板外，规则体已无字面 hex；④ 选色仅用于代码占位，P-02/P-03 正式素材仍以 style-guide §1 的 16 色为准。
 - **检查与回退**：局部换色；回退 = revert 本任务提交。
 
 ## 美工轨（P 系列，美工任务）

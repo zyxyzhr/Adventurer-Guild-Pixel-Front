@@ -76,3 +76,10 @@
 - **验证（追加提交后复跑）**：`pnpm verify` PASS（7 文件 58 用例）；`python scripts/pack_zip.py` → zip 8,891 B；`audit_zip.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 恰好 16 个（=`PALETTE` 全表，0 个旧值/场景临时色）；`dist/style.css` distinct hex = 7 个（`--accent #E0C04A`、`--panel/.primary #1F1A24` + Q5 保留的 `--bg/--ink/--muted/--line/--danger`），规则体里无字面 hex；390×844 CDP 场景与创建页截图核验（创建页 canvas 底色 `rgb(31,26,36)` = `var(--panel)`，场景 e2e 全通）。
 - **风险 / 遗留**：~~场景占位 11 色 / CSS 字面值~~ → 2026-12-24 总调度裁决并入本 PR 追加提交：`src/render/scene.ts` 11 色改 `PALETTE.*`（`robeDark/chestnut/leatherDark/ink/plateDark/gold/tan/leather/silver/tunicDark/ivory`，两两不同色，地毯用铁灰以避开角色服饰主色），`.avatar__canvas` → `var(--panel)`、`.scene__hotspot` → `rgba(224,192,74,…)`、`.scene__frame` → `var(--bg)`；`dist/app.js` distinct hex 现为恰好 16 色板、`dist/style.css` 只剩 `:root` 5 个按 D-009 Q5 保留的语义变量（`--bg/--ink/--muted/--line/--danger`）。真机 `redapp preview` 仍未跑。
 - **下一步**：等 T-013 验收；T-005 或 P-02 概念稿。
+
+## 2026-12-24 · T-013 占位色板 + CSS 变量对齐 16 色（验收合并）
+
+- **范围**：`src/render/avatar.ts`（新增 `PALETTE` 16 token，角色占位色全改引用）、`src/render/scene.ts`（场景占位 11 色改 `PALETTE.*`）、`src/style.css`（`--accent` / `--panel` / `.primary` 文字对齐 + `.avatar__canvas`→`var(--panel)`、热点 rgba 改 224,192,74、`.scene__frame`→`var(--bg)`）、`tests/avatar.test.ts`（色值断言 + PALETTE 唯一 + 384 组合色 ⊆ 16 色）；文档 4 处。
+- **验证**：`pnpm verify` PASS（7 文件 58 tests）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板；390×844 CDP 截图（创建页 / 场景）正常；合并 PR #11（0c09c29）。
+- **风险**：`style.css` 5 个语义变量（--bg/--ink/--muted/--line/--danger）按 D-009 Q5 保留在 16 色板外；角色 / 场景仍代码占位，待 P-02 / P-03 正式素材替换。
+- **下一步**：等像素美术师 P-02 概念评审稿（art/p-02-concept）→ 审核 → 冻结分层接口 → 量产；P-03 / P-04 参考 ref 648–652；前端工程师 T-005（S3 任务大厅）先只读侦察。

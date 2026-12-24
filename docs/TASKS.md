@@ -20,7 +20,7 @@
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
 | T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
 | T-014 | 场景换图接入（P-03 背景 + P-04 四物件） | T-007, P-03, P-04 | DONE | 前端工程师（Orca bot） | feat/t-014-scene-assets | d581a7d | 实现完成，待总调度验收（D-020；verify 15/194；HTTP e2e 通过）；总调度验收：PR #35 → a7aa305|
-| T-015 | 卡片换模板（P-06 底图 + T1–T8） | T-008, P-06 | TODO | - | - | - | 代码轨；D-016 / D-018 |
+| T-015 | 卡片换模板（P-06 底图 + T1–T8） | T-008, P-06 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-015-card-template | 4769a3a | 开工认领；口径见任务卡（D-021 待合并写入） |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
@@ -286,10 +286,19 @@
 ### T-015 · 卡片换模板（P-06 底图 + T1–T8）
 
 - **目标**：`src/render/card.ts` 从代码占位版式升级为 P-06 模板：`drawImage(quest-card-frame.png, 0, 0)`（1080×1440）+ 按 `docs/art/p06-spec.md` §3/§4.4 在 T1–T8 八区 `fillText` 动态字段（标题 / 分类 / 谢礼 / 描述 / 交付说明 / 发布者 / 日期 / 话题），静态标签全部由底图烘焙；沿用 `PALETTE` 16 色，无字面 hex；换行/溢出/字号下限照 D-018。
-- **负责人 / 分支 / 基准**：待认领（前端工程师）/ `feat/t-015-card-template` / 认领时 origin/main。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）/ `feat/t-015-card-template` / origin/main `4769a3a`（claim 提交先行）。
 - **依赖**：T-008（D-016）、P-06（D-018，`src/assets/cards/quest-card-frame.png` 20,399 B）。
 - **关键约束**：资源路径 `./assets/cards/quest-card-frame.png`；模板加载为异步时须保持对外契约稳定（`buildQuestCardDataUrl` 可改 Promise，但调用方 `board.ts` postToWall、`tests/card.test.ts` 同步改；失败降级到现有占位绘制或明确 `{ok:false}` 二选一，侦察时给方案我来裁）；`postNote` 参数与 `writeTempFile` 流程不变（标题 ≤20 / 正文 ≤1000 / 1 张图）；卡片不得画头像/二维码/外链；不得改 `p06-spec` 坐标表（要改先找美术师+总调度）。
 - **验收**：`pnpm verify` PASS；假 ctx 单测断言 `drawImage` 被调、T1–T8 字段文本与字号（含最坏 20/20/200/100 字缩字号/截断）、颜色只取 `PALETTE`；真实 Canvas e2e 生成卡片 PNG 1080×1440 并用 `vision_analyze` 目检（示例与最坏各 1 张）；`pack_zip` + `audit_zip` PASS；在包的 `dist` 里能加载到模板图。
+- **口径（D-021，总调度 msg_d2857e9d4cc7，B-Q1–B-Q8 照准；放行 msg_1d0d7d19bf37）**：
+  - B-Q2 = **A**：`buildQuestCardDataUrl` 返回 Promise；`CardDataResult` 不变（`no-image` 仍只表无 2D 上下文 / `toDataURL` 失败）；模块级 `loadCardFrame()`：`new Image()`，onload resolve 图、onerror 或 **1500 ms 超时** resolve null；失败走旧占位版式（保留为 `drawPlaceholderCard`），仍返回 `{ok:true,...}`，board 三种错误文案/流程零改动；loader 可经第三参注入；模板通道 = `drawImage(frame,0,0,1080,1440)` + T1–T8。`board.ts` 3 处 `await`（commentGuide L469 / postToWall L544 / saveCardToAlbum L615）。
+  - B-Q3 照表：T1 112,248 856×128 54→44 步 2 `700` lh62 `ink` center，`textBaseline="top"`、首行 `y = 248 + (128 − n×62)/2`、第 i 行 +i×62，≤2 行仍超第 2 行截断 `…`；T2 124,428 204×68 36→26 步 2 `700` `ivory` center/middle（x=226,y=462）；T3 464,428 488×68 32→22 步 2 `700` `ink` left/middle（x=464,y=462，无「谢礼：」前缀）；T4 112,562 856×372 `400` 30 lh46 `ink` left/top 8 行；T5 112,1000 856×196 `400` 30 lh46 `ink` left/top 4 行；T6 204,1220 444×52 30→22 `700` `ink` left/middle（x=204,y=1246）；T7 740,1220 228×52 30→22 `700` `ink` right/middle（x=968,y=1246）；T8 112,1280 856×40 30→22 `700` `robeDark` left/middle（x=112,y=1300，文本 `NOTE_TOPIC`）。字体字符串按 p06-spec §4.2 双引号写法（`700/400 <px>px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif`）。单行 `fitLine`：按步长 2 缩到 min，仍超逐字删到 `measure(s+"…") ≤ w`；T1 先 wrap 试 54→44 取首个 ≤2 行未截断；T4/T5 固定 30 用 `wrapText`。占位分支字体随意；模板路径照规范。
+  - B-Q4 同意：T1 title / T2 `categoryLabel` / T3 `rewardLabel` / T4 description / T5 deliveryNote / T6 nickname / T7 `formatQuestDate`（MM-DD 不改）/ T8 `NOTE_TOPIC`；徽章不另算内缩；最坏串写进单测。
+  - B-Q5 同意：模板通道删掉所有自绘底/边/横幅/星点/徽章底板/前缀/标签/硬编码话题/底部小字，只留 T1–T8；旧绘制只保留在 `drawPlaceholderCard`。
+  - B-Q6 同意：模板路径只用 `PALETTE.ink / ivory / robeDark`；无字面 hex；hex 仍 16/7。
+  - B-Q7 同意：`tests/card.test.ts` 断言首次 `drawImage(frame,0,0,1080,1440)`、模板通道无整幅 `fillRect`、八区文本出现且无旧静态标签、字号/字重/对齐/坐标逐项、最坏串 T1 2 行 54 / T3 24 / T4 8 行 / T5 4 行、frame=null 占位、no-image / toDataURL 抛错 / wrapText 保留；`stubCanvas()` 加 `drawImage(){}` 且在 stubCanvas 内替换全局 `Image`（赋 src 即同步/微任务触发 onload、带 naturalWidth 的替身，try/finally 还原）；`e2e_t008.py` 改 HTTP 后重跑通过；新 `e2e_t015.py`（HTTP）生成示例与最坏（20/20/200/100）两张 1080×1440 PNG 目检，断言 `__errs=[]`。
+  - B-Q8 同意：D-021 与卡修订；字体回退导致最坏 T4 真机可能截断 `…` 按预期行为记录，不承诺不截断。
+- **两处小策略**：单行区（T2/T3/T6/T7/T8）`\r?\n` → 空格；T1/T4/T5 保留 `\n` 断行（同 `wrapText`）。e2e 一律本地 HTTP（`python -m http.server` 127.0.0.1 随机端口服务 `dist/`），`e2e_t008.py` 重跑时同步改 HTTP。
 - **检查与回退**：revert PR 即回 T-008 占位卡片版式；素材不删。
 
 ### T-010 · S8 合规审计 + 送审件（FR-007 / 退出条件）

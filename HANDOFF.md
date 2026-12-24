@@ -81,3 +81,12 @@
 - **遗留与风险**：路径写死的占位布局（`PROP_RECTS` / `HOTSPOTS`）待 P-04 定稿坐标；背景倍率口径待 P-01；P-02 分层角色接口未冻结，角色仍是代码占位；场景里角色显示尺寸为 1 逻辑像素 = 1 场景像素，P-01 定稿若改倍率只改 CSS / 渲染缩放；真机 `redapp preview` 未跑；`scripts/audit_zip.py` 的 `ALLOWED_SUFFIXES` 不含 `.mp3`（P-08 交付时会 FAIL，属美工/台账侧事项）。
 - **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py` → 用 CDP 脚本（390×844 + mock `window.xhs`）复跑 e2e。
 - **下一步**：等产品负责人验收 T-004 PR；通过后总调度合并，再开 T-005（S3 任务大厅）。
+
+## 2026-12-24 · P-01 v1.0 + T-004 验收合并（项目总调度）
+
+- **合并记录**：PR #8（feat/t-004-guild-scene-touch，merge 08fa917）；PR #9（art/p-01-visual-spec，merge 1fc09b7）；本台账 PR（docs/ledger-t-004-p-01-done）。
+- **完成**：T-004 → DONE（验收证据见任务卡「结果注记」）；P-01 → DONE（v1.0，D-009）；新建 T-013（TODO）；D-008 旧注记关闭；P-02 卡补 P-01 v1.0 补充。
+- **真实验证**：`pnpm verify` PASS（7 文件 56 tests）；zip 8,858 B + `audit_zip.py` / 官方 `audit_artifact.py` PASS；`grep -c localStorage dist/app.js` = 0；390×844 CDP 截图核验 create / hall / board 三视图。
+- **遗留**：T-013 待派前端工程师；P-02 概念稿待派像素美术师（先概念后量产）；`ref/` 6 张参考图仅本地不入库（登记见 `docs/art/reference-notes.md`）；`scripts/audit_zip.py` 的 ALLOWED_SUFFIXES 仍不含 `.mp3`（P-08 时处理）；真机 `redapp preview` 待里程碑前扫码。
+- **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify`；主工作区已回 main；前端 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004` 可删。
+- **下一步**：派 T-013 给前端工程师；派 P-02 概念评审稿给像素美术师。

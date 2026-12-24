@@ -60,3 +60,11 @@
 - **验证**：`pnpm verify` 通过（7 文件 56 用例）；`python scripts/pack_zip.py` → zip 8,858 B + `audit_zip.py` PASS + 官方 `audit_artifact.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；390×844 CDP + mock `window.xhs`（buildVersion 9462004）e2e：进入场景（`data-view=hall`，出生点 180,520）→ 按住右键 620ms 位置右移（180→245）且 `aria-pressed=true`，松手后 `aria-pressed=false` 且位置停止（停在 256,520）→ 期间 `scrollY=scrollX=0`、`scrollW=390`、`scrollH=844` → 点公告板进 `data-view=board`（任务大厅占位视图）→ 返回回到场景且位置重置 180,520；`window.__errs` 为空；截图确认 390×844 场景/创建页均一屏无溢出。
 - **风险**：背景像素倍率冲突（P-01 3× vs P-03 720×1280=2×）留给 P-01 审核，代码不写死倍率；P-02 分层素材接口未冻结，角色仍为代码占位，场景 `./assets/...` 仅按 P-03/P-04 已登记路径尝试加载；真机 `redapp preview` 未跑（里程碑前）。
 - **下一步**：T-005（S3 任务大厅）或产品负责人验收 T-004 PR；P-01 审核定稿后按 `docs/art/style-guide.md` 接入素材。
+
+## 2026-12-24 · P-01 v1.0 定稿 + Q1–Q7 裁决（D-009）+ T-004 验收合并
+
+- **范围**：`docs/art/{style-guide.md, palette.png, LICENSES.md, reference-notes.md, tools/build_palette.py}`（P-01 v1.0，PR #9）；`docs/{TASKS,DECISIONS}.md`、`PROGRESS.md`、`HANDOFF.md`（本台账 PR）。
+- **裁决**：D-009（Q1 暖灰→15 铁灰 A；Q2 轻铠主=07 银灰 A；Q3 背景 CSS 等比 + 像素层整数倍 A；Q4 武器上限 32×32 内右侧 ≤3px、顶不越 y = 0；Q5 CSS 变量对齐→T-013；Q6 占位 16 色→T-013；Q7 像素素材强制 16 色、P-06/P-07 平面物料允许扩展）。
+- **验证**：`pnpm verify` 通过（文档改动，56 tests 不变）；P-01 PR #9 仅 docs/art/ 5 文件；T-004 验收复跑 56 tests / zip 8,858 B / audit PASS / 390×844 CDP 三视图截图。
+- **风险**：16 色板无蓝色槽位（ref 647 皇家蓝），P-02 概念稿若确需则走 §1.4 扩展登记；P-02 分层接口未冻结，角色 / 场景仍代码占位。
+- **下一步**：T-013（前端工程师，占位色板 + CSS 变量对齐）；P-02 概念评审稿（像素美术师）；过审后冻结分层接口 → P-03/P-04 量产 → 资产请求按「1.素材名 2.素材尺寸要求 3.素材描述」格式交产品负责人。

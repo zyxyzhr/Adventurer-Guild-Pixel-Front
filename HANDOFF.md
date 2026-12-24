@@ -77,3 +77,16 @@
 - **复现**：仓库根跑 `python docs/art/tools/build_p10_ui_kit.py`（Pillow；确定性）；脚本同时重写 26 PNG、ui-kit.json、palette-ui-v2.json、ui-kit-preview.png。
 - **接线注意**：`ui-kit.json` `stretch`：`xy` 九宫格（`slice` 1× 逻辑 px，@2x 用 slice×2）、`x` 仅水平拉伸、`false` 固定整数倍；13 个槽位名与 `src/style.css :root` 的 `--skin-*` 一一对应（style.css 未改，默认 none）。
 - **未做**：未改业务代码/测试/文案/ref/style.css/其它 P-0x 资产；未部署；`ref/bulletin-board-ui-ref-2.png` 未入库。
+
+## 2026-12-24 · T-021 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-021-ui-skin` / origin/main `01414ec`（美术 PR #55）；claim + 实现提交；派单 msg_a590bf21f774。
+- **实现（D-031）**：`src/render/skin.ts` 用 Vite glob 读 `ui-kit.json` + 贴图（优先 @2x），写 13 个 `--skin-*`，全部失败不写保留 none；`main.ts` 启动 `applyUiSkin()` 并给 html 加 `has-ui-skin`。CSS 九宫格：panel/card `slice 32 fill` width 16/12px，按钮 `24 fill` width 8px，tab `8 24 fill` 4px 8px，chip `6 16 fill` 3px 5px（@2x 源图像素口径）；按钮金黄次蓝、详情接取覆盖蓝；`has-ui-skin` 隐藏 CSS 占位像素画与 ✕ 字符（DOM 文本保留）；详情纸卡加 `.quest-detail__cat` 40×40 类别位。业务/存储/文案/素材未动。
+- **数字**：verify 18/248；dist app.js 224.57 kB（含 13 张 @2x base64 属预期）/ style.css 27.39 kB；zip 286,377 B / 69 files / unzipped 429,546 B / sha256 `be513def67d19f9ea25ea4028a78e90ad27a61ee24d2fa4d97bf27b154acb3cd`；audit 双 PASS 0 warning；源码 hex 7；saveImageToPhotosAlbum 字面 1；onclick= 2；localStorage 0、http 0。
+- **e2e**：`scratch/t021-e2e/e2e_t021.py` 390×844 + 360×640，`errs=[]`；截图 `out/t021-list-390.png`、`t021-detail-390.png`、`t021-publish-390.png`、`t021-mine-empty-390.png`（另 `t021-detail-mine-390.png`、`t021-list-after-390.png`、`t021-list-360x640.png`）目检通过。
+- **坑**：@2x 图 `border-image-slice` 必须 ×2（manifest slice 是 1× 逻辑值）；slice 过小会把贴图内部装饰卷进中心填充区变成大色块。
+
+## 2026-12-24 · T-021 复审修正（同 PR #56，新 head）
+
+- 按复审 msg_d8bd9e087ef6 修对比度与表单割裂：标题带浅象牙 hsl(32 66% 88%)/eyebrow 浅金/副文 hsl(32 34% 82%)；发布表单输入框浅纸底 hsl(36 58% 88%) + 深墨字 + 1px 深棕描边 + 2px 金棕焦点 + placeholder rgba(46,36,32,.55) + input min-height 44px；发布分类 chips 纸底深字/选中金底深字；页签 chips 未选浅象牙/选中深墨；空态话题段浅字。逻辑/存储/文案/素材未动。
+- verify 18/248；zip 286,377 B / 69 files / unzipped 429,546 B / sha256 `be513def67d19f9ea25ea4028a78e90ad27a61ee24d2fa4d97bf27b154acb3cd`；audit 双 PASS；e2e 390+360 `errs=[]` 无溢出；重截 `t021-detail-390.png`、`t021-publish-390.png`、`t021-mine-empty-390.png`、`t021-list-390.png` 目检通过。

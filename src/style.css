@@ -1686,3 +1686,294 @@ body.board-open {
   margin-left: 0;
   margin-right: 0;
 }
+
+/* ---------- T-021 / D-031 P-10 UI 套件换肤（@2x 贴图 + 九宫格） ----------
+   变量由 src/render/skin.ts 从 ui-kit.json + 贴图解析写入 :root（优先 @2x）；
+   缺图时变量仍为 none，所有 border-image 不生效、自动回落上面的纯 CSS 兜底皮肤。
+   `html.has-ui-skin` 仅在至少一件贴图解析成功时添加，用于隐藏 CSS 占位像素画/字符。 */
+
+.board__frame,
+.board .quest-card,
+.board__empty,
+.board .quest-detail,
+.board__sheet,
+.quest-card__act,
+.board__publish,
+.board .primary,
+.board .secondary,
+.board__tab,
+.board__chip,
+.board__close,
+.board__crest,
+.board__quill,
+.quest-card__icon {
+  image-rendering: pixelated;
+}
+
+/* 木框：panel-frame 48×48 / slice 16 fill（@2x 96×96 slice 32），width=16px 逻辑 */
+.board__frame {
+  border-image-source: var(--skin-panel-frame);
+  /* @2x 贴图：manifest slice=16 是 1x 逻辑值，源图像素 slice=32；width 仍为 16px 逻辑 */
+  border-image-slice: 32 fill;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+}
+
+/* 纸卡：card-paper 48×48 / slice 16 fill；卡片/空态/详情/发布内胆 */
+.board .quest-card,
+.board__empty,
+.board .quest-detail,
+.board__sheet {
+  border-image-source: var(--skin-card-paper);
+  /* @2x：slice=32 源图像素（1x manifest slice 16），width 12px 逻辑 */
+  border-image-slice: 32 fill;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
+}
+
+/* 按钮：btn-gold / btn-blue 32×32 / slice 12 fill；主金黄、次蓝，九宫格拉伸不改高度 */
+.quest-card__act,
+.board__publish,
+.board .primary,
+.board .secondary {
+  border-style: solid;
+  border-width: 2px;
+  /* @2x：slice=24 源图像素（1x manifest slice 12），width 8px 逻辑 */
+  border-image-slice: 24 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+}
+
+.quest-card__act--gold,
+.board__publish,
+.board .primary {
+  border-image-source: var(--skin-btn-gold);
+  color: hsl(28 30% 16%);
+}
+
+.quest-card__act--blue,
+.board .secondary {
+  border-image-source: var(--skin-btn-blue);
+  color: hsl(0 0% 100%);
+}
+
+/* 详情页「接取任务」= 蓝色主按钮（覆盖金色主按钮） */
+.board .quest-actions .primary[data-action="accept"] {
+  border-image-source: var(--skin-btn-blue);
+  background-color: hsl(220 49% 44%);
+  border-color: hsl(220 51% 28%);
+  color: hsl(0 0% 100%);
+}
+
+/* 按钮/页签/筛选：内边距微调防九宫格边角压字 */
+.board .secondary,
+.board .primary {
+  padding-inline: 12px;
+}
+
+.quest-card__act {
+  padding-inline: 6px;
+}
+
+.board__publish {
+  padding-inline: 18px;
+}
+
+/* 页签 / 分类 chips：tab-on/off、chip-on/off 仅水平拉伸（垂直 slice 固定边饰） */
+.board__tab,
+.board__chip {
+  border-style: solid;
+  border-image-repeat: stretch;
+  padding-inline: 8px;
+}
+
+/* 页签/@2x 96×40：仅水平拉伸（左右 slice 24 源图像素，上下 8）；chips/@2x 80×32：16/6 */
+.board__tab {
+  border-image-slice: 8 24 fill;
+  border-image-width: 4px 8px;
+}
+
+.board__chip {
+  border-image-slice: 6 16 fill;
+  border-image-width: 3px 5px;
+  padding-inline: 8px;
+}
+
+.board__tab {
+  border-image-source: var(--skin-tab-off);
+}
+
+.board__tab.is-on,
+.board__tab[aria-selected="true"] {
+  border-image-source: var(--skin-tab-on);
+}
+
+.board__chip {
+  border-image-source: var(--skin-chip-off);
+}
+
+.board__chip.is-on,
+.board__chip[aria-pressed="true"] {
+  border-image-source: var(--skin-chip-on);
+}
+
+/* 激活/按下/禁用态：不重画素材，用滤镜与透明度区分 */
+.board__tab.is-on,
+.board__tab[aria-selected="true"],
+.board__chip.is-on,
+.board__chip[aria-pressed="true"] {
+  filter: brightness(1.04);
+}
+
+.board__tab:active,
+.board__chip:active,
+.quest-card__act:active,
+.board__publish:active,
+.board .primary:active,
+.board .secondary:active {
+  filter: brightness(0.92);
+}
+
+.board__tab:disabled,
+.board__chip:disabled,
+.quest-card__act:disabled,
+.board__publish:disabled,
+.board .primary:disabled,
+.board .secondary:disabled {
+  filter: grayscale(0.45) brightness(0.9);
+  opacity: 0.72;
+}
+
+/* 关闭按钮：贴图生效时隐藏字符 ✕（保留 DOM 文本/aria-label） */
+.board__close {
+  background-size: 20px 20px;
+  image-rendering: pixelated;
+}
+
+.has-ui-skin .board__close {
+  font-size: 0;
+  color: transparent;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+/* 纹章位 / 羽毛笔 / 类别插画：贴图生效时隐藏 CSS 占位图形，只留贴图 */
+.has-ui-skin .board__crest::before,
+.has-ui-skin .board__quill::before,
+.has-ui-skin .qc-icon::before,
+.has-ui-skin .qc-icon::after {
+  display: none;
+}
+
+.board__crest {
+  background-size: 20px 20px;
+}
+
+.board__quill {
+  background-size: 14px 14px;
+}
+
+/* 详情页类别位：40×40 插画槽置于纸卡顶部居中，右/下留白 */
+.board .quest-detail__cat {
+  display: block;
+  margin: 2px auto 6px;
+}
+
+/* ---------- T-021 复审修正：标题带/纸面表单/页签 chips 对比度（只动皮肤层） ---------- */
+
+/* 1) 详情/发布页标题带：木纹深底上统一浅象牙/浅金，副文浅暖灰（对木底对比均 >8:1） */
+.board__head .eyebrow {
+  color: hsl(42 72% 76%);
+  font-weight: 600;
+}
+
+.board__head-title {
+  color: hsl(32 66% 88%);
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.board__head-sub {
+  color: hsl(32 34% 82%);
+}
+
+/* 2) 发布表单控件：浅纸面输入框（纸色底 + 深棕 1px 描边 + 深墨字），触控高度不变/≥44px */
+.board__sheet .field__input,
+.board__sheet .field__area {
+  color: hsl(260 20% 13%);
+  background-color: hsl(36 58% 88%);
+  border: 1px solid hsl(25 40% 30%);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 2px rgba(70, 45, 30, 0.16);
+}
+
+.board__sheet .field__input {
+  min-height: 44px;
+  padding: 10px 12px;
+}
+
+.board__sheet .field__input::placeholder,
+.board__sheet .field__area::placeholder {
+  color: rgba(46, 36, 32, 0.55);
+  opacity: 1;
+}
+
+.board__sheet .field__input:focus,
+.board__sheet .field__area:focus {
+  border-color: hsl(38 62% 42%);
+  box-shadow: 0 0 0 2px hsl(38 62% 42%);
+  outline: none;
+}
+
+/* 分类选项（发布页 .chip）：未选纸底深字；选中金底深字 + 深棕描边 */
+.board__sheet .chip {
+  color: hsl(260 20% 16%);
+  background: hsl(36 46% 82%);
+  border: 1px solid hsl(25 38% 32%);
+  border-radius: 6px;
+}
+
+.board__sheet .chip.is-on {
+  color: hsl(28 34% 13%);
+  background: hsl(44 62% 60%);
+  border-color: hsl(28 52% 30%);
+  box-shadow: inset 0 0 0 2px hsl(28 52% 30%);
+  font-weight: 700;
+}
+
+.board__sheet .chip:focus-visible {
+  outline: 2px solid hsl(38 62% 42%);
+  outline-offset: 2px;
+}
+
+/* 3) 页签 / chips 选中与未选；空态话题段文字 */
+.board__tab {
+  color: hsl(34 45% 86%);
+}
+
+.board__tab.is-on,
+.board__tab[aria-selected="true"] {
+  color: hsl(28 34% 13%);
+}
+
+.board__chip {
+  color: hsl(34 45% 86%);
+}
+
+.board__chip.is-on,
+.board__chip[aria-pressed="true"] {
+  color: hsl(28 34% 13%);
+}
+
+.board .topic-guide__title {
+  color: hsl(34 52% 88%);
+}
+
+.board .topic-guide__hint {
+  color: hsl(34 34% 80%);
+}
+
+.board .topic-guide__topic {
+  color: hsl(44 70% 68%);
+}

@@ -801,6 +801,9 @@ describe("任务墙：发布到任务墙（T-008）", () => {
 
     const seed = await mount({}, { screen: "detail", id: "seed-01" });
     expect(seed.root.querySelector('[data-action="post-note"]')).toBeNull();
+    const cat = seed.root.querySelector(".quest-detail__cat") as HTMLElement | null;
+    expect(cat).not.toBeNull();
+    expect(cat!.dataset.slot).toBe("cat-code");
     expect(root.querySelector('[data-err="post-note"]')).not.toBeNull();
   });
 

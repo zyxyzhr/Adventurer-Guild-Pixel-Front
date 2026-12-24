@@ -123,3 +123,14 @@
 - **设计**：原创像素重绘（木框金铆钉、米白纸卡卷角、金/蓝倒角按钮、金/深木页签 chip、金 X、P-09 自产盾徽 48→24 重采样、同族类别牌 cat-code 显示器/cat-art 调色盘+画笔、羽毛笔图标）；`ref/` 未入库/未描摹。
 - **自检**：`pnpm verify` 17 文件 240 用例 PASS；`git diff --check` 通过；未改 src 代码/测试/文案/ref/style.css/其它资产；未部署。
 - **状态**：待总调度复核合并；随后前端按 `ui-kit.json` 接线 13 槽位（@2x slice×2）。
+
+## 2026-12-24 · T-021 · P-10 UI 套件换肤（13 槽位）（实现，待验收）
+
+- **范围**：新增 `src/render/skin.ts`（manifest+glob `?url` 解析、@2x 优先、缺图回落、apply 加 `has-ui-skin`）；`src/main.ts` 启动接 `applyUiSkin()`；`src/style.css` 追加 T-021 换肤段（panel/card/btn 九宫格 border-image、tab/chip 水平拉伸、激活/按下/禁用 filter、has-ui-skin 隐藏占位像素画/✕、详情类别位）；`src/views/board.ts` 详情纸卡顶部新增 40×40 类别位 `.quest-detail__cat`；`tests/skin.test.ts` 8 例 + `tests/board.test.ts` 详情类别位断言。
+- **关键修正**：首版 slice 用 manifest 1× 值 16/12，导致 @2x 木框中心填充混入内层金线、详情/发布页标题后出现大片黄块；改为源图像素口径 32/24（width 仍逻辑 16/12/8）后消失，截图复核通过。
+- **验证**：verify 18 文件 248 用例；dist app.js 224.57 kB（13 张 @2x 内联 base64 属预期，+约 90 kB）/ style.css 27.39 kB；zip 286,377 B / 69 files / unzipped 429,546 B / sha256 `be513def67d19f9ea25ea4028a78e90ad27a61ee24d2fa4d97bf27b154acb3cd`；audit_zip 与官方 audit PASS 69 files 0 warning；album 1、onclick= 2、localStorage 0、http 0、源码 hex 7。e2e `scratch/t021-e2e/e2e_t021.py`：390×844 开面板 8 卡/我的委托空态/详情/发布/提交回列表/自己任务详情/关闭，13 变量非 none 且各组件 borderImageSource/背景为 data url；360×640 无横向溢出（doc/board scrollW 360==vw，overflowBtns=[]）；`errs=[]`。截图 4 张目检通过。
+- **下一步**：T-021 验收合并；P-05 / P-08 待美术。
+
+## 2026-12-24 · T-021 复审修正（同 PR #56）
+
+- 标题带改浅象牙/浅金（>8:1）；发布表单改浅纸底深墨字+深棕描边+2px 金棕焦点+placeholder 55%；发布分类 chips 未选纸底/选中金底深字；页签/chips 选中深墨、未选浅象牙；空态话题段浅字。tests/skin.test.ts 增第 8 例；verify 18/248；e2e 390/360 复跑 `errs=[]`、无溢出；zip 286,377 B / 69 files / unzipped 429,546 B / sha256 `be513def67d19f9ea25ea4028a78e90ad27a61ee24d2fa4d97bf27b154acb3cd`；audit 双 PASS；重截 detail/publish/mine-empty 目检通过。

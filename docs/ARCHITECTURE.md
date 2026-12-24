@@ -66,7 +66,7 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 - 占位优先：素材未交前由代码轨用代码 Canvas 占位（不往 `src/assets/` 放占位文件，该目录属美工轨写权限），交付后按接口路径替换。
 - 素材加载路径（T-004）：`src/render/assets.ts` 用页面相对路径字符串 `./assets/<接口路径去 src/ 前缀>` 加载（如 `./assets/scenes/guild-hall.png`）；lib 模式 iife 下不能用 `import.meta.url`，也不 `import` 素材（会被打 hash）。`vite.config.ts` 的自写 `guild-copy-src-assets` 插件在 `closeBundle` 把 `src/assets/` 复制到 `dist/assets/`，并设 `assetsInlineLimit: 0` 防止小图内联成 base64。加载失败 / 未交付时 `get()` 返回 `null`，渲染层回落代码占位，`drawImage` 抛错也不外泄。
 - 场景逻辑坐标：固定 360×640 单屏、不滚动、不跟随镜头；角色脚底为锚点，可走范围 `PLAY_AREA`（x 14..346 / y 220..616），出生点 (180, 520)；舞台由 JS 等比缩放到可用区域（不依赖 `aspect-ratio`）。背景倍率已由 P-01 v1.0 / D-009 Q3 裁决（背景按 CSS 等比缩放、允许非整数倍；角色与物件等像素关键层保持整数倍），与现有 `fit()` 实现一致，代码不写死倍率。
-- 占位色板（T-013）：`src/render/avatar.ts` 导出 `PALETTE`（`docs/art/style-guide.md` §1 的 16 色 token → hex），角色占位所有像素取色都引用 `PALETTE.*`，无裸 hex；`tests/avatar.test.ts` 断言 384 组合的颜色全部落在 16 色内。CSS 层（DOM 文本/面板/边框）沿用 CSS 变量 `--bg/--ink/--muted/--accent/--line/--panel/--danger`（`--accent` = 08 麦金 `#E0C04A`、`--panel` = 01 墨黑 `#1F1A24`），与像素层双层并存。**场景占位（`src/render/scene.ts`）仍用 T-004 时的临时色值（10 个非色板色），待后续任务并入 16 色。**
+- 占位色板（T-013）：`src/render/avatar.ts` 导出 `PALETTE`（`docs/art/style-guide.md` §1 的 16 色 token → hex）；角色占位（`avatar.ts`）与场景占位（`render/scene.ts`，墙/墙裙/地板/砖缝/地毯/毯边/木/木暗/板/板内/纸 11 层两两不同 token）全部取色都引用 `PALETTE.*`，`dist/app.js` 里只出现 16 色 hex。CSS 层（DOM 文本/面板/边框）沿用 CSS 变量 `--bg/--ink/--muted/--accent/--line/--panel/--danger`（`--accent` = 08 麦金 `#E0C04A`、`--panel` = 01 墨黑 `#1F1A24`），与像素层双层并存；`src/style.css` 规则体里除 `.primary` 文字色（色板 01）外不再写字面 hex，一律走变量。
 - 角色预览与场景角色当前都是 `src/render/avatar.ts` 的代码占位（19×31 像素矩形合成，已按 D-008 对齐；创建页 5× 显示 95×155，场景内 1 逻辑像素 = 1 场景像素）；P-02 分层素材接口尚未冻结，角色分层接入不在 T-004 范围。
 - 许可：来源与许可登记在 `docs/art/LICENSES.md`；预算合计 ≤1.5 MiB。
 

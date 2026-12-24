@@ -108,7 +108,7 @@ body {
   width: 95px;
   height: 155px;
   image-rendering: pixelated;
-  background: #1e1a2c;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
 }
@@ -306,7 +306,7 @@ body {
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: #0b0a10;
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 6px;
   touch-action: none;
@@ -327,15 +327,15 @@ body {
   align-items: flex-start;
   justify-content: center;
   color: var(--accent);
-  background: rgba(240, 179, 74, 0.06);
-  border: 1px dashed rgba(240, 179, 74, 0.55);
+  background: rgba(224, 192, 74, 0.06);
+  border: 1px dashed rgba(224, 192, 74, 0.55);
   border-radius: 4px;
   font-size: 11px;
   cursor: pointer;
 }
 
 .scene__hotspot:active {
-  background: rgba(240, 179, 74, 0.18);
+  background: rgba(224, 192, 74, 0.18);
 }
 
 .dpad {

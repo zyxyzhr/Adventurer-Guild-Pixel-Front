@@ -226,3 +226,13 @@
 - **遗留与风险**：真机 `postNote` / `writeTempFile` 返回形态与错误码、WebView 61 中文字体、相册 `photos` 授权（T-010 勾选）；P-06 卡片模板未交付（16 色占位）。
 - **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip`。
 - **下一步**：T-008 验收；T-009 评论区接单与话题引导；P-06 卡片模板换图任务。
+
+## 2026-12-24 · T-008 验收合并（总调度）
+
+- **分支与基准**：feat/t-008-note-card（PR #26，f326737 claim → 5a322db 实现；基准 503a269）→ main `da562e2`。
+- **目标与边界**：仅 me 本地任务详情「发布到任务墙」→ Canvas 1080×1440 占位卡片 → postNote 唤起 → `postedToNote:true` + 事件 `quest_posted_to_note`；失败可保存卡片到相册兜底；未动 schema、键名、manifest。
+- **变更**：`src/render/card.ts`（新）、`src/platform/xhs.ts`（+76 行可选类型与封装）、`src/domain/quest.ts`、`src/state/questStore.ts`（markPostedToNote）、`src/platform/events.ts`（+1 名）、`src/views/board.ts`、`src/style.css`、tests（新 card / xhs，扩 quest / questStore / events / board）、docs D-016 / ARCHITECTURE / TASKS / PROGRESS / HANDOFF；本台账提交置 T-008 DONE 并补验收注记。
+- **验证（真实数字）**：`pnpm verify` 15 文件 179 用例；`pack_zip` zip 34,311 B（9 files：app.js / style.css / index.html / manifest.json / guild-hall.png / board / chair / rug / table.png，unzipped 76,907 B）；`audit_zip` PASS（0 warning）；`grep -c localStorage dist/app.js` 0；dist/app.js distinct hex 16、style.css 7；重跑 `e2e_t008.py`（390×844 mock window.xhs）：postNote 参数 title 7 字 / content 144 字 / photo_publish / 1 图 `wxfile://tmp/card.png` / 无 http；quests 该条 `postedToNote:true` 其余字段不变；notice「已唤起发布页，发布结果以小红书为准。」；reload 保持；再次发起 quests 仍 1 条、事件第 2 次；种子详情无按钮；reject 兜底相册 notice；缺失 postNote 文案；`window.__errs=[]`；卡片 PNG 1080×1440 128,363 B 目检；截图目检。
+- **遗留与风险**：真机 `postNote` / `writeTempFile` 返回形态、用户取消回调、相册 `photos`（T-010 勾选）、WebView 61 中文字体；P-06 模板未交付（占位版式）。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-016 与 ARCHITECTURE S6 段 → 派 T-009 侦察（S7 评论区引导 + 话题）；T-010 前确认 manifest photos 授权。
+- **下一步**：T-009 侦察；T-010；场景换图接入（P-03/P-04）；P-06 验收换模板；P-02 量产待确认。

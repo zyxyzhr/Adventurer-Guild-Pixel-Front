@@ -138,19 +138,41 @@ describe("场景绘制 v2（T-017）", () => {
     expect(fills.some((a) => a[1] === 184 && a[3] === SCENE_H - 184)).toBe(true);
   });
 
-  it("图片已加载时按新 rect 1:1 直贴：地毯 → 公告板 → 椅/桌；旧 hall 图（P-09 未落）不贴，改用占位背景", () => {
-    expect(HALL_V2_READY).toBe(false);
+  it("图片已加载时按新 rect 1:1 直贴：真 hall（HALL_V2_READY）→ 地毯 → 公告板 → 椅/桌，无占位背景色块", () => {
+    expect(HALL_V2_READY).toBe(true);
     const { ctx, calls, transforms } = fakeCtx();
     const { store } = loadedStore();
     drawScene(ctx, profile, { x: 180, y: 470 }, store);
     const draws = calls.filter((c) => c.kind === "draw").map((c) => c.args);
-    expect(draws.length).toBe(4);
-    expect(draws[0]).toEqual([PROP_RECTS.rug.x, PROP_RECTS.rug.y, PROP_RECTS.rug.w, PROP_RECTS.rug.h]);
-    expect(draws[1]).toEqual([PROP_RECTS.board.x, PROP_RECTS.board.y, PROP_RECTS.board.w, PROP_RECTS.board.h]);
-    expect(draws[2]).toEqual([PROP_RECTS.chair.x, PROP_RECTS.chair.y, PROP_RECTS.chair.w, PROP_RECTS.chair.h]);
-    expect(draws[3]).toEqual([PROP_RECTS.table.x, PROP_RECTS.table.y, PROP_RECTS.table.w, PROP_RECTS.table.h]);
+    expect(draws.length).toBe(5);
+    expect(draws[0]).toEqual([0, 0, SCENE_W, SCENE_H]);
+    expect(draws[1]).toEqual([PROP_RECTS.rug.x, PROP_RECTS.rug.y, PROP_RECTS.rug.w, PROP_RECTS.rug.h]);
+    expect(draws[2]).toEqual([PROP_RECTS.board.x, PROP_RECTS.board.y, PROP_RECTS.board.w, PROP_RECTS.board.h]);
+    expect(draws[3]).toEqual([PROP_RECTS.chair.x, PROP_RECTS.chair.y, PROP_RECTS.chair.w, PROP_RECTS.chair.h]);
+    expect(draws[4]).toEqual([PROP_RECTS.table.x, PROP_RECTS.table.y, PROP_RECTS.table.w, PROP_RECTS.table.h]);
     expect(transforms).toEqual([[2, 0, 0, 2, 0, 0]]);
-    expect(calls.some((c) => c.kind === "fill")).toBe(true);
+    const fills = calls.filter((c) => c.kind === "fill").map((c) => c.args);
+    expect(fills.some((a) => a[1] === 0 && a[3] === 176)).toBe(false);
+    expect(fills.some((a) => a[1] === 184 && a[3] === SCENE_H - 184)).toBe(false);
+  });
+
+  it("hall 尺寸守卫：尺寸不符的旧 hall 图（如 280×236）不贴，回退占位背景不抛错", () => {
+    const { ctx, calls } = fakeCtx();
+    const oldHall = { naturalWidth: 280, naturalHeight: 236 } as unknown as HTMLImageElement;
+    const store: AssetStore = { get: (key) => (key === "hall" ? oldHall : null), loaded: () => ["hall"] };
+    expect(() => drawScene(ctx, profile, { x: 180, y: 470 }, store)).not.toThrow();
+    const draws = calls.filter((c) => c.kind === "draw").map((c) => c.args);
+    expect(draws.length).toBe(0);
+    const fills = calls.filter((c) => c.kind === "fill").map((c) => c.args);
+    expect(fills.some((a) => a[1] === 0 && a[3] === 176)).toBe(true);
+  });
+
+  it("hall drawImage 抛错时回退占位背景，不抛错", () => {
+    const { ctx, calls } = fakeCtx({ throwDrawImage: true });
+    const { store } = loadedStore();
+    expect(() => drawScene(ctx, profile, { x: 180, y: 470 }, store)).not.toThrow();
+    const fills = calls.filter((c) => c.kind === "fill").map((c) => c.args);
+    expect(fills.some((a) => a[1] === 0 && a[3] === 176)).toBe(true);
   });
 
   it("尺寸守卫：2× 接口尺寸不符的旧素材（如 280×236 旧公告板）被拒绝，回落新 rect 占位", () => {
@@ -177,6 +199,7 @@ describe("场景绘制 v2（T-017）", () => {
     const { store } = loadedStore();
     const layerName = (args: number[]): string => {
       const keys: Array<[string, { x: number; y: number; w: number; h: number }]> = [
+        ["hall", { x: 0, y: 0, w: SCENE_W, h: SCENE_H }],
         ["rug", PROP_RECTS.rug],
         ["board", PROP_RECTS.board],
         ["chair", PROP_RECTS.chair],
@@ -209,11 +232,11 @@ describe("场景绘制 v2（T-017）", () => {
       return seq;
     };
     // 角色在椅/桌之前（y 大）→ 最上
-    expect(orderAt(470)).toEqual(["rug", "board", "chair", "table", "avatar"]);
+    expect(orderAt(470)).toEqual(["hall", "rug", "board", "chair", "table", "avatar"]);
     // 角色在椅/桌之后（y 小）→ 被遮
-    expect(orderAt(300)).toEqual(["rug", "board", "avatar", "chair", "table"]);
+    expect(orderAt(300)).toEqual(["hall", "rug", "board", "avatar", "chair", "table"]);
     // 与椅/桌同脚底 y=396：角色后画（在家具之上）
-    expect(orderAt(396)).toEqual(["rug", "board", "chair", "table", "avatar"]);
+    expect(orderAt(396)).toEqual(["hall", "rug", "board", "chair", "table", "avatar"]);
   });
 
   it("drawImage 抛错时回落代码占位，不抛到调用方", () => {

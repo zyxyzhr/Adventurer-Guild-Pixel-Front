@@ -43,6 +43,47 @@ describe("角色名册自动发现（T-017 / D-027）", () => {
     expect(list.filter((e) => e.id === "plain")[0].frontUrl).toBeNull();
   });
 
+  it("P-02 v3 真素材 meta（displayName/walk、无 name/tags）自动发现：名字取 displayName，标签由 race/outfit/hair 派生", () => {
+    const list = discoverRoster(
+      {
+        [G + "/standard-r1c1/meta.json"]: {
+          default: {
+            id: "standard-r1c1",
+            displayName: "人类冒险者（标准人物）",
+            row: 1,
+            col: 1,
+            race: "human",
+            outfit: "tunic",
+            hair: "short_brown",
+            job: "none",
+            walk: { sheet: "sheet.png", frameCount: 9 },
+          } as unknown as RosterMeta,
+        },
+        [G + "/r2a-r1c2/meta.json"]: {
+          default: {
+            id: "r2a-r1c2-human-ponytail-adventurer",
+            displayName: "棕发马尾人类冒险者",
+            row: 1,
+            col: 2,
+            race: "human",
+            outfit: "tunic",
+            hair: "ponytail_brown",
+            job: "none",
+          } as unknown as RosterMeta,
+        },
+      },
+      { [G + "/standard-r1c1/front.png"]: "./f1.png", [G + "/r2a-r1c2/front.png"]: "./f2.png" },
+      { [G + "/standard-r1c1/sheet.png"]: "./s1.png" },
+    );
+    expect(list.map((e) => e.id)).toEqual(["standard-r1c1", "r2a-r1c2-human-ponytail-adventurer"]);
+    expect(list[0].name).toBe("人类冒险者（标准人物）");
+    expect(list[0].sheetUrl).toBe("./s1.png");
+    expect(list[0].tags).toEqual(["人类", "布衣"]);
+    expect(list[1].name).toBe("棕发马尾人类冒险者");
+    expect(list[1].sheetUrl).toBeNull();
+    expect(list[1].tags).toEqual(["人类", "布衣"]);
+  });
+
   it("脏 meta 被忽略；空输入返回空名册（不抛错）", () => {
     const list = discoverRoster(
       {

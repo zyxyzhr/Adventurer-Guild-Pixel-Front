@@ -41,3 +41,12 @@
 - **边界 / 未做**：未改 `src/` 代码/测试/文案、`ref/`、`style-guide.md`；P-05 暂缓；未开始 P-10；hall v2 渲染闸门由前端随后开。
 - **恢复步骤**：1× 逻辑稿脚本在 scratch/p09（`p09_hall.py`/`p09_props.py`/`p09_mock.py`）；改脚本→重导 2×→同步 `docs/art/p09/` 与 `src/assets/scenes/`→spec/LICENSES/TASKS/PROGRESS/HANDOFF→`pnpm verify`→PR #50。
 - **下一步**：PR #48 → PR #50 合并后接 P-02 v3 其余 18 角色行走 sheet 批 1（6 个）。
+
+## 2026-12-24 · T-019 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-019-hall-v2-finalize` / origin/main `403e587`（claim `a5466e9`）。
+- **实现**：`src/render/scene.ts` `HALL_V2_READY = true`，保留尺寸守卫（720×1280 才贴真 hall；尺寸不符或 drawImage 抛错回退代码占位背景不抛错）；`src/render/roster.ts` 兼容 P-02 v3 真 meta（`displayName`/`walk`、无 `name`/`tags`；名字取 `name || displayName || id`，标签缺省由 race/outfit/hair/job 合法枚举派生；五维仍回落默认值），自动发现机制不变。
+- **实跑数字**：verify 17 文件 239 用例；dist app.js 133.64 kB（gzip 68.09 kB，因 lib 模式内联 roster ?url 为 data URL）/ style.css 22.71 kB；zip 160,631 B / 36 files / unzipped 261,468 B / sha256 `877b67157ec6902046449497d9ec4276a70ac6bf0b2f371f406044c3ddb54d26`；audit_zip 与官方 audit_artifact 均 PASS 36 files 0 warning；源码 hex 7；`saveImageToPhotosAlbum` 字面 1（`saveBtn.onclick` 同步栈守卫测试通过；全包 `onclick=` 2，另 1 为 T-018 关闭按钮）；localStorage 0、http 0。
+- **e2e**：`scratch/t019-e2e/e2e_t019.py`（390×844 headless Edge + HTTP dist）：创建页 12 角色自动发现、默认 standard-r1c1；选 r2a-r1c2 创建 → 大厅 front 逐像素一致（opaque 4168 / bad 0）、移动后仍 frame 0 静止一致；standard 真 hall（720×1280）及桌椅地毯叠放；行走 down/up/right/left 帧逐像素对比 sheet 全 match（含向左 flip）；靠近公告栏 pos 189,240 交互键出现 → 面板 8 卡 → 接取 → 关闭回大厅；`errs=[]`。
+- **截图**（`scratch/t019-e2e/out/`）：`t019-hall-stand-390.png`（45,146 B）、`t019-hall-near-board-390.png`（55,604 B）、`t019-walk-sheet-390.png`（43,007 B）、`t019-create-roster-390.png`（134,682 B）目检通过。
+- **未做**：P-10 换肤待素材；不改业务逻辑/存储；不碰 docs/art 与 src/assets；不部署。

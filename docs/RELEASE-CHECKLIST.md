@@ -158,3 +158,14 @@
 - [x] e2e 390×844：大厅交互键 → 面板 → 三 Tab → 筛选 → 详情 → 接取 → 返回 → 关闭；截图 `scratch/t018-e2e/out/` 4 张目检通过。
 - [x] 包体积：`dist/app.js` 67.94 kB / `style.css` 22.71 kB；zip 56,167 B；audit PASS 0 warning；源码 hex 仍 7。
 - [ ] P-10 贴图到位（`src/assets/ui/v2/` 13 个槽位）后另起换肤小 PR：只改 `:root --skin-*`，重跑 verify/pack/audit/e2e + 真素材截图。
+
+## 16. T-019 大厅 v2 真素材收口自检（2026-12-24）
+
+- [x] `HALL_V2_READY=true`；hall 尺寸守卫（720×1280）与 drawImage 抛错回退占位不抛错（assets 测试）。
+- [x] P-02 v3 真 meta 兼容：displayName/walk、无 name/tags → 12 角色自动发现（零硬编码），默认 standard-r1c1，标签派生「人类 · 布衣」等（roster 测试 + e2e）。
+- [x] 创建页真名册 12 角色截图（`scratch/t019-e2e/out/t019-create-roster-390.png`）；选 r2a-r1c2 创建 → 大厅 front 逐像素一致（opaque 4168 / bad 0）、移动后静止一致。
+- [x] 大厅真素材截图（`t019-hall-stand-390.png`）、靠近公告栏（`t019-hall-near-board-390.png`，pos 189,240，盖住板下沿不遮头）、行走侧向帧（`t019-walk-sheet-390.png`，side frame 1）目检通过。
+- [x] 行走动画逐像素对比 sheet：down 行 0 / up 行 1 / right 行 2 / left 行 2+flip 全 match（每方向 ≥3 帧，bad 0）。
+- [x] 交互键/摇杆/面板真素材复测：near=1 → 面板 8 卡 → 卡片接取 → 关闭回大厅；`errs=[]`。
+- [x] 数字：verify 17/239；`dist/app.js` 133.64 kB（lib 模式内联 roster ?url 为 data URL）/ `style.css` 22.71 kB；zip 160,631 B / 36 files / unzipped 261,468 B / sha256 `877b6715…`；audit_zip 与官方 audit PASS 0 warning；源码 hex 7；`saveImageToPhotosAlbum` 字面 1；localStorage 0、http 0。
+- [ ] P-10 贴图到位后另起换肤小 PR（只改 `:root --skin-*`）。

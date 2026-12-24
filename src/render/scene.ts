@@ -38,10 +38,10 @@ const PAPER = PALETTE.ivory;
 export const WALL_H = 176;
 
 /**
- * P-09 新 hall（v3，墙 176/地板 176+）尚未落盘：仓库里现有 src/assets/scenes/guild-hall.png 是 v1 旧场景，
- * 按新坐标直贴会错位（派单口径：素材未到位前不要贴旧 hall 图）。P-09 新 hall 落盘后改为 true。
+ * P-09 场景套件 v2 已落盘（T-019）：src/assets/scenes/guild-hall.png 为 720×1280（440×620 逻辑 ×2），
+ * 直贴新坐标。仍保留尺寸守卫：尺寸不符（旧 v1 图）或绘制抛错时回退代码占位背景，不抛错。
  */
-export const HALL_V2_READY = false;
+export const HALL_V2_READY = true;
 
 export interface ScenePoint {
   x: number;
@@ -199,8 +199,13 @@ export function drawScene(
   ctx.clearRect(0, 0, SCENE_W, SCENE_H);
 
   const hall = HALL_V2_READY ? assets.get("hall") : null;
+  const hallDimsOk =
+    !!hall &&
+    (!hall.naturalWidth ||
+      !hall.naturalHeight ||
+      (hall.naturalWidth === SCENE_W * SCENE_SCALE && hall.naturalHeight === SCENE_H * SCENE_SCALE));
   let paintedHall = false;
-  if (hall) {
+  if (hall && hallDimsOk) {
     try {
       ctx.drawImage(hall, 0, 0, SCENE_W, SCENE_H);
       paintedHall = true;

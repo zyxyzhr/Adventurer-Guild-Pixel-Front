@@ -14,7 +14,11 @@ export const ROSTER_FRAME_H = 112;
 
 export interface RosterMeta {
   id: string;
+  /** 显示名（旧写法）；P-02 v3 真素材 meta 用 displayName，二者兼容。 */
   name: string;
+  /** P-02 v3 真素材字段（displayName；walk 仅行走角色有）。 */
+  displayName?: string;
+  walk?: unknown;
   row?: number;
   col?: number;
   gender?: string;
@@ -61,7 +65,29 @@ function idFromPath(path: string): string {
 function isMeta(v: unknown): v is RosterMeta {
   if (!v || typeof v !== "object") return false;
   const m = v as Record<string, unknown>;
-  return typeof m.id === "string" && m.id.length > 0 && typeof m.name === "string" && m.name.length > 0;
+  return typeof m.id === "string" && m.id.length > 0 && displayNameOf(m).length > 0;
+}
+
+function displayNameOf(m: Record<string, unknown>): string {
+  if (typeof m.name === "string" && m.name.length > 0) return m.name;
+  if (typeof m.displayName === "string" && m.displayName.length > 0) return m.displayName;
+  return "";
+}
+
+function labelOf(table: readonly { id: string; label: string }[], value: unknown): string {
+  if (typeof value !== "string") return "";
+  const hit = table.filter((o) => o.id === value)[0];
+  return hit ? hit.label : "";
+}
+
+/** 真素材 meta 没有 tags 时，从 race/outfit/hair/job 派生短标签（只取合法枚举）；旧 meta 的 tags 优先。 */
+function tagsOf(raw: RosterMeta): string[] {
+  if (Array.isArray(raw.tags)) return raw.tags.filter((t) => typeof t === "string");
+  const derived: string[] = [];
+  [labelOf(RACES, raw.race), labelOf(OUTFITS, raw.outfit), labelOf(HAIRS, raw.hair), labelOf(JOBS, raw.job)].forEach((t) => {
+    if (t && derived.indexOf(t) < 0) derived.push(t);
+  });
+  return derived;
 }
 
 /** 从 glob 模块表组装名册；纯函数便于测试注入。 */
@@ -87,11 +113,11 @@ export function discoverRoster(
     const dirId = idFromPath(path) || raw.id;
     entries.push({
       id: raw.id,
-      name: raw.name,
+      name: displayNameOf(raw as unknown as Record<string, unknown>) || raw.id,
       meta: raw,
       frontUrl: frontById[dirId] || null,
       sheetUrl: sheetById[dirId] || null,
-      tags: Array.isArray(raw.tags) ? raw.tags.filter((t) => typeof t === "string") : [],
+      tags: tagsOf(raw),
     });
   });
 

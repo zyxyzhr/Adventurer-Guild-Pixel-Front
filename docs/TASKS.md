@@ -24,7 +24,7 @@
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
 | P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | DONE | 像素美术师（Orca bot） | art/p-04-concept（PR #24 已合并 c36afb9） | 9669380 | 总调度复核通过并合并：量产 `src/assets/scenes/{board,table,chair,rug}.png`（280×236 3,015 B / 224×116 812 B / 88×124 697 B / 336×216 3,036 B；RGBA8、12/6/8/8 色全 ∈ 16 色板、off 0、2×2、bbox 全在 rect 内、合计 7,560 B）；评审板 v1.0 118,906 B、p04-spec v1.0（Q1–Q9 裁决表）、`--layers --assets` 复现同字节；Q1 订正 style-guide/p03-spec 为 2×；`pnpm verify` PASS（13 文件 144 用例）；D-015 |
 | P-05 | UI 件（按钮 / 面板 / 图标） | P-01 | TODO | - | - | - | 美工轨；T-005 以纯 CSS 占位推进、不阻塞；P-05 交付后另开换图任务 |
-| P-06 | 任务单卡片模板 1080×1440 | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-06-concept | 503a269 | 概念评审稿进行中：`docs/art/p06-concept-sheet.png` + `docs/art/p06-spec.md` + `docs/art/tools/build_p06_concept.py`（只写 docs/art/，不写 src/assets/） |
+| P-06 | 任务单卡片模板 1080×1440 | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-06-concept | 503a269 | 概念评审稿已交（2026-12-24）：`docs/art/p06-concept-sheet.png`（226,093 B）+ `docs/art/p06-spec.md` v0.1（坐标表 T1–T8）+ `docs/art/tools/build_p06_concept.py` + `p06-drafts/`（模板 A/B 20,399 / 19,082 B，11/16 色，板外色 0，连跑同 sha1）；待审核 Q1–Q9；未写 src/assets/ |
 | P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | TODO | - | - | - | 美工轨；T-010 前 |
 | P-08 | （可选）BGM / 音效 | - | TODO | - | - | - | 美工轨，可选，后续 |
 
@@ -316,6 +316,7 @@
 - **素材需求（2026-12-24 派单）**：量产路径 1 张 `src/assets/cards/quest-card-frame.png`（任务单卡片模板底图，不透明整图，1080×1440 RGB 或全图 alpha 255 的 RGBA，≤120 KB；旧卡写的 `src/assets/ui/card-frame.png` 与派单路径冲突 → 列入 Q 待裁）；配套 `docs/art/p06-spec.md` 的**版式坐标表**是交付物的一部分（代码 `drawImage(模板,0,0)` 后按表 `fillText` 动态内容，模板上不带动态文字）。
 - **版式硬约束（2026-12-24 派单）**：核心交付 = 1080×1440 底图 + 精确版式坐标表（文字区编号/用途/x/y/w/h/字号/字重/行高/颜色 token/对齐/最多行数/溢出规则/是否必画）；最坏情况须容纳 标题 ≤20 字（1–2 行）、描述 ≤200 字、交付说明 ≤100 字、谢礼 ≤20、昵称 ≤12、日期 mm-dd、话题标签行 `#冒险者公会任务单`、底部小字；主色取 16 色板（01 ink 底、02 ivory 纸、08 gold、14/09/10 旗系、06/12/11 木、07/15 金属、16 点缀）；P-06 属平面物料（D-009 Q7）允许文字抗锯齿与少量扩展色，每个板外色须登记 style-guide §1.4 扩展登记表（总调度裁决批）；底图优先只用 16 色；评审板 ≤300 KB；不烘烤动态字段（标题/描述/谢礼/昵称/日期）；静态标签（「描述」「交付说明」「谢礼」「发布者」等）是否烘焙由提案说明。
 - **概念稿阶段（2026-12-24 认领，基准 503a269）**：只交 `docs/art/p06-concept-sheet.png`（① 模板 1080×1440 全图 + 4× 局部；② 填示例内容效果图；③ 版式坐标示意叠加图；④ 用色统计；⑤ 右栏自检/坐标表摘要/代码交接/待拍板 Q）、`docs/art/p06-spec.md` v0.1、`docs/art/tools/build_p06_concept.py`（`--layers` / `--dump`；模板与评审板连跑同 sha1；`--assets` 预留量产）；本轮不写 `src/assets/`、不改代码；`ref/` 不入库不描摹；不动 P-03/P-04 已入库文件与 16 色板本体。
+- **概念稿交付（2026-12-24，待审核）**：`docs/art/p06-concept-sheet.png`（1680×2500，226,093 B）+ `docs/art/p06-spec.md` v0.1（§3 文字区坐标表 T1–T8 可直接照抄）+ `docs/art/tools/build_p06_concept.py`（`--layers` / `--dump` / `--assets` 预留）+ `docs/art/p06-drafts/`（模板 A `ba432dedca0e…` 20,399 B、B `5d58bfa6d2b4…` 19,082 B、示例 A/B、最坏填充、叠加图、4× 局部）；模板 1080×1440 RGB、A/B 各 11/16 色、板外色 0（不申请扩展色）；连跑两次 sha1 全一致；最坏 20/20/200/100/12 字全部落框无截断；`pnpm verify` 13 files / 144 tests PASS；Q1–Q9 见 p06-spec §12。未写 `src/assets/`、未改代码。
 ### P-07 · 上传件
 
 - **交付**：图标 512×512（1:1）、封面 3:4、名称 / 简介文案（各 ≤14 字）+ 与真实权限一致的封面文案。

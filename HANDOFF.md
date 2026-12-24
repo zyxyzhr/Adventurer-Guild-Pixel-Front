@@ -64,3 +64,8 @@
 - **交付**：`docs/art/character-library/<id>/{<id>.pxo, sheet-1x.png, compare.png, meta.json}` + `src/assets/characters/roster/<id>/{sheet.png, meta.json}` + `roster.json`（+ `r2a-row1-walk-compare.png` / `r2a-row2-walk-compare.png`）；数字：.pxo 合计 189,678 B、sheet-1x 合计 32,041 B、roster sheet 合计 49,357 B、compare 合计 994,369 B；色数 22/24；verify 17/240 PASS。
 - **复现 / 恢复**：构建脚本在 scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p02v3/batch1/{batch_walk.py, export_batch1.py, update_meta_batch1.py, make_compare_batch1.py}`（不入库，与 standard-r1c1 walk 样张同流程）；`.pxo` 可被 Pixelorama v1.2.5-stable 重开（`--spritesheet --frames 1-3|4-6|7-9 --scale 1|2` 逐行导出后按行拼 3×3）；帧序 front-idle/front-stepA/front-stepB/back-idle/back-stepA/back-stepB/side-idle/side-stepA/side-stepB，5 层 线稿/底色/阴影/高光/道具。
 - **下一步**：复核通过后接批 2（第 2 行 C2–C6）与批 3（第 3 行 7 个）；P-05 仍冻结；P-10 UI 套件 v2 规格待派。
+
+## 2026-12-24 · P-09b 小修（hall.png 去墙中央盾徽；分支 art/p-09b-hall-no-crest，基准 74b59bb）
+- **状态**：已完成并待复核：`hall.png` 去掉墙中央大盾徽（含顶冠/射线/小印），留空素灰泥；`src/assets/scenes/guild-hall.png` 同步；mock/mock-390/spec/LICENSES/TASKS/PROGRESS 已更新。
+- **数字**：hall 22,165 B sha1 `55f501a74105df14caa727be559dac80025b33f3` 23 色；mock 52,619 B `3c8e52be…`；mock-390 26,690 B `c78a0388…`；`pnpm verify` 17/240。
+- **复现**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p09/{p09_hall.py,p09_mock.py}`（已删 WALL CREST 段，注释 P-09b）；重跑 `python p09_hall.py && python p09_mock.py`。

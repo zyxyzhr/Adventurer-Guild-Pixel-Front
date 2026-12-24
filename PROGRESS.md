@@ -1,54 +1,114 @@
 - **R2A 批 2（第 2 行 C1–C6，2026-12-24，P-02 v2，分支 `art/p-02-v2-round2-b2`，基准 `67d3866`）**：批 1 经总调度验收通过（PR #45 合并 main `67d3866`，standard-r1c1 + r2a C2–C6 共 6 角色入资产库）后，按 `WORKFLOW.md` 完成第 2 行 6 个角色并交付批 2：`docs/art/character-library/r2a-r2c1-brown-hair-adventurer/`（26×48, 24 色）、`r2a-r2c2-long-black-hair-adventurer/`（31×49, 24 色）、`r2a-r2c3-silver-ponytail-adventurer/`（29×49, 24 色）、`r2a-r2c4-blond-short-hair-adventurer/`（25×46, 24 色）、`r2a-r2c5-blue-scarf-adventurer/`（25×48, 24 色）、`r2a-r2c6-red-scarf-adventurer/`（26×49, 24 色）；每目录 `.pxo`（7,166–7,956 B，5 层，Pixelorama v1.2.5-stable「高光」层实际编辑 2 px 并 Ctrl+S）/ 1× PNG（40×56，1,973–2,402 B）/ 2× PNG（80×112 NEAREST，2,304–2,652 B）/ 单角色对比板（87,451–100,446 B）/ `meta.json`；行总览对比板 `character-library/r2a-row2-compare.png`（1680×860，220,653 B ≤300 KB，sha1 `c829be7d…`）。自检：bbox 全在 x4..35 / y5..54、第 55 行透明、锚点 (20,55)、每角色 24 色 ⊆ 32 色角色板、alpha 0/255、2× 2×2 最近邻、5 层合成 = 导出 1×；Pixelorama 编辑回读仅 2 px 差异（C1–C4 `#795E52→#EEDFCD`，C5–C6 `#D0AE96→#F0D4BC`）。README 增加批 2 条目表、LICENSES 追加 7 行。未改 `src/`、`tests/`、`public/`、`scripts/`，未写 `src/assets/characters/`，未动 P-05；`ref/` 不入库。状态：待产品负责人评审批 2（PR #46）；通过后放行批 3（第 3 行 C1–C7）。
 
+
+
 - **R2A 批 1（第 1 行 C2–C6，2026-12-24，P-02 v2，分支 `art/p-02-v2-round2`）**：按 `WORKFLOW.md` 完成 5 个角色并交付批 1（6 个，含 R1C1）：`docs/art/character-library/r2a-r1c2-human-ponytail-adventurer/`（31×50, 22 色）、`r2a-r1c3-blue-coat-adventurer/`（26×49, 24 色）、`r2a-r1c4-elf-green-cloak/`（29×48, 24 色）、`r2a-r1c5-dwarf-brown-beard/`（32×36, 24 色）、`r2a-r1c6-orc-red-loincloth/`（32×46, 24 色）；每目录 `<name>.pxo`（7,509–8,092 B，5 层，Pixelorama v1.2.5-stable「高光」层实际编辑 2 px 并 Ctrl+S）/ 1× PNG（40×56，2,261–2,448 B）/ 2× PNG（80×112 NEAREST，2,411–2,711 B）/ 单角色对比板（75,552–98,907 B）/ `meta.json`；行总览对比板 `character-library/r2a-row1-compare.png`（1680×860，247,633 B ≤300 KB，sha1 `6af9ae23…`）。自检：bbox 全在 x4..35 / y5..54、第 55 行透明、锚点 (20,55)、色 ⊆ 32 色角色板（22–24 色）、alpha 0/255、2× 2×2 最近邻、5 层合成 = 导出 1×；Pixelorama 编辑回读仅 2 px 差异（C4 改金发高光 `#D9A94E`，其余 `#D0AE96→#F0D4BC`）。README 增加批 1 条目表、LICENSES 追加 6 行。未改 `src/`、`tests/`、`public/`、`scripts/`，未写 `src/assets/characters/`，未动 P-05；`ref/` 不入库。状态：待产品负责人评审；批 1 PR #45（`https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/45`）。
+
+
 
 - **标准人物 R1C1 入库（2026-12-24，P-02 v2 / R2A，分支 `art/p-02-v2-round2`）**：D-025 裁决 Q1–Q9 通过（Q7 订正：公告板在角色身后、角色盖板下沿；T-017 记 PLAY_AREA minY 220→240 / x 夹紧 [20,340] / maxY 616）。产品负责人复核批准「R1C1 逐像素重绘」为标准并沉淀入角色资产库：`docs/art/character-library/standard-r1c1/`（`p02v2_r1c1_human-adventurer.pxo` 8,120 B / 1× 2,505 B / 2× 2,751 B / 对比板 111,393 B / meta.json；40×56、26×50、24 色、5 层、Pixelorama 编辑 2 px）；新增 `character-library/README.md`、`WORKFLOW.md`、`palette-p02v2.json`、`docs/art/tools/build_p02v2_standard.py`；`p02-spec.md` 升 v2.0（`p02-spec-v1.md` 存档、删除 v2 草案）、`style-guide.md` v2.0（§1.4/§2.2/§3/§4/§6）、D-025、TASKS、LICENSES、`p02-v2-analysis.md` Q7 订正已回写。自检：40×56、24 色全 ∈ 新 32 色角色板、alpha 0/255、2× 最近邻、`.pxo` 重开 5 层。未改 `src/`、`tests/`、`public/`、`scripts/`；未写 `src/assets/characters/`。下一步：按 `WORKFLOW.md` 做 R2A 第 1 行 C2–C6，与 R1C1 凑齐批 1（6 个）交 PR。
 
+
+
 ## 2026-12-24 · P-02 定稿 2.0 Round 1 交付（待审）
+
 - **分支 / 基准**：`art/p-02-final-revision` / `c318660`（派单 69e3e14 不存在）；未动 P-05 分支（保留 claim 3c4aa70），P-05 量产暂缓。
+
 - **交付**：`docs/art/p02-v2-analysis.md`、`docs/art/p02-spec.md v2.0`、`docs/art/p02-v2/src/*.pxo`（2，Pixelorama 实际编辑保存，5 层）、`docs/art/p02-v2/drafts/*.png`（1×+2×）、`docs/art/p02-v2/sample-compare.png`（98,553 B）、`docs/art/tools/build_p02v2_samples.py`、`docs/art/tools/pack_p02v2_pxo.py`；TASKS P-02 行/卡、DECISIONS D-025、LICENSES。
+
 - **实测**：19 角色 6/6/7；bbox 150–225×232–304、躯干 126–192×220–291、色 10,861–19,239、网格 5–8/5–6 px；全图 alpha 0 50.30% / 255 0% / 半透明 49.70%。
+
 - **结论**：需改规范 → 40×56 画布/主体 32×50/锚点 (20,55)/32 色共享角色色板(≤24/角色)/6 层 37 变体（Hair 8、Detail 6）推荐 A；像素硬规则维持。
+
 - **样张**：a 13 色 1,137 B sha1 b25c5c36…；b 19 色 1,535 B sha1 59ffcdfc…；`.pxo` a 5,612 B 54e3d620… / b 6,427 B 8d77cda5…；1×/2× 验证、2× 2×2 最近邻。
+
 - **下一步**：回信待总调度裁决 Q1–Q9；批准后 R2A 19 整身 → R2B 37 层变体 → 另派落盘；P-05 量产等 P-02 v2 批复。
+
+
 
 ## 2026-12-24 · T-017 · 大厅场景 v2（摇杆/交互键/3 视角行走动画/19 预设角色名册/坐标 v2）（实现，待验收）
 
+
+
 - **范围**：`src/world/{scene,move,touch,anim}.ts`、`src/render/roster.ts`（新增）、`src/render/scene.ts`、`src/views/hall.ts`、`src/views/profile.ts`、`src/app.ts`、`src/domain/profile.ts`（charId）、`src/style.css`；测试 `tests/{scene,assets,anim,roster,app,profile,profilePanel,board}.test.ts`；e2e `scratch/t017-e2e/e2e_t017.py`。
+
 - **验证**：`pnpm verify` 17 文件 227 用例；`dist/app.js` 62.63 kB / `dist/style.css` 12.95 kB；`pack_zip` zip 52,784 B / 10 files / unzipped 114,492 B / sha256 `4a608b8c…`；`audit_zip.py` 与官方 `audit_artifact.py` PASS 0 warning；hex 16/7；grep 0；http 0；`saveImageToPhotosAlbum` 字面 =1。e2e_t017（390×844 HTTP）：摇杆走位 180,470→223,470、facing side、移动帧变化；键盘 ArrowUp 到 y=244 nearBoard → 交互键 enabled/data-near=1/hint 显示；点交互键进任务大厅 8 卡；返回回出生点且交互键隐藏；`errs=[]`；截图 `out/t017-hall-390.png`、`out/t017-near-board-390.png`。
+
 - **素材现状**：roster 目录与 P-09 场景未落盘 → 创建页空名册占位态、大厅走新 rect 代码占位（`HALL_V2_READY=false` + 道具尺寸守卫挡住 v1 素材）；美术落 main 后 rebase，名册自动出现，hall 改 true 复跑 e2e。
+
 - **下一步**：T-017 验收；等 P-02 v3 / P-09 素材落盘后 rebase 收口；T-018 公告栏面板待本单合并后另派。
+
+
 
 ## 2026-12-24 · T-018 · 任务公告栏面板 v2（参考图 #2 结构 + P-10 槽位预留）（实现，待验收）
 
+
+
 - **范围**：`src/views/board.ts`（overlay/三 Tab/筛选行/纸卡/空态/底部发布悬赏；原 list/detail/publish 与全部动作/存储/事件保留）、`src/style.css`（S3 面板 v2 段：hsl/rgba 占位皮肤 + 13 个 `--skin-*` P-10 槽位，源码无新增 hex）；测试 `tests/board.test.ts`（旧文案断言同步 + T-018 新增 9 例）、`tests/app.test.ts`（任务大厅→任务公告栏文案）；e2e `scratch/t018-e2e/e2e_t018.py`。
+
 - **验证**：`pnpm verify` 17 文件 236 用例；`dist/app.js` 67.94 kB / `dist/style.css` 22.71 kB；`pack_zip` zip 56,167 B / 10 files / unzipped 129,554 B / sha256 `a555b339…`；`audit_zip.py` 与官方 `audit_artifact.py` PASS 0 warning；源码 style.css hex 7（dist css 72 = esbuild 转 hsl→hex）；grep localStorage/clipboard/execCommand 0；http 0；`saveImageToPhotosAlbum` 字面 1、`r.onclick=` 1。e2e_t018（390×844 HTTP）：大厅交互键开面板 → 三 Tab → 分类 代码 4/美工 4/全部 8 → 详情 → 接取 → 返回列表变已接取 → 关闭回大厅；`errs=[]`；截图 `out/t018-list-390.png`、`out/t018-mine-empty-390.png`、`out/t018-detail-390.png`、`out/t018-publish-390.png` 目检通过。
+
 - **下一步**：T-018 验收合并；P-10 素材到位后另起换肤小 PR（只改 `:root --skin-*` 槽位）；T-017 素材收口仍待 P-02 v3 名册 / P-09 场景落盘。
 
+
+
 - **P-02 v3 垂直样张（2026-12-24，D-026，分支 `art/p-02-v3-walk`，基准 main `a6a1f20`〔原 `192dbc1`，复核后 rebase〕）**：按用户预览反馈四点改角色系统为「19 定稿预设 + 3 视角×3 帧行走」，R2B 37 层取消。新增 `docs/art/p02-spec-v3.md`，`p02-spec.md` v2.0 标 R2B 部分已被取代；`DECISIONS.md` D-026。只交 `standard-r1c1` 样张：`standard-r1c1.pxo` 33,182 B（9 帧×5 层，Pixelorama v1.2.5-stable）、`sheet-1x.png` 120×168 5,442 B、`compare.png` 1440×900 185,201 B ≤300 KB、`meta.json` 4,213 B 追加 `walk`；2× `sheet.png` 240×336。自检：9 帧 bbox ⊆ x4..35/y5..54、第 55 行透明、24 色 ⊆ 32 色板、alpha 0/255、2× 2×2 最近邻、帧 0 = 已批准 R1C1 逐像素、每帧 5 层合成 = 1×。落库 `src/assets/characters/`：`roster.json`（12 角色）、12×`roster/<id>/front.png`（80×112，合计 30,720 B）、12×`meta.json`、`roster/standard-r1c1/sheet.png` + `meta.json`；新增角色=加目录+条目。未改业务代码/测试/文案、未改 `ref/`、未改 style-guide；未做 R2A 批 3 及其余 18 行走。**状态：待评审样张（PR #48：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/48）**；P-09 另分支 `art/p-09-scene-kit-v2`。
+
 - **复核修正（2026-12-24，总调度 msg_f40969abe165）：背面 row1 stepA/B 补双腿交替行走（A 抬画面右脚 / B 抬画面左脚 2 px，裤脚/靴随动）+ 双臂 1 px 摆动 + 发尾 ±1 px；其余 8 帧逐像素未变（sheet diff 0）；重导 .pxo 33,182 B / sheet-1x.png 5,442 B / sheet.png 9,356 B / compare.png 185,201 B；rebase origin/main 至 `a6a1f20`（含 T-017/T-018），`pnpm verify` 17 文件 236 用例全绿，roster 自动发现路径不变。**
+
+
 
 - **P-09 场景比例套件 v2（2026-12-24，分支 `art/p-09-scene-kit-v2`，基准 `a6a1f20`〔原 `192dbc1`，复审后 rebase〕，PR #50）**：概念复审通过后完成 4 项小修并落盘。① hall v3 氛围润色：2 盏壁挂火把（x136/222 暖晕）+ 护墙板小旗串 + 地板逐板明暗/木纹/节疤/钉头/接缝 + 左右窗格低对比斜向光斑（y184..288）+ PLAY_AREA 外环境道具（左木箱/木桶 x1..16 y197..236、右盆栽 x341..359 y198..236）；`hall.png` 720×1280 22,649 B 23 色 sha1 `05684416…` ≤80 KB。② `hall-mock-390.png` HUD 改「头像 + 昵称（标准人物）+ 职级（见习冒险者）」，移除金币/货币计数，右上保留「个人面板」，摇杆/交互键/提示保留；mock-390 27,105 B sha1 `1f7ddf85…`；`hall-mock.png` 53,470 B sha1 `54370049…`。③ 落盘 `src/assets/scenes/`：`guild-hall.png` 720×1280 22,649 B、`board.png` 152×192 2,210 B、`table.png` 128×56 890 B、`chair.png` 48×72 535 B、`rug.png` 224×128 1,250 B（同名替换 v1；`board-crest.png` 48×48 440 B 仍仅 `docs/art/p09/`）；旧 v1 替换记入 LICENSES。④ rebase `a6a1f20`（main T-017/T-018 在前），`pnpm verify` 17 文件 236 用例全绿。
 
+
+
 ## 2026-12-24 · T-019 · 大厅 v2 真素材收口（实现，待验收）
 
+
+
 - **范围**：`src/render/scene.ts`（`HALL_V2_READY=true` + hall 尺寸守卫/抛错回退占位）、`src/render/roster.ts`（兼容 P-02 v3 真 meta：`displayName`/`walk`，缺 `name`/`tags` 时名字取 displayName、标签由 race/outfit/hair/job 合法枚举派生）、`tests/assets.test.ts`（真 hall 直贴 + 尺寸守卫/抛错回退 + y-sort 期望加 hall 层）、`tests/roster.test.ts`（真 meta 兼容用例）；e2e `scratch/t019-e2e/e2e_t019.py`。
+
 - **验证**：`pnpm verify` 17 文件 239 用例；`dist/app.js` 133.64 kB / `dist/style.css` 22.71 kB；`pack_zip` zip 160,631 B / 36 files / unzipped 261,468 B / sha256 `877b67157ec6902046449497d9ec4276a70ac6bf0b2f371f406044c3ddb54d26`；`audit_zip.py` 与官方 `audit_artifact.py` PASS 36 files 0 warning；源码 style.css hex 7；`saveImageToPhotosAlbum` 字面 1；`localStorage` 0 / `http` 0。真素材 e2e（390×844 HTTP）：创建页 12 角色默认 standard-r1c1；r2a-r1c2 创建后 front 逐像素一致（opaque 4168 bad 0）且移动静止；standard 大厅真 hall 叠放正常；行走 down/up/right/left 各采 ≥3 帧，逐像素对比 sheet 帧全 match（含 flip 镜像）；靠近公告栏 pos 189,240 交互键 near=1 → 面板 8 卡 → 接取 → 关闭回大厅；`errs=[]`；截图 `out/t019-{create-roster,hall-stand,hall-near-board,walk-sheet}-390.png` 目检通过。
+
 - **说明**：app.js 体积 133.64 kB 因 Vite lib 模式把 roster 的 `?url` 素材内联为 base64 data URL（12 front + 1 sheet）；zip 仍 160,631 B（平台上限 10 MiB）。P-10 换肤仍待素材。
+
+
 
 ## 2026-12-24 · T-020 · 大厅小修（底部黑边 + 摇杆常驻淡显）（实现，待验收）
 
+
+
 - **范围**：`src/style.css`（`.scene` 暖深棕渐变底座、`.scene__frame` 底座压条 box-shadow、`.joystick` 常驻淡显/左下安全区/`is-idle`/`is-active` 加深）；`src/views/hall.ts`（摇杆初始 `is-idle`，落指切 `is-active`，松手切回 `is-idle` 并清空内联 left/top 回左下）；`tests/app.test.ts`（摇杆 class/内联复位断言 + 样式守卫新用例）。
+
 - **验证**：verify 17 文件 240 用例；dist app.js 133.74 kB / style.css 23.10 kB；zip 160,785 B / 36 files / unzipped 261,953 B / sha256 `41d695c6175f10820514706b23954495652efa08ba5df2fa77b322c4f7130cf5`；audit_zip 与官方 audit PASS 0 warning；源码 hex 7；album 1；localStorage 0 / http 0。e2e `scratch/t020-e2e/e2e_t020.py`：390×844（背景渐变、frame 390×693 bottomGap 76、摇杆 idle opacity 0.28 → 落指 active 跟随并走位 180,470→180,433 → 松手回位；near 交互键与摇杆 overlap=false；面板 8 卡→关闭）与 360×640（满屏 bottomGap 0，底盘在屏内）均 `errs=[]`；截图 `out/t020-hall-390.png`、`t020-hall-360x640.png`、`t020-hall-near-390.png`、`t020-hall-390-rest.png` 目检通过。
+
 - **下一步**：T-020 验收合并；P-10 换肤另派。
 
+
+
 ## 2026-12-24 · P-02 v3 批量第 1 批 · 6 个 3×3 行走 sheet（交付，待评审；PR #53：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/53）
+
 - **分支 / 基准**：`art/p-02-v3-walk-batch1` / origin/main `63056a5`（已含 T-019 真素材收口与 T-020 大厅小修；未改业务代码）。
+
 - **交付角色（6）**：R1C2 棕发马尾人类冒险者（`r2a-r1c2-human-ponytail-adventurer`）、R1C3 黑发蓝衣冒险者（`r2a-r1c3-blue-coat-adventurer`）、R1C4 金发精灵（绿披风）（`r2a-r1c4-elf-green-cloak`）、R1C5 矮人（棕胡须）（`r2a-r1c5-dwarf-brown-beard`）、R1C6 兽人（绿肤獠牙）（`r2a-r1c6-orc-red-loincloth`）、R2C1 棕发男冒险者（`r2a-r2c1-brown-hair-adventurer`）。
+
 - **交付文件**：每个角色 `docs/art/character-library/<id>/{<id>.pxo, sheet-1x.png, compare.png, meta.json}`（meta 追加 `walk` 块：帧序/frameBboxes/fps 8/loop [1,0,2,0]/palette/colors/sha1/export 说明）；`src/assets/characters/roster/<id>/{sheet.png 240×336, meta.json}`（`walkReady=true` + `walk` 块）；`src/assets/characters/roster.json` 6 条补 `sheet/sheetSize/sheet1x/sheetBytes/sheetSha1/walkReady=true`。`front.png` 与已批准 R2A 前视文件未动（sha1 不变）。
+
 - **数字（每角色：.pxo / sheet-1x / roster sheet.png / compare / 色数）**：R1C2 31,592 B / 5,072 B / 8,072 B / 163,296 B / 22 色；R1C3 31,403 B / 4,996 B / 8,361 B / 176,627 B / 24 色；R1C4 32,274 B / 5,907 B / 8,150 B / 176,004 B / 24 色；R1C5 30,712 B / 5,588 B / 7,937 B / 143,487 B / 24 色；R1C6 32,307 B / 5,389 B / 8,631 B / 159,144 B / 24 色；R2C1 31,390 B / 5,089 B / 8,206 B / 175,811 B / 24 色；六角色合计 `.pxo` 189,678 B、`sheet-1x.png` 32,041 B、`roster/*/sheet.png` 49,357 B、`compare.png` 994,369 B。
+
 - **行对比板**：`docs/art/character-library/r2a-row1-walk-compare.png`（1680×560，55,576 B；第 1 行 6 角色：标准 + 批 1 五角色，行内 3×3 walk 全部 walkReady）；`r2a-row2-walk-compare.png`（1680×560，22,084 B；C1 完成，C2–C6 标「待后续批次」）。
+
 - **自检**：54 帧 bbox 全 ⊆ x4..35/y5..54、第 55 行 alpha=0；alpha 仅 0/255；色数 r1c2 22、其余 24，均 ⊆ 32 色角色板（颜色均取自各角色 `palette_used`，未新增色）；2× sheet 严格 2×2 最近邻（1× 每个像素复制到 2×2）；每帧 5 层合成=1× tile；帧 0（正面待机）= 已批准 R2A 前视 1× 逐像素相同（5 层原样保留）；6 个 `.pxo` 均经 Pixelorama v1.2.5-stable `--spritesheet --frames 1-3|4-6|7-9 --scale 1` 从工程重开导出并拼 3×3，与自检 1× 逐像素一致（共 36 次 CLI 导出，含 2×）；`compare.png` 六张 143,487–176,627 B 均 ≤300 KB；`.pxo` 9 帧 ×5 层（线稿/底色/阴影/高光/道具）。
+
 - **校验**：`pnpm verify` PASS（17 文件 240 用例，tsc + vitest + vite build）；`dist/app.js` 203.56 kB（gzip 115.12 kB）略增：6 张新 `sheet.png` 经 `?url` 内联 base64，属预期；`dist/style.css` 23.10 kB 未变。未改 `src/` 业务代码 / `tests/` / 文案 / `style-guide.md` / `ref/`；参考图只本地读取裁切，不入库不打包不描摹；P-05 仍冻结，未碰 P-10。
+
 - **设计口径**：正面待机=已批准前视逐像素；正面/背面迈步=左右腿交替抬 2 px + 手臂 1 px 摆动（背面发尾 ±1 px，背部不画面部）；右侧迈步=前后脚跨 2–3 px + 手臂前后摆 1 px；左侧由引擎镜像；色板/比例/锚点/第 55 行透明沿用 v3 规格。
+
 - **未做 / 下一步**：批 2（第 2 行 C2–C6，5 个）与批 3（第 3 行 7 个）行走 sheet 未开；等总调度/产品负责人复核本批后按序推进；P-10 UI 套件 v2 规格待派单。
+
+## 2026-12-24 · P-09b 小修 · hall.png 去掉墙中央大盾徽（待评审）
+- **分支 / 基准**：`art/p-09b-hall-no-crest` / origin/main `74b59bb`（PR #53 已合并）。
+- **改动**：按总调度 msg_b8fb8d15e7c5，移除 `hall.png` 墙中央大盾徽（含顶冠、两侧金色射线、小印），原处留空素灰泥；两侧蓝底金纹长旗、窗、两盏壁挂火把、旗串、地板光斑、角落木箱木桶盆栽、底部门垫徽全部保留；公告栏 `board.png` 盾徽成为唯一焦点，不再上下重复。
+- **数字**：`docs/art/p09/hall.png` 720×1280 22,165 B 23 色 sha1 `55f501a74105df14caa727be559dac80025b33f3`（原 22,649 B `05684416…`；≤80 KB；alpha 全 255；2× 严格 2×2 最近邻；全色 ⊆ 32 色板）；`src/assets/scenes/guild-hall.png` 同字节；`hall-mock.png` 52,619 B `3c8e52beeb08448aeef8401bfdd96e597bb166e1`；`hall-mock-390.png` 26,690 B `c78a038896b708e3a54573c70298e8f9fbdb7cee`；`docs/art/p09/spec.md` 表格/设计说明/自检更新；其余 P-09 文件与字节未变。
+- **自检**：1× 360×640 硬边绘制→2× NEAREST；2× 逐块相等；无板外色；hall 23 色；mock 仅合成预览。`pnpm verify` 17/240 通过（本次未改 src 代码/测试/文案/ref/）。
+- **未做**：其余 P-09 内容不返工；未改其它场景文件。随 PR 待复核。

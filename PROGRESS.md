@@ -42,7 +42,7 @@
 - **验证**：verify 17 文件 240 用例；dist app.js 133.74 kB / style.css 23.10 kB；zip 160,785 B / 36 files / unzipped 261,953 B / sha256 `41d695c6175f10820514706b23954495652efa08ba5df2fa77b322c4f7130cf5`；audit_zip 与官方 audit PASS 0 warning；源码 hex 7；album 1；localStorage 0 / http 0。e2e `scratch/t020-e2e/e2e_t020.py`：390×844（背景渐变、frame 390×693 bottomGap 76、摇杆 idle opacity 0.28 → 落指 active 跟随并走位 180,470→180,433 → 松手回位；near 交互键与摇杆 overlap=false；面板 8 卡→关闭）与 360×640（满屏 bottomGap 0，底盘在屏内）均 `errs=[]`；截图 `out/t020-hall-390.png`、`t020-hall-360x640.png`、`t020-hall-near-390.png`、`t020-hall-390-rest.png` 目检通过。
 - **下一步**：T-020 验收合并；P-10 换肤另派。
 
-## 2026-12-24 · P-02 v3 批量第 1 批 · 6 个 3×3 行走 sheet（交付，待评审）
+## 2026-12-24 · P-02 v3 批量第 1 批 · 6 个 3×3 行走 sheet（交付，待评审；PR #53：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/53）
 - **分支 / 基准**：`art/p-02-v3-walk-batch1` / origin/main `63056a5`（已含 T-019 真素材收口与 T-020 大厅小修；未改业务代码）。
 - **交付角色（6）**：R1C2 棕发马尾人类冒险者（`r2a-r1c2-human-ponytail-adventurer`）、R1C3 黑发蓝衣冒险者（`r2a-r1c3-blue-coat-adventurer`）、R1C4 金发精灵（绿披风）（`r2a-r1c4-elf-green-cloak`）、R1C5 矮人（棕胡须）（`r2a-r1c5-dwarf-brown-beard`）、R1C6 兽人（绿肤獠牙）（`r2a-r1c6-orc-red-loincloth`）、R2C1 棕发男冒险者（`r2a-r2c1-brown-hair-adventurer`）。
 - **交付文件**：每个角色 `docs/art/character-library/<id>/{<id>.pxo, sheet-1x.png, compare.png, meta.json}`（meta 追加 `walk` 块：帧序/frameBboxes/fps 8/loop [1,0,2,0]/palette/colors/sha1/export 说明）；`src/assets/characters/roster/<id>/{sheet.png 240×336, meta.json}`（`walkReady=true` + `walk` 块）；`src/assets/characters/roster.json` 6 条补 `sheet/sheetSize/sheet1x/sheetBytes/sheetSha1/walkReady=true`。`front.png` 与已批准 R2A 前视文件未动（sha1 不变）。

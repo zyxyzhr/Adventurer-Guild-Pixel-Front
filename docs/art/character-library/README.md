@@ -149,7 +149,7 @@ Pixelorama 实际操作记录：脚本生成 preedit `.pxo` → Pixelorama v1.2.
 - 复核修正（2026-12-24）：背面 row1 stepA/B 补双腿交替（A 抬画面右脚 / B 抬画面左脚 2 px，裤脚/靴随动）+ 双臂 1 px + 发尾 ±1 px；其余 8 帧逐像素未变；rebase main `a6a1f20`，`pnpm verify` 17 文件 236 用例。
 - 未做：R2A 批 3（第 3 行 7 个前视）、其余 18 个行走 sheet、P-09 场景（另分支 `art/p-09-scene-kit-v2`）、style-guide 回写（待 v3 评审通过）。
 
-## P-02 v3 行走 sheet 批量第 1 批（D-026，6 角色，分支 `art/p-02-v3-walk-batch1`）
+## P-02 v3 行走 sheet 批量第 1 批（D-026，6 角色，分支 `art/p-02-v3-walk-batch1`，PR #53）
 
 接在 `standard-r1c1` 样张之后的首批量产：第 1 行剩余 5（`r2a-r1c2-human-ponytail-adventurer`、`r2a-r1c3-blue-coat-adventurer`、`r2a-r1c4-elf-green-cloak`、`r2a-r1c5-dwarf-brown-beard`、`r2a-r1c6-orc-red-loincloth`）+ 第 2 行 C1（`r2a-r2c1-brown-hair-adventurer`）。
 

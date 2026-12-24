@@ -153,3 +153,10 @@
 - **验证**：总调度本地复核 `art/p-04-concept` 概念稿（重跑产物同 sha1、自检数字一致、目检通过）→ 裁决 Q1–Q9 全部采纳推荐（D-015）；定稿重跑 `build_p04_concept.py --layers --assets`：4 张量产与 draft 同字节（board 3,015 B / table 812 B / chair 697 B / rug 3,036 B；280×236 / 224×116 / 88×124 / 336×216；RGBA 8-bit；12 / 6 / 8 / 8 色、off 0、alpha 0/255、2×2 零抗锯齿、互不踩框 0、SPAWN 仅落地毯），评审板 v1.0 118,906 B（sha1 e034f99f…）≤300 KB，composite 16,338 B（sha1 d537b92a…）；`pnpm verify` PASS（13 文件 144 用例）；LICENSES 登记量产 4 张；`style-guide.md` §2.4 与 `p03-spec.md` §9 已按 Q1 订正（1 LP = 2 文件像素，注 D-015）。
 - **风险**：热点 / 碰撞 / 叠放接入仍待代码任务（T-004 热点不动；场景换图代码任务另派）；P-02 量产仍等产品负责人审美确认；Q7 第二态本期不做（公告板无「已查看」、椅无「被占」）。
 - **下一步**：总调度合并 PR #24、P-04 置 DONE 并写 D-015；随后派「场景换图接入」代码任务（assets.ts / render/scene.ts / hall.ts 用 guild-hall + 4 物件替换占位）；P-02 量产待确认。
+
+## 2026-12-24 · P-04 · 场景物件 v1.0（定稿 + 量产，验收合并）
+
+- **范围**：公告板（A 绿毡 + 木框 + 角包 + 盾徽 + 5 纸；B 软木仅留档）、桌、椅、地毯 4 张透明底 2× PNG；`p04-spec.md` v1.0（Q1–Q9 裁决表、坐标/锚点/叠放冻结）+ 评审板 v1.0 + `build_p04_concept.py --layers --assets`；订正 `style-guide.md` / `p03-spec.md` 的 1 LP 口径为 2×（D-015）。
+- **验证**：总调度临时 worktree 复跑 `--layers --assets` 零差异（sheet e034f99f… 118,906 B；4 张 sha1 与 draft 同）；PIL：4 张 RGBA 尺寸正确、guild-hall.png 仍 720×1280 12 色；目检评审板 v1.0 头部与裁决段；PR #24 rebase 到 9669380 后合并 main `c36afb9`；`pnpm verify` PASS（13 文件 144 用例）。
+- **风险**：引擎若改最近邻缩放，2× 下采样与 1× 观感差异待换图接入后看；物件无独立落地阴影；P-06 卡片模板、P-05 UI 件未交付。
+- **下一步**：场景换图接入代码任务（assets.ts / render/scene.ts / hall.ts 用 guild-hall + 4 物件替换占位）；T-008 在制（代码占位卡片）；P-02 量产待产品负责人审美确认；P-06 / P-05 待排。

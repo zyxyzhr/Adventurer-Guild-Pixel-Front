@@ -111,3 +111,10 @@
 - **验证**：`pnpm verify` PASS（10 文件 109 用例）；`pack_zip` zip 14,773 B（sha256 `0d6c4ab4…`）；`audit_zip` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7；390×844 CDP + mock `window.xhs`（`Input.insertText` 真输入）全通：发布表单 `scrollWidth=390`、空提交 4 条错误且零写入、提交后 `screen=list` `count=1` chip `mine`、首卡 `me-1798088155719`、notice、`xhs:guild:v1:quests` 1 条 10 键无 `postedToNote`、`events` 为 null、详情 7 字段、返回场景 `180,520`、reload 后 9 卡仍在；截图目检无横向溢出。
 - **风险**：无删除入口（50 条上限已知限制）；真机软键盘遮挡未验证；P-05 CSS 占位；`isQuest` 对谢礼 / 交付说明新增两项上限（无存量数据，向后兼容）。
 - **下一步**：等 T-006 验收（PR 待开 → 已开）；T-007（S5 接取 + 个人面板）依赖 T-006；T-008（卡片 + postNote）；P-02 量产待确认。
+
+## 2026-12-24 · T-006 · S4 本地发布任务（验收合并）
+
+- **范围**：任务大厅加「发布任务」入口 + 5 字段表单（标题 ≤20 / 分类 / 描述 ≤200 / 谢礼 ≤20 / 交付说明 ≤100，全必填）；写入 `guild:v1:quests` 裸数组（id `me-<createdAt>`、坏数据 reset、满 50 条拒绝、写失败不静默保留表单）；成功回列表筛「我发布的」+ 顶部「已发布」提示；不写 `guild:v1:events`；不做编辑/删除。
+- **验证**：总调度在 t004 worktree 独立复跑 `pnpm verify` PASS（10 文件 109 用例）；`pack_zip` → zip 14,773 B；`audit_zip` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` 16 色 / `dist/style.css` 7 色；重跑 `e2e_t006.py`（390×844 + mock xhs，`Input.insertText` + `Page.reload`）：空提交 4 条错误、提交后 `count=1` 筛 mine 首卡 `me-…`、notice、详情 7 字段、返回场景 180,520 `errors=[]`、reload 后 9 卡首卡仍在且 `events=null`；目检发布表单与发布后列表截图无横向溢出。PR #18 合并 main `098d990`。
+- **风险**：本机 50 条上限且无删除入口（已知限制）；`isQuest` 新增谢礼/交付说明上限（无存量数据）；软键盘遮挡未在真机验证；种子/表单文案审核口径待 T-010。
+- **下一步**：T-007（S5 接取任务 + 个人面板 + FR-008 events，依赖 T-006 已 DONE）；P-02 量产待审美确认；P-03 定稿+量产待验收合并；T-008 待排。

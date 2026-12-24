@@ -22,6 +22,7 @@
 | T-014 | 场景换图接入（P-03 背景 + P-04 四物件） | T-007, P-03, P-04 | DONE | 前端工程师（Orca bot） | feat/t-014-scene-assets | d581a7d | 实现完成，待总调度验收（D-020；verify 15/194；HTTP e2e 通过）；总调度验收：PR #35 → a7aa305|
 | T-015 | 卡片换模板（P-06 底图 + T1–T8） | T-008, P-06 | DONE | 前端工程师（Orca bot） | feat/t-015-card-template | 4769a3a | 实现完成，待总调度验收（D-021；verify 15/199；e2e_t008/t015 HTTP 通过）；总调度验收：PR #37 → a78c6de|
 | T-016 | 相册保存移入 click 同步栈（JS-MEDIA-001 CRITICAL） | T-008, T-015 | REVIEW | 前端工程师（Orca bot） | fix/t-016-save-album-gesture | 68bfa1e | 实现完成待验收（D-023；verify 15/204；dist app.js 相册字面 =1；e2e_t008/t015 HTTP 通过）|
+| T-016b | 相册保存按钮改 `.onclick`（平台扫描不认压缩后反引号 `click`） | T-016 | IN_PROGRESS | 前端工程师（Orca bot） | fix/t-016b-click-literal | 69e3e14 | 开工认领；口径见任务卡 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
@@ -339,6 +340,19 @@
 - **允许改动**：`src/views/board.ts`、`src/platform/xhs.ts`、`tests/*`、`docs/{TASKS,DECISIONS,ARCHITECTURE,RELEASE-CHECKLIST}.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md`（若涉及）；不改素材、不改 P-05 相关文档、不碰 `art/p-05-concept`。
 - **结果注记（实现完成，待验收）**：`xhs.ts` 删 `saveImage`、导出 `isMiniToolOk`、`canSaveImage` 改为方法名前后缀探测；`board.ts` 删 async `saveCardToAlbum`，新增 `prepareSaveCard` 预生成 dataUrl 缓存（`BoardOptions.cardBuilder` 可注入）+ 按钮未就绪禁用「卡片准备中…」，就绪后 click 回调**同步**直接调 `tool.saveImageToPhotosAlbum({ filePath: url })`，结果 `.then` 更新 notice/error/busy 并重绘；`filePath` 用 dataUrl。测试：`tests/board.test.ts` +4（同步栈调用与 dataUrl、悬置预生成禁用/就绪、抛错失败文案、canSaveImage=false 无按钮、源码守卫 board 1 处/xhs 0 处且无 await），`tests/xhs.test.ts` 改 canSaveImage + isMiniToolOk。实跑：verify 15 文件 204 用例；`dist/app.js` 55.56 kB；zip 49,948 B / 10 files / unzipped 105,368 B / sha256 `83515f04…`；zip 内 app.js 55,561 B、`saveImageToPhotosAlbum` 字面 =1；audit_zip 与官方 audit PASS；hex 16/7；grep 0。e2e_t008（HTTP）：`album_sync=1`、`album_call_count=1`、`filePath` 前缀 `data:image/png;base64,`、notice 文案正确、`errs=[]`、`app_js_save_api_literal=1`；e2e_t015 复跑不受影响（示例 186,074 B / 最坏 126,216 B）。
 - **检查与回退**：`pnpm verify`（15 文件 ≥204 用例）；`pack_zip` + `audit_zip.py` + 官方 `audit_artifact.py`；`grep -o "saveImageToPhotosAlbum" dist/app.js | wc -l` 必须 = 1；hex 16/7、`localStorage|clipboard|http` 0；e2e t008（HTTP）通过；t015 复跑确认不受影响。回退 = revert PR（恢复 `saveImage` 封装与异步 `saveCardToAlbum`）。
+
+### T-016b · 相册保存按钮改 `.onclick`（平台扫描不认压缩后反引号 `click`）
+
+- **目标**：总调度用真实平台 preview 做 7 个最小探针矩阵定位根因：平台扫描器按字面找 `"click"` / `'click'` 或 `.onclick`，不认 Vite/esbuild 压缩后输出的反引号 `` `click` ``（`r.addEventListener(\`click\`,()=>{…})`）→ T-016 同步栈逻辑正确（探针 p7 同构 PASS）但仍被判 JS-MEDIA-001。本任务把保存按钮的绑定改为 `.onclick`（不依赖压缩器引号风格），产物字面出现 `.onclick=` 且相册调用仍在其同步回调内。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）/ `fix/t-016b-click-literal` / origin/main `69e3e14`；派单 `msg_ff0e57b83d9e`。
+- **口径（D-023 补段）**：
+  1. `src/views/board.ts` 兜底按钮绑定由 `saveBtn.addEventListener("click", () => {...})` 改为 `saveBtn.onclick = () => {...}`；回调体内结构与 T-016 完全一致（调用前无 await/async，同步直接 `tool.saveImageToPhotosAlbum({ filePath: url })`）。其余 `addEventListener("click"` 按钮不动。
+  2. 守卫测试（`tests/board.test.ts`）：源码断言 `saveBtn.onclick =` 存在、`.saveImageToPhotosAlbum(` 仍仅 1 处且位于 `saveBtn.onclick =` 之后、`actions.appendChild(saveBtn)` 之前、其间无 await/async；不再用 `saveBtn.addEventListener("click"` 包裹；并断言该函数文本内无 `` `click` `` 相关依赖（源码层面说明）。
+  3. e2e `e2e_t008.py`：`b.click()` 路径不变，断言保持（`album_sync=1` 等）；新增读 `dist/app.js` 断言字面 `saveImageToPhotosAlbum` 次数 = 1 且其前 160 字符含 `.onclick=`、不含 `` `click` ``，报告贴出上下文片段。
+  4. 文档：D-023 补探针矩阵 p1–p7 与根因结论；TASKS 新增 T-016b 行 + 卡；RELEASE-CHECKLIST §12b 加「压缩产物必须保留 `.onclick` 或字面 `"click"`」；PROGRESS / HANDOFF / README 状态。
+  5. 验收数字：`pnpm verify`（文件/用例）、`pack_zip`（zip 字节/files/sha256、zip 内 app.js 字节）、`audit_zip` + 官方 `audit_artifact.py` PASS、`grep -o 'saveImageToPhotosAlbum' dist/app.js | wc -l` = 1、dist 中 `.onclick=` 上下文片段、hex 16/7、grep 0、e2e 报告。
+- **允许改动**：`src/views/board.ts`、`tests/*`、`docs/{TASKS,DECISIONS,ARCHITECTURE,RELEASE-CHECKLIST}.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md`（若涉及）、scratch e2e；不改素材、不动 P-05 / P-02v2 文档、不写 `docs/release` 的 fileId。
+- **检查与回退**：回滚 = revert PR（恢复 `addEventListener("click", ...)`）。
 
 ## 美工轨（P 系列，美工任务）
 

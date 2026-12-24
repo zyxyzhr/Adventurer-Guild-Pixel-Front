@@ -19,21 +19,22 @@
 - S3 任务大厅（T-005）：`src/domain/quest.ts`（`Quest` 类型、8 条 `SEED_QUESTS` 代码常量、`isQuest` 校验、`mergeQuests` / `filterQuests` / `findQuest`、文案与 `formatQuestDate`）、`src/state/questStore.ts`（`guild:v1:quests` **只读**加载 + 容错，不写）、`src/views/board.ts`（重写：list / detail 状态机 + 筛选 chip「全部 / 代码 / 美工 / 我发布的」+ 空态 / 无效 id 提示；详情纯信息展示，无接取 / 发布按钮）。种子是代码常量（不落存储），列表 = 本地任务（`publisher: "me"`，按 `createdAt` 倒序）在前 + 种子在后，id 撞车只留一条；接口 `renderBoard({ root, profile, store, onBack, initial? })`，`app.ts` 只多传 `store`。P-05 未交付 → 全部 CSS 占位（只用 CSS 变量）。
 - S5 接取 + 个人面板 + 本地事件（T-007）：`src/state/acceptedStore.ts`（新：`guild:v1:accepted` 读写，`loadAccepted` / `appendAccepted`）、`src/platform/events.ts`（新：`guild:v1:events` 本地事件，写失败静默）、`src/domain/quest.ts`（`applyAccepted` / `canAcceptQuest` / `adventureRank` / `normalizeAcceptedList` / `QUEST_FILTERS` 加「我接取的」）、`src/views/board.ts`（读 accepted 合成、详情接取按钮与状态行、5 chip）、`src/views/profile.ts`（新：`renderProfilePanel`，只读展示角色资料 + 成长反馈 + 我发布的 + 我接取的）、`src/views/hall.ts`（HUD 加「个人面板」按钮，其余不动）、`src/app.ts`（`showProfile` + 5 个事件埋点）。种子任务仍不落存储：接取态记在 `guild:v1:accepted`，运行时由 `applyAccepted(quests, accepted)` 纯函数合成（返回新对象，不改入参 / 种子常量，不碰 `guild:v1:quests` 与 `mergeQuests`）。
 - S6 任务单卡片 + postNote（T-008）：`src/render/card.ts`（新：`CARD_W=1080` / `CARD_H=1440`、`renderQuestCard` / `buildQuestCardDataUrl` / `drawQuestCard` / `wrapText`，16 色板占位版式，P-06 模板未交付；无 canvas / toDataURL 抛错 → `{ ok:false, reason:"no-image" }`）、`src/platform/xhs.ts`（追加可选类型 `postNote?` / `writeTempFile?` / `saveImageToPhotosAlbum?`、`PostNoteOptions` / `PostNoteImageResource` 与薄封装 `postQuestNote` / `writeTempImage` / `saveImage` / `canSaveImage`，不改现有函数）、`src/domain/quest.ts`（`NOTE_CONTENT_MAX=1000` / `NOTE_TOPIC` / `buildNoteTitle` / `buildNoteContent`）、`src/state/questStore.ts`（`markPostedToNote`：只写 `guild:v1:quests`，坏数据 / 找不到 → `not-found` 不写不覆盖、已标记 → `already` 不写、失败 `write-failed`）、`src/platform/events.ts`（末尾追加事件 `quest_posted_to_note` 共 6 个）、`src/views/board.ts`（me 详情 `.quest-actions` 内「发布到任务墙」/「再次发布到任务墙」+ 状态行 + `[data-err="post-note"]` + 条件显示的「保存卡片到相册」兜底；列表 me 卡 `quest-badge--posted`「已发任务墙」；`postToWall` / `saveCardToAlbum`；notice `data-notice="posted"` / `"saved-card"`）。不承诺审核结果（只写「已唤起发布页，发布结果以小红书为准。」），`postedToNote:true` 仅在 postNote 成功（已唤起）后写；postNote 不可用 / 失败不写标记不记事件。真机 `postNote` / `writeTempFile` 返回形态与相册 `photos` 授权未验证（留 T-010）。
-- 尚未开始：S7 评论区接单与话题引导（T-009）、真机与窄屏（T-010）。
+- S7 评论区接单引导 + 话题引导（T-009）：`src/platform/xhs.ts`（追加 `CommentMediaBean` / `CommentDraftPayload` / `InteractionOpenApiOptions` / `InteractionOpenApiResult`、`MiniToolLike.interactionOpenApi?` 与 `canOpenComment` / `openCommentDraft`，同步方法存在 + buildVersion ≥ 9490 判定；成功 = 不抛且（无 errMsg 或 `:ok`）且 `routed !== false`，`routed:false` → `not-routed`；不改既有函数）、`src/domain/quest.ts`（`COMMENT_DRAFT_MAX=120` / `buildCommentDraft` 话术模板，含昵称与任务标题）、`src/platform/events.ts`（末尾追加 `comment_guide_opened`，共 7 个）、`src/views/board.ts`（可接种子详情在「接取任务」后加评论区接单区：说明行 + 条件按钮 `[data-action="comment-guide"]`「去评论区接单」+ `[data-err="comment-guide"]` + 常驻可选中话术 `[data-role="comment-draft"]`（`user-select: text`）+ 手动指引 + 可选中话题行；`openCommentGuide` 点击即记事件、卡图 filePath 可选进 `media_bean`、snapshot `{v:1,q:id}` ≤ 2KB、`saveToAlbum:false`；列表底部静态 `.topic-guide` 话题块；me / 已接取（我）/ 已被接走不加接单区，T-007 文案不动）、`src/style.css`（`.comment-guide*` / `.comment-draft` / `.topic-guide*`，仅 `var(--*)`）。不改 schema、不存 noteId / noteUrl；`hall.ts` 未动。真机未验证：`interactionOpenApi` 宿主上下文（评论落到哪条笔记）/ 返回字段 / snapshot 读取入口 / media_bean 用 writeTempFile 产物是否被接受 / 调用后小工具关闭的返回路径 / WebView 61 长按选中复制（留 T-010）。
+- 尚未开始：真机与窄屏（T-010）。
 
 ## 模块
 
 | 模块 | 位置（规划） | 职责 | 数据边界 | 验证入口 |
 | --- | --- | --- | --- | --- |
 | App / Shell | src/main.ts、src/app.ts | 视图切换、全局状态、错误兜底 | 内存 | vitest + jsdom |
-| Platform | src/platform/xhs.ts | `window.xhs` 能力探测（方法 + buildVersion）、postNote / writeTempFile / saveImageToPhotosAlbum 薄封装（T-008）、interactionOpenApi 封装（T-009） | — | 单测（假 miniTool） |
+| Platform | src/platform/xhs.ts | `window.xhs` 能力探测（方法 + buildVersion）、postNote / writeTempFile / saveImageToPhotosAlbum 薄封装（T-008）、interactionOpenApi 薄封装 `canOpenComment` / `openCommentDraft`（T-009，9.49+） | — | 单测（假 miniTool） |
 | Storage | src/platform/storage.ts | 版本化读写、JSON 存值、异常处理 | guild:v1:* | 单测 + mock |
 | Character | src/domain/profile.ts、src/views/create.ts | 角色创建、五维选项表、校验、v1→v2 升级 | guild:v1:profile | 单测 + DOM 测试 |
 | Avatar | src/render/avatar.ts | 19×31 像素矩形合成（五维组合）+ canvas 绘制；无 canvas 时静默跳过；`drawAvatarRect` 供场景复用 | — | 单测（384 组合边界）+ 截图 |
 | World | src/views/hall.ts、src/world/{scene,move,touch}.ts、src/render/{assets,scene}.ts | 公会场景（360×640 固定单屏）、4 向虚拟方向键、边界夹紧、公告板热点、任务大厅占位入口 | 内存（不持久化位置） | 单测（移动/热点/素材回落）+ jsdom 视图切换 + CDP 触控 e2e |
-| Quest | src/domain/quest.ts、src/state/{questStore,acceptedStore}.ts、src/views/{board,publish,profile}.ts | 预置种子（代码常量）+ 任务列表 / 详情 / 筛选 + 发布表单（T-006）+ 接取与个人面板（T-007）+ 任务墙发布与 `postedToNote` 标记（T-008） | 读 / 写 guild:v1:quests（T-005 只读，T-006 追加写入，T-008 `markPostedToNote` 仅置 `postedToNote:true`）、读写 guild:v1:accepted（T-007） | 单测（种子合法性 / 合并 / 容错 / 表单校验 / 追加写入 / 接取记录 / 成长等级 / 笔记模板 / `markPostedToNote`）+ jsdom 视图测试 + CDP e2e |
+| Quest | src/domain/quest.ts、src/state/{questStore,acceptedStore}.ts、src/views/{board,publish,profile}.ts | 预置种子（代码常量）+ 任务列表 / 详情 / 筛选 + 发布表单（T-006）+ 接取与个人面板（T-007）+ 任务墙发布与 `postedToNote` 标记（T-008）+ 评论区接单话术与话题引导（T-009） | 读 / 写 guild:v1:quests（T-005 只读，T-006 追加写入，T-008 `markPostedToNote` 仅置 `postedToNote:true`）、读写 guild:v1:accepted（T-007） | 单测（种子合法性 / 合并 / 容错 / 表单校验 / 追加写入 / 接取记录 / 成长等级 / 笔记模板 / `markPostedToNote`）+ jsdom 视图测试 + CDP e2e |
 | Card | src/render/card.ts | Canvas 任务单卡片（1080×1440，16 色占位版式，不挂 DOM，不画头像 / 二维码 / 外链） | — | jsdom 假 ctx 断言 + CDP 解码 PNG 截图 |
-| Analytics | src/platform/events.ts | 本地事件（不上报；6 个事件名，上限 100 条，写失败静默，只存 `{ t, name }`） | guild:v1:events | 单测 |
+| Analytics | src/platform/events.ts | 本地事件（不上报；7 个事件名，上限 100 条，写失败静默，只存 `{ t, name }`） | guild:v1:events | 单测 |
 
 ## 数据模型（Storage）
 
@@ -69,8 +70,9 @@ key: guild:v1:accepted → { id: string, at: number }[]   // T-007 接取记录�
   // 零碰 guild:v1:quests / guild:v1:events。
 
 key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
-  // T-007 FR-008 / T-008 FR-009：6 个事件名（只增不改，snake_case）：character_created / board_opened /
-  // quest_published / quest_accepted / profile_opened / quest_posted_to_note（T-008 末尾追加）；
+  // T-007 FR-008 / T-008 FR-009 / T-009 FR-010：7 个事件名（只增不改，snake_case）：character_created /
+  // board_opened / quest_published / quest_accepted / profile_opened / quest_posted_to_note（T-008 末尾追加）/
+  // comment_guide_opened（T-009 末尾追加）；
   // 只存 { t, name }，不含昵称 / 任务 id /
   // 标题 / 五维 / 设备信息；上限 100（EVENT_MAX，追加后 slice(-100) 保留最新）。
   // 写失败静默（吞掉、不弹错、不阻塞主流程）：D-005「写失败不得静默」约束用户数据
@@ -125,5 +127,5 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 | window.xhs.miniTool.postNote | — | 发布任务单笔记（A 层，T-008；契约见 kit js-api.md，真机复核列未验证） |
 | window.xhs.miniTool.writeTempFile | 9.46+ | data URI → `filePath`（T-008 卡片图；失败回退 data URI） |
 | window.xhs.miniTool.saveImageToPhotosAlbum | — | 保存卡片到相册兜底（T-008；需 `photos` 授权，T-010 送审勾选） |
-| window.xhs.miniTool.interactionOpenApi | 9.49+ | 评论区接单草稿 |
+| window.xhs.miniTool.interactionOpenApi | 9.49+ | 评论区接单草稿（T-009；`canOpenComment` 同步方法 + 9.49 判定；`openCommentDraft` 传 `payload.{action,content,media_bean?,miniToolSnapshotInfo?}` + `saveToAlbum:false`；真机复核列未验证） |
 | 文件读写（writeTempFile 等） | 9.49+ | 评论附图 / 卡片图 |

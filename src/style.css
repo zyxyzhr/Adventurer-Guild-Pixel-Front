@@ -749,3 +749,76 @@ body {
   width: 100%;
   min-height: 48px;
 }
+
+
+/* ---------- T-009 评论区接单引导 + 话题引导 ---------- */
+
+.comment-guide {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment-draft {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  word-break: break-word;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.comment-guide__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.comment-guide [data-action="comment-guide"] {
+  width: 100%;
+  min-height: 48px;
+}
+
+.comment-guide [data-err="comment-guide"] {
+  word-break: break-word;
+}
+
+.topic-guide {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.topic-guide__title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.topic-guide__topic,
+[data-role="topic-line"] {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--accent);
+  word-break: break-word;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.topic-guide__hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}

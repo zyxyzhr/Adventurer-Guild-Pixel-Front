@@ -6,6 +6,7 @@ import {
   QUEST_REWARD_MAX,
   QUEST_TITLE_MAX,
   QUESTS_ACCEPTED_MAX,
+  COMMENT_DRAFT_MAX,
   NOTE_CONTENT_MAX,
   NOTE_TOPIC,
   QUEST_FILTERS,
@@ -14,6 +15,7 @@ import {
   adventureRank,
   applyAccepted,
   buildLocalQuest,
+  buildCommentDraft,
   buildNoteContent,
   buildNoteTitle,
   canAcceptQuest,
@@ -452,5 +454,28 @@ describe("任务墙笔记模板（T-008 Q4 / Q5）", () => {
       description: "描".repeat(2000),
     } as unknown as Quest;
     expect(buildNoteContent(over, "小冒险家").length).toBe(NOTE_CONTENT_MAX);
+  });
+});
+
+
+describe("评论区接单话术（T-009 Q5）", () => {
+  it("buildCommentDraft：含昵称与标题、≤120、无红线词与 http", () => {
+    const q: Quest = { ...SEED_QUESTS[0], title: "帮我画一张像素头像" };
+    const text = buildCommentDraft(q, "小冒险家");
+    expect(text).toBe("嗨，我是小冒险家。这条「帮我画一张像素头像」我想接！会按交付说明来做～");
+    expect(text).toContain("小冒险家");
+    expect(text).toContain(q.title);
+    for (const word of ["报酬", "接单", "其他用户", "信用评级", "交易", "http", "已发布成功", "已通过审核", "一定", "保证"]) {
+      expect(text).not.toContain(word);
+    }
+    expect(COMMENT_DRAFT_MAX).toBe(120);
+    expect(text.length).toBeLessThanOrEqual(COMMENT_DRAFT_MAX);
+  });
+
+  it("buildCommentDraft：超长输入被 slice 到 COMMENT_DRAFT_MAX", () => {
+    const long: Quest = { ...SEED_QUESTS[0], title: "标".repeat(20) };
+    expect(buildCommentDraft(long, "昵".repeat(12)).length).toBeLessThanOrEqual(COMMENT_DRAFT_MAX);
+    const over = { ...SEED_QUESTS[0], title: "标".repeat(400) } as unknown as Quest;
+    expect(buildCommentDraft(over, "小冒险家").length).toBe(COMMENT_DRAFT_MAX);
   });
 });

@@ -16,6 +16,30 @@ export interface PostNoteOptions {
   };
 }
 
+export interface CommentMediaBean {
+  media_type: "image";
+  cover_image_url: string;
+}
+
+export interface CommentDraftPayload {
+  action: "post_comment";
+  content?: string;
+  media_bean?: CommentMediaBean[];
+  miniToolSnapshotInfo?: string;
+}
+
+export interface InteractionOpenApiOptions {
+  payload: CommentDraftPayload;
+  saveToAlbum?: boolean;
+}
+
+export interface InteractionOpenApiResult {
+  routed?: boolean;
+  savedToAlbum?: boolean;
+  albumFailReason?: string;
+  errMsg?: string;
+}
+
 export interface MiniToolLike {
   setStorage?(opts: { key: string; data: string }): Promise<{ errMsg?: string }> | { errMsg?: string };
   getStorage?(opts: { key: string }): Promise<{ data?: unknown }> | { data?: unknown };
@@ -28,6 +52,8 @@ export interface MiniToolLike {
   postNote?(opts: PostNoteOptions): Promise<unknown> | unknown;
   /** 把 data URI 写成临时文件，返回 { filePath }（T-008 薄封装用，失败按无处理）。 */
   writeTempFile?(opts: { data: string }): Promise<{ filePath?: string }> | { filePath?: string };
+  /** 唤起评论区并携带评论草稿（T-009；契约见 kit js-api.md L275-312；9.49+，真机复核列未验证）。 */
+  interactionOpenApi?(opts: InteractionOpenApiOptions): Promise<unknown> | unknown;
   /** 保存图片到系统相册（T-008 兜底；需 photos 授权，T-010 送审时勾选）。 */
   saveImageToPhotosAlbum?(
     opts: { filePath: string },
@@ -137,5 +163,47 @@ export async function saveImage(filePath: string): Promise<boolean> {
     return resultOk(await mt.saveImageToPhotosAlbum({ filePath }));
   } catch {
     return false;
+  }
+}
+
+
+/* ---------- T-009 评论区接单：interactionOpenApi 薄封装 ---------- */
+
+/** 评论区能力最低客户端版本 9.49（kit js-api.md L36 / L277）。 */
+export const COMMENT_MIN_CLIENT_VERSION = 9490;
+
+/** 同步判定能否唤起评论区：方法存在，且同步 buildVersion 可读时不低于 9.49。 */
+export function canOpenComment(): boolean {
+  const mt = getMiniTool();
+  if (!mt || typeof mt.interactionOpenApi !== "function") return false;
+  const xhs = getXhs();
+  const sync = readBuildVersion(xhs && xhs.launchOptions);
+  if (sync && !isClientVersionAtLeast(sync, COMMENT_MIN_CLIENT_VERSION)) return false;
+  return true;
+}
+
+export type CommentOpenResult =
+  | { ok: true }
+  | { ok: false; reason: "unavailable" | "failed" | "not-routed" };
+
+/**
+ * 唤起小红书评论区并带评论草稿（成功只代表评论区已唤起）。
+ * 判定：不抛且（无 errMsg 或 `:ok` 结尾）且 routed !== false；routed === false → not-routed。
+ */
+export async function openCommentDraft(opts: InteractionOpenApiOptions): Promise<CommentOpenResult> {
+  if (!canOpenComment()) return { ok: false, reason: "unavailable" };
+  const mt = getMiniTool();
+  if (!mt || typeof mt.interactionOpenApi !== "function") {
+    return { ok: false, reason: "unavailable" };
+  }
+  try {
+    const res = await mt.interactionOpenApi(opts);
+    if (res && typeof res === "object") {
+      const routed = (res as InteractionOpenApiResult).routed;
+      if (routed === false) return { ok: false, reason: "not-routed" };
+    }
+    return resultOk(res) ? { ok: true } : { ok: false, reason: "failed" };
+  } catch {
+    return { ok: false, reason: "failed" };
   }
 }

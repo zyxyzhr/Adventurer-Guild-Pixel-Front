@@ -236,3 +236,13 @@
 - **遗留与风险**：真机 `postNote` / `writeTempFile` 返回形态、用户取消回调、相册 `photos`（T-010 勾选）、WebView 61 中文字体；P-06 模板未交付（占位版式）。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-016 与 ARCHITECTURE S6 段 → 派 T-009 侦察（S7 评论区引导 + 话题）；T-010 前确认 manifest photos 授权。
 - **下一步**：T-009 侦察；T-010；场景换图接入（P-03/P-04）；P-06 验收换模板；P-02 量产待确认。
+
+## 2026-12-24 · T-009 · 前端工程师（Orca bot）
+
+- **分支与基准**：feat/t-009-comment-guide / `7507a66`（claim `48d3bd5`）。
+- **目标与边界**：S7 评论区接单引导 + 话题引导（FR-010 / AC-010），口径 D-017；不改 schema / key / 美工资产 / 依赖 / hall.ts / manifest.json。
+- **变更**：见 PROGRESS 同名条目（`xhs.ts` interactionOpenApi 薄封装、`quest.ts` `buildCommentDraft`、`events.ts` +1 事件、`board.ts` 接单区 + 列表话题块、`style.css`、tests、文档）。
+- **验证**：`pnpm verify` PASS（15 文件 191 用例）；zip 35,210 B / 9 files / audit PASS；app 16 色 / css 7 色 / clipboard 0 / localStorage 0；`e2e_t009.py`（390×844 + mock `window.xhs`）全通，`window.__errs=[]`，5 张截图目检。
+- **遗留与风险**：真机 `interactionOpenApi` 宿主上下文 / 返回字段 / snapshot 读取入口 / `media_bean` 用 writeTempFile 产物 / 调用后小工具关闭返回路径 / WebView 61 长按选中复制。
+- **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip`。
+- **下一步**：T-009 验收；T-010（真机与窄屏、合规审计、送审件、`photos` 授权）。

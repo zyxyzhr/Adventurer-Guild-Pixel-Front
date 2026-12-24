@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createProfile } from "../src/domain/profile";
-import { SEED_QUESTS, SEED_TIME_BASE, type Quest } from "../src/domain/quest";
+import {
+  COMMENT_DRAFT_MAX,
+  SEED_QUESTS,
+  SEED_TIME_BASE,
+  buildCommentDraft,
+  type Quest,
+} from "../src/domain/quest";
 import type { KeyValueStore } from "../src/platform/storage";
 import { renderBoard, type BoardState } from "../src/views/board";
 
@@ -219,7 +225,13 @@ describe("任务详情（T-005 Q6 / Q11）", () => {
     expect(root.querySelector('[data-action="accept"]')).toBeTruthy();
     expect(root.querySelector('[data-action="post-note"]')).toBeNull();
     expect(text).not.toContain("报酬");
-    expect(text).not.toContain("接单");
+    expect(text).not.toContain("其他用户");
+    expect(text).not.toContain("交易");
+    expect(text).not.toContain("信用评级");
+    // T-009：可接种子详情有可选中话术块与手动指引（无 interactionOpenApi 时不渲染按钮）
+    expect(root.querySelector('[data-role="comment-guide"]')).not.toBeNull();
+    expect(root.querySelector('[data-role="comment-draft"]')).not.toBeNull();
+    expect(root.querySelector('[data-action="comment-guide"]')).toBeNull();
 
     click(root, '[data-action="back-list"]');
     expect(main.dataset.screen).toBe("list");
@@ -1053,5 +1065,211 @@ describe("任务墙：发布到任务墙（T-008）", () => {
     const seed = await mount({}, { screen: "detail", id: "seed-01" });
     expect(seed.root.querySelector('[data-action="accept"]')).not.toBeNull();
     expect(seed.root.querySelector('[data-action="post-note"]')).toBeNull();
+  });
+});
+
+
+/* ---------- T-009：评论区接单引导 + 话题引导 ---------- */
+
+describe("评论区接单与话题引导（T-009）", () => {
+  it("可接种子详情：按钮在接取任务之后；话术含昵称与标题；参数合规、事件只记名、只写 events", async () => {
+    stubCanvas();
+    const calls: unknown[] = [];
+    const datas: string[] = [];
+    installMiniTool({
+      async interactionOpenApi(opts: unknown) {
+        calls.push(opts);
+        return { routed: true, savedToAlbum: false };
+      },
+      async writeTempFile(opts: { data: string }) {
+        datas.push(opts.data);
+        return { filePath: "wxfile://tmp/card.png" };
+      },
+    });
+    const data: Record<string, string> = {};
+    const { root, store } = await mount(data, { screen: "detail", id: "seed-01" });
+
+    const accept = root.querySelector('[data-action="accept"]') as HTMLElement | null;
+    const btn = root.querySelector('[data-action="comment-guide"]') as HTMLButtonElement | null;
+    expect(accept).not.toBeNull();
+    expect(btn).not.toBeNull();
+    expect(btn!.textContent).toBe("去评论区接单");
+    expect(accept!.compareDocumentPosition(btn!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect((root.querySelector(".quest-actions__hint") as HTMLElement).textContent).toBeTruthy();
+    expect(root.textContent).toContain("想在小红书让对方看到你接了？可以去这条任务的笔记评论区留言");
+
+    const seed = SEED_QUESTS.filter((q) => q.id === "seed-01")[0];
+    const draft = root.querySelector('[data-role="comment-draft"]') as HTMLElement;
+    expect(draft.textContent).toBe(buildCommentDraft(seed, "小冒险家"));
+    expect(draft.textContent).toContain("小冒险家");
+    expect(draft.textContent).toContain(seed.title);
+    expect((draft.textContent || "").length).toBeLessThanOrEqual(COMMENT_DRAFT_MAX);
+    expect(root.textContent).toContain("长按选中上面的留言，复制后到小红书对应任务的笔记评论区粘贴");
+    expect((root.querySelector('[data-role="topic-line"]') as HTMLElement).textContent).toBe("#冒险者公会任务单");
+    const all = root.textContent || "";
+    for (const word of ["报酬", "其他用户", "信用评级", "交易", "http", "已发布成功", "已通过审核", "一定", "保证"]) {
+      expect(all).not.toContain(word);
+    }
+
+    click(root, '[data-action="comment-guide"]');
+    await vi.waitFor(() => {
+      expect(calls.length).toBe(1);
+    });
+    const opts = calls[0] as {
+      payload: {
+        action: string;
+        content: string;
+        media_bean?: { media_type: string; cover_image_url: string }[];
+        miniToolSnapshotInfo?: string;
+      };
+      saveToAlbum?: boolean;
+    };
+    expect(opts.payload.action).toBe("post_comment");
+    expect(opts.payload.content).toBe(buildCommentDraft(seed, "小冒险家"));
+    expect(opts.saveToAlbum).toBe(false);
+    expect(opts.payload.media_bean).toEqual([{ media_type: "image", cover_image_url: "wxfile://tmp/card.png" }]);
+    expect(datas[0].indexOf("data:image/png;base64,")).toBe(0);
+    const snap = opts.payload.miniToolSnapshotInfo as string;
+    expect(JSON.parse(snap)).toEqual({ v: 1, q: "seed-01" });
+    expect(new TextEncoder().encode(snap).length).toBeLessThanOrEqual(2048);
+    expect(errText(root, "comment-guide")).toBe("");
+    expect(root.querySelector('[data-notice="posted"]')).toBeNull();
+
+    await vi.waitFor(() => {
+      expect(data["guild:v1:events"]).toBeTruthy();
+    });
+    const events = JSON.parse(data["guild:v1:events"]) as { name: string; t: number }[];
+    expect(events.map((e) => e.name)).toEqual(["comment_guide_opened"]);
+    expect(Object.keys(events[0]).sort()).toEqual(["name", "t"]);
+    expect(store.writes).toEqual(["guild:v1:events"]);
+    expect(data["guild:v1:quests"]).toBeUndefined();
+    expect(data["guild:v1:accepted"]).toBeUndefined();
+  });
+
+  it("writeTempFile 缺失：不带 media_bean 仍调用（data URI 不可传）；无 errMsg 视为成功", async () => {
+    stubCanvas();
+    const calls: unknown[] = [];
+    installMiniTool({
+      async interactionOpenApi(opts: unknown) {
+        calls.push(opts);
+        return undefined;
+      },
+    });
+    const { root } = await mount({}, { screen: "detail", id: "seed-05" });
+    click(root, '[data-action="comment-guide"]');
+    await vi.waitFor(() => {
+      expect(calls.length).toBe(1);
+    });
+    const opts = calls[0] as { payload: Record<string, unknown> };
+    expect("media_bean" in opts.payload).toBe(false);
+    expect(String(opts.payload.content)).toContain("我想接");
+    expect(errText(root, "comment-guide")).toBe("");
+  });
+
+  it("routed:false / errMsg 非 :ok / 抛错：错误文案、按钮恢复、事件各记一次、不写任务数据", async () => {
+    stubCanvas();
+    for (const mode of ["routed-false", "errmsg-fail", "reject"] as const) {
+      document.body.innerHTML = "";
+      installMiniTool({
+        async interactionOpenApi() {
+          if (mode === "routed-false") return { routed: false };
+          if (mode === "errmsg-fail") return { errMsg: "interactionOpenApi:fail bad" };
+          throw new Error("boom");
+        },
+      });
+      const data: Record<string, string> = {};
+      const { root, store } = await mount(data, { screen: "detail", id: "seed-01" });
+      click(root, '[data-action="comment-guide"]');
+      await vi.waitFor(() => {
+        expect(errText(root, "comment-guide")).toBe(
+          "没能唤起评论区；可以长按选中上面的留言，复制后到小红书里手动评论。",
+        );
+      });
+      expect((root.querySelector('[data-action="comment-guide"]') as HTMLButtonElement).disabled).toBe(false);
+      expect(root.querySelector('[data-role="comment-draft"]')).not.toBeNull();
+      await vi.waitFor(() => {
+        expect(data["guild:v1:events"]).toBeTruthy();
+      });
+      const ev = JSON.parse(data["guild:v1:events"]) as { name: string }[];
+      expect(ev.filter((e) => e.name === "comment_guide_opened").length).toBe(1);
+      expect(store.writes).toEqual(["guild:v1:events"]);
+    }
+  });
+
+  it("无 interactionOpenApi 或同步版本 < 9.49：不渲染按钮，话术块 / 指引 / 话题仍在且无错误行", async () => {
+    const none = await mount({}, { screen: "detail", id: "seed-01" });
+    expect(none.root.querySelector('[data-action="comment-guide"]')).toBeNull();
+    expect(none.root.querySelector('[data-err="comment-guide"]')).toBeNull();
+    expect(none.root.querySelector('[data-role="comment-draft"]')).not.toBeNull();
+    expect(none.root.textContent).toContain("长按选中上面的留言，复制后到小红书对应任务的笔记评论区粘贴");
+    expect(none.root.querySelector('[data-role="topic-line"]')).not.toBeNull();
+
+    setXhs({
+      miniTool: { async interactionOpenApi() { return { routed: true }; } },
+      launchOptions: { miniToolEnv: { buildVersion: 9480000 } },
+    });
+    const old = await mount({}, { screen: "detail", id: "seed-05" });
+    expect(old.root.querySelector('[data-action="comment-guide"]')).toBeNull();
+    expect(old.root.querySelector('[data-role="comment-draft"]')).not.toBeNull();
+
+    setXhs({
+      miniTool: { async interactionOpenApi() { return { routed: true }; } },
+      launchOptions: { miniToolEnv: { buildVersion: 9490000 } },
+    });
+    const ok = await mount({}, { screen: "detail", id: "seed-05" });
+    expect(ok.root.querySelector('[data-action="comment-guide"]')).not.toBeNull();
+  });
+
+  it("me 详情 / 已接取（我） / 已被接走：均不加评论区接单区，T-007 文案不变", async () => {
+    installMiniTool({ async interactionOpenApi() { return { routed: true }; } });
+    const me = await mount(mineData(), { screen: "detail", id: "me-1" });
+    expect(me.root.querySelector('[data-role="comment-guide"]')).toBeNull();
+    expect(me.root.textContent).toContain("这是你发布的任务，等别的冒险者来接吧");
+    expect(me.root.querySelector('[data-action="post-note"]')).not.toBeNull();
+
+    const acc = await mount(
+      { "guild:v1:accepted": JSON.stringify([{ id: "seed-05", at: 100 }]) },
+      { screen: "detail", id: "seed-05" },
+    );
+    expect(acc.root.querySelector('[data-role="comment-guide"]')).toBeNull();
+    expect(acc.root.textContent).toContain("已接取（我）");
+
+    const gone = await mount({}, { screen: "detail", id: "seed-04" });
+    expect(gone.root.querySelector('[data-role="comment-guide"]')).toBeNull();
+    expect(gone.root.textContent).toContain("已被接取（公会委托）");
+  });
+
+  it("列表底部话题块：标题 + 可选中话题 + 说明，位于返回按钮之前；不写存储、无禁词", async () => {
+    const { root, store } = await mount();
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    const guide = main.querySelector('[data-role="topic-guide"]') as HTMLElement | null;
+    expect(guide).not.toBeNull();
+    expect(guide!.textContent).toContain("去小红书逛逛任务墙");
+    expect((guide!.querySelector('[data-role="topic-tag"]') as HTMLElement).textContent).toBe("#冒险者公会任务单");
+    expect(guide!.textContent).toContain("在小红书搜索这个话题，能看到别人公开出来的任务单；这里列出的是你本机上的任务。");
+    const back = main.querySelector('[data-action="back"]') as HTMLElement;
+    expect(guide!.compareDocumentPosition(back) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const text = root.textContent || "";
+    for (const word of ["报酬", "其他用户", "信用评级", "交易", "http"]) {
+      expect(text).not.toContain(word);
+    }
+    expect(store.writes).toEqual([]);
+  });
+
+  it("切筛选清空接单错误、不记事件；话题块在筛选后仍在", async () => {
+    stubCanvas();
+    installMiniTool({ async interactionOpenApi() { return { routed: false }; } });
+    const data: Record<string, string> = {};
+    const { root, store } = await mount(data, { screen: "detail", id: "seed-01" });
+    click(root, '[data-action="comment-guide"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "comment-guide")).toBeTruthy();
+    });
+    click(root, '[data-action="back-list"]');
+    click(root, '[data-filter="code"]');
+    expect(root.querySelector('[data-role="topic-guide"]')).not.toBeNull();
+    const events = JSON.parse(data["guild:v1:events"] || "[]") as { name: string }[];
+    expect(events.filter((e) => e.name === "comment_guide_opened").length).toBe(1);
+    expect(store.writes).toEqual(["guild:v1:events"]);
   });
 });

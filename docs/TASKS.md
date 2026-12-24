@@ -21,7 +21,7 @@
 | T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
-| P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 648） |
+| P-03 | 公会场景背景 720×1280 | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-03-concept | af865d0 | 概念稿阶段：docs/art/p03-concept-sheet.png（主方案 A + 备选 B/C，4× 局部 + 390×844 视口模拟）+ docs/art/p03-spec.md（分区坐标 / 留位框 / P-04 建议 / 待拍板 Q） |
 | P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 649–652）；坐标/热点与代码轨冻结 |
 | P-05 | UI 件（按钮 / 面板 / 图标） | P-01 | TODO | - | - | - | 美工轨；T-005 以纯 CSS 占位推进、不阻塞；P-05 交付后另开换图任务 |
 | P-06 | 任务单卡片模板 1080×1440 | P-01 | TODO | - | - | - | 美工轨；T-008 前 |
@@ -227,6 +227,9 @@
 - **交付**：`src/assets/scenes/guild-hall.png`，720×1280 PNG（逻辑 360×640 ×2），≤150 KB。
 - **验收**：尺寸与体积达标；与 P-04 物件在 390×844 视口下位置对得上（截图确认）。
 - **供给节点**：T-004 换图前。
+- **素材需求（2026-12-24 总调度派单）**：① 素材名：`src/assets/scenes/guild-hall.png`（量产路径；本轮概念稿写 `docs/art/p03-concept-sheet.png` + `docs/art/p03-spec.md`，不写 `src/assets/`）。② 尺寸：720×1280 PNG（逻辑 360×640 ×2，1 LP = 2 文件像素），最终 ≤150 KB；16 色强制（style-guide §1）、alpha 仅 0/255、零抗锯齿；概念评审板 ≤300 KB。③ 描述：像素风公会大厅室内场景**背景层**——俯视/斜俯视木地板大厅 + 室内墙面静态结构（墙、墙裙、地板、柱/装饰等），参照 ref 648；**不画可交互/可叠放物件**（公告板、桌椅、地毯由 P-04 单独出图叠放），须为它们留位并给版面坐标。
+- **坐标约束（src/world/scene.ts，逻辑 360×640）**：公告板热点 x110 y96 140×118（上方墙面区）；桌 x28 y332 112×58；椅 x250 y322 44×62；地毯 x96 y432 168×108；出生点 SPAWN (180,520)；可行走 PLAY_AREA x14…346 / y220…616。即 y<~220 为墙面区（含公告板位），y≥220 为地板活动区。
+- **概念稿阶段（2026-12-24 认领）**：先交概念评审稿（1 主方案 + 1–2 备选同板对比，含 4× 局部、390×844 视口模拟、16 色色板条与用色统计、留位框）+ `docs/art/p03-spec.md`（分区坐标表 / 用色映射 / 导出规则 / 体积预算 / 自检项 / P-04 建议 / 待拍板 Q）+ `docs/art/tools/build_p03_concept.py`（程序化可复现，`--layers` 复跑同字节）；本轮只改 `docs/art/` 与本行/本卡，不写 `src/assets/`、不改代码；过审后再派量产（`art/p-03-assets` 落 `src/assets/scenes/guild-hall.png`）。
 
 ### P-04 · 场景物件
 

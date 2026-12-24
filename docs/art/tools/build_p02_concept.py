@@ -155,6 +155,7 @@ BASE_F_BODY_ROWS = [
 
 BASE_M = grid(BASE_HEAD_ROWS + BASE_M_BODY_ROWS)
 BASE_F = grid(BASE_HEAD_ROWS + BASE_F_BODY_ROWS)
+STABLE_BODY = set(BASE_M) & set(BASE_F)
 
 
 # ---------------------------------------------------------------------------
@@ -487,6 +488,11 @@ def body_mask(gender: str) -> set[tuple[int, int]]:
     return set((BASE_M if gender == "male" else BASE_F).keys())
 
 
+# 共享层（Race / Hair / Detail / Job）的描边排除掩码 = 男女身体基座的交集。
+# 这样这些层的描边与性别无关 → 同一张 PNG 在男女角色上都能得到完整外轮廓
+# （若按单个性别掩码，男性基座更宽，共享层左侧描边会被吞掉，女性合成时会缺口）。
+
+
 def layer_outline(cells: set[tuple[int, int]], exclude: set[tuple[int, int]]) -> set[tuple[int, int]]:
     """4 邻域外扩 1px；只描在 exclude 之外的格子上。"""
     out = set()
@@ -505,10 +511,10 @@ def compose(look: dict[str, str]):
     raw_layers: list[tuple[str, dict[tuple[int, int], str], set[tuple[int, int]]]] = [
         ("base", base, set()),
         ("outfit", paint_outfit(look["gender"], look["outfit"]), body),
-        ("race", RACE_GRIDS[look["race"]], body),
-        ("hair", HAIR_GRIDS[look["hair"]], body),
-        ("detail", DETAIL, body),
-        ("job", JOB_GRIDS[look["job"]], body),
+        ("race", RACE_GRIDS[look["race"]], STABLE_BODY),
+        ("hair", HAIR_GRIDS[look["hair"]], STABLE_BODY),
+        ("detail", DETAIL, STABLE_BODY),
+        ("job", JOB_GRIDS[look["job"]], STABLE_BODY),
     ]
     canvas: dict[tuple[int, int], str] = {}
     layers_out: list[tuple[str, dict[tuple[int, int], str]]] = []

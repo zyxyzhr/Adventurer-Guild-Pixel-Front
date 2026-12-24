@@ -238,3 +238,8 @@
 - **验证**：`pnpm verify` PASS（15 文件 199 用例，较 T-014 +5）；`dist/app.js` 55.04 kB / `style.css` 10.91 kB；`pack_zip` 49,690 B / 10 files / sha256 `a570565f…`；`audit_zip` 与官方 `audit_artifact.py` PASS 0 warnings；hex 16/7；禁用 API grep 0；zip 含 `assets/cards/quest-card-frame.png`。`e2e_t008.py`（改本地 HTTP）全通过（卡片 PNG 133,571 B，data URI 178,118 字符）。`e2e_t015.py`（HTTP，390×844）示例 PNG 186,074 B / 最坏 126,216 B 均 1080×1440、两次 temp 1、notice 正确、`__errs=[]`、无禁词；两张 PNG 目检（标题/分类/谢礼/描述/交付说明/发布者/日期/话题全部落框对齐、无重影；最坏 T1 2 行 54px、T3 24px、T4 8 行、T5 4 行、无省略号）。
 - **风险 / 未验证**：真机 WebView 61 字体回退（最坏 T4 可能出 `…`，预期行为）；卡片 PNG / data URI 体积变大后真机 `writeTempFile` / `postNote` 接受度；相册授权留送审。
 - **下一步**：等 T-015 验收合并；P-07 上传件（美术师）；里程碑前用户扫码 preview/submit。
+
+## 2026-12-24 · T-015 DONE（卡片换模板 · P-06 底图 + T1–T8）
+- **里程碑**：PR #37 合并（`a78c6de`），rebase 到 1c9f667；T-015 DONE、D-021 落账。至此两张换图代码任务（T-014 / T-015）与美工轨 P-06 / P-07 全部完成。
+- **验证**：verify 15/199；zip 49,690 B / 10 files；audit + 官方 audit PASS；hex 16/7；e2e_t008 与 e2e_t015（HTTP）通过；示例/最坏 PNG 目检通过。
+- **下一步**：P-02 量产等产品负责人审美确认；P-05（UI 件）、P-08（音频，需扩 audit 白名单）待排；里程碑前用户扫码 preview → submit。

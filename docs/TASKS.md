@@ -11,7 +11,7 @@
 | T-003 | S1 角色创建 ↔ Storage | T-002 | DONE | Hermes Agent | feat/t-003-character-storage | cdff9e2 | `pnpm verify` PASS（27 tests）；zip 4,551 B；audit PASS；mock xhs e2e 通过 |
 | T-004 | S2 公会场景 + 触控移动 | T-003 | DONE | 前端工程师（Orca bot） | feat/t-004-guild-scene-touch | 26037c2 | 验收通过并合并 PR #8（merge 08fa917）；`pnpm verify` PASS（7 文件 56 tests）；zip 8,858 B；audit_zip / 官方 audit PASS；390×844 CDP 三视图截图核验；详见任务卡「结果注记」 |
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-004 | DONE | 前端工程师（Orca bot） | feat/t-005-quest-hall（PR #14 已合并 848dde1） | 22ba1ce | 总调度复核通过并合并：`pnpm verify` PASS（10 文件 85 tests）；zip 12,398 B；audit PASS；390×844 CDP e2e（列表 8 种子、空态可达、详情 7 字段、返回 pos=180,520）；零写入；详见任务卡「结果注记」 |
-| T-006 | S4 发布任务（本地） | T-005 | TODO | - | - | - | 切片 S4 |
+| T-006 | S4 发布任务（本地） | T-005 | REVIEW | 前端工程师（Orca bot） | feat/t-006-publish-quest | af865d0 | 待验收：`pnpm verify` PASS（10 文件 109 tests）；zip 14,773 B；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（发布 → 列表首卡 me-… → 详情 → 返回 180,520 → reload 后仍在）；详见任务卡「结果注记」 |
 | T-007 | S5 接取任务 + 个人面板 | T-006 | TODO | - | - | - | 切片 S5 |
 | T-008 | S6 任务单卡片 + postNote | T-006 | TODO | - | - | - | 切片 S6 |
 | T-009 | S7 评论接单 + 话题引导 | T-008 | TODO | - | - | - | 切片 S7 |
@@ -149,6 +149,37 @@
   - 验收后 rebase（2026-12-24）：总调度复核通过，PR #14 与台账 PR #15 在 `PROGRESS.md` / `HANDOFF.md` 尾部追加冲突 → rebase 到 origin/main `22ba1ce`，两边条目都保留（P-02 条目在前、T-005 条目在后），重跑 `pnpm verify` PASS（10 文件 85 用例）；代码未改。
   - 总调度验收（2026-12-24，PR #14 合并 main `848dde1`）：t004 worktree 独立复跑 `pnpm verify` PASS（10 文件 85 用例）；`pack_zip` → zip 12,398 B；`audit_zip` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7（`.primary` 的 #1F1A24 为 main 既有，无新增字面量）；390×844 CDP + mock `window.xhs` 复跑：列表 8 卡 `sw=390` `sh=974`、筛「我发布的」`count=0` 空态、`seed-01` 详情 7 字段仅「← 返回列表」、返回列表 8 卡 → 返回场景 `data-pos=180,520` `errs=[]`；目检列表 / 详情截图无溢出。遗留裁决写入 D-011。
   - 遗留：P-05 UI 件未交付 → 仍为 CSS 占位（换图另开任务）；撮合 / 接取按钮、发布表单、FR-008 事件归 T-006 / T-007 / T-008；真机 `redapp preview` 仍未跑。
+
+### T-006 · S4 发布任务（本地）
+
+- **目标**：在任务大厅加「发布任务」入口与表单（标题 ≤20、分类 code/art 单选、描述 ≤200、谢礼 ≤20、交付说明 ≤100）：归一化（trim、`\r\n`→`\n`、连续空行收敛为最多 1 个空行）；必填 / 超长逐字段提示，字数计数用 `.length`；提交后写入 `guild:v1:quests`（`Quest[]` 裸数组，`publisher:"me"` / `status:"open"` / `acceptedBy:null` / `createdAt: Date.now()` / 不写 `postedToNote`，id `me-<createdAt>` 撞 id 追加 `-2`、`-3`…）；成功后回列表 + 筛「我发布的」+ 顶部一行「已发布：<标题>」；写失败（`set` 返回 false）不静默、不跳转、保留表单并提示；坏 JSON 直接覆盖为 `[新任务]` 并提示「原记录已损坏，已重置为这条新任务」；本机任务上限 50。全程不写 `guild:v1:events`，不新增 hex / 图片 / 依赖。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）· `feat/t-006-publish-quest` · `af865d0`（origin/main）。
+- **口径（2026-12-24，总调度裁决 Q1–Q14）**：
+  - Q1 `board.ts` 状态机加第三态 `{screen:"publish"}`，表单抽到 `src/views/publish.ts`（`renderPublishForm`），`app.ts` 零改动。
+  - Q2 「发布任务」整宽 `.primary` 放在筛选 chips 下方；`mine` 空态 hint 改成引导点发布按钮（删掉「后续版本开放」）。
+  - Q3 `rewardLabel` 必填 1..20 字；提示文案「谢礼（展示用，不用写真实金额）」。
+  - Q4 `deliveryNote` 必填 1..100 字；新增 `QUEST_REWARD_MAX = 20`、`QUEST_NOTE_MAX = 100`，`isQuest` 加这两个上限（不加非空下限）；同步改 `tests/quest.test.ts` 反例表与 `docs/ARCHITECTURE.md` 字数上限行。
+  - Q5 `description` 必填 1..200；归一化保留换行、连续空行收敛为最多 1 个空行。
+  - Q6 字数用 `.length`（UTF-16，与 `maxLength` 一致）；校验自己兜底（jsdom 不执行 `maxLength`）。
+  - Q7 id `me-<createdAt>`，撞 id 追加 `-2`、`-3`…；`createdAt` 由调用方传（测试固定值）；`postedToNote` 不写。
+  - Q8 坏 JSON 直接覆盖为 `[新任务]` 并返回 `reset` 标记，表单显示「原记录已损坏，已重置为这条新任务」；不新增 key。
+  - Q9 成功后回列表 + 筛「我发布的」+ 顶部一行「已发布：<标题>」；`lastFilter` 置 `mine`。
+  - Q10 `QUEST_LOCAL_MAX = 50`，满时 `{ok:false, reason:"full"}` 不写并提示；不限同日条数；无删除属已知限制。
+  - Q11 写失败：留在 publish、不清表单、`[data-err="form"]` 文案「保存失败，任务还没有发布；表单内容已保留，请再点一次。」，按钮恢复可点。
+  - Q12 `store.kind === "memory"` 显示与 create 页一致 notice 并允许提交，成功文案加「刷新后会丢失」。
+  - Q13 不做违禁词硬拦，只用「谢礼（展示用，不用写真实金额）」引导；审核口径归 T-010。
+  - Q14 T-006 不做编辑 / 删除，另开任务或并入 T-007。
+- **可改**：`src/domain/quest.ts`（常量 + `normalizeQuestInput` / `validateQuestInput` / `hasQuestErrors` / `buildLocalQuest`，`isQuest` 加两上限）、`src/state/questStore.ts`（加 `appendStoredQuest`）、`src/views/board.ts`（第三态 + 发布按钮 + 空态文案 + 成功提示 + 发布后合并重绘）、`src/views/publish.ts`（新）、`src/style.css`（表单扩展样式，仅 `var(--*)`）、`tests/{quest,questStore,board,app}.test.ts`、`docs/TASKS.md`（仅 T-006 行与本卡）、`docs/ARCHITECTURE.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **禁改**：不改 `docs/art/`、`src/assets/`、P 系列行与美工任务卡；不改 `guild:v1:*` 键名（不新增 key）与 `CharacterProfile` schema；不写 `guild:v1:events`；不改 `mergeQuests` / 筛选 / 详情 / 文案口径（D-011）；不动 `src/views/hall.ts`、`src/world/*`、`src/render/*`、`src/platform/*`；不引入依赖 / 网络 / 外链 / innerHTML / 行内事件 / 新增 hex 字面量；不做接取 / 个人面板（T-007）、任务单卡片 / postNote（T-008）、编辑 / 删除已发布任务。
+- **依赖与风险**：依赖 T-005（DONE）与 D-011。风险：`isQuest` 加两上限会改 `tests/quest.test.ts` 反例表；`maxLength` 在 jsdom 不生效 → 校验必须自己兜底；输入事件不得触发整页重绘（chips 选中态 / 焦点 / 计数被顶掉）；`mine` 空态旧文案要同步改；坏数据覆盖不可逆（已在表单提示）；50 条上限无删除入口（已知限制）。
+- **验收**：`pnpm verify` 通过（新增单测：归一化 / 校验边界 / `buildLocalQuest` id 与形状 / `appendStoredQuest` 成功、坏数据 reset、满配额不写、写失败不抛错 / publish 视图空提交、超长、成功、写失败、配额满、取消、输入不重绘 / app 冒烟；`store.writes` 只有 `guild:v1:quests` 一次、`guild:v1:events` 零写入）；`pack_zip` + `audit_zip` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7；390×844 CDP + mock `window.xhs`：hall → 公告板 → 列表 8 卡 → 点发布 → `screen=publish`（`scrollWidth=390`）→ 填表提交 → `screen=list`、`count=9`、chip `mine` 选中、首卡 `data-quest-id` 以 `me-` 开头且带「我发布的」、`[data-notice]` 出现 → 详情字段与输入一致 → 返回列表 → 返回场景 `data-pos=180,520`、`window.__errs=[]`；`Page.reload` 后仍见该任务（`xhs:guild:v1:quests` 长度 1、无 `postedToNote`、无 `xhs:guild:v1:events`）；截图目检列表 / 发布表单无横向溢出。
+- **检查与回退**：纯新增 + `board.ts` 加一态，无数据迁移（首次真正写入，格式 = 已登记 `Quest[]` 形状）；回退 = revert 本任务提交，已写数据仍可被 T-005 只读加载展示（`isQuest` 向后兼容），board 回到无发布入口版本。
+- **已知限制**：本机任务上限 50 条且 T-006 无删除入口（满后不能继续发布，待后续任务补删除/编辑）；真机软键盘遮挡未验证（里程碑前 `redapp preview`）。
+- **结果注记（2026-12-24）**：
+  - **实现**：`src/domain/quest.ts` 加 `QUEST_REWARD_MAX=20` / `QUEST_NOTE_MAX=100` / `QUEST_LOCAL_MAX=50`、`isQuest` 两项上限、`normalizeQuestInput` / `validateQuestInput` / `hasQuestErrors` / `buildLocalQuest`；`src/state/questStore.ts` 加 `appendStoredQuest`（裸数组写回、清理非法项与混入 seed、坏数据 reset、满配额 full、set 失败/抛错 write-failed）；`src/views/publish.ts`（新，纯 DOM 表单：5 字段 + `.counter` 计数 + `.is-over` + 逐字段 `[data-err]` + `[data-err="form"]` + 提交中禁用）；`src/views/board.ts` 第三态 `{screen:"publish"}`、列表 chips 下方整宽 `.primary[data-action="publish"]`、`mine` 空态文案改引导、发布后 `localQuests` 替换 + `mergeQuests` 重算 + 回列表筛 `mine` + `[data-notice="published"]`；`src/style.css` 新增 `.board__publish` / `.field__area` / `.counter` / `.publish__notice`（全 `var(--*)`，`dist/style.css` 仍 7 色）；`src/app.ts` 未改。
+  - **验证（真跑）**：`pnpm verify` PASS（10 文件 109 用例，较 T-005 +24）；`python scripts/pack_zip.py` → zip 14,773 B（unzipped 40,453 B，sha256 `0d6c4ab4…`）；`audit_zip.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7；390×844 CDP + mock `window.xhs` 全通（`e2e_t006.py`，`Input.insertText` 真输入）：hall `180,520` → 公告板 8 卡（`scrollWidth=390`、发布按钮 top 145 bottom 195 宽 354）→ 点发布 `screen=publish`（`scrollWidth=390`、`scrollH=844` 一屏放下、5 个字段标签、页面文本无「报酬/接单/其他用户」）→ 空提交 4 条字段错误、未写存储 → 填表（计数 `11/20`、`25/200`、`5/20`、`11/100`；chip `art:true`）→ 提交 `screen=list`、`count=1`、chip `mine:true`、首卡 `me-1798088155719` 带「美工任务 / 待接取 / 我发布的」与「E2E冒险者（我）· 谢礼：一杯热可可 · 12-24」、notice「已发布：帮我画一个会发光的招牌（排在列表最前）」、`xhs:guild:v1:quests` 为 1 条 10 键数组（无 `postedToNote`）、`xhs:guild:v1:events` 为 null → 详情 7 字段齐、无接取/发布按钮 → 返回列表 `count=1` → 返回场景 `data-pos=180,520`、`__errs=[]` → `Page.reload` 后重进公告板 9 卡、首卡 id 相同、筛「我发布的」1 卡；截图（发布表单空/填、发布后列表、详情、刷新后）目检无横向溢出。
+  - **jsdom 覆盖 vs CDP 真跑**：jsdom 覆盖写失败（`set` 返回 false → 表单文案保留输入按钮恢复）、满配额（`localMax:1`）、坏数据 reset 提示、超长兜底（jsdom 不执行 `maxLength`）、输入不重绘（chips 选中态 / 焦点 / 计数）、取消返回原筛选、`writes` 仅 `guild:v1:quests`；CDP 真跑上述主链路、真实触摸与 `Input.insertText`、reload 持久化（headless 下没有真软键盘，键盘遮挡仍待真机）。
+  - **遗留**：P-05 UI 件未交付（CSS 占位）；无删除/编辑入口（Q14，50 条上限为已知限制）；真机 `redapp preview` 未跑；`BoardOptions.store` 语义由只读改为读写。
 
 ## 美工轨（P 系列，美工任务）
 

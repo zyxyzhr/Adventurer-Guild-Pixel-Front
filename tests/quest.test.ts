@@ -1,18 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
   QUEST_DESC_MAX,
+  QUEST_LOCAL_MAX,
+  QUEST_NOTE_MAX,
+  QUEST_REWARD_MAX,
   QUEST_TITLE_MAX,
   SEED_QUESTS,
   SEED_TIME_BASE,
+  buildLocalQuest,
   categoryLabel,
   filterQuests,
   findQuest,
   formatQuestDate,
+  hasQuestErrors,
   isQuest,
   mergeQuests,
+  normalizeQuestInput,
   publisherLabel,
   statusLabel,
+  validateQuestInput,
   type Quest,
+  type QuestFormInput,
 } from "../src/domain/quest";
 
 function clone(): Quest[] {
@@ -96,6 +104,8 @@ describe("isQuest 校验（Q2 容错入口）", () => {
     expect(isQuest(make({ id: "" }))).toBe(false);
     expect(isQuest(make({ title: "字".repeat(QUEST_TITLE_MAX + 1) }))).toBe(false);
     expect(isQuest(make({ description: "字".repeat(QUEST_DESC_MAX + 1) }))).toBe(false);
+    expect(isQuest(make({ rewardLabel: "字".repeat(QUEST_REWARD_MAX + 1) }))).toBe(false);
+    expect(isQuest(make({ deliveryNote: "字".repeat(QUEST_NOTE_MAX + 1) }))).toBe(false);
     expect(isQuest({ ...make(), category: "text" })).toBe(false);
     expect(isQuest({ ...make(), status: "done" })).toBe(false);
     expect(isQuest({ ...make(), publisher: "other" })).toBe(false);
@@ -177,5 +187,109 @@ describe("种子列表可独立断言", () => {
     const copy = clone();
     copy[0].title = "改过的";
     expect(SEED_QUESTS[0].title).not.toBe("改过的");
+  });
+});
+
+describe("发布表单归一化与校验（T-006 Q3–Q6）", () => {
+  it("常量：谢礼 20、交付说明 100、本机上限 50；isQuest 卡上限但不卡非空", () => {
+    expect(QUEST_REWARD_MAX).toBe(20);
+    expect(QUEST_NOTE_MAX).toBe(100);
+    expect(QUEST_LOCAL_MAX).toBe(50);
+    expect(isQuest(make({ rewardLabel: "字".repeat(QUEST_REWARD_MAX) }))).toBe(true);
+    expect(isQuest(make({ deliveryNote: "字".repeat(QUEST_NOTE_MAX) }))).toBe(true);
+    expect(isQuest(make({ rewardLabel: "" }))).toBe(true);
+    expect(isQuest(make({ deliveryNote: "" }))).toBe(true);
+  });
+
+  it("归一化：首尾空白、多空格收敛、标题内换行折成空格、\\r\\n 统一、连续空行收敛为最多 1 个空行", () => {
+    const clean = normalizeQuestInput({
+      title: "  帮我  画\n个招牌  ",
+      category: " art ",
+      description: "第一行  \r\n\r\n\r\n\r\n第二行\t\n\n",
+      rewardLabel: "  一杯  热可可 ",
+      deliveryNote: "  a\r\n\r\n\r\nb  ",
+    });
+    expect(clean.title).toBe("帮我 画 个招牌");
+    expect(clean.category).toBe("art");
+    expect(clean.description).toBe("第一行\n\n第二行");
+    expect(clean.rewardLabel).toBe("一杯 热可可");
+    expect(clean.deliveryNote).toBe("a\n\nb");
+  });
+
+  it("空字段 / 纯空白 / 非法分类：逐字段报错（提示文案不含「报酬 / 接单 / 其他用户」）", () => {
+    const errors = validateQuestInput(
+      normalizeQuestInput({ title: "   ", category: "text", description: "\n \n", rewardLabel: "", deliveryNote: " " }),
+    );
+    expect(hasQuestErrors(errors)).toBe(true);
+    expect(errors.title).toBe("请输入标题");
+    expect(errors.description).toBe("请写一句任务描述");
+    expect(errors.rewardLabel).toContain("谢礼");
+    expect(errors.rewardLabel).toContain("不用写真实金额");
+    expect(errors.deliveryNote).toBeTruthy();
+    expect(errors.category).toBe("请选择任务分类");
+    const all = Object.keys(errors).map((k) => (errors as Record<string, string>)[k]).join(" ");
+    expect(all).not.toContain("报酬");
+    expect(all).not.toContain("接单");
+    expect(all).not.toContain("其他用户");
+  });
+
+  it("超长边界：刚好上限通过，多 1 个字报错（按 .length 计）", () => {
+    const ok: QuestFormInput = {
+      title: "字".repeat(QUEST_TITLE_MAX),
+      category: "code",
+      description: "字".repeat(QUEST_DESC_MAX),
+      rewardLabel: "字".repeat(QUEST_REWARD_MAX),
+      deliveryNote: "字".repeat(QUEST_NOTE_MAX),
+    };
+    expect(hasQuestErrors(validateQuestInput(ok))).toBe(false);
+
+    const bad = { ...ok };
+    expect(validateQuestInput({ ...bad, title: ok.title + "多" }).title).toBe("标题最多 20 个字");
+    expect(validateQuestInput({ ...bad, description: ok.description + "多" }).description).toBe("描述最多 200 个字");
+    expect(validateQuestInput({ ...bad, rewardLabel: ok.rewardLabel + "多" }).rewardLabel).toBe("谢礼最多 20 个字");
+    expect(validateQuestInput({ ...bad, deliveryNote: ok.deliveryNote + "多" }).deliveryNote).toBe("交付说明最多 100 个字");
+  });
+});
+
+describe("buildLocalQuest（T-006 Q7：id 与字段形状）", () => {
+  const valid: QuestFormInput = {
+    title: "  帮我  画个招牌 ",
+    category: "art",
+    description: "门口缺一块像素招牌",
+    rewardLabel: " 一杯热可可 ",
+    deliveryNote: "给一张 PNG",
+  };
+
+  it("组装出 publisher me / status open / acceptedBy null 的合法 Quest；不含 postedToNote 键", () => {
+    const quest = buildLocalQuest(valid, 1798084999999, [])!;
+    expect(quest).toBeTruthy();
+    expect(isQuest(quest)).toBe(true);
+    expect(quest.id).toBe("me-1798084999999");
+    expect(quest.title).toBe("帮我 画个招牌");
+    expect(quest.rewardLabel).toBe("一杯热可可");
+    expect(quest.publisher).toBe("me");
+    expect(quest.status).toBe("open");
+    expect(quest.acceptedBy).toBeNull();
+    expect(quest.createdAt).toBe(1798084999999);
+    expect("postedToNote" in quest).toBe(false);
+    expect(Object.keys(quest).sort()).toEqual(
+      ["acceptedBy", "category", "createdAt", "deliveryNote", "description", "id", "publisher", "rewardLabel", "status", "title"].sort(),
+    );
+  });
+
+  it("同 createdAt 撞 id 时追加 -2、-3…", () => {
+    const a = buildLocalQuest(valid, 1000, [])!;
+    const b = buildLocalQuest(valid, 1000, [a.id])!;
+    const c = buildLocalQuest(valid, 1000, [a.id, b.id])!;
+    expect(a.id).toBe("me-1000");
+    expect(b.id).toBe("me-1000-2");
+    expect(c.id).toBe("me-1000-3");
+    expect(new Set([a.id, b.id, c.id]).size).toBe(3);
+  });
+
+  it("输入不合法返回 null（不抛错）", () => {
+    expect(buildLocalQuest({ ...valid, title: "" }, 1000, [])).toBeNull();
+    expect(buildLocalQuest({ ...valid, title: "字".repeat(QUEST_TITLE_MAX + 1) }, 1000, [])).toBeNull();
+    expect(buildLocalQuest({ ...valid, category: "text" }, 1000, [])).toBeNull();
   });
 });

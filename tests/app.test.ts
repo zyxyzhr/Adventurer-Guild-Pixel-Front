@@ -200,4 +200,42 @@ describe("S2 公会场景与视图切换", () => {
     expect(root.querySelector(".scene__frame")).toBeTruthy();
     expect(root.textContent).toContain("欢迎，小冒险家");
   });
+
+  it("大厅发布任务（T-006）：填表提交后回列表筛「我发布的」首卡为我发布，重启后仍在，零 events 写入", async () => {
+    localStorage.removeItem("guild:v1:quests");
+    const root = await enterScene();
+    (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
+    (root.querySelector('[data-action="publish"]') as HTMLButtonElement).click();
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("publish");
+
+    const put = (name: string, value: string): void => {
+      const node = root.querySelector('[name="' + name + '"]') as HTMLInputElement | HTMLTextAreaElement;
+      node.value = value;
+      node.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    put("title", "会发光的门牌");
+    (root.querySelector('[data-category="art"]') as HTMLButtonElement).click();
+    put("description", "公会门口想挂一块会发光的像素门牌。");
+    put("rewardLabel", "两块蜂蜜糖");
+    put("deliveryNote", "给一张透明底 PNG。");
+    const form = root.querySelector('[data-form="publish"]') as HTMLFormElement;
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+
+    await vi.waitFor(() => {
+      expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("list");
+    });
+    expect((root.querySelector(".quest-card") as HTMLElement).dataset.questId).toMatch(/^me-\d+$/);
+    expect(root.querySelector(".quest-card")?.textContent).toContain("会发光的门牌");
+    expect(localStorage.getItem("guild:v1:events")).toBeNull();
+
+    // 重启 app（等价于刷新）后任务还在
+    const root2 = newRoot();
+    await startApp(root2, await createStore());
+    (root2.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => {
+      expect(root2.querySelectorAll(".quest-card").length).toBe(9);
+    });
+    expect(root2.querySelector(".quest-card")?.textContent).toContain("会发光的门牌");
+    localStorage.removeItem("guild:v1:quests");
+  });
 });

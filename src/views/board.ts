@@ -27,20 +27,26 @@ import {
 import type { KeyValueStore } from "../platform/storage";
 import { loadStoredQuests } from "../state/questStore";
 import { el } from "./dom";
+import { renderPublishForm, type PublishedPayload } from "./publish";
 
 export interface BoardOptions {
   root: HTMLElement;
   profile: CharacterProfile;
-  /** 只读：T-005 只加载本地任务，不写入任何 key。 */
+  /** 读写：T-005 只读加载，T-006 发布写入 guild:v1:quests（只此一个 key）。 */
   store: KeyValueStore;
   onBack: () => void;
   /** 直接进入指定子状态（测试 / 后续深链入口用）；默认从列表开始。 */
   initial?: BoardState;
+  /** 发布表单 createdAt 来源（测试可注入固定值）。 */
+  now?: () => number;
+  /** 本机任务条数上限（测试可注入小值）。 */
+  localMax?: number;
 }
 
 export type BoardState =
   | { screen: "list"; filter: QuestFilter }
-  | { screen: "detail"; id: string };
+  | { screen: "detail"; id: string }
+  | { screen: "publish" };
 
 export function renderBoard(options: BoardOptions): () => void {
   const { root, profile, store } = options;
@@ -54,7 +60,11 @@ export function renderBoard(options: BoardOptions): () => void {
   /** 记住列表当前筛选：进详情再返回时还回同一筛选（口径 Q4）。 */
   let lastFilter: QuestFilter = state.screen === "list" ? state.filter : "all";
   let quests: Quest[] = mergeQuests(SEED_QUESTS, []);
+  /** 只存本机发布的任务（已校验、publisher "me"）；发布后用写回结果整体替换（T-006）。 */
+  let localQuests: Quest[] = [];
   let destroyed = false;
+  /** 发布成功后的顶部一行提示（只活到下一次导航）。 */
+  let publishedNotice: string | null = null;
   /** 重绘列表后要恢复的滚动位置；null = 不动。 */
   let pendingScroll: number | null = null;
 
@@ -79,6 +89,7 @@ export function renderBoard(options: BoardOptions): () => void {
     if (state.screen === "list" && next.screen === "detail") {
       pendingScroll = currentScroll();
     }
+    publishedNotice = null;
     state = next;
     render();
   }
@@ -89,9 +100,13 @@ export function renderBoard(options: BoardOptions): () => void {
     if (state.screen === "list") {
       delete main.dataset.quest;
       renderList(state.filter);
-    } else {
+    } else if (state.screen === "detail") {
       main.dataset.quest = state.id;
       renderDetail(state.id);
+    } else {
+      delete main.dataset.quest;
+      delete main.dataset.count;
+      renderPublish();
     }
     if (pendingScroll !== null) {
       const y = pendingScroll;
@@ -113,6 +128,13 @@ export function renderBoard(options: BoardOptions): () => void {
 
     renderHead("任务大厅", "本机预置 + 你本机发布的任务 · 冒险者 " + nickname);
 
+    if (publishedNotice) {
+      const notice = el("p", "publish__notice", publishedNotice);
+      notice.dataset.notice = "published";
+      notice.setAttribute("role", "status");
+      main.appendChild(notice);
+    }
+
     const filters = el("div", "chips board__filters");
     filters.setAttribute("role", "group");
     filters.setAttribute("aria-label", "任务筛选");
@@ -126,12 +148,22 @@ export function renderBoard(options: BoardOptions): () => void {
       btn.addEventListener("click", () => {
         if (state.screen === "list" && state.filter === spec.id) return;
         pendingScroll = 0;
+        publishedNotice = null;
         state = { screen: "list", filter: spec.id };
         render();
       });
       filters.appendChild(btn);
     });
     main.appendChild(filters);
+
+    const publish = el("button", "primary board__publish", "发布任务");
+    publish.type = "button";
+    publish.dataset.action = "publish";
+    publish.addEventListener("click", () => {
+      pendingScroll = 0;
+      go({ screen: "publish" });
+    });
+    main.appendChild(publish);
 
     const visible = filterQuests(quests, filter);
     main.dataset.count = String(visible.length);
@@ -150,7 +182,7 @@ export function renderBoard(options: BoardOptions): () => void {
           "p",
           "stub__hint",
           filter === "mine"
-            ? "发布任务在后续版本开放；先翻翻公告板上的预置任务。"
+            ? "点上面的「发布任务」写下第一条。"
             : "换个筛选看看，或回到「全部」查看所有任务。",
         ),
       );
@@ -240,6 +272,41 @@ export function renderBoard(options: BoardOptions): () => void {
     main.appendChild(detail);
   }
 
+  function renderPublish(): void {
+    const backList = el("button", "secondary board__back", "← 返回列表");
+    backList.type = "button";
+    backList.dataset.action = "back-list";
+    backList.addEventListener("click", () => go({ screen: "list", filter: lastFilter }));
+    main.appendChild(backList);
+
+    renderHead("发布任务", "填好后只保存在本机，刷新也在；不会出现在别人的手机上。");
+
+    renderPublishForm({
+      mount: main,
+      store,
+      existingIds: quests.map((q) => q.id),
+      max: options.localMax,
+      now: options.now,
+      onPublished: (payload: PublishedPayload) => {
+        if (destroyed) return;
+        localQuests = payload.quests;
+        quests = mergeQuests(SEED_QUESTS, localQuests);
+        const parts: string[] = [];
+        if (payload.reset) parts.push("原记录已损坏，已重置为这条新任务。");
+        parts.push(
+          "已发布：" +
+            payload.quest.title +
+            (payload.lostOnReload ? "（当前环境不支持本地保存，刷新后会丢失）" : "（排在列表最前）"),
+        );
+        publishedNotice = parts.join(" ");
+        lastFilter = "mine";
+        pendingScroll = 0;
+        state = { screen: "list", filter: "mine" };
+        render();
+      },
+    });
+  }
+
   function detailRow(key: string, value: string): HTMLElement {
     const row = el("div", "quest-detail__row");
     row.dataset.field = key;
@@ -256,7 +323,10 @@ export function renderBoard(options: BoardOptions): () => void {
     (stored) => {
       if (destroyed) return;
       const kept = stored.filter(isQuest);
+      localQuests = kept;
       quests = mergeQuests(SEED_QUESTS, kept);
+      // 正在发布表单里时不重绘（免得顶掉输入）；列表 / 详情照常刷新。
+      if (state.screen === "publish") return;
       pendingScroll = state.screen === "list" ? currentScroll() : null;
       render();
     },

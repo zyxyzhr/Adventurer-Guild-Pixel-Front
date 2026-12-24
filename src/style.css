@@ -531,3 +531,60 @@ body {
   grid-column: 3;
   grid-row: 2;
 }
+
+/* 发布任务（T-006）：只用已有 CSS 变量，不新增 hex 字面量 */
+.board__publish {
+  margin: 10px 0 2px;
+}
+
+.field--counted {
+  position: relative;
+}
+
+.field__area {
+  width: 100%;
+  min-height: 88px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  resize: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.field__area:focus {
+  border-color: var(--accent);
+}
+
+.counter {
+  display: block;
+  margin-top: 4px;
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.counter.is-over {
+  color: var(--danger);
+}
+
+.publish__form .primary {
+  margin-top: 14px;
+}
+
+.publish__notice {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}

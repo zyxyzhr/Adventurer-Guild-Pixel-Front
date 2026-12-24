@@ -10,7 +10,7 @@
 | T-002 | S0 工程脚手架 + 空壳 zip | T-001 | DONE | Hermes Agent | feat/t-002-walking-skeleton-scaffold | 95eb4aa | `pnpm verify` PASS（4 tests）；zip 1,593 B；audit_zip PASS；官方 audit PASS |
 | T-003 | S1 角色创建 ↔ Storage | T-002 | DONE | Hermes Agent | feat/t-003-character-storage | cdff9e2 | `pnpm verify` PASS（27 tests）；zip 4,551 B；audit PASS；mock xhs e2e 通过 |
 | T-004 | S2 公会场景 + 触控移动 | T-003 | DONE | 前端工程师（Orca bot） | feat/t-004-guild-scene-touch | 26037c2 | 验收通过并合并 PR #8（merge 08fa917）；`pnpm verify` PASS（7 文件 56 tests）；zip 8,858 B；audit_zip / 官方 audit PASS；390×844 CDP 三视图截图核验；详见任务卡「结果注记」 |
-| T-005 | S3 任务大厅（预置任务 + 详情） | T-002 | TODO | - | - | - | 切片 S3 |
+| T-005 | S3 任务大厅（预置任务 + 详情） | T-004 | REVIEW | 前端工程师（Orca bot） | feat/t-005-quest-hall | 22ba1ce | 待验收；`pnpm verify` PASS（10 文件 85 tests）；zip 12,398 B；audit PASS；390×844 CDP e2e 通过（列表 8 种子 / 本地合并 9、详情字段齐、空态可达、无写入）；详见任务卡「结果注记」 |
 | T-006 | S4 发布任务（本地） | T-005 | TODO | - | - | - | 切片 S4 |
 | T-007 | S5 接取任务 + 个人面板 | T-006 | TODO | - | - | - | 切片 S5 |
 | T-008 | S6 任务单卡片 + postNote | T-006 | TODO | - | - | - | 切片 S6 |
@@ -119,6 +119,35 @@
 - **口径补充（2026-12-24，总调度裁决）**：遗留 1（`src/render/scene.ts` 场景占位 11 色）与遗留 2（CSS 两处旧字面值）并入本任务同一 PR，追加提交完成：场景 11 色全部换成 `PALETTE.*`（墙 `robeDark`／墙裙 `chestnut`／地板 `leatherDark`／砖缝 `ink`／地毯 `plateDark`／毯边 `gold`／木 `tan`／木暗 `leather`／公告板框 `silver`／板内 `tunicDark`／纸 `ivory`，两两不同色，避开角色服饰主色）；`.avatar__canvas` 背景 → `var(--panel)`；`.scene__hotspot` 的 `rgba(240,179,74,…)` → `rgba(224,192,74,…)`；`.scene__frame` 背景 `#0b0a10` → `var(--bg)`（清掉 CSS 规则体里最后一处非色板字面量）。`--bg/--ink/--muted/--line/--danger` 五个 CSS 变量按 D-009 Q5 保持原值（CSS 层语义色，不进像素层）。
 - **结果注记（2026-12-24）**：验收通过并合并 PR #11（merge 0c09c29）。总调度复核：`pnpm verify` PASS（7 文件 58 tests）、zip 8,891 B + audit PASS、`localStorage` 0、`dist/app.js` distinct hex 恰为 16 色板、390×844 CDP 截图核验创建页 / 场景配色。口径落定：① 场景占位 11 色映射（地毯用 `plateDark` 而非 `robe`，避免出生点处与紫袍同色）；② 接受 `.scene__frame` 背景改 `var(--bg)`；③ `style.css` 的 5 个变量（`--bg` #14121A、`--ink` #F4ECD8、`--muted` #9A93A8、`--line` #3B3452、`--danger` #FF7A7A）按 D-009 Q5 保留在 16 色板外，规则体已无字面 hex；④ 选色仅用于代码占位，P-02/P-03 正式素材仍以 style-guide §1 的 16 色为准。
 - **检查与回退**：局部换色；回退 = revert 本任务提交。
+
+### T-005 · S3 任务大厅（预置任务 + 详情）
+
+- **目标**：把公告板占位视图换成任务大厅本体：预置 6–8 条任务（代码 / 美工两类）+ 只读合并 `guild:v1:quests` 里用户已发布的任务；列表可滚动、可按来源/分类筛选；点任一任务进详情（标题 / 分类 / 状态 / 发布者 / 描述 / 谢礼展示值 / 交付说明 / 时间）；列表与详情双向返回，列表可返回公会场景；空态与非法 id 有明确提示；不声称展示其他用户的任务（本机数据）。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）· `feat/t-005-quest-hall` · `97afb5b`（origin/main）。
+- **口径（2026-12-24，总调度裁决 Q1–Q11）**：
+  - Q1 种子数据 = 代码常量 `SEED_QUESTS`（`src/domain/quest.ts`），不落存储。
+  - Q2 `guild:v1:quests` 只读加载并合并（缺省 / 坏 JSON / 非数组 / 非法项容错 → 丢弃），**不写**该 key。
+  - Q3 FR-008 本地事件不在本任务（零写入，留 T-007）；测试用 fake store 断言 `set` 调用次数 = 0。
+  - Q4 筛选 = 单个单选 chip 组「全部 / 代码 / 美工 / 我发布的」（复用 `.chip` 样式，纯函数过滤）；筛选后为空走空态。
+  - Q5 视图结构 = `board.ts` 内部 list / detail 状态机，`app.ts` 仅按需传 profile / store，不改其他视图。
+  - Q6 详情页纯信息展示，不放接取 / 发布按钮（T-007 / T-008 再加）。
+  - Q7 种子 8 条 = 4 代码 + 4 美工，7 open + 1 accepted（`acceptedBy: "seed"`）；id 稳定 `seed-01`…`seed-08`；`createdAt` 固定常量。
+  - Q8 文案 UI 用「谢礼」「待接取 / 已接取」，不用「报酬 / 接单 / 其他用户」类措辞；列表顶部保留一行「本机预置 + 你本机发布的任务」声明。
+  - Q9 P-05 未交付 → 纯 CSS 占位（只用 `var(--*)`，不新增图片 / 不新增 hex）；换图另开任务。
+  - Q10 本行依赖由 T-002 订正为 T-004。
+  - Q11 详情显示绝对日期「12-24」（种子时间固定，截图稳定）。
+- **可改**：`src/domain/quest.ts`（新）、`src/state/questStore.ts`（新）、`src/views/board.ts`（重写）、`src/style.css`（列表卡 / 徽章 / 详情排版，仅 CSS 变量）、`src/app.ts`（按需传 store / profile）、`tests/{quest,questStore,board}.test.ts`（新）、`tests/app.test.ts`（同步 T-004 的 board 占位断言）、`docs/TASKS.md`（仅 T-005 行与任务卡）、`docs/ARCHITECTURE.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **禁改**：不改 `docs/art/`、`src/assets/`；不改 P 系列行与美工任务卡；不改 `guild:v1:*` 键名与 `CharacterProfile` schema；不写 `guild:v1:quests`；不动 `src/views/hall.ts`、`src/world/*`、`src/render/*`；不引入依赖 / 网络请求 / 外链 / innerHTML / 行内事件 / 新增 hex 字面量；不做发布表单（T-006）、接取状态机与个人面板（T-007）、任务单卡片与 postNote（T-008）。
+- **依赖与风险**：依赖 T-004（场景入口）。风险：`tests/app.test.ts` 占位断言需同步改；新 CSS 误写 hex 会破坏 T-013 口径；列表走文档级滚动需确认无横向溢出；种子文案可能触碰「报酬 / 接单」审核口径（PRD §8）→ 按 Q8 用「谢礼」。
+- **验收**：`pnpm verify` 通过（新增 quest / questStore / board 测试，含种子合法性、合并顺序、容错、空态、非法 id、返回链路、无写入断言）；`pack_zip` + `audit_zip` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 仍 16、`dist/style.css` distinct hex 仍 7；390×844 CDP + mock `window.xhs`：进场景 → 点公告板 → 列表（scrollWidth=390、卡片 8 条、可滚到返回按钮）→ 点一条进详情（字段齐）→ 返回列表 → 返回场景（data-pos=180,520、`window.__errs=[]`）；筛「我发布的」验空态可达；截图无横向溢出。
+- **检查与回退**：以新增模块 + 重写 `board.ts` 为主，无数据迁移（零写入）；回退 = revert 本任务提交，board 回 T-004 占位视图。
+- **结果注记（2026-12-24，待验收）**：
+  - 新增 `src/domain/quest.ts`（`Quest`、8 条 `SEED_QUESTS` 代码常量、`isQuest`、`mergeQuests`、`filterQuests`、`findQuest`、`categoryLabel`/`statusLabel`/`publisherLabel`/`formatQuestDate`、`QUEST_TITLE_MAX=20`、`QUEST_DESC_MAX=200`）、`src/state/questStore.ts`（`loadStoredQuests`：只读 `guild:v1:quests`，缺省 / 坏 JSON / 非数组 / get 抛错 → `[]`，无 save 导出）；重写 `src/views/board.ts`（list / detail 状态机；筛选 chip「全部 / 代码 / 美工 / 我发布的」；空态与无效 id 提示；`renderBoard({ root, profile, store, onBack, initial? })`）；`src/app.ts` 只改 `showBoard` 传 `store` 与 import；`src/style.css` 新增任务卡 / 徽章 / 详情样式（全部 `var(--*)`，无新 hex、无图片）。
+  - 种子：`seed-01`…`seed-03` 代码 open、`seed-04` 代码 accepted（`acceptedBy: "seed"`）、`seed-05`…`seed-08` 美工 open；`createdAt` 固定常量（均落在 2026-12-24 UTC+8，详情显示「12-24」）。种子文案不含「报酬 / 接单 / 其他用户」。
+  - 测试：`tests/quest.test.ts`（种子结构 / 校验 / 合并顺序与去重 / 筛选 / 文案与日期）、`tests/questStore.test.ts`（容错 + 零写入）、`tests/board.test.ts`（jsdom：列表 8 卡、筛选 4 / 4 / 空态、只读合并 9 卡、坏数据回落、详情字段、accepted 文案、未知 id、零写入）、`tests/app.test.ts` 同步（公告板 → 8 卡 → 详情 → 返回列表 → 返回场景 180,520）。
+  - 真实验证：`pnpm verify` PASS（10 文件 85 用例）；`python scripts/pack_zip.py` → zip 12,398 B（sha256 f17e0473…，dist/app.js 24,924 B、style.css 6,570 B）；`audit_zip.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16、`dist/style.css` distinct hex = 7；390×844 CDP + mock `window.xhs` e2e（注入 1 条本地 `guild:v1:quests`）：hall 180,520 → 点公告板 → board list 9 卡（首卡本地「我发布的E2E任务」、`scrollWidth=390`、`scrollH=1069`）→ 滚到底返回按钮 bottom 824 可见 → 筛选 我发布的 1 / 美工 4 / 代码 5 → 清掉本地任务刷新 + 重进列表 8 卡 + 筛「我发布的」`data-count=0` 空态文案命中（`scrollWidth=390`）→ 回「全部」8 卡 → 点 `seed-02` 进详情（描述 / 交付说明 / 谢礼 / 分类 / 状态 / 发布者 / 发布时间 7 字段齐、无接取 / 发布按钮、`scrollWidth=390`）→ 返回列表 8 卡 → 返回场景 `data-view=hall`、`data-pos=180,520`、`window.__errs=[]`；截图核验列表顶部（4 chip 一行）、列表、空态、详情均无横向溢出。
+  - 验收后 rebase（2026-12-24）：总调度复核通过，PR #14 与台账 PR #15 在 `PROGRESS.md` / `HANDOFF.md` 尾部追加冲突 → rebase 到 origin/main `22ba1ce`，两边条目都保留（P-02 条目在前、T-005 条目在后），重跑 `pnpm verify` PASS（10 文件 85 用例）；代码未改。
+  - 遗留：P-05 UI 件未交付 → 仍为 CSS 占位（换图另开任务）；撮合 / 接取按钮、发布表单、FR-008 事件归 T-006 / T-007 / T-008；真机 `redapp preview` 仍未跑。
 
 ## 美工轨（P 系列，美工任务）
 

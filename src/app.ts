@@ -19,7 +19,7 @@ import {
 import { drawAvatar } from "./render/avatar";
 import { loadProfile, saveProfile } from "./state/profileStore";
 import type { KeyValueStore, StoreKind } from "./platform/storage";
-import { renderBoardPlaceholder } from "./views/board";
+import { renderBoard } from "./views/board";
 import { renderHallScene } from "./views/hall";
 
 export interface AppContext {
@@ -262,12 +262,13 @@ function showHall(session: Session, profile: CharacterProfile): void {
   });
 }
 
-/** S2 任务大厅占位入口（S3 / T-005 再实现任务大厅本体）。 */
+/** S3 任务大厅（T-005）：列表 + 详情，返回回场景。 */
 function showBoard(session: Session, profile: CharacterProfile): void {
   clearView(session);
-  session.leave = renderBoardPlaceholder({
+  session.leave = renderBoard({
     root: session.root,
     profile,
+    store: session.store,
     onBack: () => showHall(session, profile),
   });
 }

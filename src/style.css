@@ -256,6 +256,142 @@ body {
   opacity: 0.85;
 }
 
+/* ---------- S3 任务大厅（T-005） ---------- */
+
+.board__filters {
+  margin-top: 4px;
+}
+
+.board__chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 9px 4px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.board__back {
+  margin-top: 0;
+  margin-bottom: 4px;
+}
+
+.board__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quest-card {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.quest-card:active {
+  border-color: var(--accent);
+}
+
+.quest-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.quest-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.quest-badge--code {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.quest-badge--art {
+  color: var(--ink);
+}
+
+.quest-badge--open {
+  color: var(--accent);
+}
+
+.quest-badge--accepted {
+  color: var(--muted);
+}
+
+.quest-badge--mine {
+  color: var(--ink);
+}
+
+.quest-card__title {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quest-card__meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quest-detail {
+  margin-top: 10px;
+  padding: 2px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.quest-detail__row {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.quest-detail__row:first-child {
+  border-top: 0;
+}
+
+.quest-detail__k {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.quest-detail__v {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  word-break: break-word;
+}
+
 /* ---------- S2 公会场景 + 触控方向键 ---------- */
 
 .scene {

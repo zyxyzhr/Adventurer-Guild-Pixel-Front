@@ -176,12 +176,19 @@ describe("S2 公会场景与视图切换", () => {
     }
   });
 
-  it("点公告板进入任务大厅占位视图，返回后回到场景且位置重置", async () => {
+  it("点公告板进入任务大厅列表（8 条预置任务），可看详情，返回后回场景且位置重置", async () => {
     const root = await enterScene();
     (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
     expect(root.textContent).toContain("任务大厅");
     expect(root.querySelector(".scene")).toBeNull();
     expect(root.querySelector('[data-view="board"]')).toBeTruthy();
+    expect(root.querySelectorAll(".quest-card").length).toBe(8);
+
+    (root.querySelector(".quest-card") as HTMLButtonElement).click();
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("detail");
+    expect(root.querySelector(".quest-detail")).toBeTruthy();
+    (root.querySelector('[data-action="back-list"]') as HTMLButtonElement).click();
+    expect(root.querySelectorAll(".quest-card").length).toBe(8);
 
     (root.querySelector('[data-action="back"]') as HTMLButtonElement).click();
     expect(root.querySelector('[data-view="hall"]')).toBeTruthy();

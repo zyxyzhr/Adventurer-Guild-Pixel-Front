@@ -177,3 +177,12 @@
 - **遗留与风险**：换图接入（`assets.ts` / `hall.ts` 背景层）未做；P-04 未交付；夜态未做；真机 preview 未跑。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-013 与 `p03-spec.md` v1.0 → 派 P-04 概念稿或场景换图代码任务；T-007 待总调度口径。
 - **下一步**：P-04（概念稿）；场景换图代码任务；T-007；P-02 量产（待产品负责人确认）。
+
+## 2026-12-24 · T-007 · S5 接取 + 个人面板 + 本地事件（待验收）
+
+- **分支 / 基准**：`feat/t-007-accept-profile`，基于 `e6c71a2`（claim `e4cee7c`）。
+- **改动**：见 PROGRESS 同日 T-007 条目（新 `src/state/acceptedStore.ts`、`src/platform/events.ts`、`src/views/profile.ts`；改 `quest.ts` / `board.ts` / `hall.ts` / `app.ts` / `style.css` / tests / docs；D-014）。
+- **验证**：`pnpm verify` PASS（13 文件 144 用例）；zip 24,018 B / audit PASS；localStorage 0；hex 16 / 7；`e2e_t007.py` 全通（接取、5 chip 一行、面板、reload 持久、events 无 PII、`__errs=[]`）。脚本与截图：`C:/Users/USER/AppData/Local/hermes/cache/scratch/t007-e2e/{e2e_t007.py,out/}`。
+- **恢复步骤**：`cd D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004`，`git checkout feat/t-007-accept-profile`；复跑 `pnpm verify && python scripts/pack_zip.py && python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip`；e2e 用 `python …/t007-e2e/e2e_t007.py "file:///D:/…/dist/index.html" <outdir>`。
+- **遗留**：接取无取消 / 删除（口径不含）；events 静默写失败；P-05 未交付；真机未跑；等总调度验收合并后把 TASKS T-007 行改 DONE 并写台账。
+- **下一步**：PR 开到 main 后回信 `msg_ab3fea4a06f2`；T-008 待派。

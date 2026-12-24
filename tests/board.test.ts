@@ -69,6 +69,7 @@ interface Mounted {
 interface MountExtra {
   now?: () => number;
   localMax?: number;
+  acceptedMax?: number;
   failWrites?: boolean;
 }
 
@@ -82,7 +83,16 @@ async function mount(data: Record<string, string> = {}, initial?: BoardState, ex
     };
   }
   const onBack = vi.fn();
-  renderBoard({ root, profile: PROFILE, store, onBack, initial, now: extra.now, localMax: extra.localMax });
+  renderBoard({
+    root,
+    profile: PROFILE,
+    store,
+    onBack,
+    initial,
+    now: extra.now,
+    localMax: extra.localMax,
+    acceptedMax: extra.acceptedMax,
+  });
   await tick();
   return { root, store, onBack };
 }
@@ -206,7 +216,7 @@ describe("任务详情（T-005 Q6 / Q11）", () => {
     ["描述", "交付说明", "谢礼", "分类", "状态", "发布者", "发布时间"].forEach((k) => {
       expect(root.querySelector('[data-field="' + k + '"]')).toBeTruthy();
     });
-    expect(root.querySelector('[data-action="accept"]')).toBeNull();
+    expect(root.querySelector('[data-action="accept"]')).toBeTruthy();
     expect(root.querySelector('[data-action="post-note"]')).toBeNull();
     expect(text).not.toContain("报酬");
     expect(text).not.toContain("接单");
@@ -362,7 +372,7 @@ describe("发布任务（T-006）", () => {
     expect(cards(root)[0].dataset.questId).toBe("me-" + PUBLISH_TIME);
     click(root, '[data-filter="mine"]');
 
-    expect(store.writes).toEqual(["guild:v1:quests"]);
+    expect(store.writes).toEqual(["guild:v1:quests", "guild:v1:events"]);
     const saved = JSON.parse(data["guild:v1:quests"]) as Quest[];
     expect(saved.length).toBe(1);
     expect(saved[0].id).toBe("me-" + PUBLISH_TIME);
@@ -373,7 +383,10 @@ describe("发布任务（T-006）", () => {
     expect(saved[0].acceptedBy).toBeNull();
     expect(saved[0].createdAt).toBe(PUBLISH_TIME);
     expect("postedToNote" in saved[0]).toBe(false);
-    expect(Object.prototype.hasOwnProperty.call(data, "guild:v1:events")).toBe(false);
+    const events = JSON.parse(data["guild:v1:events"]) as { t: number; name: string }[];
+    expect(events.map((e) => e.name)).toEqual(["quest_published"]);
+    expect(data["guild:v1:events"]).not.toContain("帮我画一个像素招牌");
+    expect(data["guild:v1:events"]).not.toContain("小冒险家");
 
     // 新任务可以进详情，7 字段齐
     click(root, '[data-quest-id="me-' + PUBLISH_TIME + '"]');
@@ -519,5 +532,159 @@ describe("发布任务（T-006）", () => {
     click(root, '[data-filter="mine"]');
     expect(cards(root).length).toBe(1);
     expect(cards(root)[0].dataset.questId).toBe("me-" + PUBLISH_TIME);
+  });
+});
+
+/* ---------------- 接取任务（T-007） ---------------- */
+
+const ACCEPT_TIME = 1798085111111;
+
+describe("接取任务（T-007）", () => {
+  it("5 个筛选 chip 顺序正确；「我接取的」空态引导", async () => {
+    const { root, store } = await mount();
+    const chips = Array.prototype.slice.call(root.querySelectorAll("[data-filter]")) as HTMLElement[];
+    expect(chips.map((c) => c.dataset.filter)).toEqual(["all", "code", "art", "mine", "accepted"]);
+    expect(chips.map((c) => (c.textContent || "").trim())).toEqual([
+      "全部",
+      "代码",
+      "美工",
+      "我发布的",
+      "我接取的",
+    ]);
+    click(root, '[data-filter="accepted"]');
+    expect(root.textContent).toContain("你还没有接取过任务");
+    expect(root.textContent).toContain("去「全部」里挑一条公会委托");
+    expect(store.writes).toEqual([]);
+  });
+
+  it("种子 open 详情接取：留详情、状态已接取、notice、按钮消失、写 accepted 一次并记 quest_accepted", async () => {
+    const data: Record<string, string> = {};
+    const { root, store } = await mount(data, undefined, { now: () => ACCEPT_TIME });
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    click(root, '[data-quest-id="seed-01"]');
+    expect(main.dataset.screen).toBe("detail");
+    expect(root.querySelector('[data-action="accept"]')).toBeTruthy();
+
+    click(root, '[data-action="accept"]');
+    await tick();
+    await tick();
+    await vi.waitFor(() => {
+      expect(store.writes).toContain("guild:v1:events");
+    });
+
+    expect(main.dataset.screen).toBe("detail");
+    expect(main.dataset.quest).toBe("seed-01");
+    expect(root.querySelector('[data-action="accept"]')).toBeNull();
+    expect((root.querySelector('[data-field="状态"]') as HTMLElement).textContent).toContain("已接取");
+    expect(root.querySelector(".quest-actions__hint")?.textContent).toBe("已接取（我）");
+    const notice = root.querySelector('[data-notice="accepted"]') as HTMLElement | null;
+    expect(notice).toBeTruthy();
+    expect(notice!.textContent).toContain("已接取：");
+    expect(notice!.textContent).not.toContain("原记录已损坏");
+
+    expect(store.writes).toEqual(["guild:v1:accepted", "guild:v1:events"]);
+    const saved = JSON.parse(data["guild:v1:accepted"]) as { id: string; at: number }[];
+    expect(saved).toEqual([{ id: "seed-01", at: ACCEPT_TIME }]);
+    expect(data["guild:v1:quests"]).toBeUndefined();
+    const events = JSON.parse(data["guild:v1:events"]) as { t: number; name: string }[];
+    expect(events.map((e) => e.name)).toEqual(["quest_accepted"]);
+    expect(data["guild:v1:events"]).not.toContain("小冒险家");
+  });
+
+  it("接取后返回列表：徽章变已接取，「我接取的」chip 1 条且 5 个 chip 仍在", async () => {
+    const data: Record<string, string> = {};
+    const { root } = await mount(data, undefined, { now: () => ACCEPT_TIME });
+    click(root, '[data-quest-id="seed-02"]');
+    click(root, '[data-action="accept"]');
+    await tick();
+    await tick();
+    click(root, '[data-action="back-list"]');
+    const card = root.querySelector('[data-quest-id="seed-02"]') as HTMLElement;
+    expect(card.querySelector(".quest-badge--accepted")).toBeTruthy();
+    expect(card.textContent).toContain("已接取");
+    click(root, '[data-filter="accepted"]');
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    expect(main.dataset.count).toBe("1");
+    expect(cards(root).length).toBe(1);
+    expect(cards(root)[0].dataset.questId).toBe("seed-02");
+    click(root, '[data-filter="all"]');
+    expect(main.dataset.count).toBe("8");
+  });
+
+  it("自己发布的任务：详情无接取按钮，显示「这是你发布的任务，等别的冒险者来接吧」", async () => {
+    const data = { "guild:v1:quests": JSON.stringify([mineQuest()]) };
+    const { root } = await mount(data);
+    click(root, '[data-quest-id="me-1"]');
+    expect(root.querySelector('[data-action="accept"]')).toBeNull();
+    expect(root.textContent).toContain("这是你发布的任务，等别的冒险者来接吧");
+  });
+
+  it("已被接走（seed-04 accepted / seed）：无接取按钮，提示已被接取（公会委托）", async () => {
+    const { root } = await mount();
+    const taken = SEED_QUESTS.filter((q) => q.status === "accepted")[0];
+    click(root, '[data-quest-id="' + taken.id + '"]');
+    expect(root.querySelector('[data-action="accept"]')).toBeNull();
+    expect(root.textContent).toContain("已被接取（公会委托）");
+  });
+
+  it("已接取（我）：读 accepted 记录合成，详情无按钮，提示已接取（我）；列表筛「我接取的」可见", async () => {
+    const data = { "guild:v1:accepted": JSON.stringify([{ id: "seed-05", at: 100 }]) };
+    const { root, store } = await mount(data);
+    const card = root.querySelector('[data-quest-id="seed-05"]') as HTMLElement;
+    expect(card.querySelector(".quest-badge--accepted")).toBeTruthy();
+    click(root, '[data-quest-id="seed-05"]');
+    expect(root.querySelector('[data-action="accept"]')).toBeNull();
+    expect(root.querySelector(".quest-actions__hint")?.textContent).toBe("已接取（我）");
+    click(root, '[data-action="back-list"]');
+    click(root, '[data-filter="accepted"]');
+    expect(cards(root).length).toBe(1);
+    expect(store.writes).toEqual([]);
+  });
+
+  it("accepted 坏数据：列表不崩（视为无接取），接取成功后重置并提示", async () => {
+    const data: Record<string, string> = { "guild:v1:accepted": "{not-json" };
+    const { root } = await mount(data, undefined, { now: () => ACCEPT_TIME });
+    expect(cards(root).length).toBe(8);
+    click(root, '[data-quest-id="seed-03"]');
+    click(root, '[data-action="accept"]');
+    await tick();
+    await tick();
+    const notice = root.querySelector('[data-notice="accepted"]') as HTMLElement | null;
+    expect(notice).toBeTruthy();
+    expect(notice!.textContent).toContain("原记录已损坏，已重置为这条接取记录。");
+    expect(notice!.textContent).toContain("已接取：");
+    expect(JSON.parse(data["guild:v1:accepted"])).toEqual([{ id: "seed-03", at: ACCEPT_TIME }]);
+  });
+
+  it("写失败（D-005）：留详情、错误文案、按钮恢复可点、无 notice、不记 quest_accepted", async () => {
+    const { root, store } = await mount({}, undefined, { failWrites: true, now: () => ACCEPT_TIME });
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    click(root, '[data-quest-id="seed-01"]');
+    click(root, '[data-action="accept"]');
+    await tick();
+    await tick();
+
+    expect(main.dataset.screen).toBe("detail");
+    expect(errText(root, "accept")).toBe("保存失败，任务还没有接取；请再点一次。");
+    const btn = root.querySelector('[data-action="accept"]') as HTMLButtonElement;
+    expect(btn.disabled).toBe(false);
+    expect((root.querySelector('[data-field="状态"]') as HTMLElement).textContent).toContain("待接取");
+    expect(root.querySelector('[data-notice="accepted"]')).toBeNull();
+    expect(store.writes).toEqual(["guild:v1:accepted"]);
+    await tick();
+    expect(JSON.stringify(store.writes)).not.toContain("guild:v1:events");
+  });
+
+  it("满配额：不写、提示 50 条上限、按钮恢复", async () => {
+    const data = { "guild:v1:accepted": JSON.stringify([{ id: "seed-02", at: 1 }]) };
+    const { root, store } = await mount(data, undefined, { acceptedMax: 1 });
+    click(root, '[data-quest-id="seed-01"]');
+    click(root, '[data-action="accept"]');
+    await tick();
+    await tick();
+    expect(errText(root, "accept")).toBe("本机接取记录已满（50 条），暂时不能再接取。");
+    expect((root.querySelector('[data-action="accept"]') as HTMLButtonElement).disabled).toBe(false);
+    expect(store.writes).toEqual([]);
+    expect(JSON.parse(data["guild:v1:accepted"])).toEqual([{ id: "seed-02", at: 1 }]);
   });
 });

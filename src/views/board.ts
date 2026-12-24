@@ -13,6 +13,8 @@ import type { CharacterProfile } from "../domain/profile";
 import {
   QUEST_FILTERS,
   SEED_QUESTS,
+  applyAccepted,
+  canAcceptQuest,
   categoryLabel,
   filterQuests,
   findQuest,
@@ -21,10 +23,13 @@ import {
   mergeQuests,
   publisherLabel,
   statusLabel,
+  type AcceptedRecord,
   type Quest,
   type QuestFilter,
 } from "../domain/quest";
+import { appendEvent } from "../platform/events";
 import type { KeyValueStore } from "../platform/storage";
+import { appendAccepted, loadAccepted } from "../state/acceptedStore";
 import { loadStoredQuests } from "../state/questStore";
 import { el } from "./dom";
 import { renderPublishForm, type PublishedPayload } from "./publish";
@@ -41,6 +46,8 @@ export interface BoardOptions {
   now?: () => number;
   /** 本机任务条数上限（测试可注入小值）。 */
   localMax?: number;
+  /** 本机接取记录条数上限（测试可注入小值）。 */
+  acceptedMax?: number;
 }
 
 export type BoardState =
@@ -62,11 +69,21 @@ export function renderBoard(options: BoardOptions): () => void {
   let quests: Quest[] = mergeQuests(SEED_QUESTS, []);
   /** 只存本机发布的任务（已校验、publisher "me"）；发布后用写回结果整体替换（T-006）。 */
   let localQuests: Quest[] = [];
+  /** mergeQuests 结果（未合成接取态）；接取只改 accepted 后重新 applyAccepted 合成（T-007 Q2）。 */
+  let merged: Quest[] = mergeQuests(SEED_QUESTS, []);
+  /** 本机接取记录（guild:v1:accepted，T-007 Q1）。 */
+  let accepted: AcceptedRecord[] = [];
   let destroyed = false;
   /** 发布成功后的顶部一行提示（只活到下一次导航）。 */
   let publishedNotice: string | null = null;
+  /** 接取成功后的详情顶部提示（只活到下一次导航）。 */
+  let acceptedNotice: string | null = null;
   /** 重绘列表后要恢复的滚动位置；null = 不动。 */
   let pendingScroll: number | null = null;
+
+  function refreshQuests(): void {
+    quests = applyAccepted(merged, accepted);
+  }
 
   function currentScroll(): number {
     if (typeof window === "undefined") return 0;
@@ -90,6 +107,7 @@ export function renderBoard(options: BoardOptions): () => void {
       pendingScroll = currentScroll();
     }
     publishedNotice = null;
+    acceptedNotice = null;
     state = next;
     render();
   }
@@ -149,6 +167,7 @@ export function renderBoard(options: BoardOptions): () => void {
         if (state.screen === "list" && state.filter === spec.id) return;
         pendingScroll = 0;
         publishedNotice = null;
+        acceptedNotice = null;
         state = { screen: "list", filter: spec.id };
         render();
       });
@@ -170,22 +189,14 @@ export function renderBoard(options: BoardOptions): () => void {
 
     if (visible.length === 0) {
       const stub = el("section", "stub board__empty");
-      stub.appendChild(
-        el(
-          "p",
-          "stub__title",
-          filter === "mine" ? "你还没有在本机发布过任务" : "这一类暂时没有任务",
-        ),
-      );
-      stub.appendChild(
-        el(
-          "p",
-          "stub__hint",
-          filter === "mine"
-            ? "点上面的「发布任务」写下第一条。"
-            : "换个筛选看看，或回到「全部」查看所有任务。",
-        ),
-      );
+      const empty =
+        filter === "mine"
+          ? { title: "你还没有在本机发布过任务", hint: "点上面的「发布任务」写下第一条。" }
+          : filter === "accepted"
+            ? { title: "你还没有接取过任务", hint: "去「全部」里挑一条公会委托，点进详情就能接取。" }
+            : { title: "这一类暂时没有任务", hint: "换个筛选看看，或回到「全部」查看所有任务。" };
+      stub.appendChild(el("p", "stub__title", empty.title));
+      stub.appendChild(el("p", "stub__hint", empty.hint));
       main.appendChild(stub);
     } else {
       const list = el("div", "board__list");
@@ -260,6 +271,13 @@ export function renderBoard(options: BoardOptions): () => void {
 
     renderHead(quest.title, categoryLabel(quest.category) + " · " + statusLabel(quest.status));
 
+    if (acceptedNotice) {
+      const notice = el("p", "publish__notice", acceptedNotice);
+      notice.dataset.notice = "accepted";
+      notice.setAttribute("role", "status");
+      main.appendChild(notice);
+    }
+
     const detail = el("div", "quest-detail");
     detail.dataset.questId = quest.id;
     detail.appendChild(detailRow("描述", quest.description));
@@ -270,6 +288,73 @@ export function renderBoard(options: BoardOptions): () => void {
     detail.appendChild(detailRow("发布者", publisherLabel(quest, nickname)));
     detail.appendChild(detailRow("发布时间", formatQuestDate(quest.createdAt)));
     main.appendChild(detail);
+
+    main.appendChild(buildDetailActions(quest));
+  }
+
+  /** 详情底部操作区（T-007 Q3 / Q4 / Q5）：可接 → 接取按钮；自己发布 / 已接取 / 已被接走 → 说明行。 */
+  function buildDetailActions(quest: Quest): HTMLElement {
+    const actions = el("div", "quest-actions");
+    const acceptedIds = accepted.map((r) => r.id);
+
+    if (quest.publisher === "me") {
+      actions.appendChild(el("p", "quest-actions__hint", "这是你发布的任务，等别的冒险者来接吧"));
+      return actions;
+    }
+    if (quest.acceptedBy === "me") {
+      actions.appendChild(el("p", "quest-actions__hint", "已接取（我）"));
+      return actions;
+    }
+    if (!canAcceptQuest(quest, acceptedIds)) {
+      actions.appendChild(el("p", "quest-actions__hint", "已被接取（公会委托）"));
+      return actions;
+    }
+
+    const accept = el("button", "primary", "接取任务");
+    accept.type = "button";
+    accept.dataset.action = "accept";
+    accept.addEventListener("click", () => acceptQuest(quest.id));
+    actions.appendChild(accept);
+
+    const err = el("p", "err");
+    err.dataset.err = "accept";
+    actions.appendChild(err);
+    return actions;
+  }
+
+  /** 接取（T-007）：写 guild:v1:accepted 一次；成功留详情并重绘，写失败 / 满不静默覆盖状态。 */
+  function acceptQuest(id: string): void {
+    const quest = findQuest(quests, id);
+    if (!quest) return;
+    if (!canAcceptQuest(quest, accepted.map((r) => r.id))) return;
+
+    const btn = main.querySelector('[data-action="accept"]') as HTMLButtonElement | null;
+    const err = main.querySelector('[data-err="accept"]') as HTMLElement | null;
+    if (btn) btn.disabled = true;
+    if (err) err.textContent = "";
+
+    const at = options.now ? options.now() : Date.now();
+    void appendAccepted(store, { id, at }, { max: options.acceptedMax }).then((res) => {
+      if (destroyed) return;
+      if (!res.ok) {
+        if (btn) btn.disabled = false;
+        if (err) {
+          err.textContent =
+            res.reason === "full"
+              ? "本机接取记录已满（50 条），暂时不能再接取。"
+              : "保存失败，任务还没有接取；请再点一次。";
+        }
+        return;
+      }
+      accepted = res.accepted;
+      refreshQuests();
+      const parts: string[] = [];
+      if (res.reset) parts.push("原记录已损坏，已重置为这条接取记录。");
+      parts.push(res.already ? "这条任务已经接取过了。" : "已接取：" + quest.title);
+      acceptedNotice = parts.join(" ");
+      render();
+      if (!res.already) void appendEvent(store, "quest_accepted");
+    });
   }
 
   function renderPublish(): void {
@@ -290,7 +375,8 @@ export function renderBoard(options: BoardOptions): () => void {
       onPublished: (payload: PublishedPayload) => {
         if (destroyed) return;
         localQuests = payload.quests;
-        quests = mergeQuests(SEED_QUESTS, localQuests);
+        merged = mergeQuests(SEED_QUESTS, localQuests);
+        refreshQuests();
         const parts: string[] = [];
         if (payload.reset) parts.push("原记录已损坏，已重置为这条新任务。");
         parts.push(
@@ -303,6 +389,7 @@ export function renderBoard(options: BoardOptions): () => void {
         pendingScroll = 0;
         state = { screen: "list", filter: "mine" };
         render();
+        void appendEvent(store, "quest_published");
       },
     });
   }
@@ -318,13 +405,15 @@ export function renderBoard(options: BoardOptions): () => void {
   root.appendChild(main);
   render();
 
-  // 只读加载本机发布的任务，加载完成后合并重绘（保持当前筛选 / 详情与滚动位置）。
-  void loadStoredQuests(store).then(
-    (stored) => {
+  // 加载本机发布的任务与接取记录，到达后合并重绘（保持当前筛选 / 详情与滚动位置）。
+  void Promise.all([loadStoredQuests(store), loadAccepted(store)]).then(
+    ([stored, acceptedRecords]) => {
       if (destroyed) return;
       const kept = stored.filter(isQuest);
       localQuests = kept;
-      quests = mergeQuests(SEED_QUESTS, kept);
+      merged = mergeQuests(SEED_QUESTS, kept);
+      accepted = acceptedRecords;
+      refreshQuests();
       // 正在发布表单里时不重绘（免得顶掉输入）；列表 / 详情照常刷新。
       if (state.screen === "publish") return;
       pendingScroll = state.screen === "list" ? currentScroll() : null;

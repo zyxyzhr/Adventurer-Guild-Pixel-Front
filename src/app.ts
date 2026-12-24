@@ -17,10 +17,12 @@ import {
   type RaceId,
 } from "./domain/profile";
 import { drawAvatar } from "./render/avatar";
+import { appendEvent } from "./platform/events";
 import { loadProfile, saveProfile } from "./state/profileStore";
 import type { KeyValueStore, StoreKind } from "./platform/storage";
 import { renderBoard } from "./views/board";
 import { renderHallScene } from "./views/hall";
+import { renderProfilePanel } from "./views/profile";
 
 export interface AppContext {
   root: HTMLElement;
@@ -232,6 +234,7 @@ async function persistAndEnter(
 ): Promise<void> {
   const saved = await saveProfile(ctx.store, profile);
   if (saved) {
+    await appendEvent(ctx.store, "character_created");
     showHall(ctx, profile);
     return;
   }
@@ -259,13 +262,27 @@ function showHall(session: Session, profile: CharacterProfile): void {
     root: session.root,
     profile,
     onOpenBoard: () => showBoard(session, profile),
+    onOpenProfile: () => showProfile(session, profile),
   });
 }
 
-/** S3 任务大厅（T-005）：列表 + 详情，返回回场景。 */
+/** S3 任务大厅（T-005）：列表 + 详情 + 发布 + 接取，返回回场景。 */
 function showBoard(session: Session, profile: CharacterProfile): void {
   clearView(session);
+  void appendEvent(session.store, "board_opened");
   session.leave = renderBoard({
+    root: session.root,
+    profile,
+    store: session.store,
+    onBack: () => showHall(session, profile),
+  });
+}
+
+/** S5 个人面板（T-007）：只读展示，返回回场景。 */
+function showProfile(session: Session, profile: CharacterProfile): void {
+  clearView(session);
+  void appendEvent(session.store, "profile_opened");
+  session.leave = renderProfilePanel({
     root: session.root,
     profile,
     store: session.store,

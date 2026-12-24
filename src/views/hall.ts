@@ -19,6 +19,8 @@ export interface HallSceneOptions {
   root: HTMLElement;
   profile: CharacterProfile;
   onOpenBoard: () => void;
+  /** 个人面板入口（T-007 Q9）。 */
+  onOpenProfile: () => void;
 }
 
 export function renderHallScene(options: HallSceneOptions): () => void {
@@ -29,7 +31,14 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   main.dataset.view = "hall";
 
   const hud = el("header", "scene__hud");
-  hud.appendChild(el("p", "eyebrow", "冒险者公会"));
+  const hudRow = el("div", "scene__hudrow");
+  hudRow.appendChild(el("p", "eyebrow", "冒险者公会"));
+  const profileBtn = el("button", "scene__profile", "个人面板");
+  profileBtn.type = "button";
+  profileBtn.dataset.action = "open-profile";
+  profileBtn.addEventListener("click", () => options.onOpenProfile());
+  hudRow.appendChild(profileBtn);
+  hud.appendChild(hudRow);
   hud.appendChild(el("h1", "scene__title", "欢迎，" + profile.nickname));
   hud.appendChild(
     el(

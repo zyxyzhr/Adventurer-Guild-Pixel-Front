@@ -249,3 +249,24 @@
   - 本轮不做场景换图代码（`assets.ts` / `hall.ts` 背景层接入另开代码任务）。
 - **影响**：P-03 DONE（PR #17 → `b43ab56`）；P-04 可按本卡尺寸建议开工；场景换图代码任务待派。
 - **风险与回滚**：16 色下石墙 / 地板层次有限；390×844 非整数倍缩放（Q3=A）下 2×2 块可能略有不匀；回滚 = revert PR #17（移除 `guild-hall.png` 与 P-03 产物），不影响已合并代码。
+
+## D-014 · T-007 口径：接取记录、个人面板与本地事件
+
+- **日期**：2026-12-24
+- **状态**：ACCEPTED（总调度受权裁决，msg_ab3fea4a06f2）
+- **关联任务**：T-007（S5 接取任务 + 个人面板 + FR-008 本地事件）
+- **背景**：T-007 只读侦察提出 Q1–Q17；总调度逐项照准推荐项并放行开工（基准 `e6c71a2`，分支 `feat/t-007-accept-profile`）。
+- **决定**：
+  - Q1：新增 key `guild:v1:accepted`，裸数组 `{ id: string, at: number }[]`，上限 `QUESTS_ACCEPTED_MAX = 50`；`loadAccepted` 缺失 / 空串 / 坏 JSON / 非数组 / get 抛错 → `[]`；只留合法项（id 非空 ≤64、at 有限数），同 id 去重保留最早一条。D-005 key 约定补入 ARCHITECTURE（`guild:v1:` 前缀、只增不改、新 key 须记 DECISIONS、裸 JSON）。
+  - Q2：完全不碰 `guild:v1:quests` 与 `mergeQuests`；`applyAccepted(quests, accepted)` 纯函数运行时合成，只对 `publisher === "seed"` 且 `status === "open"` 且 `acceptedBy === null` 的项应用 `{ status: "accepted", acceptedBy: "me" }`（返回新对象，不改入参 / 种子常量）；未知 id 忽略；已是 accepted（含 seed-04）不覆盖；自己发布（`publisher: "me"`）不应用。
+  - Q3 / Q4 / Q5 / Q7：已被接走（`accepted` 且 `acceptedBy !== "me"`）不渲染接取按钮，提示「已被接取（公会委托）」；自己发布不渲染接取按钮，说明行「这是你发布的任务，等别的冒险者来接吧」；不做二次确认（不用 `window.confirm`）；接取成功留详情：状态即时「已接取」、按钮消失、顶部 `[data-notice="accepted"]`「已接取：<标题>」。
+  - Q6：坏 JSON / 非数组 → 覆盖为 `[新记录]` 并带 `reset`，提示「原记录已损坏，已重置为这条接取记录。」；写失败（D-005）→ 留详情、`[data-err="accept"]`「保存失败，任务还没有接取；请再点一次。」、按钮恢复；满 50 → 不写、提示「本机接取记录已满（50 条），暂时不能再接取。」。
+  - Q8：筛选 chip 新「我接取的」（id `accepted`，判 `acceptedBy === "me"`），5 项顺序 全部 / 代码 / 美工 / 我发布的 / 我接取的；`mine` 与 `accepted` 各有一句空态引导；390 宽 5 chip 保持一行（实测各 66px，右缘 372 < 390）。
+  - Q9 / Q10：大厅 HUD 新按钮 `[data-action="open-profile"]`「个人面板」，`HallSceneOptions.onOpenProfile` 必填，唯一入口；新 `src/views/profile.ts`（`renderProfilePanel`），`app.ts` 加 `showProfile(session, profile)`；头像复用 `drawAvatar`（jsdom 无 canvas 静默跳过）。
+  - Q11：`adventureRank(publishedCount, acceptedCount)` → `score = published*2 + accepted`，`level = 1 + min(4, floor(score/2))`（1..5），称号 见习 / 正式 / 资深 / 精锐 / 传说；面板显示「冒险等级 Lv.<n> · <称号>」+「已发布 n 条 · 已接取 m 条」+ 免责行「本地统计，仅作成长反馈，不代表真实信用或交易。」；不造「完成数」。
+  - Q12 / Q13 / Q14：events 5 个事件名 `character_created / board_opened / quest_published / quest_accepted / profile_opened`（只增不改，snake_case，不加 `quest_viewed`）；`EVENT_MAX = 100`（追加后 `slice(-100)` 保留最新）；只存 `{ t, name }`，不含昵称 / 任务 id / 标题 / 五维 / 设备信息；写失败静默（吞掉、不弹错、不阻塞主流程）——D-005「写失败不得静默」约束用户数据（profile / quests / accepted），events 是自用遥测不在此列。埋点时机：`character_created` 在 `persistAndEnter` `saveProfile` 成功后；`board_opened` 每次进任务大厅一次（`showBoard`）；`quest_published` 发布成功分支；`quest_accepted` 接取写入成功后（写失败 / 满不记）；`profile_opened` 每次进个人面板一次（`showProfile`）。
+  - Q15：接取存储新建 `src/state/acceptedStore.ts`（不改 `questStore.ts`）；可改范围与禁改照放行原文（未动 `docs/art/`、`src/assets/`、`world/*`、`render/*`、`platform/{storage,xhs}.ts`、`guild:v1:quests` 与 `profile` schema、`postedToNote`）。
+  - Q16 / Q17：旧断言更新（种子 open 详情必须有接取按钮；T-006 冒烟 events 改非空；`questStore.test.ts` 的 events 零写入限定在 `appendStoredQuest`）；`QUESTS_ACCEPTED_MAX = 50`、`EVENT_MAX = 100`。
+  - 细则：`appendAccepted` 语义照 `appendStoredQuest`（读 → 过滤合法 → 同 id `already` 不写 → 满 `full` → 写回裸数组 → false / 抛错 `write-failed`；只写 accepted 一个 key）；接取成功后同一 `quests` 数组重新 `applyAccepted` 合成；面板「我发布的」= 本地 `publisher: "me"`（isQuest 过滤），「我接取的」= accepted 记录 join 合成后任务（按 at 倒序），未知 id 忽略；面板加载 `Promise.all([loadStoredQuests, loadAccepted])` 到达后重绘；文案红线（不用「报酬 / 接单 / 其他用户 / 信用评级」、不暗示跨用户共享）。
+- **影响**：T-007 实现与验证完成；T-008 / T-009 / T-010 沿用本口径；新增 key `guild:v1:accepted` 进入数据模型。
+- **风险与回滚**：本机接取记录上限 50 且无取消 / 删除入口（已知限制）；events 仅本地遥测、写失败不可见（设计如此）；回滚 = revert T-007 PR，`guild:v1:accepted` / `events` 为新增 key，旧代码忽略它们，`guild:v1:quests` 未被改动。

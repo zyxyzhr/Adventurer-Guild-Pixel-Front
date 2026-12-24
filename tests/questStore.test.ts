@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { KeyValueStore } from "../src/platform/storage";
 import type { Quest } from "../src/domain/quest";
-import { appendStoredQuest, loadStoredQuests } from "../src/state/questStore";
+import { appendStoredQuest, loadStoredQuests, markPostedToNote } from "../src/state/questStore";
 
 interface Recorder extends KeyValueStore {
   writes: string[];
@@ -160,5 +160,98 @@ describe("appendStoredQuest（T-006 Q8 / Q10 / Q11）", () => {
     if (!result.ok) return;
     expect(result.reset).toBe(false);
     expect(result.quests.map((q) => q.id)).toEqual(["me-y"]);
+  });
+});
+
+describe("markPostedToNote（T-008 Q6）", () => {
+  it("正常：只改该条 postedToNote:true，其它字段原样，只写 guild:v1:quests", async () => {
+    const data: Record<string, string> = {
+      "guild:v1:quests": JSON.stringify([quest("me-1"), quest("me-2")]),
+    };
+    const store = fakeStore(data);
+    const res = await markPostedToNote(store, "me-1");
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.already).toBe(false);
+      expect(res.quest.postedToNote).toBe(true);
+      expect(res.quests.map((q) => q.id)).toEqual(["me-1", "me-2"]);
+    }
+    expect(store.writes).toEqual(["guild:v1:quests"]);
+    const saved = JSON.parse(data["guild:v1:quests"]) as Quest[];
+    expect(saved[0].postedToNote).toBe(true);
+    expect(saved[0].title).toBe("我发布的测试任务");
+    expect(saved[0].description).toBe("描述");
+    expect(saved[0].deliveryNote).toBe("交付说明");
+    expect(saved[0].createdAt).toBe(1798084999999);
+    expect("postedToNote" in saved[1]).toBe(false);
+  });
+
+  it("已 postedToNote:true → ok:true already:true 且不写", async () => {
+    const data: Record<string, string> = {
+      "guild:v1:quests": JSON.stringify([quest("me-1", { postedToNote: true })]),
+    };
+    const store = fakeStore(data);
+    const res = await markPostedToNote(store, "me-1");
+    expect(res).toMatchObject({ ok: true, already: true });
+    expect(store.writes).toEqual([]);
+  });
+
+  it("找不到 id / 种子属于别人 / 缺失 key → not-found 不写", async () => {
+    const store = fakeStore({
+      "guild:v1:quests": JSON.stringify([quest("me-1"), { ...quest("seed-01"), publisher: "seed" }]),
+    });
+    expect(await markPostedToNote(store, "seed-01")).toEqual({ ok: false, reason: "not-found" });
+    expect(await markPostedToNote(store, "nope")).toEqual({ ok: false, reason: "not-found" });
+    expect(await markPostedToNote(fakeStore(), "me-1")).toEqual({ ok: false, reason: "not-found" });
+    expect(store.writes).toEqual([]);
+  });
+
+  it("坏 JSON / 非数组 → not-found 且不覆盖原数据", async () => {
+    for (const raw of ["{not-json", "{\"a\":1}", "null", "\"x\""]) {
+      const data = { "guild:v1:quests": raw };
+      const store = fakeStore(data);
+      expect(await markPostedToNote(store, "me-1")).toEqual({ ok: false, reason: "not-found" });
+      expect(store.writes).toEqual([]);
+      expect(data["guild:v1:quests"]).toBe(raw);
+    }
+  });
+
+  it("写失败（set false / 抛错）→ write-failed", async () => {
+    const data: Record<string, string> = { "guild:v1:quests": JSON.stringify([quest("me-1")]) };
+    const store: KeyValueStore = {
+      kind: "memory",
+      async get(key: string): Promise<string | null> {
+        return data[key] ?? null;
+      },
+      async set(): Promise<boolean> {
+        return false;
+      },
+    };
+    expect(await markPostedToNote(store, "me-1")).toEqual({ ok: false, reason: "write-failed" });
+    const throwing: KeyValueStore = {
+      kind: "memory",
+      async get(key: string): Promise<string | null> {
+        return data[key] ?? null;
+      },
+      async set(): Promise<boolean> {
+        throw new Error("boom");
+      },
+    };
+    expect(await markPostedToNote(throwing, "me-1")).toEqual({ ok: false, reason: "write-failed" });
+    // 原数据未变
+    expect(JSON.parse(data["guild:v1:quests"])[0].postedToNote).toBeUndefined();
+  });
+
+  it("get 抛错 → not-found 不抛", async () => {
+    const store: KeyValueStore = {
+      kind: "memory",
+      async get(): Promise<string | null> {
+        throw new Error("boom");
+      },
+      async set(): Promise<boolean> {
+        return true;
+      },
+    };
+    expect(await markPostedToNote(store, "me-1")).toEqual({ ok: false, reason: "not-found" });
   });
 });

@@ -216,3 +216,13 @@
 - **遗留与风险**：场景换图接入代码任务未派；无落地阴影；board-b 仅留档；P-06 / P-05 未交付；真机 preview 未跑。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-015 与 `p04-spec.md` v1.0 → 派场景换图接入任务或 P-06 概念稿；T-008 按口径验收。
 - **下一步**：场景换图接入（代码）；P-06 任务单卡片模板（概念稿）；P-02 量产（待确认）；T-008 验收。
+
+## 2026-12-24 · T-008 · 前端工程师（Orca bot）
+
+- **分支与基准**：feat/t-008-note-card / `9669380`（claim `54fa332`）。
+- **目标与边界**：S6 任务单卡片 + postNote（FR-009 / AC-009），口径 D-016；不动 schema / 新 key / 美工资产 / 依赖。
+- **变更**：见 PROGRESS 同名条目（`src/render/card.ts` 新、`xhs.ts` 薄封装、`quest.ts` 笔记模板、`questStore.ts` `markPostedToNote`、`events.ts` +1 事件、`board.ts` 任务墙按钮 / 兜底 / 徽章、`style.css`、tests、文档）。
+- **验证**：`pnpm verify` PASS（15 文件 179 用例）；zip 34,311 B / audit PASS；app 16 色 / css 7 色 / localStorage 0；`e2e_t008.py`（390×844 + mock `window.xhs`）全通，`window.__errs=[]`；卡片 PNG 与 4 张截图目检。
+- **遗留与风险**：真机 `postNote` / `writeTempFile` 返回形态与错误码、WebView 61 中文字体、相册 `photos` 授权（T-010 勾选）；P-06 卡片模板未交付（16 色占位）。
+- **恢复步骤**：`git status --short --branch` → `pnpm install` → `pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip`。
+- **下一步**：T-008 验收；T-009 评论区接单与话题引导；P-06 卡片模板换图任务。

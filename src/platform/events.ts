@@ -20,6 +20,7 @@ export const EVENT_NAMES = [
   "quest_published",
   "quest_accepted",
   "profile_opened",
+  "quest_posted_to_note",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];

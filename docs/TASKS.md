@@ -13,7 +13,7 @@
 | T-005 | S3 任务大厅（预置任务 + 详情） | T-004 | DONE | 前端工程师（Orca bot） | feat/t-005-quest-hall（PR #14 已合并 848dde1） | 22ba1ce | 总调度复核通过并合并：`pnpm verify` PASS（10 文件 85 tests）；zip 12,398 B；audit PASS；390×844 CDP e2e（列表 8 种子、空态可达、详情 7 字段、返回 pos=180,520）；零写入；详见任务卡「结果注记」 |
 | T-006 | S4 发布任务（本地） | T-005 | DONE | 前端工程师（Orca bot） | feat/t-006-publish-quest（PR #18 已合并 098d990） | af865d0 | 总调度复核通过并合并：`pnpm verify` PASS（10 文件 109 tests）；zip 14,773 B；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（发布 → 列表首卡 me-… → 详情 → 返回 180,520 → reload 后仍在），零 events 写入；详见任务卡「结果注记」 |
 | T-007 | S5 接取任务 + 个人面板 | T-006 | DONE | 前端工程师（Orca bot） | feat/t-007-accept-profile（PR #22 已合并 908e75c） | e6c71a2 | 总调度复核通过并合并：`pnpm verify` PASS（13 文件 144 用例）；zip 24,018 B（5 files）；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（面板空态/已接取→接取 seed-01 留详情+notice+accepted 1 条→chip 我接取的 count=1→reload 后仍在→再接 seed-02→发布自己任务无接取按钮→events 9 条 5 事件含 quest_published 无 PII→errs=[]）；D-014 已记录 |
-| T-008 | S6 任务单卡片 + postNote | T-006 | TODO | - | - | - | 切片 S6 |
+| T-008 | S6 任务单卡片 + postNote | T-006 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-008-note-card | 9669380 | 实现完成待验收：verify 15 文件 179 用例、zip 34,311 B / audit PASS、app 16 色 / css 7 色 / localStorage 0、e2e_t008 全通；口径 D-016；遗留见任务卡 |
 | T-009 | S7 评论接单 + 话题引导 | T-008 | TODO | - | - | - | 切片 S7 |
 | T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
@@ -211,6 +211,32 @@
 - **检查与回退**：纯新增 key（`guild:v1:accepted` + 已有 `guild:v1:events`），无数据迁移；`guild:v1:quests` 与种子格式不变；回退 = revert 本任务提交（`guild:v1:accepted` / `guild:v1:events` 留存但旧代码忽略）。
 - **已知限制**：无取消接取 / 无删除；面板只显示本机数据；真机软键盘 / `redapp preview` / 官方 audit 未跑；P-05 UI 件未交付仍 CSS 占位；成长数值为本地展示，不代表真实信用或交易。
 - **结果注记（2026-12-24，验收通过 · PR #22 合并 908e75c）**：实现 `src/state/acceptedStore.ts`（`guild:v1:accepted`，上限 50，already / full / reset / write-failed）、`src/platform/events.ts`（5 事件名、`EVENT_MAX=100`、只 `{t,name}`、写失败静默、串行队列）、`applyAccepted` / `canAcceptQuest` / `adventureRank`（domain）、`src/views/profile.ts`（个人面板）+ hall HUD 入口 + `app.ts showProfile`；board 详情接取四态（可接 / 自己发布 / 已接取（我）/ 已被接取（公会委托））；筛选 5 项。总调度复核：t004 worktree 复跑 `pnpm verify` PASS（13 文件 144 用例）、`pack_zip` zip 24,018 B（5 files）、`audit_zip` PASS、`grep -c localStorage dist/app.js`=0、`dist/app.js` 16 色 / `dist/style.css` 7 色（新增 CSS 仅 `var(--*)`，hex 行仅 :root 7 个变量与既有 `.primary` 文字色）、源码 key 仅 profile / quests / accepted / events 四个、零 innerHTML；重跑 `e2e_t007.py`（390×844 + mock xhs）全通（accepted `[{id:seed-01,at:…}]`、quests 仍 null、reload 后面板 1 条 + seed-01 徽章「已接取」、reload 2 接取 count=2、自己任务详情无按钮+说明行、events 仅 name/t 无昵称标题、`errs=[]`）；目检个人面板与接取后详情截图无溢出。D-014 由作者在 PR 内记录已核对；ARCHITECTURE 已补 key 约定行。
+
+### T-008 · S6 任务单卡片 + postNote（FR-009 / AC-009）
+
+- **目标**：仅 `publisher:"me"` 的本地任务详情新增「发布到任务墙」：Canvas 1080×1440 生成任务单卡片（16 色占位版式，P-06 模板未交付）→ `postNote` 唤起小红书笔记发布页（标题 ≤20、正文 ≤1000、至少 1 张图）→ 成功后把该任务标记 `postedToNote: true`（写 `guild:v1:quests`）并记本地事件 `quest_posted_to_note`；列表与详情即时显示「已发任务墙」状态，支持再次发起；postNote 不可用 / 失败时提示文案，`saveImageToPhotosAlbum` 可用时给「保存卡片到相册」兜底；界面不承诺审核结果。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）· `feat/t-008-note-card` · `9669380`（origin/main，T-007 台账合并后）。
+- **依赖**：T-006（DONE，`guild:v1:quests` 写入语义）、T-007（DONE，`events` 与 `BoardOptions.now` 等先例）；P-06 卡片模板未交付 → 代码占位，交付后另开换图任务。
+- **口径（Q1–Q12，D-016，总调度裁决 msg_ca76aa6debee）**：
+  - Q1 仅 `publisher:"me"` 详情显示按钮；种子详情维持现状（不加说明）。已 `postedToNote:true`：按钮文案「再次发布到任务墙」+ 提示行「已发过任务墙 · 以小红书实际发布结果为准」；me 列表卡加徽章「已发任务墙」（`quest-badge--posted`）；不记次数、不改 schema。
+  - Q2 卡片不画角色头像（等 P-06）；只用 `PALETTE.*`，禁止字面 hex（`dist/app.js` distinct hex 保持 16）。
+  - Q3 契约以 kit 基线 `js-api.md` 为准（真机复核列未验证）：`src/platform/xhs.ts` 追加可选类型（`postNote?` / `writeTempFile?` / `saveImageToPhotosAlbum?`、`PostNoteOptions`、`PostNoteImageResource`）与薄封装 `postQuestNote` / `writeTempImage` / `saveImage`，不改现有函数行为。调用 `postNote({ title, content, pageType: "photo_publish", mediaInfo: { image_resources: [{ url }] } })`；`url` 优先 `writeTempFile({ data })` → `filePath`，失败或不存在回退 data URI。成功判定：不抛且（无 `errMsg` 或 `errMsg` 匹配 `:ok`）；否则失败。
+  - Q4 标题 = `quest.title.slice(0, QUEST_TITLE_MAX)`；正文模板（`src/domain/quest.ts`）：首行 `#冒险者公会任务单` + 【任务】【分类】【谢礼】【描述】【交付说明】 + 发布者 / 发布日期 + 末句「这是我在「冒险者公会」小工具里发布的任务单；想接的话，欢迎在评论区留言。」；`NOTE_CONTENT_MAX = 1000` + `slice` 防御。红线：不含「报酬 / 接单 / 其他用户 / 信用评级 / http(s):// / 已发布成功 / 已通过审核」。
+  - Q5 模板与常量放 `src/domain/quest.ts`（`NOTE_CONTENT_MAX`、`buildNoteTitle`、`buildNoteContent`）。
+  - Q6 `src/state/questStore.ts` 加 `markPostedToNote(store, id)`：读 → 坏 JSON / 非数组 → `{ok:false, reason:"not-found"}` 且不写不覆盖；过滤合法 me → 找不到 id → `not-found`；已 `postedToNote===true` → `{ok:true, already:true}` 不写；否则整写回（只改该条 `postedToNote:true`，其它字段原样）；`set` false / 抛错 → `write-failed`；只写 `guild:v1:quests`，不碰 accepted / events。
+  - Q7 postNote 已唤起但 mark 失败 → 保留详情 + notice「已唤起发布页，发布结果以小红书为准。」+ `[data-err="post-note"]`「发布页已唤起；本地「已发任务墙」标记没保存成功（不影响发布页，刷新后可能看不到标记）。」；不自动重复唤起；不加「重试保存标记」按钮。`not-found` →「本地找不到这条任务了，标记没保存；返回列表刷新看看。」+ 刷新列表。
+  - Q8 postNote 不可用 / 失败 → `[data-err="post-note"]` 文案；若 `saveImageToPhotosAlbum` 可用显示 `[data-action="save-card"]`「保存卡片到相册」（dataUrl → writeTempFile（若有）→ saveImageToPhotosAlbum）；成功 notice「卡片已保存到相册，可手动发布笔记」，失败「没能保存到相册，可稍后再试」；两者都不可用只给错误文案。无 canvas / toDataURL 抛错 →「这张卡片没能生成（当前环境不支持画布），换台设备再试。」不写标记、不记事件。
+  - Q9 新事件 `quest_posted_to_note`，追加在 `EVENT_NAMES` 末尾（只增不改）；记录时机 = postNote 成功即记（不论 mark 成败）；mark 失败不另记。
+  - Q10 仅在 postNote 成功后写 `postedToNote:true`；再次发起仍调用 postNote，mark 幂等（`already` 不写）；`already` 仍记一次事件。
+  - Q11 可改：`src/render/card.ts`（新：`CARD_W=1080`/`CARD_H=1440`/`renderQuestCard`/`buildQuestCardDataUrl`/wrapText/省略号截断）、`src/platform/xhs.ts`（仅追加类型与薄封装）、`src/platform/events.ts`（+1 名称）、`src/domain/quest.ts`（模板/常量）、`src/state/questStore.ts`（+markPostedToNote）、`src/views/board.ts`（me 详情按钮/状态/notice/错误、列表徽章、调用链）、`src/style.css`（仅 `var(--*)`）、`tests/*`（新 `tests/card.test.ts` + 扩 quest / questStore / board / events）、`docs/{ARCHITECTURE,TASKS,DECISIONS}.md`、`PROGRESS.md`、`HANDOFF.md`。禁改：`docs/art/`、`src/assets/`、P 行、`guild:v1:*` 键名与 `Quest`/`CharacterProfile` schema、新增 key、`world/*`、`render/{avatar,scene,assets}.ts`、`platform/storage.ts`、`xhs.ts` 现有函数行为、ENTRY；不引依赖 / 网络 / 外链 / innerHTML / 行内事件 / 新 hex；不做 T-009 / T-010；不改发布表单流程；不做编辑 / 删除。
+  - Q12 `manifest.json` 本轮不动（postNote 不在 authorizations 5 项；相册 `photos` 留 T-010 送审勾选）。
+- **细则**：
+  - 卡片版式：底 01 ink、纸面 02 ivory（60..1020 × 60..1380）、08 gold 内描边、14 robeDark 标题横幅（08 文字）、16 spark ≤1% 点缀；字段：分类 `categoryLabel`、谢礼「谢礼：…」、描述、交付说明、发布者昵称、日期 `formatQuestDate`、`#冒险者公会任务单`、底部小字「冒险者公会 · 小红书小工具 · 本任务单由本地生成」；标题 ≤2 行不得溢出纸面、描述最多 8 行、交付说明最多 3 行，溢出加 `…`；1080×1440 画布不挂 DOM，点击时生成 `toDataURL("image/png")`。不画二维码 / URL / 小红书 logo。
+  - postNote 参数每次从 quest 现算；卡片生成失败时不调用 postNote。
+  - 详情 UI 在既有 `.quest-actions` 内（me 分支）：`.primary[data-action="post-note"]`；其下已发状态行 + `[data-err="post-note"]` + 兜底按钮（条件显示）；notice `data-notice="posted"` / `"saved-card"`。390×844 按钮区不横向溢出。
+- **验收**：`pnpm verify` 通过（`tests/card.test.ts` 新：假 ctx 记录 `fillStyle`/`fillRect`/`fillText`/`measureText` 等，断言画布 1080×1440、用色 ⊆ PALETTE、文本含各字段与 `#冒险者公会任务单`、无 `http`、`toDataURL` 前缀、无 ctx → `ok:false` 不抛；扩 quest 模板 / questStore mark / events 名称 / board postNote mock 全路径 / 旧断言保持）；`pack_zip` + `audit_zip` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex 16、`dist/style.css` distinct hex 7；390×844 CDP + mock `window.xhs`（`e2e_t008.py`）：mock `postNote`/`writeTempFile`（记完整 data）/`saveImageToPhotosAlbum`；发布本地任务 → 详情点「发布到任务墙」→ `__postNoteCalls[0]` 合规（title ≤20、content ≤1000、≥1 图、`pageType=photo_publish`、url 为 filePath / data URI、无 `http`）→ `guild:v1:quests` 该条 `postedToNote:true` 其它字段不变 → notice「已唤起发布页，发布结果以小红书为准。」无「已发布成功 / 已通过审核」→ 列表徽章「已发任务墙」→ events 含 `quest_posted_to_note` 仅 `{t,name}` 无 PII → `Page.reload` 后徽章 /「再次发布到任务墙」/ 状态行仍在 → 再点 `__postNoteCalls.length===2`、quests 仍 1 条 → 种子详情无按钮 → `__tempFileDatas[0]` 解码 PNG 目检（1080×1440、16 色内、无溢出）→ postNote reject 失败路径 → `window.__errs=[]`；截图目检。
+- **检查与回退**：回退 = revert 本 PR（schema 无变化；已写入的 `postedToNote:true` `isQuest` 已允许，向后兼容）；风险 = postNote / writeTempFile 返回形态未真机核（kit 基线为据）、相册 `photos` 授权须 T-010 勾选、容器中文字体未验证。
+- **已知限制（未验证项，真机复核）**：`postNote` 实际返回对象 / 错误码；用户取消发布时回调行为；`writeTempFile` 行为；`saveImageToPhotosAlbum` 权限弹窗；WebView 61 容器中文字体渲染；P-06 未交付 → 卡片为 16 色占位版式。
 
 ## 美工轨（P 系列，美工任务）
 

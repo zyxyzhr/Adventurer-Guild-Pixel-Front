@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createProfile } from "../src/domain/profile";
 import { SEED_QUESTS, SEED_TIME_BASE, type Quest } from "../src/domain/quest";
 import type { KeyValueStore } from "../src/platform/storage";
@@ -686,5 +686,372 @@ describe("接取任务（T-007）", () => {
     expect((root.querySelector('[data-action="accept"]') as HTMLButtonElement).disabled).toBe(false);
     expect(store.writes).toEqual([]);
     expect(JSON.parse(data["guild:v1:accepted"])).toEqual([{ id: "seed-02", at: 1 }]);
+  });
+});
+
+/* ---------- T-008：任务单卡片 + postNote ---------- */
+
+const origGetContext = HTMLCanvasElement.prototype.getContext;
+const origToDataURL = HTMLCanvasElement.prototype.toDataURL;
+
+function stubCanvas(ok = true): void {
+  HTMLCanvasElement.prototype.getContext = (function () {
+    if (!ok) return null;
+    return {
+      fillStyle: "",
+      font: "",
+      textAlign: "left",
+      textBaseline: "alphabetic",
+      fillRect() {},
+      strokeRect() {},
+      fillText() {},
+      measureText(text: string) {
+        return { width: String(text).length * 30 };
+      },
+      save() {},
+      restore() {},
+    };
+  } as unknown) as typeof HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.toDataURL = (function () {
+    return "data:image/png;base64,AAAA";
+  }) as typeof HTMLCanvasElement.prototype.toDataURL;
+}
+
+function restoreCanvas(): void {
+  HTMLCanvasElement.prototype.getContext = origGetContext;
+  HTMLCanvasElement.prototype.toDataURL = origToDataURL;
+}
+
+function setXhs(x: unknown): void {
+  if (x === undefined) delete (window as unknown as { xhs?: unknown }).xhs;
+  else (window as unknown as { xhs?: unknown }).xhs = x;
+}
+
+function installMiniTool(mt: Record<string, unknown> | undefined): void {
+  setXhs(mt === undefined ? undefined : { miniTool: mt });
+}
+
+function mineData(over: Partial<Quest> = {}): Record<string, string> {
+  return { "guild:v1:quests": JSON.stringify([mineQuest(over)]) };
+}
+
+afterEach(() => {
+  restoreCanvas();
+  setXhs(undefined);
+});
+
+describe("任务墙：发布到任务墙（T-008）", () => {
+  it("仅 me 详情有「发布到任务墙」按钮；种子详情完全没有", async () => {
+    stubCanvas();
+    const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
+    const btn = root.querySelector('[data-action="post-note"]') as HTMLButtonElement | null;
+    expect(btn).not.toBeNull();
+    expect(btn!.textContent).toBe("发布到任务墙");
+    expect(root.querySelector('[data-action="save-card"]')).toBeNull();
+    expect(root.querySelector(".quest-actions__hint--posted")).toBeNull();
+
+    const seed = await mount({}, { screen: "detail", id: "seed-01" });
+    expect(seed.root.querySelector('[data-action="post-note"]')).toBeNull();
+    expect(root.querySelector('[data-err="post-note"]')).not.toBeNull();
+  });
+
+  it("postNote 成功：参数合规、写 postedToNote、notice 不承诺审核、事件只记名、列表出徽章", async () => {
+    stubCanvas();
+    const calls: unknown[] = [];
+    const datas: string[] = [];
+    installMiniTool({
+      async postNote(opts: unknown) {
+        calls.push(opts);
+        return { errMsg: "postNote:ok" };
+      },
+      async writeTempFile(opts: { data: string }) {
+        datas.push(opts.data);
+        return { filePath: "wxfile://tmp/card.png" };
+      },
+    });
+    const data = mineData();
+    const { root, store } = await mount(data, { screen: "detail", id: "me-1" });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-notice="posted"]')).not.toBeNull();
+    });
+
+    expect(calls.length).toBe(1);
+    const opts = calls[0] as {
+      title: string;
+      content: string;
+      pageType: string;
+      mediaInfo: { image_resources: { url: string }[] };
+    };
+    expect(opts.title).toBe("我发布的测试任务");
+    expect(opts.title.length).toBeLessThanOrEqual(20);
+    expect(opts.content.length).toBeLessThanOrEqual(1000);
+    expect(opts.content).toContain("#冒险者公会任务单");
+    expect(opts.content).not.toContain("http");
+    expect(opts.pageType).toBe("photo_publish");
+    expect(opts.mediaInfo.image_resources.length).toBe(1);
+    expect(opts.mediaInfo.image_resources[0].url).toBe("wxfile://tmp/card.png");
+    expect(datas[0].indexOf("data:image/png;base64,")).toBe(0);
+
+    await vi.waitFor(() => {
+      const saved = JSON.parse(data["guild:v1:quests"]) as Quest[];
+      expect(saved[0].postedToNote).toBe(true);
+    });
+    const saved = JSON.parse(data["guild:v1:quests"]) as Quest[];
+    expect(saved.length).toBe(1);
+    expect(saved[0].title).toBe("我发布的测试任务");
+    expect(saved[0].createdAt).toBe(SEED_TIME_BASE + 3600000);
+
+    const notice = root.querySelector('[data-notice="posted"]') as HTMLElement;
+    expect(notice.textContent).toBe("已唤起发布页，发布结果以小红书为准。");
+    const all = root.textContent || "";
+    expect(all).not.toContain("已发布成功");
+    expect(all).not.toContain("已通过审核");
+    expect(all).not.toContain("已发布到小红书");
+    expect((root.querySelector('[data-action="post-note"]') as HTMLElement).textContent).toBe("再次发布到任务墙");
+    expect((root.querySelector(".quest-actions__hint--posted") as HTMLElement).textContent).toBe(
+      "已发过任务墙 · 以小红书实际发布结果为准",
+    );
+    expect(errText(root, "post-note")).toBe("");
+
+    await vi.waitFor(() => {
+      expect(decodeURIComponent(store.writes.join(",")).length).toBeGreaterThan(0);
+      const ev = data["guild:v1:events"];
+      expect(ev).toBeTruthy();
+      expect(ev!).toContain("quest_posted_to_note");
+    });
+    const events = JSON.parse(data["guild:v1:events"]) as { t: number; name: string }[];
+    expect(events.map((e) => e.name)).toContain("quest_posted_to_note");
+    events.forEach((e) => {
+      expect(Object.keys(e).sort()).toEqual(["name", "t"]);
+    });
+    const rawEvents = data["guild:v1:events"];
+    expect(rawEvents).not.toContain("我发布的测试任务");
+    expect(rawEvents).not.toContain("小冒险家");
+
+    // 返回列表：me 卡片出「已发任务墙」徽章
+    click(root, '[data-action="back-list"]');
+    await tick();
+    const card = root.querySelector('[data-quest-id="me-1"]') as HTMLElement;
+    expect(card.querySelector(".quest-badge--posted")).not.toBeNull();
+    expect((card.querySelector(".quest-badge--posted") as HTMLElement).textContent).toBe("已发任务墙");
+  });
+
+  it("writeTempFile 缺失 / 抛错 → 回退 data URI 传给 postNote", async () => {
+    stubCanvas();
+    const calls: { mediaInfo: { image_resources: { url: string }[] } }[] = [];
+    installMiniTool({
+      async postNote(opts: { mediaInfo: { image_resources: { url: string }[] } }) {
+        calls.push(opts);
+        return { errMsg: "postNote:ok" };
+      },
+      async writeTempFile(): Promise<unknown> {
+        throw new Error("no temp file");
+      },
+    });
+    const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(calls.length).toBe(1);
+    });
+    expect(calls[0].mediaInfo.image_resources[0].url.indexOf("data:image/png;base64,")).toBe(0);
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-notice="posted"]')).not.toBeNull();
+    });
+  });
+
+  it("postNote 不存在 → 提示不支持、不写标记不记事件；相册可用才显示兜底按钮", async () => {
+    stubCanvas();
+    const data = mineData();
+    const { root, store } = await mount(data, { screen: "detail", id: "me-1" });
+    // 无 window.xhs：不显示兜底
+    installMiniTool({});
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "post-note")).toBe("当前版本不支持唤起笔记发布页；可以先保存卡片图片，再在小红书里手动发布笔记。");
+    });
+    expect(root.querySelector('[data-action="save-card"]')).toBeNull();
+    expect(root.querySelector('[data-notice="posted"]')).toBeNull();
+    expect(data["guild:v1:quests"]).toBe(JSON.stringify([mineQuest()]));
+    expect(store.writes).toEqual([]);
+    expect((root.querySelector('[data-action="post-note"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("postNote 抛错 / errMsg 失败 → 错误文案 + 相册兜底按钮（可用时），不写标记、不记事件", async () => {
+    stubCanvas();
+    const data = mineData();
+    installMiniTool({
+      async postNote(): Promise<unknown> {
+        throw new Error("boom");
+      },
+      async saveImageToPhotosAlbum() {
+        return { errMsg: "saveImageToPhotosAlbum:ok" };
+      },
+    });
+    const { root, store } = await mount(data, { screen: "detail", id: "me-1" });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "post-note")).toBe("没能唤起笔记发布页，请再试一次；也可以先保存卡片图片再手动发布。");
+    });
+    expect((root.querySelector('[data-action="save-card"]') as HTMLButtonElement | null)).not.toBeNull();
+    expect(root.querySelector('[data-notice="posted"]')).toBeNull();
+    expect(data["guild:v1:quests"]).toBe(JSON.stringify([mineQuest()]));
+    expect(store.writes).toEqual([]);
+
+    // errMsg 非 :ok 也算失败
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:fail" };
+      },
+    });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "post-note")).toContain("没能唤起笔记发布页");
+    });
+    expect(data["guild:v1:quests"]).toBe(JSON.stringify([mineQuest()]));
+  });
+
+  it("兜底：点「保存卡片到相册」→ saveImage 收到 filePath，成功 notice", async () => {
+    stubCanvas();
+    const saved: unknown[] = [];
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:fail" };
+      },
+      async writeTempFile() {
+        return { filePath: "wxfile://tmp/card.png" };
+      },
+      async saveImageToPhotosAlbum(opts: unknown) {
+        saved.push(opts);
+        return { errMsg: "saveImageToPhotosAlbum:ok" };
+      },
+    });
+    const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-action="save-card"]')).not.toBeNull();
+    });
+    click(root, '[data-action="save-card"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-notice="saved-card"]')).not.toBeNull();
+    });
+    expect(saved).toEqual([{ filePath: "wxfile://tmp/card.png" }]);
+    expect((root.querySelector('[data-notice="saved-card"]') as HTMLElement).textContent).toBe(
+      "卡片已保存到相册，可手动发布笔记",
+    );
+    expect(errText(root, "post-note")).toBe("");
+  });
+
+  it("相册保存失败 → 错误文案", async () => {
+    stubCanvas();
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:fail" };
+      },
+      async saveImageToPhotosAlbum() {
+        return false;
+      },
+    });
+    const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-action="save-card"]')).not.toBeNull();
+    });
+    click(root, '[data-action="save-card"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "post-note")).toBe("没能保存到相册，可稍后再试");
+    });
+    expect(root.querySelector('[data-notice="saved-card"]')).toBeNull();
+  });
+
+  it("postNote 已唤起但写标记失败（D-005 不静默）：notice + 错误文案 + 事件已记", async () => {
+    stubCanvas();
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:ok" };
+      },
+      async writeTempFile() {
+        return { filePath: "wxfile://tmp/card.png" };
+      },
+    });
+    const data = mineData();
+    const { root } = await mount(data, { screen: "detail", id: "me-1" }, { failWrites: true });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "post-note")).toBe(
+        "发布页已唤起；本地「已发任务墙」标记没保存成功（不影响发布页，刷新后可能看不到标记）。",
+      );
+    });
+    expect((root.querySelector('[data-notice="posted"]') as HTMLElement).textContent).toBe(
+      "已唤起发布页，发布结果以小红书为准。",
+    );
+    expect(data["guild:v1:quests"]).toBe(JSON.stringify([mineQuest()]));
+    expect((root.querySelector('[data-action="post-note"]') as HTMLElement).textContent).toBe("发布到任务墙");
+    expect(root.querySelector(".quest-actions__hint--posted")).toBeNull();
+  });
+
+  it("卡片生成失败（无 canvas）→ 文案提示，不调 postNote、不写标记、不记事件", async () => {
+    stubCanvas(false);
+    const calls: unknown[] = [];
+    installMiniTool({
+      async postNote(opts: unknown) {
+        calls.push(opts);
+      },
+    });
+    const data = mineData();
+    const { root, store } = await mount(data, { screen: "detail", id: "me-1" });
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(errText(root, "post-note")).toBe("这张卡片没能生成（当前环境不支持画布），换台设备再试。");
+    });
+    expect(calls).toEqual([]);
+    expect(store.writes).toEqual([]);
+    expect(data["guild:v1:quests"]).toBe(JSON.stringify([mineQuest()]));
+    expect((root.querySelector('[data-action="post-note"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("再次发起：已 postedToNote 的详情按钮文案与小字、点后仍调 postNote、mark 幂等不重写 quests、事件 +1", async () => {
+    stubCanvas();
+    const calls: unknown[] = [];
+    installMiniTool({
+      async postNote(opts: unknown) {
+        calls.push(opts);
+      },
+    });
+    const data = mineData({ postedToNote: true });
+    const before = data["guild:v1:quests"];
+    const { root, store } = await mount(data, { screen: "detail", id: "me-1" });
+    const btn = root.querySelector('[data-action="post-note"]') as HTMLButtonElement;
+    expect(btn.textContent).toBe("再次发布到任务墙");
+    expect(root.querySelector(".quest-actions__hint--posted")).not.toBeNull();
+
+    click(root, '[data-action="post-note"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-notice="posted"]')).not.toBeNull();
+    });
+    expect(calls.length).toBe(1);
+    expect(data["guild:v1:quests"]).toBe(before);
+    await vi.waitFor(() => {
+      expect(data["guild:v1:events"]).toBeTruthy();
+    });
+    const events = JSON.parse(data["guild:v1:events"]) as { name: string }[];
+    expect(events.filter((e) => e.name === "quest_posted_to_note").length).toBe(1);
+    expect(store.writes).toContain("guild:v1:events");
+    expect(store.writes).not.toContain("guild:v1:quests");
+    // 旧字段不变
+    expect(JSON.parse(data["guild:v1:quests"])).toEqual([mineQuest({ postedToNote: true })]);
+  });
+
+  it("已发任务墙的 me 卡在列表显示徽章；种子卡没有；旧接取流不受影响", async () => {
+    stubCanvas();
+    const data = mineData({ postedToNote: true });
+    const { root } = await mount(data, { screen: "list", filter: "mine" });
+    const card = root.querySelector('[data-quest-id="me-1"]') as HTMLElement;
+    expect((card.querySelector(".quest-badge--posted") as HTMLElement).textContent).toBe("已发任务墙");
+    expect(root.querySelector('[data-action="post-note"]')).toBeNull();
+
+    const seed = await mount({}, { screen: "detail", id: "seed-01" });
+    expect(seed.root.querySelector('[data-action="accept"]')).not.toBeNull();
+    expect(seed.root.querySelector('[data-action="post-note"]')).toBeNull();
   });
 });

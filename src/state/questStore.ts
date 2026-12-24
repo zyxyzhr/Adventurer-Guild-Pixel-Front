@@ -90,3 +90,56 @@ export async function appendStoredQuest(
   if (!saved) return { ok: false, reason: "write-failed" };
   return { ok: true, quest, quests: next, reset };
 }
+
+export type MarkResult =
+  | { ok: true; quest: Quest; quests: Quest[]; already: boolean }
+  | { ok: false; reason: "not-found" | "write-failed" };
+
+/**
+ * 把本机某条任务标记为已发任务墙（T-008 Q6）：只写 guild:v1:quests 一个 key。
+ * - 坏 JSON / 非数组 → 找不到记录：{ ok:false, reason:"not-found" }，不写、不覆盖；
+ * - 只在该 key 的合法 me 项里找 id；找不到 → not-found；已 postedToNote === true → already 且不写；
+ * - 否则整写回，仅把该条改成 postedToNote: true，其它字段原样；set false / 抛错 → write-failed。
+ */
+export async function markPostedToNote(store: KeyValueStore, id: string): Promise<MarkResult> {
+  let raw: string | null = null;
+  try {
+    raw = await store.get(STORAGE_KEYS.quests);
+  } catch {
+    raw = null;
+  }
+  if (!raw) return { ok: false, reason: "not-found" };
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, reason: "not-found" };
+  }
+  if (!Array.isArray(parsed)) return { ok: false, reason: "not-found" };
+
+  const existing = (parsed as unknown[]).filter(isQuest).filter((q) => q.publisher === "me");
+  const hit = existing.filter((q) => q.id === id)[0];
+  if (!hit) return { ok: false, reason: "not-found" };
+  if (hit.postedToNote === true) {
+    return { ok: true, quest: hit, quests: existing, already: true };
+  }
+
+  let marked: Quest | null = null;
+  const next = existing.map((q) => {
+    if (q.id !== id) return q;
+    const copy: Quest = { ...q, postedToNote: true };
+    marked = copy;
+    return copy;
+  });
+  if (!marked) return { ok: false, reason: "not-found" };
+
+  let saved = false;
+  try {
+    saved = await store.set(STORAGE_KEYS.quests, JSON.stringify(next));
+  } catch {
+    saved = false;
+  }
+  if (!saved) return { ok: false, reason: "write-failed" };
+  return { ok: true, quest: marked, quests: next, already: false };
+}

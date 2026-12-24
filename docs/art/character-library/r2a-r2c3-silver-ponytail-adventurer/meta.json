@@ -1,0 +1,109 @@
+{
+ "name": "p02v2_r2c3_silver-ponytail-adventurer",
+ "role": "R2C3 银发马尾女冒险者",
+ "status": "R2A 批 2 待产品负责人评审（2026-12-24）",
+ "round": "R2A batch 2 / row 2",
+ "size": [
+  40,
+  56
+ ],
+ "grid": [
+  29,
+  49
+ ],
+ "offset": [
+  5,
+  6
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  5,
+  6,
+  34,
+  55
+ ],
+ "colors": 24,
+ "alpha": "0/255",
+ "palette_used": [
+  "#010100",
+  "#050303",
+  "#080606",
+  "#0A0706",
+  "#120B0A",
+  "#1C1413",
+  "#242125",
+  "#271B18",
+  "#312C33",
+  "#34211C",
+  "#393842",
+  "#412923",
+  "#48342E",
+  "#4C3027",
+  "#57382E",
+  "#613E32",
+  "#6D4537",
+  "#795E52",
+  "#85553E",
+  "#A06C54",
+  "#B38670",
+  "#D0AE96",
+  "#EEDFCD",
+  "#F0D4BC"
+ ],
+ "palette_note": "全部色 ⊆ palette-p02v2.json 的 32 色角色板（24 标准取样 + 8 补充）；单角色 ≤24 色",
+ "layers": {
+  "线稿": 379,
+  "底色": 322,
+  "阴影": 236,
+  "高光": 100,
+  "道具": 28
+ },
+ "pixelorama_edit": "v1.2.5-stable: open preedit .pxo; select 高光 layer; eyedropper #EEDFCD at (20, 16); pencil 2 px at (22, 17) and (24, 17); Ctrl+S; CLI export 1x/2x NEAREST",
+ "pixelorama_edit_detail": {
+  "version": "v1.2.5-stable",
+  "saved_pxo": true,
+  "layer": "高光",
+  "color": "#EEDFCD",
+  "pixels": [
+   {
+    "at": [
+     22,
+     17
+    ],
+    "from": "#795E52",
+    "to": "#EEDFCD"
+   },
+   {
+    "at": [
+     24,
+     17
+    ],
+    "from": "#795E52",
+    "to": "#EEDFCD"
+   }
+  ]
+ },
+ "files": {
+  "p02v2_r2c3_silver-ponytail-adventurer.png": {
+   "bytes": 2233,
+   "sha1": "6df3827c01254e514da7565f7c5325adc20965b5"
+  },
+  "p02v2_r2c3_silver-ponytail-adventurer.pxo": {
+   "bytes": 7735,
+   "sha1": "d098a12c8721e8f042033ee93de9ffcf22a94d81"
+  },
+  "p02v2_r2c3_silver-ponytail-adventurer_2x.png": {
+   "bytes": 2522,
+   "sha1": "f637cb746db0422d5128782f3be900543c899994"
+  },
+  "p02v2_r2c3_silver-ponytail-adventurer_compare.png": {
+   "bytes": 100446,
+   "sha1": "ae096d311501a8e8616d74936387fc9ce5da72d0"
+  }
+ },
+ "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+}

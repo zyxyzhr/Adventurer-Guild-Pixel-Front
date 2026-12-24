@@ -114,6 +114,7 @@
 
 - 规则：`JavaScript 无用户手势写入系统相册` —— 相册写入调用必须在 click/tap 同步回调内；扫描按字面 / 语法判定，不看可达性。
 - 本包约定（D-023）：`dist/app.js` 中 `saveImageToPhotosAlbum` 字面出现次数必须 = 1，且唯一调用在 `board.ts` 保存按钮 click 回调同步栈内（调用前无 await/async）。验收命令：`grep -o "saveImageToPhotosAlbum" dist/app.js | wc -l` → `1`；`tests/board.test.ts` 有源码守卫。
+- **T-016b 根因（实测探针 p1–p7）**：扫描器按字面找 `"click"` / `'click'` 或 `.onclick`，不认压缩后的反引号 `` `click` ``；本包保存按钮用 `saveBtn.onclick = () => {...}`（产物字面 `.onclick=`，无 `` `click` `` 包住相册调用）。新增相关按钮或相册路径时：压缩产物必须保留 `.onclick` 或字面 `"click"`，并重跑 e2e 的 `save_ctx_has_onclick / save_ctx_has_backtick_click` 断言与 grep。
 - 每次改动保存按钮 / 相册路径后重跑该 grep，并在 `redapp preview --confirm` 后如再被拒带新回执派单。
 
 ## 13. 送审步骤（本机未执行；待用户本人扫码）

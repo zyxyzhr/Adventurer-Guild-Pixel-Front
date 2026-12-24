@@ -134,3 +134,14 @@
 ## 2026-12-24 · T-021 复审修正（同 PR #56）
 
 - 标题带改浅象牙/浅金（>8:1）；发布表单改浅纸底深墨字+深棕描边+2px 金棕焦点+placeholder 55%；发布分类 chips 未选纸底/选中金底深字；页签/chips 选中深墨、未选浅象牙；空态话题段浅字。tests/skin.test.ts 增第 8 例；verify 18/248；e2e 390/360 复跑 `errs=[]`、无溢出；zip 286,377 B / 69 files / unzipped 429,546 B / sha256 `be513def67d19f9ea25ea4028a78e90ad27a61ee24d2fa4d97bf27b154acb3cd`；audit 双 PASS；重截 detail/publish/mine-empty 目检通过。
+
+## 2026-12-24 · P-02 v3 批量第 2 批 · 5 个 3×3 行走 sheet（交付，待评审）；PR #57：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/57
+- **分支 / 基准**：`art/p-02-v3-walk-batch2` / origin/main `01414ec`（含 P-10 UI 套件 v2 PR #55），rebase 至 `89ec09a`（含 T-021 换肤 PR #56）；未改业务代码。
+- **交付角色（5）**：R2C2 黑长发女冒险者（`r2a-r2c2-long-black-hair-adventurer`）、R2C3 银发马尾女冒险者（`r2a-r2c3-silver-ponytail-adventurer`）、R2C4 金短发男冒险者（`r2a-r2c4-blond-short-hair-adventurer`）、R2C5 蓝围巾冒险者（`r2a-r2c5-blue-scarf-adventurer`）、R2C6 红围巾冒险者（`r2a-r2c6-red-scarf-adventurer`）。
+- **交付文件**：每个角色 `docs/art/character-library/<id>/{<id>.pxo, sheet-1x.png, compare.png, meta.json}`（meta 追加 `walk` 块：帧序/frameBboxes/fps 8/loop [1,0,2,0]/palette/colors/sha1/export 说明）；`src/assets/characters/roster/<id>/{sheet.png 240×336, meta.json}`（`walkReady=true` + `walk` 块）；`src/assets/characters/roster.json` 5 条补 `sheet/sheetSize/sheet1x/sheetBytes/sheetSha1/walkReady=true`。`front.png` 与已批准 R2A 前视文件未动（sha1 不变）。
+- **数字（每角色：.pxo / sheet-1x / roster sheet.png / compare / 色数）**：R2C2 32,073 B / 5,714 B / 7,627 B / 169,474 B / 24 色；R2C3 31,588 B / 5,110 B / 7,868 B / 179,351 B / 24 色；R2C4 29,905 B / 4,438 B / 7,406 B / 150,887 B / 24 色；R2C5 30,765 B / 4,826 B / 7,349 B / 158,791 B / 24 色；R2C6 30,557 B / 5,071 B / 7,256 B / 155,402 B / 24 色；五角色合计 `.pxo` 154,888 B、`sheet-1x.png` 25,159 B、`roster/*/sheet.png` 37,506 B、`compare.png` 813,905 B。
+- **行对比板**：`docs/art/character-library/r2a-row2-walk-compare.png` 更新为第 2 行 6 角色全量（1680×560，48,207 B；C1 批 1 + C2–C6 批 2 全部 walkReady）；`r2a-row1-walk-compare.png` 未变。
+- **自检**：45 帧 bbox 全 ⊆ x4..35/y5..54、第 55 行 alpha=0；alpha 仅 0/255；色数均 24，均 ⊆ 32 色角色板（颜色均取自各角色 `palette_used`，未新增色）；2× sheet 严格 2×2 最近邻（1× 每个像素复制到 2×2）；每帧 5 层合成=1× tile；帧 0（正面待机）= 已批准 R2A 前视 1× 逐像素相同（5 层原样保留）；5 个 `.pxo` 均经 Pixelorama v1.2.5-stable `--spritesheet --frames 1-3|4-6|7-9 --scale 1|2` 从工程重开导出并拼 3×3，与自检 1× 逐像素一致（共 30 次 CLI 导出）；`compare.png` 五张 150,887–179,351 B 均 ≤300 KB；`.pxo` 9 帧 ×5 层（线稿/底色/阴影/高光/道具）。
+- **校验**：`pnpm verify` PASS（rebase 至 `89ec09a` 后复跑：18 文件 248 用例，tsc + vitest + vite build）；`dist/app.js` 278.01 kB（gzip 164.59 kB；含 T-021 13 张 UI skin @2x 与 12 张 roster `sheet.png` 内联 base64，属预期）、`dist/style.css` 27.39 kB。未改 `src/` 业务代码 / `tests/` / 文案 / `style-guide.md` / `ref/`；参考图只本地读取裁切，不入库不打包不描摹；P-05 仍冻结，未碰 P-10 文件。
+- **设计口径**：正面待机=已批准前视逐像素；正面/背面迈步=左右腿交替抬 2 px + 手臂 1 px 摆动（背面发尾 ±1 px，背部不画面部）；右侧迈步=前后脚跨 2–3 px + 手臂前后摆 1 px；左侧由引擎镜像；色板/比例/锚点/第 55 行透明沿用 v3 规格。
+- **未做 / 下一步**：第 3 行 7 个角色（批 3，需先补前视 R2A 与 roster 条目）未开；等总调度/产品负责人复核本批后按序推进。12/12 已有角色 walkReady（standard + 6 批 1 + 5 批 2）。

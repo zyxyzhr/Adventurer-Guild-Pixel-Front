@@ -102,8 +102,129 @@
   "p02v2_r2c2_long-black-hair-adventurer_compare.png": {
    "bytes": 87451,
    "sha1": "2b0aaf1e412f25df9ec377139041e46e43189afb"
+  },
+  "r2a-r2c2-long-black-hair-adventurer.pxo": {
+   "bytes": 32073,
+   "sha1": "b12f5ee93244b48a9974c21ce87ec4fbdd7e9bbf"
+  },
+  "sheet-1x.png": {
+   "bytes": 5714,
+   "sha1": "c7eafc120614fcfad526ed23db841cbcf4a87cda"
+  },
+  "compare.png": {
+   "bytes": 169474,
+   "sha1": "aae9b7c30cac2457e90d24641121ca599d3f6b7c"
   }
  },
  "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
- "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）",
+ "walk": {
+  "sheet": "sheet-1x.png",
+  "sheet2x": "src/assets/characters/roster/r2a-r2c2-long-black-hair-adventurer/sheet.png",
+  "size1x": [
+   120,
+   168
+  ],
+  "size2x": [
+   240,
+   336
+  ],
+  "frames": 9,
+  "layers": 5,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameOrder": [
+   "front-idle",
+   "front-stepA",
+   "front-stepB",
+   "back-idle",
+   "back-stepA",
+   "back-stepB",
+   "side-idle",
+   "side-stepA",
+   "side-stepB"
+  ],
+  "frameBboxes": [
+   [
+    4,
+    6,
+    35,
+    55
+   ],
+   [
+    4,
+    6,
+    35,
+    55
+   ],
+   [
+    4,
+    6,
+    35,
+    55
+   ],
+   [
+    4,
+    6,
+    35,
+    55
+   ],
+   [
+    4,
+    6,
+    35,
+    55
+   ],
+   [
+    4,
+    6,
+    35,
+    55
+   ],
+   [
+    4,
+    5,
+    34,
+    55
+   ],
+   [
+    4,
+    5,
+    35,
+    55
+   ],
+   [
+    4,
+    5,
+    35,
+    55
+   ]
+  ],
+  "palette": "palette-p02v2.json",
+  "colors": 24,
+  "export": "Pixelorama v1.2.5-stable: --spritesheet --frames 1-3|4-6|7-9 --scale 1|2 (NEAREST); 3 row strips stitched",
+  "sha1": {
+   "r2a-r2c2-long-black-hair-adventurer.pxo": "b12f5ee93244b48a9974c21ce87ec4fbdd7e9bbf",
+   "sheet-1x.png": "c7eafc120614fcfad526ed23db841cbcf4a87cda",
+   "src/assets/characters/roster/r2a-r2c2-long-black-hair-adventurer/sheet.png": "edc32bcdd229ae7c5a5a45d467e47dcd6b824c08"
+  },
+  "note": "front-idle = approved R2A r2c2 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = hair back + alternating leg lift 2px (A screen-right leg, B screen-left leg) + arm swing 1px; side step = 2-3px stride + arm swing 1px; left facing = engine mirror of right row",
+  "spec": "docs/art/p02-spec-v3.md",
+  "decision": "D-026"
+ }
 }

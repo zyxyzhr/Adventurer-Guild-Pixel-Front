@@ -167,3 +167,21 @@ Pixelorama 实际操作记录：脚本生成 preedit `.pxo` → Pixelorama v1.2.
 - 自检：54 帧 bbox 全 ⊆ x4..35/y5..54、第 55 行透明、alpha 0/255、色 ⊆ 32 色角色板（22/24 色）、2× 严格 2×2 最近邻、每帧 5 层合成=1×、帧 0 = 已批准 R2A 前视逐像素相同（5 层原样）；Pixelorama CLI 重开导出 1× 与自检逐像素一致；`pnpm verify` 17 文件 240 用例。
 - 行对比板：`r2a-row1-walk-compare.png`（第 1 行 6 角色：标准 + 批 1 五角色，完整）；`r2a-row2-walk-compare.png`（第 2 行：C1 完成，C2–C6 待后续批次）。
 - 未做：第 2 行 C2–C6（批 2，5 个）与第 3 行 7 个（批 3）；P-05 仍冻结；P-10 另派。
+
+## P-02 v3 行走 sheet 批量第 2 批（D-026，5 角色，分支 `art/p-02-v3-walk-batch2`，PR #57）
+
+接批 1 之后的第 2 行 C2–C6：`r2a-r2c2-long-black-hair-adventurer`、`r2a-r2c3-silver-ponytail-adventurer`、`r2a-r2c4-blond-short-hair-adventurer`、`r2a-r2c5-blue-scarf-adventurer`、`r2a-r2c6-red-scarf-adventurer`。
+
+| 角色 | 1× sheet B | `.pxo` B | roster `sheet.png` B | `compare.png` B | 色数 |
+| --- | --- | --- | --- | --- | --- |
+| `r2a-r2c2-long-black-hair-adventurer` | 5,714 | 32,073 | 7,627 | 169,474 | 24 |
+| `r2a-r2c3-silver-ponytail-adventurer` | 5,110 | 31,588 | 7,868 | 179,351 | 24 |
+| `r2a-r2c4-blond-short-hair-adventurer` | 4,438 | 29,905 | 7,406 | 150,887 | 24 |
+| `r2a-r2c5-blue-scarf-adventurer` | 4,826 | 30,765 | 7,349 | 158,791 | 24 |
+| `r2a-r2c6-red-scarf-adventurer` | 5,071 | 30,557 | 7,256 | 155,402 | 24 |
+
+- 合计：`.pxo` 154,888 B（五件 9 帧×5 层）、`sheet-1x.png` 25,159 B、roster `sheet.png` 37,506 B、`compare.png` 813,905 B（每张 150–180 KB，≤300 KB）。
+- 每角色文件：`<id>.pxo`（Pixelorama v1.2.5-stable 可重开 9 帧×5 层，帧序 front-idle/front-stepA/front-stepB/back-idle/back-stepA/back-stepB/side-idle/side-stepA/side-stepB，fps 8，循环 [1,0,2,0]）、`sheet-1x.png` 120×168、`compare.png` 1440×900、`meta.json` 追加 `walk`；roster 侧 `sheet.png` 240×336 + `meta.json` `walkReady=true` + `roster.json` 条目补 sheet/walk 字段。
+- 自检：45 帧 bbox 全 ⊆ x4..35/y5..54、第 55 行透明、alpha 0/255、色 ⊆ 32 色角色板（均 24 色）、2× 严格 2×2 最近邻、每帧 5 层合成=1×、帧 0 = 已批准 R2A 前视逐像素相同（5 层原样）；Pixelorama CLI 重开导出 1× 与自检逐像素一致；`pnpm verify` 18 文件 248 用例（rebase 至 main 89ec09a 后复跑）。
+- 行对比板：`r2a-row2-walk-compare.png` 更新为第 2 行 6 角色全量（C1 批 1 + C2–C6 批 2，全部 walkReady）。
+- 未做：第 3 行 7 个（批 3）；P-05 仍冻结；P-10 已合并（main 01414ec）；T-021 已合并（main 89ec09a，本分支已 rebase）。

@@ -102,8 +102,129 @@
   "p02v2_r2c5_blue-scarf-adventurer_compare.png": {
    "bytes": 96381,
    "sha1": "fc1c0cf7d9adabdcaedf06d4ceaf20d51971dcf4"
+  },
+  "r2a-r2c5-blue-scarf-adventurer.pxo": {
+   "bytes": 30765,
+   "sha1": "434384e3247fae36a286a67ded6ef87b326c3ef2"
+  },
+  "sheet-1x.png": {
+   "bytes": 4826,
+   "sha1": "ebed6507d7329beed41fb26653e3986877ffe94d"
+  },
+  "compare.png": {
+   "bytes": 158791,
+   "sha1": "8052f15525281ade56c628586e3e53d0204291cd"
   }
  },
  "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
- "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）",
+ "walk": {
+  "sheet": "sheet-1x.png",
+  "sheet2x": "src/assets/characters/roster/r2a-r2c5-blue-scarf-adventurer/sheet.png",
+  "size1x": [
+   120,
+   168
+  ],
+  "size2x": [
+   240,
+   336
+  ],
+  "frames": 9,
+  "layers": 5,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameOrder": [
+   "front-idle",
+   "front-stepA",
+   "front-stepB",
+   "back-idle",
+   "back-stepA",
+   "back-stepB",
+   "side-idle",
+   "side-stepA",
+   "side-stepB"
+  ],
+  "frameBboxes": [
+   [
+    7,
+    7,
+    32,
+    55
+   ],
+   [
+    7,
+    7,
+    32,
+    55
+   ],
+   [
+    7,
+    7,
+    32,
+    55
+   ],
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "palette": "palette-p02v2.json",
+  "colors": 24,
+  "export": "Pixelorama v1.2.5-stable: --spritesheet --frames 1-3|4-6|7-9 --scale 1|2 (NEAREST); 3 row strips stitched",
+  "sha1": {
+   "r2a-r2c5-blue-scarf-adventurer.pxo": "434384e3247fae36a286a67ded6ef87b326c3ef2",
+   "sheet-1x.png": "ebed6507d7329beed41fb26653e3986877ffe94d",
+   "src/assets/characters/roster/r2a-r2c5-blue-scarf-adventurer/sheet.png": "043f41fd2bbb682825aba04b1684a798cbf0d70c"
+  },
+  "note": "front-idle = approved R2A r2c5 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = hair back + alternating leg lift 2px (A screen-right leg, B screen-left leg) + arm swing 1px; side step = 2-3px stride + arm swing 1px; left facing = engine mirror of right row",
+  "spec": "docs/art/p02-spec-v3.md",
+  "decision": "D-026"
+ }
 }

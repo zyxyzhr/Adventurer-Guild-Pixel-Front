@@ -275,8 +275,15 @@
    ],
    "frontBytes": 2639,
    "frontSha1": "3a86b0f9174e376d7d788256d367d6c6467366b3",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r2c2-long-black-hair-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r2c2-long-black-hair-adventurer/sheet-1x.png",
+   "sheetBytes": 7627,
+   "sheetSha1": "edc32bcdd229ae7c5a5a45d467e47dcd6b824c08"
   },
   {
    "id": "r2a-r2c3-silver-ponytail-adventurer",
@@ -296,8 +303,15 @@
    ],
    "frontBytes": 2522,
    "frontSha1": "f637cb746db0422d5128782f3be900543c899994",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r2c3-silver-ponytail-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r2c3-silver-ponytail-adventurer/sheet-1x.png",
+   "sheetBytes": 7868,
+   "sheetSha1": "2325c6d5832ed92dcc3525b88b550a6fb2d0e8c8"
   },
   {
    "id": "r2a-r2c4-blond-short-hair-adventurer",
@@ -317,8 +331,15 @@
    ],
    "frontBytes": 2304,
    "frontSha1": "22af620e78140058f1b014d657466daf3f7b04cb",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r2c4-blond-short-hair-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r2c4-blond-short-hair-adventurer/sheet-1x.png",
+   "sheetBytes": 7406,
+   "sheetSha1": "870f8d6a2becffd5703b1cc0c496d5d3b361e93d"
   },
   {
    "id": "r2a-r2c5-blue-scarf-adventurer",
@@ -338,8 +359,15 @@
    ],
    "frontBytes": 2401,
    "frontSha1": "027ce921a3a6ce8399273f2c6e701169dbdaebec",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r2c5-blue-scarf-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r2c5-blue-scarf-adventurer/sheet-1x.png",
+   "sheetBytes": 7349,
+   "sheetSha1": "043f41fd2bbb682825aba04b1684a798cbf0d70c"
   },
   {
    "id": "r2a-r2c6-red-scarf-adventurer",
@@ -359,8 +387,15 @@
    ],
    "frontBytes": 2480,
    "frontSha1": "4111e2d1690abead5ee1c5d183a81da159976f60",
-   "sheet": null,
-   "walkReady": false
+   "sheet": "roster/r2a-r2c6-red-scarf-adventurer/sheet.png",
+   "walkReady": true,
+   "sheetSize": [
+    240,
+    336
+   ],
+   "sheet1x": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/sheet-1x.png",
+   "sheetBytes": 7256,
+   "sheetSha1": "97df1664c08f648cdf192e21a9c3026fa3bb0902"
   }
  ]
 }

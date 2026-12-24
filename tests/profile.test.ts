@@ -15,6 +15,7 @@ import {
 
 const valid = {
   nickname: "小明",
+  charId: "standard-r1c1",
   gender: "female",
   race: "elf",
   hair: "ponytail",
@@ -34,6 +35,12 @@ describe("validateProfileInput", () => {
     expect(hasErrors(validateProfileInput(valid))).toBe(false);
   });
 
+  it("charId 必带且长度 ≤64（T-017）", () => {
+    expect(validateProfileInput({ ...valid, charId: "" }).charId).toBe("请选择角色");
+    expect(validateProfileInput({ ...valid, charId: "a".repeat(65) }).charId).toBe("请选择角色");
+    expect(validateProfileInput({ ...valid, charId: "a".repeat(64) }).charId).toBeUndefined();
+  });
+
   it("空昵称报错", () => {
     expect(validateProfileInput({ ...valid, nickname: "   " }).nickname).toBe("请输入昵称");
   });
@@ -46,6 +53,7 @@ describe("validateProfileInput", () => {
   it("五个维度缺失各有提示", () => {
     const e = validateProfileInput({
       nickname: "小明",
+      charId: "standard-r1c1",
       gender: "x",
       race: "x",
       hair: "x",
@@ -72,6 +80,7 @@ describe("createProfile / isCharacterProfile", () => {
   it("生成 schemaVersion 2 的五维角色", () => {
     expect(createProfile(valid, 123)).toEqual({
       schemaVersion: 2,
+      charId: "standard-r1c1",
       nickname: "小明",
       gender: "female",
       race: "elf",
@@ -99,6 +108,8 @@ describe("createProfile / isCharacterProfile", () => {
     expect(isCharacterProfile({ ...(p as object), hair: "nope" })).toBe(false);
     expect(isCharacterProfile({ ...(p as object), nickname: "" })).toBe(false);
     expect(isCharacterProfile({ ...(p as object), createdAt: "1" })).toBe(false);
+    expect(isCharacterProfile({ ...(p as object), charId: "" })).toBe(false);
+    expect(isCharacterProfile({ ...(p as object), charId: "a".repeat(65) })).toBe(false);
   });
 });
 
@@ -107,6 +118,7 @@ describe("upgradeProfile（v1 → v2）", () => {
     const v1 = { schemaVersion: 1, nickname: "老角色", appearance: "brown", job: "mage", createdAt: 7 };
     expect(upgradeProfile(v1)).toEqual({
       schemaVersion: 2,
+      charId: "standard-r1c1",
       nickname: "老角色",
       gender: "male",
       race: "human",
@@ -128,9 +140,23 @@ describe("upgradeProfile（v1 → v2）", () => {
     expect(indigo && indigo.outfit).toBe("robe");
   });
 
-  it("v2 原样返回（同一引用）", () => {
+  it("v2 带 charId 原样返回（同一引用）；旧 v2 缺 charId 运行时映射默认角色且不改写旧字段", () => {
     const p = createProfile(valid, 1);
     expect(upgradeProfile(p)).toBe(p);
+
+    const legacy = {
+      schemaVersion: 2,
+      nickname: "旧档",
+      gender: "male",
+      race: "human",
+      hair: "short",
+      outfit: "tunic",
+      job: "swordsman",
+      createdAt: 3,
+    };
+    const mapped = upgradeProfile(legacy);
+    expect(mapped).toEqual({ ...legacy, charId: "standard-r1c1" });
+    expect(isCharacterProfile(legacy)).toBe(true);
   });
 
   it("未知外观 / 未知职业 / 未知版本 / 非对象返回 null", () => {

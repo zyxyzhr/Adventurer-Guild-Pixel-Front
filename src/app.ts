@@ -1,25 +1,24 @@
 import {
-  GENDERS,
-  HAIRS,
-  JOBS,
   NICKNAME_MAX,
-  OUTFITS,
-  RACES,
   createProfile,
   hasErrors,
   validateProfileInput,
   type CharacterProfile,
-  type GenderId,
-  type HairId,
-  type JobId,
-  type OutfitId,
   type ProfileErrors,
-  type RaceId,
 } from "./domain/profile";
-import { drawAvatar } from "./render/avatar";
 import { appendEvent } from "./platform/events";
 import { loadProfile, saveProfile } from "./state/profileStore";
 import type { KeyValueStore, StoreKind } from "./platform/storage";
+import {
+  createSpriteStore,
+  DEFAULT_CHAR_ID,
+  dimsFromMeta,
+  findRosterEntry,
+  roster as defaultRoster,
+  type RosterEntry,
+  type SpriteStore,
+} from "./render/roster";
+import { drawRosterPortrait } from "./render/scene";
 import { renderBoard } from "./views/board";
 import { renderHallScene } from "./views/hall";
 import { renderProfilePanel } from "./views/profile";
@@ -29,35 +28,22 @@ export interface AppContext {
   store: KeyValueStore;
 }
 
+export interface AppOptions {
+  /** 测试注入：角色名册（默认自动发现）；传 [] 可测空名册占位态。 */
+  rosterList?: readonly RosterEntry[];
+  /** 测试注入：精灵图片加载器。 */
+  sprites?: SpriteStore;
+}
+
 /** 一次运行内的会话：记录当前视图的清理函数（场景视图要清定时器/监听）。 */
 interface Session extends AppContext {
   leave: (() => void) | null;
+  options: AppOptions;
 }
 
 type FormErrors = ProfileErrors & { form?: string };
-type DimKey = "gender" | "race" | "hair" | "outfit" | "job";
 
-interface ChipOption {
-  readonly id: string;
-  readonly label: string;
-  readonly hint: string;
-}
-
-interface Dimension {
-  readonly key: DimKey;
-  readonly title: string;
-  readonly options: readonly ChipOption[];
-}
-
-const DIMENSIONS: readonly Dimension[] = [
-  { key: "gender", title: "性别", options: GENDERS },
-  { key: "race", title: "种族", options: RACES },
-  { key: "hair", title: "发型", options: HAIRS },
-  { key: "outfit", title: "服饰", options: OUTFITS },
-  { key: "job", title: "职业（武器）", options: JOBS },
-];
-
-const ERROR_KEYS = ["nickname", "gender", "race", "hair", "outfit", "job", "form"] as const;
+const ERROR_KEYS = ["nickname", "charId", "form"] as const;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -82,9 +68,10 @@ function storageNotice(kind: StoreKind): string | null {
   return null;
 }
 
-export async function startApp(root: HTMLElement, store: KeyValueStore): Promise<void> {
+export async function startApp(root: HTMLElement, store: KeyValueStore, options: AppOptions = {}): Promise<void> {
   root.textContent = "";
-  const session: Session = { root, store, leave: null };
+  const session: Session = { root, store, leave: null, options };
+  // T-017：旧存档无 charId 时由 upgradeProfile 运行时映射默认角色。
   const profile = await loadProfile(store);
   if (profile) showHall(session, profile);
   else renderCreate(session);
@@ -94,37 +81,71 @@ function renderCreate(ctx: Session): void {
   const { root, store } = ctx;
   root.textContent = "";
 
-  const draft: Record<DimKey, string> = {
-    gender: GENDERS[0].id,
-    race: RACES[0].id,
-    hair: HAIRS[0].id,
-    outfit: OUTFITS[0].id,
-    job: JOBS[0].id,
-  };
-
+  const list = ctx.options.rosterList || defaultRoster();
   const main = el("main", "screen create");
   const head = el("header", "screen__head");
   head.appendChild(el("p", "eyebrow", "冒险者公会"));
   head.appendChild(el("h1", "screen__title", "创建你的冒险者"));
-  head.appendChild(el("p", "screen__sub", "五个维度自由搭配：性别 · 种族 · 发型 · 服饰 · 职业。"));
+  head.appendChild(el("p", "screen__sub", "选一个喜欢的角色，起个昵称，就能进公会大厅。"));
   main.appendChild(head);
+
+  if (list.length === 0) {
+    const empty = el("div", "roster-empty");
+    empty.dataset.role = "roster-empty";
+    empty.appendChild(el("p", "roster-empty__title", "角色名册还没准备好"));
+    empty.appendChild(el("p", "roster-empty__text", "请稍后再试；大厅与任务功能不受影响。"));
+    main.appendChild(empty);
+    root.appendChild(main);
+    return;
+  }
+
+  let selected: RosterEntry = findRosterEntry(list, DEFAULT_CHAR_ID) || list[0];
+
+  let sprites: SpriteStore;
+  if (ctx.options.sprites) {
+    sprites = ctx.options.sprites;
+  } else {
+    const store_ = createSpriteStore({ onReady: () => refreshAll() });
+    sprites = store_;
+  }
+  const preloadAll = (): void => {
+    sprites.preload(
+      list.reduce<string[]>((acc, e) => {
+        if (e.frontUrl) acc.push(e.frontUrl);
+        if (e.sheetUrl) acc.push(e.sheetUrl);
+        return acc;
+      }, []),
+    );
+  };
 
   const preview = el("div", "avatar");
   const canvas = document.createElement("canvas");
   canvas.className = "avatar__canvas";
+  canvas.width = 80;
+  canvas.height = 112;
   canvas.setAttribute("aria-label", "角色预览");
   preview.appendChild(canvas);
   main.appendChild(preview);
 
-  const refresh = (): void => {
-    drawAvatar(canvas, {
-      gender: draft.gender as GenderId,
-      race: draft.race as RaceId,
-      hair: draft.hair as HairId,
-      outfit: draft.outfit as OutfitId,
-      job: draft.job as JobId,
+  const thumbs: Array<{ canvas: HTMLCanvasElement; entry: RosterEntry }> = [];
+
+  function refreshAll(): void {
+    drawRosterPortrait(canvas, draftProfile(), selected, sprites);
+    thumbs.forEach(({ canvas: thumb, entry }) => {
+      drawRosterPortrait(thumb, draftProfile(), entry, sprites);
     });
-  };
+  }
+
+  function draftProfile(): CharacterProfile {
+    const dims = dimsFromMeta(selected.meta);
+    return {
+      schemaVersion: 2,
+      charId: selected.id,
+      nickname: "预览",
+      ...dims,
+      createdAt: 0,
+    };
+  }
 
   const form = el("form", "form");
   form.setAttribute("novalidate", "");
@@ -142,16 +163,47 @@ function renderCreate(ctx: Session): void {
   form.appendChild(nickField);
   form.appendChild(errorSlot("nickname"));
 
-  DIMENSIONS.forEach((dim) => {
-    form.appendChild(
-      buildChips(dim, draft[dim.key], (value) => {
-        draft[dim.key] = value;
-        refresh();
-      }),
-    );
-    form.appendChild(errorSlot(dim.key));
+  const rosterField = el("div", "field");
+  rosterField.appendChild(el("span", "field__label", "选择角色"));
+  const grid = el("div", "roster");
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "角色名册");
+  const cards: HTMLButtonElement[] = [];
+
+  const selectCard = (entry: RosterEntry): void => {
+    selected = entry;
+    cards.forEach((card) => {
+      const on = card.dataset.charId === entry.id;
+      card.classList.toggle("is-on", on);
+      card.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    drawRosterPortrait(canvas, draftProfile(), selected, sprites);
+  };
+
+  list.forEach((entry) => {
+    const card = el("button", "roster__card");
+    card.type = "button";
+    card.dataset.charId = entry.id;
+    const thumb = document.createElement("canvas");
+    thumb.className = "roster__thumb";
+    thumb.width = 80;
+    thumb.height = 112;
+    card.appendChild(thumb);
+    card.appendChild(el("span", "roster__name", entry.name));
+    const tagLine = entry.tags.length > 0 ? entry.tags.join(" · ") : "";
+    if (tagLine) card.appendChild(el("span", "roster__tags", tagLine));
+    card.addEventListener("click", () => {
+      selectCard(entry);
+    });
+    cards.push(card);
+    thumbs.push({ canvas: thumb, entry });
+    grid.appendChild(card);
   });
 
+  selectCard(selected);
+  rosterField.appendChild(grid);
+  form.appendChild(rosterField);
+  form.appendChild(errorSlot("charId"));
   form.appendChild(errorSlot("form"));
 
   const submit = el("button", "primary", "进入公会");
@@ -165,11 +217,8 @@ function renderCreate(ctx: Session): void {
     ev.preventDefault();
     const payload = {
       nickname: input.value,
-      gender: draft.gender,
-      race: draft.race,
-      hair: draft.hair,
-      outfit: draft.outfit,
-      job: draft.job,
+      charId: selected.id,
+      ...dimsFromMeta(selected.meta),
     };
     const errors: FormErrors = validateProfileInput(payload);
     paintErrors(form, errors);
@@ -179,45 +228,10 @@ function renderCreate(ctx: Session): void {
     void persistAndEnter(ctx, profile, form);
   });
 
-  refresh();
+  preloadAll();
+  refreshAll();
   main.appendChild(form);
   root.appendChild(main);
-}
-
-function buildChips(dim: Dimension, initial: string, onPick: (value: string) => void): HTMLElement {
-  const wrap = el("div", "field");
-  wrap.appendChild(el("span", "field__label", dim.title));
-  const group = el("div", "chips");
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", dim.title);
-
-  const buttons: HTMLButtonElement[] = [];
-
-  const select = (value: string): void => {
-    buttons.forEach((b) => {
-      const on = b.dataset[dim.key] === value;
-      b.classList.toggle("is-on", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  };
-
-  dim.options.forEach((opt) => {
-    const btn = el("button", "chip");
-    btn.type = "button";
-    btn.dataset[dim.key] = opt.id;
-    btn.appendChild(el("span", "chip__label", opt.label));
-    btn.appendChild(el("span", "chip__hint", opt.hint));
-    btn.addEventListener("click", () => {
-      select(opt.id);
-      onPick(opt.id);
-    });
-    buttons.push(btn);
-    group.appendChild(btn);
-  });
-
-  select(initial);
-  wrap.appendChild(group);
-  return wrap;
 }
 
 function paintErrors(form: HTMLFormElement, errors: FormErrors): void {
@@ -255,7 +269,7 @@ function clearView(session: Session): void {
   }
 }
 
-/** S2 公会场景。 */
+/** S2 公会场景 v2。 */
 function showHall(session: Session, profile: CharacterProfile): void {
   clearView(session);
   session.leave = renderHallScene({
@@ -263,6 +277,8 @@ function showHall(session: Session, profile: CharacterProfile): void {
     profile,
     onOpenBoard: () => showBoard(session, profile),
     onOpenProfile: () => showProfile(session, profile),
+    rosterList: session.options.rosterList,
+    sprites: session.options.sprites,
   });
 }
 
@@ -287,5 +303,7 @@ function showProfile(session: Session, profile: CharacterProfile): void {
     profile,
     store: session.store,
     onBack: () => showHall(session, profile),
+    rosterList: session.options.rosterList,
+    sprites: session.options.sprites,
   });
 }

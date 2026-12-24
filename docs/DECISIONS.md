@@ -446,3 +446,16 @@
 - **决定**：`src/views/board.ts` 保存按钮改用 `saveBtn.onclick = () => {...}`（回调体与 T-016 完全一致：同步栈内直接 `tool.saveImageToPhotosAlbum({ filePath: url })`，之前无 await/async）；其余 `addEventListener("click"` 按钮不动（不含相册写入）。测试守卫改为断言 `saveBtn.onclick = ` 在调用前、旧 `saveBtn.addEventListener("click"` 已不存在、其间无 await/async；e2e `e2e_t008.py` 读 `dist/app.js` 断言 `saveImageToPhotosAlbum` 字面 =1、其前 420 字符含 `.onclick=`、不含 `` `click` ``，并贴上下文。`docs/RELEASE-CHECKLIST.md` §12b 记「压缩产物必须保留 `.onclick` 或字面 `"click"`（反引号 `click` 会被判无手势）」。
 - **验证（真实数字）**：`pnpm verify` 15 文件 204 用例（守卫更新，用例数不变）；`dist/app.js` 55.54 kB / `dist/style.css` 10.91 kB；`pack_zip` zip 49,954 B / 10 files / unzipped 105,350 B / sha256 `9192cf33e89e25ccb3c794139c7388169e797e0279cf435c9ed46c9856851543`；zip 内 `dist/app.js` 55,543 B；`audit_zip` 与官方 `audit_artifact.py` PASS 10 files 0 warnings；`grep -o "saveImageToPhotosAlbum" dist/app.js | wc -l` = 1（zip 内 = 1）；dist 上下文片段：`…r.dataset.action=`save-card`,r.disabled=!n||y,r.onclick=()=>{if(y||p)return;…let a=i,s;try{s=a.saveImageToPhotosAlbum({filePath:n})}…`（无 `` `click` ``）；hex 16/7；`localStorage|clipboard|execCommand` 0；`http` 0。e2e_t008（HTTP）全通过：`album_sync=1`、`album_call_count=1`、`filePath` 前缀 `data:image/png;base64,`、notice 正确、`errs=[]`、`app_js_save_api_literal={literal:1, save_ctx_has_onclick:true, save_ctx_has_backtick_click:false}`。
 - **风险与回滚**：平台可能还有其它未列规则；真机相册 API 接受 dataUrl 仍待验。回滚 = revert PR（恢复 `addEventListener("click", ...)`）。重传后若再被拒由总调度带新回执继续派单。
+
+---
+
+## D-024 · P-05 UI 件概念稿裁决（Q1–Q8 全 A；量产暂缓）
+
+- **日期 / 来源**：2026-12-24，像素美术师 P-05 概念稿 v0.1（PR #42，head dbe9e58 → main `a00f853`）；总调度受权裁决 `msg_e549eb9842f4`。
+- **决定（Q1–Q8 全取 A）**：
+  1. **选件**：5 组 13 件全做——P1 面板九宫格 2（panel-frame 木框主 / panel-frame-gold 金边备，24×24，边 8px，border-image 8 fill / 8px stretch）；P2 导航 3（icon-profile / icon-board / icon-back，16×16）；P3 五维 5（icon-dim-{gender,race,hair,outfit,job}，16×16）；P4 分类 2（icon-cat-{code,art}，12×12）；P5 已发徽章 1（icon-posted，12×12）。不做纯色/圆角按钮、chips、输入框、dpad、徽章底色、头图/头像框、金币/谢礼、字体。
+  2. 1× + 2×（NEAREST），0 扩展色（16 色板内），RGBA 8-bit、alpha 仅 0/255，无文字、不画小红书 logo、不描摹 ref/。
+  3. 换图另开 1 个代码任务：只换 5 类元素 6 屏位 + `src/assets/ui/` 26 文件 + CSS（border-image / inline-flex / icon 16·12px / pixelated），不改布局/交互/文案；供给节点 = P-05 定稿量产后。
+  4. 320 下 1× 不缩小、不隐藏分类图标；1× + `image-rendering: pixelated`，2× 随包；不整套换皮。
+- **暂缓**：P-05 定稿量产（`--assets` 写 `src/assets/ui/`）暂缓，优先 P-02 角色定稿 2.0（用户 2026-12-24 把 ref/647 定为角色美术设计定稿）的分析与规范修订；批复后再恢复量产与换图代码任务。
+- **验证**：verify 15/204；评审板 1680×3289 268,391 B sha1 e021a7fc98ed…；13 件 26 PNG 合计 5,269 B（最大 panel-frame-2x 318 B）；mock-after 6 张 390/320 目检通过。

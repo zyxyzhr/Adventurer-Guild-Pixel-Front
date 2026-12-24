@@ -364,3 +364,9 @@
 - **遗留与风险**：Q1–Q8 待总调度裁决；mock 为 PIL 合成（现状底图 = main 68bfa1e 的 CSS 截图，非浏览器实时）；border-image 真机行为留待换图任务；P4/P5 可裁。
 - **恢复步骤**：`git status --short --branch` → `git log -3 --oneline` → 读 `docs/art/p05-spec.md` §7 Q1–Q8 与 `p05-concept-sheet.png` → `python docs/art/tools/build_p05_concept.py --layers` 复跑对 sha1（spec §2 sha1 列）。
 - **下一步**：等总调度裁决 Q1–Q8；定稿 v1.0（Q 结果表 + `--assets` 量产 + 另开换图 T 任务）。
+
+## 2026-12-24 · T-016/T-016b 验收（PR #40/#41）+ P-05 概念合并（PR #42）+ 送审进度
+- **提交**：`69e3e14`、`d45ee33`、`a00f853`；台账本 PR。
+- **redapp 状态**：CLI 1.0.7 装于 `D:/ai-tools/redapp-cli/prefix`；prod 登录账号 `oea3247cf40849ed1de75e8102a05`（scope base_info,skill_publish）；config：类别 `casual_game`（休闲玩法），权限含 `photos`；已上传 icon（`red_skill_tool_image/UmO1…png`）、cover（`…/wN8J…png`）、pkg（`red_app/kj5spCYrSaFGFJBbmGeY2aF7LenCyIgTCt0NGaWuX00fH1g.zip`，49,954 B，md5 6aa4284aed4415c3893236d429a8a3f8，sha256 832818a9…）；preview 成功（appId 6b2cc5278eb436001529d25b，previewUrl `xhsdiscover://miniTool/6b2cc5278eb436001529d25b_develop?xhsMpScreenMode=full`，QR `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/preview-qr.png`）；会话记录 `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/session.json`。**未 submit**（等用户明确「预览通过」）。
+- **P-05**：概念稿 D-024 过审（Q1–Q8 全 A），量产暂缓；P-02 定稿 2.0（ref/647）已派 Round 1。
+- **工具**：Pixelorama v1.2.5 便携版 `D:/ai-tools/pixelorama/Pixelorama-Windows-64bit/Pixelorama.exe`。

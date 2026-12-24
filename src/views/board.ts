@@ -466,7 +466,7 @@ export function renderBoard(options: BoardOptions): () => void {
     if (err) err.textContent = "";
 
     let media: { media_type: "image"; cover_image_url: string }[] | undefined;
-    const card = buildQuestCardDataUrl(quest, nickname);
+    const card = await buildQuestCardDataUrl(quest, nickname);
     if (card.ok) {
       const tempPath = await writeTempImage(card.dataUrl);
       if (destroyed) return;
@@ -541,7 +541,7 @@ export function renderBoard(options: BoardOptions): () => void {
     if (btn) btn.disabled = true;
     if (err) err.textContent = "";
 
-    const card = buildQuestCardDataUrl(quest, nickname);
+    const card = await buildQuestCardDataUrl(quest, nickname);
     if (!card.ok) {
       postBusy = false;
       postError = "这张卡片没能生成（当前环境不支持画布），换台设备再试。";
@@ -612,7 +612,7 @@ export function renderBoard(options: BoardOptions): () => void {
 
     postError = null;
     postBusy = true;
-    const card = buildQuestCardDataUrl(quest, nickname);
+    const card = await buildQuestCardDataUrl(quest, nickname);
     if (!card.ok) {
       postBusy = false;
       postError = "这张卡片没能生成（当前环境不支持画布），换台设备再试。";

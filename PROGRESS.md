@@ -45,3 +45,11 @@
 - **验证**：`pnpm verify` 通过（5 文件 38 用例，含 384 组合边界穷举）；zip 6,130 B + `audit_zip.py` / 官方 `audit_artifact.py` PASS；`grep -c localStorage dist/app.js` = 0；CDP + mock `window.xhs` e2e：女/矮人/圆寸/轻铠/游侠 → 保存 schemaVersion 2 → `Page.reload` 后仍进大厅；390×844 创建页 scrollHeight=844（一屏、无横向溢出）。
 - **风险**：占位像素是代码绘制，P-02 分层精灵交付后替换绘制实现；P-01 / P-02 任务卡已加 T-012 备注。
 - **下一步**：T-004（S2 场景 + 触控移动）。
+
+## 2026-12-23 · P-01 规格修订 · 角色逻辑尺寸 19×31
+
+- **范围**：`docs/TASKS.md`（P-01 目标 + 尺寸基线、P-02 备注）、`docs/DECISIONS.md`（D-008）、`docs/ARCHITECTURE.md`（占位注记）；无代码改动。
+- **结论**：按用户手绘设计稿把 P-01 的角色逻辑尺寸从 16×24 改为 19×31（含 1px 描边）；像素粒度 3× 与场景 360×640 不变；19×31 可居中放进 P-02 的 32×32 画布。
+- **验证**：`pnpm verify` 仍通过（文档改动，无运行时影响）。
+- **风险**：`src/render/avatar.ts` 占位与 `tests/avatar.test.ts` 边界仍是 16×24 → P-02 认领时对齐 19×31。
+- **下一步**：P-01 视觉规范（19×31 基线）或 T-004。

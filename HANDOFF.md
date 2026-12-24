@@ -69,3 +69,11 @@
 - **状态**：已完成并待复核：`hall.png` 去掉墙中央大盾徽（含顶冠/射线/小印），留空素灰泥；`src/assets/scenes/guild-hall.png` 同步；mock/mock-390/spec/LICENSES/TASKS/PROGRESS 已更新。
 - **数字**：hall 22,165 B sha1 `55f501a74105df14caa727be559dac80025b33f3` 23 色；mock 52,619 B `3c8e52be…`；mock-390 26,690 B `c78a0388…`；`pnpm verify` 17/240。
 - **复现**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p09/{p09_hall.py,p09_mock.py}`（已删 WALL CREST 段，注释 P-09b）；重跑 `python p09_hall.py && python p09_mock.py`。
+
+## 2026-12-24 · P-10 UI 套件 v2 13 槽位（分支 art/p-10-ui-kit-v2，基准 f8d76b5；PR #待填）
+
+- **状态**：已完成并待复核合并。`src/assets/ui/v2/` 26 PNG（13× 1× + 13× @2x）+ `ui-kit.json`；`docs/art/p10/{spec.md,palette-ui-v2.json,ui-kit-preview.png}`；`docs/art/tools/build_p10_ui_kit.py`；TASKS/PROGRESS/HANDOFF/LICENSES 已登记。
+- **关键数字**：26 PNG 合计 11,774 B（1× 5,033 + @2x 6,741）；色板 24 色无新增；单件 5–19 色；预览板 173,619 B sha1 `51a61b657d906da44cd3077fad039c334623f964`；`pnpm verify` 17/240 PASS；规则校验 `items 13 problems 0 ALL OK`。
+- **复现**：仓库根跑 `python docs/art/tools/build_p10_ui_kit.py`（Pillow；确定性）；脚本同时重写 26 PNG、ui-kit.json、palette-ui-v2.json、ui-kit-preview.png。
+- **接线注意**：`ui-kit.json` `stretch`：`xy` 九宫格（`slice` 1× 逻辑 px，@2x 用 slice×2）、`x` 仅水平拉伸、`false` 固定整数倍；13 个槽位名与 `src/style.css :root` 的 `--skin-*` 一一对应（style.css 未改，默认 none）。
+- **未做**：未改业务代码/测试/文案/ref/style.css/其它 P-0x 资产；未部署；`ref/bulletin-board-ui-ref-2.png` 未入库。

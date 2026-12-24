@@ -112,3 +112,14 @@
 - **数字**：`docs/art/p09/hall.png` 720×1280 22,165 B 23 色 sha1 `55f501a74105df14caa727be559dac80025b33f3`（原 22,649 B `05684416…`；≤80 KB；alpha 全 255；2× 严格 2×2 最近邻；全色 ⊆ 32 色板）；`src/assets/scenes/guild-hall.png` 同字节；`hall-mock.png` 52,619 B `3c8e52beeb08448aeef8401bfdd96e597bb166e1`；`hall-mock-390.png` 26,690 B `c78a038896b708e3a54573c70298e8f9fbdb7cee`；`docs/art/p09/spec.md` 表格/设计说明/自检更新；其余 P-09 文件与字节未变。
 - **自检**：1× 360×640 硬边绘制→2× NEAREST；2× 逐块相等；无板外色；hall 23 色；mock 仅合成预览。`pnpm verify` 17/240 通过（本次未改 src 代码/测试/文案/ref/）。
 - **未做**：其余 P-09 内容不返工；未改其它场景文件。随 PR 待复核。
+
+## 2026-12-24 · P-10 · UI 套件 v2 13 槽位（待评审；PR #待填）
+
+- **分支 / 基准**：`art/p-10-ui-kit-v2` / `origin/main` `f8d76b5`（含 P-09b PR #54）。
+- **交付**：13 槽位 1× + @2x 落 `src/assets/ui/v2/`（26 PNG + `ui-kit.json`）；`docs/art/p10/{spec.md,palette-ui-v2.json,ui-kit-preview.png}`；生成脚本 `docs/art/tools/build_p10_ui_kit.py`。
+- **尺寸 / 字节**：1×：panel-frame 48×48（732 B）、card-paper 48×48（368）、btn-gold 32×32（237）、btn-blue 32×32（232）、tab-on 48×20（204）、tab-off 48×20（214）、chip-on 40×16（195）、chip-off 40×16（203）、close-x 16×16（240）、crest 24×24（357）、cat-code 40×40（795）、cat-art 40×40（1,017）、icon-quill 16×16（239）；合计 5,033 B；@2x 合计 6,741 B；预览板 1440×1024 173,619 B ≤300 KB sha1 `51a61b657d906da44cd3077fad039c334623f964`。
+- **色板**：24 色（std16 ⊆ palette-p02v2 std24 + supplement8）；`newColors=[]`；单件 5–19 色；并集 24 色 = 调色板；alpha 0/255、硬边零 AA。
+- **九宫格 / 拉伸**：panel-frame/card-paper slice16（@2x 32）、btn-gold/btn-blue slice12（@2x 24）；四边中段恒色、fill 8 px 周期；tab/chip 仅水平拉伸；其余 fixed。脚本校验 `items 13 problems 0 ALL OK`。
+- **设计**：原创像素重绘（木框金铆钉、米白纸卡卷角、金/蓝倒角按钮、金/深木页签 chip、金 X、P-09 自产盾徽 48→24 重采样、同族类别牌 cat-code 显示器/cat-art 调色盘+画笔、羽毛笔图标）；`ref/` 未入库/未描摹。
+- **自检**：`pnpm verify` 17 文件 240 用例 PASS；`git diff --check` 通过；未改 src 代码/测试/文案/ref/style.css/其它资产；未部署。
+- **状态**：待总调度复核合并；随后前端按 `ui-kit.json` 接线 13 槽位（@2x slice×2）。

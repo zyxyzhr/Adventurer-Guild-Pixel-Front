@@ -36,6 +36,7 @@
 | P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | DONE | 像素美术师（Orca bot） | art/p-07-uploads | 4769a3a | 2026-12-24 定稿 v1.0（D-022 Q1–Q7 全 A，组 1 文案）：量产 `docs/release/app-icon-512.png`（2,058 B sha1 `503c6db1…`）/ `app-cover-1080x1440.png`（28,238 B `cf218c25…`）/ `submission.md`（6,019 B `69fcf3db…`）；板 v1.0 261,439 B `f8297ca3…`；连跑两次 sha1 全同；`pnpm verify` 15/194 PASS；manifest 由总调度台账 PR 同步；T-010 前；总调度验收：PR #34 → f7f891e|
 | P-08 | （可选）BGM / 音效 | - | TODO | - | - | - | 美工轨，可选，后续 |
 | P-09 | 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯新比例，D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-09-scene-kit-v2 | a6a1f20 | 2026-12-24 | 概念复审通过；小修完成：hall v3 润色（火把/旗串/地板细节/窗光斑/PLAY_AREA 外环境道具）、mock-390 HUD 改头像+昵称+职级（无货币）、落盘 `src/assets/scenes/` 五件替换 v1（board-crest 留 docs/p09）；rebase `a6a1f20`，`pnpm verify` 17/236；PR #50。**P-09b 小修（2026-12-24，msg_b8fb8d15e7c5，另分支 `art/p-09b-hall-no-crest`）**：hall.png 移除墙中央大盾徽（含顶冠/射线/小印），留空素灰泥，公告栏盾徽为唯一焦点；重导 hall.png 720×1280 22,165 B sha1 `55f501a7…` 并同步 src/assets/scenes/guild-hall.png；mock 52,619 B `3c8e52be…`、mock-390 26,690 B `c78a0388…`；其余 P-09 不动；PR #54（https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/54） |
+| P-10 | UI 套件 v2 贴图 13 槽位（九宫格木框/纸卡/按钮/页签/chip/关闭盾徽/类别插画/羽毛笔；D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-10-ui-kit-v2 | f8d76b5 | 2026-12-24 完成待复核：13 槽位 1×+@2x 落 `src/assets/ui/v2/`（26 PNG + `ui-kit.json`）；`docs/art/p10/spec.md` / `palette-ui-v2.json` / `ui-kit-preview.png`；PR #待填；`pnpm verify` 17/240 PASS |
 
 ## 状态说明
 
@@ -508,3 +509,16 @@
 - **自检**：`pnpm verify` 17/236（含 T-017 自然尺寸=rect×2 守卫）；390 mock 无金币/无文字溢出；新环境道具均在 `x<20` 或 `x>340`（y<240），不进入 PLAY_AREA；`ref/` 未混入。
 - **未做**：未改业务代码/测试/文案、`style-guide.md`、P-05 继续暂缓、未开始 P-10；hall v2 渲染闸门由前端随后开。
 - **P-09b 小修（2026-12-24，总调度 msg_b8fb8d15e7c5，分支 `art/p-09b-hall-no-crest`）**：T-019 真素材目检发现 hall 墙中央大盾徽与公告栏盾徽上下重复；移除 hall 墙中央盾徽（含顶冠/两侧射线/小印），原处留空素灰泥；两侧蓝底金纹旗、窗、火把、旗串、地板光斑、角落木箱木桶盆栽、底部门垫徽全部保留。重导 `hall.png` 720×1280 22,165 B 23 色 sha1 `55f501a74105df14caa727be559dac80025b33f3`（≤80 KB，2× 严格最近邻、alpha 全 255、全色 ⊆ 32 色板），同步 `src/assets/scenes/guild-hall.png`；重导 `hall-mock.png` 52,619 B `3c8e52beeb08448aeef8401bfdd96e597bb166e1`、`hall-mock-390.png` 26,690 B `c78a038896b708e3a54573c70298e8f9fbdb7cee`；spec 表格/说明/自检已更新。PR #54：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/54
+
+### P-10 · UI 套件 v2 贴图 13 槽位（公告栏面板 T-018 换肤素材）
+
+- **PR**：待填（分支 `art/p-10-ui-kit-v2`）。
+- **来源 / 基准**：D-026；总调度派单 `msg_664e1ef63719`（P-02 批 1 合并后开工）；分支 `art/p-10-ui-kit-v2` 自 `origin/main` `f8d76b5`（含 P-09b PR #54）。
+- **交付**：`src/assets/ui/v2/` 13 槽位 ×（1× + @2x）= 26 PNG + `ui-kit.json`（27 文件）；`docs/art/p10/spec.md`、`palette-ui-v2.json`、`ui-kit-preview.png`（1440×1024，173,619 B ≤300 KB，sha1 `51a61b657d906da44cd3077fad039c334623f964`）；生成脚本 `docs/art/tools/build_p10_ui_kit.py`（Pillow，固定色板/无随机，重跑产物字节一致）。
+- **槽位**：`panel-frame.png` 48×48 slice16、`card-paper.png` 48×48 slice16、`btn-gold.png`/`btn-blue.png` 32×32 slice12、`tab-on.png`/`tab-off.png` 48×20、`chip-on.png`/`chip-off.png` 40×16、`close-x.png` 16×16、`crest.png` 24×24、`cat-code.png`/`cat-art.png` 40×40、`icon-quill.png` 16×16；每件 1× 逻辑尺寸 + `@2x` 严格 2×2 NEAREST。色数 5–19；26 PNG 合计 5,033 B（1×）+ 6,741 B（@2x）= 11,774 B。
+- **调色板**：`palette-ui-v2.json` 24 色 = std16（⊆ palette-p02v2 std24）+ supplement8；`newColors=[]`（未新增）；13 件用色并集恰为 24 色，全部 ∈ palette-ui-v2 ⊆ palette-p02v2。
+- **九宫格 / 拉伸**：4 件 slice（16/16/12/12）四边中段沿拉伸轴恒色；fill 区 8 px 周期可平铺；tab/chip 中间列恒定（仅水平拉伸）；close-x/crest/cat-code/cat-art/icon-quill 固定尺寸；`ui-kit.json` 逐项 `{file,w,h,slice?,stretch?,palette}`（stretch = `"xy"` / `"x"` / `false`）。
+- **原创 / 参考边界**：`ref/bulletin-board-ui-ref-2.png` 仅本地只读风格/构造参考，未复制/描摹/入库；13 件原创像素重绘；仅 `crest.png` 复用本仓库自产 P-09 `board-crest.png` 48×48 → 24×24 NEAREST；资产内无文字、无 logo、无真实品牌/货币符号。
+- **预览板**：① 九宫格拉伸 mock（panel-frame 拉至 200×230 逻辑、2× 展示，实贴全部槽位）；② 4 件切片 4× + 蓝虚线；③ 13 槽位 @2x 原尺寸；④ 24 色色票。板内文字均为标注。
+- **自检**：`python docs/art/tools/build_p10_ui_kit.py` → `items 13 problems 0 ALL OK`（13 件 alpha 0/255、全部色 ⊆ palette-ui-v2、@2x 逐像素=2×2 NEAREST、slice/边/fill/x-stretch 规则全过）；`pnpm verify` 17 文件 240 用例 PASS；`git diff --check` 通过。
+- **未做**：未改 `src/` 业务代码/测试/文案/`ref/`；未改 `src/style.css`（T-018 预置 13 个 `--skin-*` 默认 none 保持）；未改其它 P-0x 资产；未部署；换肤接线由前端后续小 PR 按 `ui-kit.json` 完成（@2x 使用 slice×2）。

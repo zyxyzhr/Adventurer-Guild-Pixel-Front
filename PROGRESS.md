@@ -83,3 +83,10 @@
 - **验证**：`pnpm verify` PASS（7 文件 58 tests）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板；390×844 CDP 截图（创建页 / 场景）正常；合并 PR #11（0c09c29）。
 - **风险**：`style.css` 5 个语义变量（--bg/--ink/--muted/--line/--danger）按 D-009 Q5 保留在 16 色板外；角色 / 场景仍代码占位，待 P-02 / P-03 正式素材替换。
 - **下一步**：等像素美术师 P-02 概念评审稿（art/p-02-concept）→ 审核 → 冻结分层接口 → 量产；P-03 / P-04 参考 ref 648–652；前端工程师 T-005（S3 任务大厅）先只读侦察。
+
+## 2026-12-24 · P-02 · 概念评审稿 v1.0 过审（美术轨）
+
+- **范围**：P-02 概念评审稿（6 组典型组合 + 分层接口草案 + 9 问）；总调度受权裁决 Q1–Q9（D-010），评审板升 v1.0，量产 / 校验脚本只试跑（不写 `src/assets/`）。
+- **验证**：PR #13（art/p-02-concept，5 提交）复核并合并 main `e810c25`；总调度本地复跑 `build_p02_concept.py --layers` 复现 116,197 B；`build_p02_assets.py --out <tmp>` 28 files / 5,864 B；`check_assets.py` PASS（28/28、union 16/16 色、alpha 0/255、非 Job bbox x6…24 y0…30、Job x21…26 y2…30、6/6 叠放等价、384 组合 bad 0）；美术师报 `pnpm verify` PASS（7 files / 56 tests + build）；评审板 v1.0 已目检。
+- **风险**：产品负责人审美确认未回（未回即按现稿推进量产）；16 色板无法袍蓝（用 13 暮紫）；共享层描边取男女基座交集使男性组合左侧墨线略多（目检无破形）。
+- **下一步**：产品负责人审美确认 → 派 P-02 量产（art/p-02-assets，28 张 PNG）；角色接入代码任务另开；前端 T-005（feat/t-005-quest-hall）进行中。

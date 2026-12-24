@@ -98,7 +98,7 @@
 | 音频素材目录 | src/assets/audio/ |
 | 美术规范与许可 | docs/art/style-guide.md、docs/art/LICENSES.md |
 | 角色画布/轮廓 | 32×32 画布；19×31 有效轮廓 |
-| 层级顺序 | Base → Race → Outfit → Hair → Detail → Job（最终顺序以武器遮挡测试确定） |
+| 层级顺序 | Base → Outfit → Race → Hair → Detail → Job（P-02 概念稿裁定，D-010：Race 提到 Outfit 之上使胡须压衣领；正式接口与命名见 `docs/art/p02-spec.md`） |
 | 缺失素材处理 | 保留代码占位或 fallback；不得因单个素材缺失导致应用崩溃 |
 
 **重要说明：**上表是建议接口基线。正式文件命名、图层顺序及映射表应由美术与代码 Agent 共同确认后写入仓库，不得将尚未确认的示例当作已经实施的接口。接口变更必须记录在仓库文档中，并通知两个 Agent。

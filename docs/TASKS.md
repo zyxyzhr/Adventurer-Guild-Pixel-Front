@@ -20,10 +20,10 @@
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
 | T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
-| P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept | 8eebbf5 | 概念评审稿已提交待审核：`docs/art/p02-concept-sheet.png` + `docs/art/p02-spec.md`（6 组组合 / 分层接口草案 / 武器边界实测）；过审后再冻结接口并量产 |
+| P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
 | P-03 | 公会场景背景 720×1280 | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 648） |
 | P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 649–652）；坐标/热点与代码轨冻结 |
-| P-05 | UI 件（按钮 / 面板 / 图标） | P-01 | TODO | - | - | - | 美工轨；T-005 前 |
+| P-05 | UI 件（按钮 / 面板 / 图标） | P-01 | TODO | - | - | - | 美工轨；T-005 以纯 CSS 占位推进、不阻塞；P-05 交付后另开换图任务 |
 | P-06 | 任务单卡片模板 1080×1440 | P-01 | TODO | - | - | - | 美工轨；T-008 前 |
 | P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | TODO | - | - | - | 美工轨；T-010 前 |
 | P-08 | （可选）BGM / 音效 | - | TODO | - | - | - | 美工轨，可选，后续 |
@@ -156,8 +156,9 @@
 - **T-012 备注**：角色为 性别 × 种族 × 发型 × 服饰 × 职业 五维自由组合（384 组合），单张 `hero.png` 不再适用；分层规格（分层 sprite / 组合图集、命名与目录、图层顺序、锚点、五维 id 映射）在 P-02 概念评审稿过审后与代码轨冻结并回写本卡。19×31 占位与测试已由 T-004 对齐（原「认领时一并对齐」注记关闭）。
 - **P-01 v1.0 补充（D-009）**：16 色色板强制、alpha 仅 0/255；Job 层可超出 19×31，上限 32×32 画布内、右侧 ≤3px（x ≤ 27）、顶部不越过 y = 0，逐像素以概念稿确认；参考方向见 `docs/art/reference-notes.md`（ref 647）。流程：概念评审稿（4–6 组典型组合）→ 过审 → 冻结接口 → 量产分层素材。
 - **概念稿阶段（2026-12-24 认领）**：先交 `docs/art/p02-concept-sheet.png`（4–6 组典型组合概念评审稿，ref 647 方向）与 `docs/art/p02-spec.md`（图层清单/顺序/锚点/命名与五维映射/武器逐像素边界草案）；本轮只改 `docs/art/`（含台账认领），不写 `src/assets/`、不改代码；概念稿过审后再派正式分层素材量产。
-- **武器逐像素边界（2026-12-24 概念稿实测回写，待审核）**：Job 层不透明像素（含 1px 描边）允许范围 x ∈ [6, 27]、y ∈ [0, 31]（32×32 画布内；左不越 19×31 左边 x = 6、顶不越 y = 0、右侧到 x ≤ 27）；实测 6 组最右 x = 26（长弓）、最高 y = 2（法杖宝珠）、最低 y = 30，未越界。详见 `docs/art/p02-spec.md` §3。
-- **供给节点**：P-02 概念稿过审后；S2 场景已合并（角色仍代码占位），素材接入待 P-02 交付后另开代码任务。
+- **武器逐像素边界（2026-12-24 概念稿实测回写，D-010 已批准）**：Job 层不透明像素（含 1px 描边）允许范围 x ∈ [6, 27]、y ∈ [0, 31]（32×32 画布内；左不越 19×31 左边 x = 6、顶不越 y = 0、右侧到 x ≤ 27）；实测 6 组最右 x = 26（长弓）、最高 y = 2（法杖宝珠）、最低 y = 30，未越界。详见 `docs/art/p02-spec.md` §3。
+- **概念稿 v1.0 审核通过（2026-12-24，PR #13 合并 main e810c25，D-010）**：`docs/art/p02-concept-sheet.png`（v1.0，116,197 B）+ `docs/art/p02-spec.md` v1.0（§6 Q1–Q9 裁决表）；量产脚本 `docs/art/tools/build_p02_assets.py`（28 张 32×32）与 `check_assets.py` 已提交并试跑（28/28、最大 281 B、合计 5,864 B、384 组合 0 坏例），未写 `src/assets/`。下一步：产品负责人审美确认 → 派 art/p-02-assets（28 张 PNG 落 `src/assets/characters/`）→ 另开代码接入任务。
+- **供给节点**：概念稿已过审（2026-12-24，D-010）；量产待产品负责人审美确认后派单；S2 场景已合并（角色仍代码占位），素材接入待量产交付后另开代码任务。
 
 ### P-03 · 公会场景背景
 
@@ -175,7 +176,7 @@
 
 - **交付**：CSS 画不出的按钮 / 面板 / 图标（`src/assets/ui/`）；能用 CSS 实现的不交图。
 - **验收**：每件注明为何不能用 CSS；单件 ≤16 KB；390×844 下与现有样式协调（截图）。
-- **供给节点**：T-005 前。
+- **供给节点**：T-005 以纯 CSS 占位推进（不阻塞，见 T-005 任务卡）；P-05 交付后另开换图任务。
 
 ### P-06 · 任务单卡片模板
 

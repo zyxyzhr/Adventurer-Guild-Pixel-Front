@@ -100,3 +100,11 @@
 - **遗留与风险**：~~scene.ts 场景占位 11 个非色板 hex、CSS 2 处字面值~~ → 已按总调度 2026-12-24 裁决并入本 PR 追加提交（scene 11 色改 `PALETTE.*`、`.avatar__canvas` → `var(--panel)`、`.scene__hotspot` → `rgba(224,192,74,…)`、`.scene__frame` → `var(--bg)`）；`--bg/--ink/--muted/--line/--danger` 按 D-009 Q5 保留；真机 `redapp preview` 仍未跑。
 - **恢复步骤**：`git status --short --branch` → `pnpm install --frozen-lockfile` → `pnpm verify` → `python scripts/pack_zip.py` → CDP 390×844 + mock `window.xhs`。
 - **下一步**：等 T-013 验收；T-005 或 P-02 概念稿。
+
+## 2026-12-24 · T-013 验收合并（项目总调度 / 前端工程师 bot）
+
+- **合并**：PR #11（feat/t-013-placeholder-palette，提交 3dd506d + 029dde2 + be4ac38，merge 0c09c29）；台账 PR（docs/ledger-t-013-done）。
+- **完成**：T-013 → DONE；`avatar.ts` / `scene.ts` 占位色全部走 `PALETTE.*`（16 色板），`style.css` 三处对齐 + 字面量清理；5 个语义变量按 D-009 Q5 保留。
+- **真实验证**：`pnpm verify` PASS（7 文件 58 tests，dist/app.js 16,360 B、style.css 4,911 B）；zip 8,891 B + audit PASS；`dist/app.js` 仅 16 色板 hex；CDP 390×844 创建页 / 场景截图核验。
+- **遗留**：真机 preview 里程碑前扫码；`scripts/audit_zip.py` 仍不含 .mp3（P-08 处理）；主工作区当前被像素美术师 P-02 概念分支占用（art/p-02-concept），t004 worktree 可复用于后续 T 任务。
+- **下一步**：复核 P-02 概念评审稿（像素美术师在制）；过审后冻结分层接口与模型；前端工程师 T-005（S3 任务大厅）只读侦察。

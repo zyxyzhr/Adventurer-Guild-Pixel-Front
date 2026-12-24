@@ -216,3 +216,20 @@
   - 素材：P-05 未交付 → 纯 CSS 占位（只用 `var(--*)`、不新增 hex / 图片）；换图另开任务（台账 P-05 供给节点已改）。
 - **影响**：T-005 DONE（PR #14 → `848dde1`）；T-006 发布表单写 `guild:v1:quests` 并沿用 `mergeQuests` 语义；换图任务承接 P-05。
 - **风险与回滚**：种子文案若触「报酬 / 接单」审核口径，可改文案随时替换（字段名不变）；回退 = revert PR #14，board 回 T-004 占位视图（无数据迁移）。
+
+## D-012 · T-006 本地发布口径与表单约定（S4）
+
+- **日期**：2026-12-24
+- **状态**：ACCEPTED（总调度受权裁决）
+- **关联任务**：T-006（DONE）、T-007、T-008
+- **背景**：T-006 只读侦察提出 Q1–Q14；PR #18 合并 main `098d990`。
+- **决定**：
+  - 视图：`board.ts` 三态（list / detail / publish）；表单抽到 `src/views/publish.ts`；`app.ts` 不改；「发布任务」按钮在筛选 chips 下方整宽 `.primary`，`mine` 空态文案引导点它。
+  - 字段与上限（全部必填）：标题 1..20、分类 code / art 单选、描述 1..200、谢礼 1..20、交付说明 1..100；新增 `QUEST_REWARD_MAX=20` / `QUEST_NOTE_MAX=100` / `QUEST_LOCAL_MAX=50`；`isQuest` 加谢礼 / 交付说明上限但不加非空下限；字数用 `.length`（UTF-16，与 `maxLength` 一致）；逐字段 `[data-err]`，输入只就地清本字段错误、不重绘。
+  - 写入：`guild:v1:quests` 裸数组；id `me-<createdAt>`（撞车追加 `-2` / `-3`…）；`publisher: "me"`、`status: "open"`、`acceptedBy: null`、`postedToNote` 不写；`appendStoredQuest` 读 → 过滤合法 me 项 → 追加 → 整写回；坏 JSON / 非数组覆盖并 `reset`；满 50 条 `full` 不写；`set` 返回 false / 抛错 → `write-failed`。
+  - 写失败（D-005）：留在 publish、不清表单、`[data-err="form"]`「保存失败，任务还没有发布；表单内容已保留，请再点一次。」，按钮恢复可点。
+  - 成功：回列表筛 `mine` + 顶部「已发布：<标题>（排在列表最前）」（`reset` / memory 追加前缀提示）；memory store 显示 notice 仍可提交，成功文案注明刷新后会丢失。
+  - 文案：不用「报酬 / 接单 / 其他用户」；谢礼标签「谢礼（展示用，不用写真实金额）」；不做违禁词硬拦（审核口径归 T-010）。
+  - 不写 `guild:v1:events`（FR-008 留 T-007）；T-006 不做编辑 / 删除（另开任务或并入 T-007）。
+- **影响**：T-006 DONE（PR #18 → `098d990`）；T-007 / T-008 沿用 Quest 形状、`mergeQuests` 语义与上限；本机 50 条且无删除入口为已知限制。
+- **风险与回滚**：`isQuest` 加上限后旧超长数据会被丢弃（无存量数据）；回退 = revert PR #18，已写入 `guild:v1:quests` 的数据仍可被 T-005 只读展示（向后兼容）。

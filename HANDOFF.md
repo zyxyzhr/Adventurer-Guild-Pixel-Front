@@ -148,3 +148,13 @@
 - **遗留与风险**：`isQuest` 新增谢礼 ≤20 / 交付说明 ≤100 上限（isQuest 不卡非空，表单必填）；`BoardOptions` 新增可选 `now` / `localMax` 供测试；`renderBoard` 初始态含 `publish`；50 条上限无删除入口；真机 `redapp preview` 与软键盘遮挡未跑；P-05 未交付（CSS 占位）。
 - **恢复步骤**：`git status --short --branch` → `pnpm install --frozen-lockfile` → `pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip` → CDP 390×844 + mock `window.xhs` e2e（`scratch/t006-e2e/e2e_t006.py`）。
 - **下一步**：等 T-006 验收；过审合并后 T-007（S5 接取 + 个人面板）或 T-008（任务单卡片 + postNote）。
+
+## 2026-12-24 · T-006 验收合并（总调度）
+
+- **分支与基准**：feat/t-006-publish-quest（PR #18，5b7442c claim → c719618 实现）→ main `098d990`。
+- **目标与边界**：S4 本地发布表单 + 校验 + 写 `guild:v1:quests`；不写 events；不动美工轨与 scene/render/platform。
+- **变更**：`src/domain/quest.ts`（上限常量、`normalizeQuestInput` / `validateQuestInput` / `hasQuestErrors` / `buildLocalQuest`、`isQuest` 两项上限）、`src/state/questStore.ts`（`appendStoredQuest`）、`src/views/publish.ts`（新）、`src/views/board.ts`（三态 + 发布按钮 + 成功提示）、`src/style.css`（发布表单样式，全 `var(--*)`）、`tests/{quest,questStore,board,app}.test.ts`、`docs/{TASKS,ARCHITECTURE}.md`、`PROGRESS.md`、`HANDOFF.md`；本台账提交补 D-012、T-006 行 DONE 与验收注记。
+- **验证**：总调度独立复跑 `pnpm verify` PASS（10 文件 109 用例）；zip 14,773 B；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；`e2e_t006.py` CDP 全通（含 reload 持久化、events null）；截图已目检。
+- **遗留与风险**：本机 50 条上限且无删除/编辑入口；软键盘遮挡待真机；P-05 仍 CSS 占位；真机 preview 未跑。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-012 与 T-006 任务卡结果注记 → 认领 T-007（S5 接取 + 个人面板 + events）或等 P-02 审美确认派量产。
+- **下一步**：T-007（S5）；P-02 量产（待产品负责人确认）；P-03 定稿+量产验收；T-008。

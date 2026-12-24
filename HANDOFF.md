@@ -90,3 +90,9 @@
 
 - 按复审 msg_d8bd9e087ef6 修对比度与表单割裂：标题带浅象牙 hsl(32 66% 88%)/eyebrow 浅金/副文 hsl(32 34% 82%)；发布表单输入框浅纸底 hsl(36 58% 88%) + 深墨字 + 1px 深棕描边 + 2px 金棕焦点 + placeholder rgba(46,36,32,.55) + input min-height 44px；发布分类 chips 纸底深字/选中金底深字；页签 chips 未选浅象牙/选中深墨；空态话题段浅字。逻辑/存储/文案/素材未动。
 - verify 18/248；zip 286,377 B / 69 files / unzipped 429,546 B / sha256 `be513def67d19f9ea25ea4028a78e90ad27a61ee24d2fa4d97bf27b154acb3cd`；audit 双 PASS；e2e 390+360 `errs=[]` 无溢出；重截 `t021-detail-390.png`、`t021-publish-390.png`、`t021-mine-empty-390.png`、`t021-list-390.png` 目检通过。
+
+## 2026-12-24 · P-02 v3 批量第 2 批（5 个 3×3 行走 sheet，待评审；分支 art/p-02-v3-walk-batch2，基准 01414ec）
+- **状态**：已从最新 main `01414ec` 切 `art/p-02-v3-walk-batch2` 并落盘 5 个角色行走 sheet（r2c2..r2c6），待总调度/产品负责人复核。
+- **交付**：`docs/art/character-library/<id>/{<id>.pxo, sheet-1x.png, compare.png, meta.json}` + `src/assets/characters/roster/<id>/{sheet.png, meta.json}` + `roster.json`（+ 更新 `r2a-row2-walk-compare.png`）；数字：.pxo 合计 154,888 B、sheet-1x 合计 25,159 B、roster sheet 合计 37,506 B、compare 合计 813,905 B；色数均 24；verify 17/240 PASS。
+- **复现 / 恢复**：构建脚本在 scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p02v3/batch2/{batch_walk.py, export_batch2.py, update_meta_batch2.py, make_compare_batch2.py}`（不入库，与批 1 同流程）；`.pxo` 可被 Pixelorama v1.2.5-stable 重开（`--spritesheet --frames 1-3|4-6|7-9 --scale 1|2` 逐行导出后按行拼 3×3）；帧序 front-idle/front-stepA/front-stepB/back-idle/back-stepA/back-stepB/side-idle/side-stepA/side-stepB，5 层 线稿/底色/阴影/高光/道具。
+- **下一步**：复核通过后接批 3（第 3 行 7 个：需先补 R2A 前视与 roster 条目）；P-05 仍冻结；P-10 已合并（main 01414ec），不返工。

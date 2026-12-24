@@ -36,5 +36,92 @@
    "bytes": 2480,
    "sha1": "4111e2d1690abead5ee1c5d183a81da159976f60"
   }
+ },
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 7256,
+  "sha1": "97df1664c08f648cdf192e21a9c3026fa3bb0902",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    5,
+    6,
+    35,
+    55
+   ],
+   [
+    5,
+    6,
+    35,
+    55
+   ],
+   [
+    5,
+    6,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/r2a-r2c6-red-scarf-adventurer.pxo",
+  "compare": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/compare.png"
  }
 }

@@ -10,7 +10,7 @@
 | T-002 | S0 工程脚手架 + 空壳 zip | T-001 | DONE | Hermes Agent | feat/t-002-walking-skeleton-scaffold | 95eb4aa | `pnpm verify` PASS（4 tests）；zip 1,593 B；audit_zip PASS；官方 audit PASS |
 | T-003 | S1 角色创建 ↔ Storage | T-002 | DONE | Hermes Agent | feat/t-003-character-storage | cdff9e2 | `pnpm verify` PASS（27 tests）；zip 4,551 B；audit PASS；mock xhs e2e 通过 |
 | T-004 | S2 公会场景 + 触控移动 | T-003 | DONE | 前端工程师（Orca bot） | feat/t-004-guild-scene-touch | 26037c2 | 验收通过并合并 PR #8（merge 08fa917）；`pnpm verify` PASS（7 文件 56 tests）；zip 8,858 B；audit_zip / 官方 audit PASS；390×844 CDP 三视图截图核验；详见任务卡「结果注记」 |
-| T-005 | S3 任务大厅（预置任务 + 详情） | T-004 | REVIEW | 前端工程师（Orca bot） | feat/t-005-quest-hall | 97afb5b | 待验收；`pnpm verify` PASS（10 文件 85 tests）；zip 12,398 B；audit PASS；390×844 CDP e2e 通过（列表 8 种子 / 本地合并 9、详情字段齐、空态可达、无写入）；详见任务卡「结果注记」 |
+| T-005 | S3 任务大厅（预置任务 + 详情） | T-004 | REVIEW | 前端工程师（Orca bot） | feat/t-005-quest-hall | 22ba1ce | 待验收；`pnpm verify` PASS（10 文件 85 tests）；zip 12,398 B；audit PASS；390×844 CDP e2e 通过（列表 8 种子 / 本地合并 9、详情字段齐、空态可达、无写入）；详见任务卡「结果注记」 |
 | T-006 | S4 发布任务（本地） | T-005 | TODO | - | - | - | 切片 S4 |
 | T-007 | S5 接取任务 + 个人面板 | T-006 | TODO | - | - | - | 切片 S5 |
 | T-008 | S6 任务单卡片 + postNote | T-006 | TODO | - | - | - | 切片 S6 |
@@ -146,6 +146,7 @@
   - 种子：`seed-01`…`seed-03` 代码 open、`seed-04` 代码 accepted（`acceptedBy: "seed"`）、`seed-05`…`seed-08` 美工 open；`createdAt` 固定常量（均落在 2026-12-24 UTC+8，详情显示「12-24」）。种子文案不含「报酬 / 接单 / 其他用户」。
   - 测试：`tests/quest.test.ts`（种子结构 / 校验 / 合并顺序与去重 / 筛选 / 文案与日期）、`tests/questStore.test.ts`（容错 + 零写入）、`tests/board.test.ts`（jsdom：列表 8 卡、筛选 4 / 4 / 空态、只读合并 9 卡、坏数据回落、详情字段、accepted 文案、未知 id、零写入）、`tests/app.test.ts` 同步（公告板 → 8 卡 → 详情 → 返回列表 → 返回场景 180,520）。
   - 真实验证：`pnpm verify` PASS（10 文件 85 用例）；`python scripts/pack_zip.py` → zip 12,398 B（sha256 f17e0473…，dist/app.js 24,924 B、style.css 6,570 B）；`audit_zip.py` PASS（4 files, 0 warnings）；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16、`dist/style.css` distinct hex = 7；390×844 CDP + mock `window.xhs` e2e（注入 1 条本地 `guild:v1:quests`）：hall 180,520 → 点公告板 → board list 9 卡（首卡本地「我发布的E2E任务」、`scrollWidth=390`、`scrollH=1069`）→ 滚到底返回按钮 bottom 824 可见 → 筛选 我发布的 1 / 美工 4 / 代码 5 → 清掉本地任务刷新 + 重进列表 8 卡 + 筛「我发布的」`data-count=0` 空态文案命中（`scrollWidth=390`）→ 回「全部」8 卡 → 点 `seed-02` 进详情（描述 / 交付说明 / 谢礼 / 分类 / 状态 / 发布者 / 发布时间 7 字段齐、无接取 / 发布按钮、`scrollWidth=390`）→ 返回列表 8 卡 → 返回场景 `data-view=hall`、`data-pos=180,520`、`window.__errs=[]`；截图核验列表顶部（4 chip 一行）、列表、空态、详情均无横向溢出。
+  - 验收后 rebase（2026-12-24）：总调度复核通过，PR #14 与台账 PR #15 在 `PROGRESS.md` / `HANDOFF.md` 尾部追加冲突 → rebase 到 origin/main `22ba1ce`，两边条目都保留（P-02 条目在前、T-005 条目在后），重跑 `pnpm verify` PASS（10 文件 85 用例）；代码未改。
   - 遗留：P-05 UI 件未交付 → 仍为 CSS 占位（换图另开任务）；撮合 / 接取按钮、发布表单、FR-008 事件归 T-006 / T-007 / T-008；真机 `redapp preview` 仍未跑。
 
 ## 美工轨（P 系列，美工任务）

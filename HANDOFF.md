@@ -108,3 +108,13 @@
 - **真实验证**：`pnpm verify` PASS（7 文件 58 tests，dist/app.js 16,360 B、style.css 4,911 B）；zip 8,891 B + audit PASS；`dist/app.js` 仅 16 色板 hex；CDP 390×844 创建页 / 场景截图核验。
 - **遗留**：真机 preview 里程碑前扫码；`scripts/audit_zip.py` 仍不含 .mp3（P-08 处理）；主工作区当前被像素美术师 P-02 概念分支占用（art/p-02-concept），t004 worktree 可复用于后续 T 任务。
 - **下一步**：复核 P-02 概念评审稿（像素美术师在制）；过审后冻结分层接口与模型；前端工程师 T-005（S3 任务大厅）只读侦察。
+
+## 2026-12-24 · P-02 概念稿 v1.0（像素美术师 / 总调度验收）
+
+- **分支与基准**：art/p-02-concept（PR #13，5 提交：7d7d15a / 5fb0589 / 0b836c6 / b0bd1bf / 21f28d5）→ main `e810c25`。
+- **目标与边界**：P-02 概念评审稿过审 + 分层接口冻结；只改 `docs/art/`（含台账认领），未写 `src/assets/`、未改代码。本台账提交（docs/ledger-p02-concept）补 D-010、协作指南层序行、P-02 行/卡结果注记、P-05 供给节点、PROGRESS、HANDOFF。
+- **变更**：`docs/art/p02-concept-sheet.png`（v1.0，1200×900，116,197 B）、`docs/art/p02-spec.md`（v1.0，§6 Q1–Q9 裁决表）、`docs/art/tools/build_p02_concept.py`、`docs/art/tools/build_p02_assets.py`、`docs/art/tools/check_assets.py`、`docs/art/style-guide.md` v1.1（状态订正）、`docs/art/LICENSES.md`、`docs/TASKS.md`。
+- **验证**：总调度复跑 `build_p02_concept.py --layers` 复现 116,197 B（工作区无差异）；`build_p02_assets.py --out <tmp>` 28 文件 / 5,864 B（max 281 B）；`check_assets.py` PASS（28/28、384 组合 bad 0）；评审板 v1.0 目检；`pnpm verify` 在本分支复跑 PASS。
+- **遗留与风险**：产品负责人审美确认未回；P-02 仍 IN_PROGRESS（量产阶段未开始）；不生成 manifest.json（命名与映射以 `docs/art/p02-spec.md` 为单一来源）。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 `docs/art/p02-spec.md` v1.0 与 D-010 → 若产品负责人确认已到，派 `art/p-02-assets`（新分支从最新 main），执行 `python docs/art/tools/build_p02_assets.py` 写 `src/assets/characters/` 并跑 `check_assets.py` + `pnpm verify`。
+- **下一步**：P-02 量产派单（待审美确认）；T-005（前端工程师，feat/t-005-quest-hall）进行中；角色接入代码任务待量产完成。

@@ -328,3 +328,9 @@
 - **风险 / 未验证**：真机 WebView 61 字体回退（T4 最坏可能 `…`，预期行为）；卡片 PNG / data URI 变大后 `writeTempFile` / `postNote` 真机接受度；相册授权留送审。
 - **恢复步骤**：`git status --short --branch` → `pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py release/…zip` → `python scratch/t008-e2e/e2e_t008.py D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t004/dist <out>` → `python scratch/t015-e2e/e2e_t015.py <dist> <out>`（均本地 HTTP，勿 file://）。
 - **下一步**：等 T-015 验收合并；P-07 上传件交付后核对 manifest / 文案；里程碑前用户扫码 `redapp preview` / `submit`。
+
+## 2026-12-24 · T-015 验收合并（PR #37）
+- **变更**：`src/render/card.ts`（模板通道 + loadCardFrame 1500ms + async + 降级占位）、`src/views/board.ts`（3 处 await）、`tests/card.test.ts`、`tests/board.test.ts`、D-021、TASKS、ARCHITECTURE、README、PROGRESS/HANDOFF。
+- **实跑验证**：verify 15/199；zip 49,690 B、10 files、sha256 a570565f…；audit PASS；hex 16/7；e2e_t015 两张 1080×1440 PNG（186,074 / 126,216 B）目检通过；e2e_t008 全通过（卡片 PNG 133,571 B）。
+- **遗留**：真机 WebView 61 字体回退（最坏 T4 可能出 …）；卡片 PNG/data URI 变大后 writeTempFile/postNote 真机接受度待复核。
+- **下一步**：P-02 量产（待审美确认）；P-05 / P-08 排期；用户扫码 preview → submit。

@@ -167,3 +167,13 @@
 - **遗留**：P-04 物件（公告板/桌椅/地毯）未出图（留位空着）；夜态 `guild-hall-night.png` 未做（Q7）；P-02 量产待产品负责人审美确认。
 - **恢复步骤**：`git checkout main && git pull` → 读 D-013、`docs/art/p03-spec.md` v1.0 → P-04 任务卡落尺寸/锚点后派 P-04 概念稿（背景坐标见 p03-spec §3）。
 - **下一步**：合并 PR #17；P-02 量产优先于新派单；P-04 概念稿。
+
+## 2026-12-24 · P-03 验收合并（总调度）
+
+- **分支与基准**：art/p-03-concept（PR #17，rebase 后 23ab3e7 claim → 54a413b 概念稿 → b9d1b0e finalize + 量产）→ main `b43ab56`。
+- **目标与边界**：公会大厅背景层单张 PNG + spec / 评审板 / 脚本；未改代码、未动 P-04。
+- **变更**：`src/assets/scenes/guild-hall.png`（新增 10,114 B）、`docs/art/{p03-concept-sheet.png,p03-scene-draft.png,p03-spec.md,tools/build_p03_concept.py,LICENSES.md}`、`docs/TASKS.md` P-03 行 / 卡、`PROGRESS.md`、`HANDOFF.md`；本台账提交补 D-013、P-03 DONE、卡内结果注记。
+- **验证**：复跑脚本同 sha1；PIL 校验 720×1280 RGB 12 色 off 0；`pnpm verify` 10 文件 109 用例；评审板 v1.0 目检；rebase 前后 P-03 产物同字节。
+- **遗留与风险**：换图接入（`assets.ts` / `hall.ts` 背景层）未做；P-04 未交付；夜态未做；真机 preview 未跑。
+- **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-013 与 `p03-spec.md` v1.0 → 派 P-04 概念稿或场景换图代码任务；T-007 待总调度口径。
+- **下一步**：P-04（概念稿）；场景换图代码任务；T-007；P-02 量产（待产品负责人确认）。

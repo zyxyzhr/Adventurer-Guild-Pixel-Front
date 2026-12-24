@@ -125,3 +125,10 @@
 - **验证**：`python docs/art/tools/build_p03_concept.py --layers --assets` 连跑两次产物 sha1 相同（board `0498b6cf…` 107,562 B；draft = `src/assets/scenes/guild-hall.png` = `aacd2d10…` 10,114 B）；自检 A 12/16 色、B 11、C 10，off=0，留位框 hits 全 0，scene.ts 坐标硬断言过；量产 PNG 720×1280 RGB（无 alpha 通道，不透明）、12 色 0 板外色、2×2 对齐零抗锯齿；`pnpm verify` PASS（10 files / 85 tests + vite build）。PR #17（art/p-03-concept）待合并。
 - **风险**：P-04 物件未交付（背景留位空着）；夜态未做（Q7 另派）；P-02 量产仍等产品负责人审美确认。
 - **下一步**：总调度合并 PR #17 并写 D-013；P-04 提案（尺寸/锚点已在 p03-spec §9 获采纳，正式冻结在 P-04 任务卡）；P-02 量产（art/p-02-assets）优先于新派单。
+
+## 2026-12-24 · P-03 · 公会场景背景 v1.0（定稿 + 量产，验收合并）
+
+- **范围**：P-03 主方案 A 概念评审稿 → 定稿 v1.0 → 量产 `src/assets/scenes/guild-hall.png`（720×1280 RGB 10,114 B、12 色、2×2 对齐）；`p03-spec.md` v1.0 + 可复现脚本 + LICENSES。
+- **验证**：总调度复跑 `build_p03_concept.py --layers --assets`（board 0498b6cf… 107,562 B / prod aacd2d10… 10,114 B 同 draft）；PIL：720×1280 RGB、12 色 off 0、sha1 一致；目检评审板 v1.0 头部与裁决段；PR #17 rebase 到 67535b9 后合并 main `b43ab56`；`pnpm verify` PASS（10 文件 109 用例）。
+- **风险**：16 色下石墙 / 地板层次有限；390×844 非整数倍缩放观感待换图后看；P-04 未交付（场景中公告板 / 桌椅 / 地毯仍缺）。
+- **下一步**：P-04 场景物件（概念稿 / 量产，按 P-03 建议）；场景换图代码任务；P-02 量产待产品负责人审美确认；T-007 只读侦察中。

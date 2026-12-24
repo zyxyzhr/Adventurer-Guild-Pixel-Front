@@ -33,3 +33,11 @@
 
 - **P-02 v3 垂直样张（2026-12-24，D-026，分支 `art/p-02-v3-walk`，基准 `a6a1f20`〔原 `192dbc1`，复核后 rebase〕）**：交付 `docs/art/p02-spec-v3.md`、`DECISIONS.md` D-026、`character-library/standard-r1c1/{standard-r1c1.pxo 9 帧×5 层, sheet-1x.png 120×168, compare.png 1440×900, meta.json}`；`src/assets/characters/roster.json` + 12×`roster/<id>/{front.png 80×112, meta.json}` + `roster/standard-r1c1/{sheet.png 240×336, meta.json}`。恢复/复现：`.pxo` 为构建脚本生成的多帧 pxo（帧序 front-idle, front-stepA, front-stepB, back-idle, back-stepA, back-stepB, side-idle, side-stepA, side-stepB；5 层名 线稿/底色/阴影/高光/道具）；Pixelorama CLI `--spritesheet --frames 1-3|4-6|7-9 --scale 1|2` 逐行导出后拼接 3×3；自检见 `docs/art/p02-spec-v3.md` §3。未改业务代码/测试/文案、未改 `ref/`、未改 style-guide。**下一步：等总调度/产品负责人评审批次样张；通过后 R2A 批 3（7 个前视）→ 其余 18 行走 sheet（6/6/6）并回写 style-guide。**
 - **复核修正（2026-12-24，总调度 msg_f40969abe165）：背面 row1 stepA/B 补双腿交替行走（A 抬画面右脚 / B 抬画面左脚 2 px，裤脚/靴随动）+ 双臂 1 px 摆动 + 发尾 ±1 px；其余 8 帧逐像素未变（sheet diff 0）；重导 .pxo 33,182 B / sheet-1x.png 5,442 B / sheet.png 9,356 B / compare.png 185,201 B；rebase origin/main 至 `a6a1f20`（含 T-017/T-018），`pnpm verify` 17 文件 236 用例全绿，roster 自动发现路径不变。**
+
+## 2026-12-24 · P-09 场景比例套件 v2（复审小修完成，待合并；分支 art/p-09-scene-kit-v2，基准 a6a1f20；PR #50：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/50）
+- **状态**：概念复审通过；4 项小修已完成并 rebase `origin/main` `a6a1f20`，待总调度合并。
+- **交付**：`docs/art/p09/spec.md` + 8 图（hall / board / board-crest / table / chair / rug / hall-mock / hall-mock-390）；并落盘 `src/assets/scenes/{guild-hall,board,table,chair,rug}.png` 同名替换 v1（`board-crest` 仅 `docs/art/p09/`）；hall v3 加热把/旗串/地板细节/窗光斑/PLAY_AREA 外木箱木桶盆栽；mock-390 HUD=头像+昵称+职级（无货币），右上「个人面板」。
+- **数字**：`hall.png` 720×1280 22,649 B 23 色 sha1 `05684416…`；`hall-mock.png` 53,470 B `54370049…`；`hall-mock-390.png` 27,105 B `1f7ddf85…`；`src/assets/scenes/` 五件与 p09 对应图同字节；道具 ≤16 色 alpha 0/255；2× 严格最近邻；hall ≤80 KB；旧 v1 替换记入 LICENSES。`pnpm verify` 17 文件 236 用例。
+- **边界 / 未做**：未改 `src/` 代码/测试/文案、`ref/`、`style-guide.md`；P-05 暂缓；未开始 P-10；hall v2 渲染闸门由前端随后开。
+- **恢复步骤**：1× 逻辑稿脚本在 scratch/p09（`p09_hall.py`/`p09_props.py`/`p09_mock.py`）；改脚本→重导 2×→同步 `docs/art/p09/` 与 `src/assets/scenes/`→spec/LICENSES/TASKS/PROGRESS/HANDOFF→`pnpm verify`→PR #50。
+- **下一步**：PR #48 → PR #50 合并后接 P-02 v3 其余 18 角色行走 sheet 批 1（6 个）。

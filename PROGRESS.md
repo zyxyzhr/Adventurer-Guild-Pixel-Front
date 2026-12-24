@@ -146,3 +146,10 @@
 - **验证**：总调度在 t004 worktree 独立复跑 `pnpm verify` PASS（13 文件 144 用例）；`pack_zip` zip 24,018 B（5 files，含 P-03 guild-hall.png）；`audit_zip` PASS（5 files, 0 warnings）；`grep -c localStorage dist/app.js`=0；`dist/app.js` 16 色 / `dist/style.css` 7 色；重跑 `e2e_t007.py`（390×844 + mock xhs + `Page.reload`）：面板空态 → 公告板 8 卡 5 chip → seed-01 接取 → accepted 1 条 / quests 仍 null / events 含 quest_accepted → chip 我接取的 count=1 → 面板 1 条 → reload 后仍在 → 再接 seed-02 count=2 → 发布自己任务详情无按钮 + 说明行 → events 仅 name/t 无 PII、`errs=[]`；目检面板与详情截图。PR #22 合并 main `908e75c`；D-014 记录口径。
 - **风险**：接取/发布均无取消、删除入口（已知限制，本机 50 条上限）；events 写失败不可见（设计如此）；真机软键盘 / redapp preview 未跑；P-05 UI 件未交付仍 CSS 占位；场景背景已入库（P-03）但换图接入代码任务未做。
 - **下一步**：T-008（S6 任务单卡片 + postNote，依赖 T-006/T-007 已 DONE）；P-04 场景物件概念稿在制；场景换图接入代码任务待派；P-02 量产待产品负责人审美确认。
+
+## 2026-12-24 · P-04 · 场景物件（概念评审稿 v0.1 → 审核通过 v1.0 + 量产落盘）
+
+- **范围**：4 张场景物件 `src/assets/scenes/{board,table,chair,rug}.png`（公告板贴墙 / 桌 / 椅 / 地毯）概念评审稿 → 复核通过 + Q1–Q9 裁决 → 定稿 v1.0 + 量产落盘；评审板 `docs/art/p04-concept-sheet.png` v1.0、规格 `docs/art/p04-spec.md` v1.0、脚本 `docs/art/tools/build_p04_concept.py`（`--layers --assets`）。
+- **验证**：总调度本地复核 `art/p-04-concept` 概念稿（重跑产物同 sha1、自检数字一致、目检通过）→ 裁决 Q1–Q9 全部采纳推荐（D-015）；定稿重跑 `build_p04_concept.py --layers --assets`：4 张量产与 draft 同字节（board 3,015 B / table 812 B / chair 697 B / rug 3,036 B；280×236 / 224×116 / 88×124 / 336×216；RGBA 8-bit；12 / 6 / 8 / 8 色、off 0、alpha 0/255、2×2 零抗锯齿、互不踩框 0、SPAWN 仅落地毯），评审板 v1.0 118,906 B（sha1 e034f99f…）≤300 KB，composite 16,338 B（sha1 d537b92a…）；`pnpm verify` PASS（13 文件 144 用例）；LICENSES 登记量产 4 张；`style-guide.md` §2.4 与 `p03-spec.md` §9 已按 Q1 订正（1 LP = 2 文件像素，注 D-015）。
+- **风险**：热点 / 碰撞 / 叠放接入仍待代码任务（T-004 热点不动；场景换图代码任务另派）；P-02 量产仍等产品负责人审美确认；Q7 第二态本期不做（公告板无「已查看」、椅无「被占」）。
+- **下一步**：总调度合并 PR #24、P-04 置 DONE 并写 D-015；随后派「场景换图接入」代码任务（assets.ts / render/scene.ts / hall.ts 用 guild-hall + 4 物件替换占位）；P-02 量产待确认。

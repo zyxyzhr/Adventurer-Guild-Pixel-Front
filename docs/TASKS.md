@@ -22,7 +22,7 @@
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
-| P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | TODO | - | - | - | 美工轨；P-02 概念稿过审后排产（参考 ref 649–652）；坐标/热点与代码轨冻结 |
+| P-04 | 场景物件（公告板 / 桌椅 / 地毯） | P-01 | REVIEW | 像素美术师（Orca bot） | art/p-04-concept（PR #24） | 9669380 | 概念稿复核通过 + Q1–Q9 裁决（D-015，9/9 采纳推荐）；定稿 v1.0：评审板 118,906 B（sha1 e034f99f…）、`docs/art/p04-spec.md` v1.0；量产 `src/assets/scenes/{board,table,chair,rug}.png` 280×236 / 224×116 / 88×124 / 336×216（RGBA 8-bit，3,015 / 812 / 697 / 3,036 B，12 / 6 / 8 / 8 色，off 0，alpha 0/255，2×2，与 draft 同字节，sha1 c13c64c1… / 445930ba… / 065b5511… / 00f907fa…）；`--layers --assets` 复现同字节；`pnpm verify` PASS（13 文件 144 用例） |
 | P-05 | UI 件（按钮 / 面板 / 图标） | P-01 | TODO | - | - | - | 美工轨；T-005 以纯 CSS 占位推进、不阻塞；P-05 交付后另开换图任务 |
 | P-06 | 任务单卡片模板 1080×1440 | P-01 | TODO | - | - | - | 美工轨；T-008 前 |
 | P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | TODO | - | - | - | 美工轨；T-010 前 |
@@ -268,6 +268,11 @@
 - **验收**：透明底、单件 ≤16 KB；公告板热点区域与代码点击区域一致（T-004 对齐）。
 - **供给节点**：T-004 换图前。
 
+- **素材需求（2026-12-24 派单）**：4 张 RGBA 透明底（alpha 仅 0/255）、16 色板强制（不申请第 17 色）、2×2 对齐零抗锯齿、单件 ≤16 KB；概念评审板 ≤300 KB；2× 文件尺寸与落位：公告板 280×236 @ (220,192)、桌 224×116 @ (56,664)、椅 88×124 @ (500,644)、地毯 336×216 @ (192,864)（= 逻辑 rect ×2）。
+- **坐标约束（硬断言 vs `src/world/scene.ts`）**：SCENE 360×640；PLAY_AREA x14..346 / y220..616；SPAWN (180,520)；board 110,96 140×118；table 28,332 112×58；chair 250,322 44×62；rug 96,432 168×108。P-03 分区：天花梁 8..24 / 石墙 24..152 / 腰线 152..158 / 墙裙 158..192 / 踢脚线 192..204 / 木地板 204..632（含墙脚阴影 204..210）；公告板下沿 214 落在墙面带内。叠放（D-013）：毯 → 桌/椅 → 角色 y-sort → 公告板。建议锚点：毯中心 (180,486)；桌底中心 (84,390)；椅底中心 (272,384)；公告板底中心 (180,214)。
+- **概念稿阶段（2026-12-24 认领）**：只交 `docs/art/p04-concept-sheet.png`（4 物件 2× 原尺寸 + 与 guild-hall.png 的 720×1280 合成对齐图 + 4× 局部 + 390×844 视口模拟 + 色板统计 + 右栏面板）、`docs/art/p04-spec.md`、`docs/art/tools/build_p04_concept.py` 与候选稿；不写 `src/assets/`。待拍板 Q 见 spec。
+- **概念稿交付（2026-12-24，待审核）**：`docs/art/p04-concept-sheet.png`（1680×2200，123,944 B，v0.1 待审核）、`docs/art/p04-drafts/{board,board-b,table,chair,rug}.png`（2× 候选稿：3,015 / 2,786 / 812 / 697 / 3,036 B）、`docs/art/p04-drafts/composite.png`（720×1280，16,338 B）、`docs/art/p04-spec.md`、`docs/art/tools/build_p04_concept.py`；4 件用色 12/16（与 P-03 主方案 A 同 12 色）、板外色 0、alpha 0/255、2×2 零抗锯齿、连跑同 sha1、互不踩框、SPAWN 仅落地毯；待拍板 Q1–Q9（含派单 2× 文件与 style-guide §2.4 / p03-spec §9.1「1 LP = 1 文件像素」的冲突 → Q1）；未写 `src/assets/`、未改代码。
+- **结果注记（2026-12-24，v1.0 审核通过 · Q1–Q9 / D-015）**：总调度复核概念稿 v0.1 通过并裁决 Q1–Q9 全部采纳推荐（Q1 = A 2× 文件 = 1 LP 2 文件像素，已同步订正 `style-guide.md` §2.4 与 `p03-spec.md` §9 并注明 D-015；Q2 = A 公告板主方案 A 入库、B 仅留档；Q3 纸单不可读；Q4 盾徽 ×1 + 纸 5；Q5 桌椅成套桌面无道具；Q6 地毯满框无流苏；Q7 本期不做第二态；Q8 阴影在物件内部像素；Q9 = A RGBA 8-bit PNG-32）。定稿：`docs/art/p04-concept-sheet.png` 118,906 B（1680×2200，标题 / 副标 / 裁决段 / 自检；sha1 e034f99f…）、`docs/art/p04-spec.md` v1.0、`docs/art/tools/build_p04_concept.py`（`--layers --assets` 复现同字节）；量产 `src/assets/scenes/{board,table,chair,rug}.png` 与 draft 同字节（280×236 3,015 B 12 色 / 224×116 812 B 6 色 / 88×124 697 B 8 色 / 336×216 3,036 B 8 色；RGBA 8-bit、off 0、alpha 0/255、2×2、互不踩框 0）；坐标冻结：毯中心 (180,486)、桌底中心 (84,390)、椅底中心 (272,384)、公告板底中心 (180,214)；叠放冻结：毯 → 桌/椅 → 角色 y-sort → 公告板。LICENSES 已登记量产 4 张；`pnpm verify` PASS（13 文件 144 用例）；PROGRESS / HANDOFF 已追加。PR #24 待总调度合并（已 rebase 到 main 9669380）。
 ### P-05 · UI 件
 
 - **交付**：CSS 画不出的按钮 / 面板 / 图标（`src/assets/ui/`）；能用 CSS 实现的不交图。

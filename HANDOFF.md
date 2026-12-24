@@ -196,3 +196,13 @@
 - **遗留与风险**：无取消接取 / 无删除；events 写失败静默；真机 preview 未跑；P-05 仍 CSS 占位；P-03 背景已入库但换图接入未做。
 - **恢复步骤**：读 AGENTS.md → git 核对 → 读 D-014 与 T-007 卡注记 → 派 T-008 侦察或场景换图代码任务；P 轨按 P-04 回信验收。
 - **下一步**：T-008（S6 任务单卡片 + postNote）；P-04 概念稿验收；场景换图代码任务；P-02 量产（待确认）→ P-05。
+
+## 2026-12-24 · P-04 定稿 + 量产落盘（像素美术师）
+
+- **分支与基准**：`art/p-04-concept`（PR #24）已 rebase 到 origin/main `9669380`；提交：`273159e` 认领 → `d67af1d` 概念稿 v0.1（复核通过）→ 定稿 v1.0 提交（spec v1.0、评审板 v1.0、量产 4 张、style-guide / p03-spec Q1 订正、LICENSES、TASKS P-04 → REVIEW、PROGRESS / HANDOFF）。
+- **目标与边界**：P-04 场景物件定稿 + 量产（只动 `docs/art/`、`docs/TASKS.md` P-04 行/卡、`PROGRESS.md`、`HANDOFF.md`、`src/assets/scenes/{board,table,chair,rug}.png`）；未改代码、未改 `src/world/scene.ts`、`ref/` 未入库。
+- **变更**：`src/assets/scenes/{board,table,chair,rug}.png`（与 `docs/art/p04-drafts/` 同字节）；`docs/art/p04-concept-sheet.png` v1.0（118,906 B，sha1 e034f99f…）；`docs/art/p04-spec.md` v1.0（§2 冲突已裁决、§11 裁决结果表、§5 锚点 / 叠放冻结）；`docs/art/tools/build_p04_concept.py` 加 `--assets` 与 v1.0 文案；`docs/art/style-guide.md` §2.4、`docs/art/p03-spec.md` §9 按 Q1 订正（1 LP = 2 文件像素，注 D-015）；`docs/art/LICENSES.md` 加量产 4 行；`docs/TASKS.md` P-04 → REVIEW + 结果注记。
+- **验证**：`python docs/art/tools/build_p04_concept.py --layers --assets` 自检全 PASS（尺寸 / RGBA / alpha 0/255 / 16 色 off 0 / 2×2 / bbox 在 rect 内 / 互不踩框 0 / SPAWN 仅落地毯 / scene.ts 硬断言 / 量产与 draft 同字节 4/4 / 连跑同 sha1）；评审板 v1.0 目检无重叠越界；`pnpm verify` PASS（13 文件 144 用例）。
+- **恢复步骤**：`cd D:/VSCodeProjects/Adventurer-Guild-Pixel-Front`，`git checkout art/p-04-concept`，`python docs/art/tools/build_p04_concept.py --layers --assets`；核对 4 张量产 sha1（c13c64c1… / 445930ba… / 065b5511… / 00f907fa…）与评审板 e034f99f…。
+- **遗留**：PR #24 待总调度合并（P-04 置 DONE、写 D-015）；场景换图接入代码任务待派；P-02 量产等产品负责人确认；Q7 第二态本期不做。
+- **下一步**：总调度合并 → 派场景换图接入（assets.ts / render/scene.ts / hall.ts）。

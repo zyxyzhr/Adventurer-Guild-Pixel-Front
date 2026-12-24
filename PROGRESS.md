@@ -106,7 +106,7 @@
 
 - **未做 / 下一步**：批 2（第 2 行 C2–C6，5 个）与批 3（第 3 行 7 个）行走 sheet 未开；等总调度/产品负责人复核本批后按序推进；P-10 UI 套件 v2 规格待派单。
 
-## 2026-12-24 · P-09b 小修 · hall.png 去掉墙中央大盾徽（待评审）
+## 2026-12-24 · P-09b 小修 · hall.png 去掉墙中央大盾徽（待评审；PR #54：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/54）
 - **分支 / 基准**：`art/p-09b-hall-no-crest` / origin/main `74b59bb`（PR #53 已合并）。
 - **改动**：按总调度 msg_b8fb8d15e7c5，移除 `hall.png` 墙中央大盾徽（含顶冠、两侧金色射线、小印），原处留空素灰泥；两侧蓝底金纹长旗、窗、两盏壁挂火把、旗串、地板光斑、角落木箱木桶盆栽、底部门垫徽全部保留；公告栏 `board.png` 盾徽成为唯一焦点，不再上下重复。
 - **数字**：`docs/art/p09/hall.png` 720×1280 22,165 B 23 色 sha1 `55f501a74105df14caa727be559dac80025b33f3`（原 22,649 B `05684416…`；≤80 KB；alpha 全 255；2× 严格 2×2 最近邻；全色 ⊆ 32 色板）；`src/assets/scenes/guild-hall.png` 同字节；`hall-mock.png` 52,619 B `3c8e52beeb08448aeef8401bfdd96e597bb166e1`；`hall-mock-390.png` 26,690 B `c78a038896b708e3a54573c70298e8f9fbdb7cee`；`docs/art/p09/spec.md` 表格/设计说明/自检更新；其余 P-09 文件与字节未变。

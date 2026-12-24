@@ -21,12 +21,12 @@ OUT = os.path.normpath(os.path.join(HERE, "..", "palette.png"))
 # 唯一数据源：编号、中文名、英文 token、hex、用途（与 style-guide.md 一致）
 PALETTE = [
     ("01", "墨黑", "Ink", "#1F1A24", "描边 · 眼睛 · 黑发"),
-    ("02", "象牙", "Ivory", "#F4E0C8", "精灵肤色 · 獠牙/衬衫高光"),
+    ("02", "象牙", "Ivory", "#F4E0C8", "精灵肤色 · 獠牙\n象牙白 · 衬衣 · 弓弦"),
     ("03", "暖沙", "Sand", "#F0C08A", "人类肤色"),
     ("04", "赭褐", "Tan", "#E2A675", "矮人肤色 · 皮肤暗部"),
     ("05", "苔绿", "Moss", "#9CBB72", "兽人肤色"),
     ("06", "栗棕", "Chestnut", "#7A4A24", "棕发(短发) · 木杆"),
-    ("07", "银灰", "Silver", "#CFD3DC", "银发(马尾) · 剑刃 · 轻铠主色"),
+    ("07", "银灰", "Silver", "#CFD3DC", "银发(马尾) · 剑刃\n轻铠主色 · 高光"),
     ("08", "麦金", "Gold", "#E0C04A", "金发(圆寸) · 金属饰件"),
     ("09", "苔藓绿", "Tunic", "#5B7F4A", "布衣主色"),
     ("10", "深林绿", "TunicDark", "#3F5C34", "布衣暗色"),
@@ -100,20 +100,21 @@ def main() -> int:
     d = ImageDraw.Draw(img)
 
     def wrap(text: str, font, maxw: int) -> list[str]:
-        lines, cur = [], ""
-        for ch in text:
-            if d.textlength(cur + ch, font=font) <= maxw:
-                cur += ch
-            else:
-                lines.append(cur)
-                cur = ch
-        if cur:
+        lines: list[str] = []
+        for seg in text.split("\n"):
+            cur = ""
+            for ch in seg:
+                if d.textlength(cur + ch, font=font) <= maxw:
+                    cur += ch
+                else:
+                    lines.append(cur)
+                    cur = ch
             lines.append(cur)
         return lines
 
     # ---- header ----
     d.text((M, 26), "ADVENTURER GUILD · PIXEL FRONT", font=f_monob(12), fill=GOLD)
-    d.text((M, 44), "P-01 视觉规范 · 16 色色板（初稿 v0.1）", font=f_bd(30), fill=INK)
+    d.text((M, 44), "P-01 视觉规范 · 16 色色板（v1.0 审核通过）", font=f_bd(30), fill=INK)
     d.text(
         (M, 90),
         "1 逻辑像素 = 3 屏幕 px   ｜   角色画布 32×32（有效轮廓 19×31，含 1px 描边）"
@@ -214,14 +215,14 @@ def main() -> int:
     d.rectangle([bx - 6, by - 6, bx + big.width + 5, by + big.height + 5], fill="#14121A", outline=LINE)
     img.paste(big, (bx, by), big)
     d.text((rx + 14, by + big.height + 14), "归并仅用本 16 色；原稿暖灰/暖棕为最接近匹配，", font=f_cn(11), fill=MUTED)
-    d.text((rx + 14, by + big.height + 30), "是否接受该保真度由产品负责人确认（Q1）。", font=f_cn(11), fill=MUTED)
+    d.text((rx + 14, by + big.height + 30), "Q1 已裁决：接受该保真度，保持 16 色。", font=f_cn(11), fill=MUTED)
 
     # ---- footer ----
     d.line([(M, H - 36), (W - M, H - 36)], fill=LINE, width=1)
     d.text(
         (M, H - 28),
         "生成：docs/art/tools/build_palette.py（数据源 = docs/art/style-guide.md 色板表）"
-        "    ｜    许可：项目自制原创    ｜    状态：初稿，待产品负责人审核",
+        "    ｜    许可：项目自制原创    ｜    状态：v1.0 已审核通过（2026-12-24）",
         font=f_cn(11),
         fill=MUTED,
     )

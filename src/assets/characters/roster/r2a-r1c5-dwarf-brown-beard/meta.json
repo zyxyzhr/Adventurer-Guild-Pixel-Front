@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r1c5-dwarf-brown-beard",
+ "displayName": "矮人（棕胡须）",
+ "row": 1,
+ "col": 5,
+ "race": "dwarf",
+ "outfit": "leather",
+ "hair": "brown_beard",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  4,
+  19,
+  36,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard",
+  "front2xFrom": "p02v2_r1c5_dwarf-brown-beard"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2411,
+   "sha1": "974cc91ed6f79cc0a80e7ca729064d625c5b85ea"
+  }
+ }
+}

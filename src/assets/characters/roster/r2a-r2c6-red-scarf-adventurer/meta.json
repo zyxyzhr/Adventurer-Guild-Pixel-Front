@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r2c6-red-scarf-adventurer",
+ "displayName": "红围巾冒险者",
+ "row": 2,
+ "col": 6,
+ "race": "human",
+ "outfit": "leather",
+ "hair": "messy_dark",
+ "detail": "red_scarf",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  6,
+  33,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer",
+  "front2xFrom": "p02v2_r2c6_red-scarf-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2480,
+   "sha1": "4111e2d1690abead5ee1c5d183a81da159976f60"
+  }
+ }
+}

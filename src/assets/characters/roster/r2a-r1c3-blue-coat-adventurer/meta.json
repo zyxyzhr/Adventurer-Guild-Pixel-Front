@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r1c3-blue-coat-adventurer",
+ "displayName": "黑发蓝衣冒险者",
+ "row": 1,
+ "col": 3,
+ "race": "human",
+ "outfit": "tunic",
+ "hair": "short_dark",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  6,
+  33,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r1c3-blue-coat-adventurer",
+  "front2xFrom": "p02v2_r1c3_blue-coat-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2566,
+   "sha1": "870159a85fe41d35278ba86dda3246c606fd5c17"
+  }
+ }
+}

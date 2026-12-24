@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r2c2-long-black-hair-adventurer",
+ "displayName": "黑长发女冒险者",
+ "row": 2,
+ "col": 2,
+ "race": "human",
+ "outfit": "tunic",
+ "hair": "long_dark",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  4,
+  6,
+  35,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r2c2-long-black-hair-adventurer",
+  "front2xFrom": "p02v2_r2c2_long-black-hair-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2639,
+   "sha1": "3a86b0f9174e376d7d788256d367d6c6467366b3"
+  }
+ }
+}

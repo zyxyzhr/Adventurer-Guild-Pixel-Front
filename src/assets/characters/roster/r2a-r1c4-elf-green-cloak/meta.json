@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r1c4-elf-green-cloak",
+ "displayName": "金发精灵",
+ "row": 1,
+ "col": 4,
+ "race": "elf",
+ "outfit": "tunic",
+ "hair": "long_blond",
+ "detail": "green_cloak",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  5,
+  7,
+  34,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r1c4-elf-green-cloak",
+  "front2xFrom": "p02v2_r1c4_elf-green-cloak"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2651,
+   "sha1": "0c024bdd240991cf7059a0c0e4f1bdb877624045"
+  }
+ }
+}

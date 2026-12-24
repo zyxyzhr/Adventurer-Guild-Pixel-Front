@@ -1,0 +1,40 @@
+{
+ "id": "r2a-r2c4-blond-short-hair-adventurer",
+ "displayName": "金短发男冒险者",
+ "row": 2,
+ "col": 4,
+ "race": "human",
+ "outfit": "tunic",
+ "hair": "buzz_blond",
+ "detail": "eyes",
+ "job": "none",
+ "frameSize": [
+  40,
+  56
+ ],
+ "anchor": [
+  20,
+  55
+ ],
+ "bbox": [
+  7,
+  9,
+  32,
+  55
+ ],
+ "colors": 24,
+ "source": {
+  "approvedEntry": "docs/art/character-library/r2a-r2c4-blond-short-hair-adventurer",
+  "front2xFrom": "p02v2_r2c4_blond-short-hair-adventurer"
+ },
+ "files": {
+  "front.png": {
+   "size": [
+    80,
+    112
+   ],
+   "bytes": 2304,
+   "sha1": "22af620e78140058f1b014d657466daf3f7b04cb"
+  }
+ }
+}

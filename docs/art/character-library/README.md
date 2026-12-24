@@ -1,6 +1,6 @@
 # 角色资产库（P-02 v2）
 
-状态：**启用（2026-12-24，产品负责人批准 R1C1 为标准人物并入库）**；R2A 批 1（第 1 行 C2–C6）已验收通过并合并（PR #45 → main `67d3866`）；R2A 批 2（第 2 行 C1–C6）已按 WORKFLOW 制作，待评审。
+状态：**启用（2026-12-24，产品负责人批准 R1C1 为标准人物并入库）**；R2A 批 1（第 1 行 C2–C6）已验收通过并合并（PR #45 → main `67d3866`）；R2A 批 2（第 2 行 C1–C6）已验收合并（PR #46 → main `192dbc1`）；**P-02 v3（D-026）标准人物 3×3 行走 sheet 垂直样张已交付待评审（见文末）**。
 依据：`docs/DECISIONS.md` D-025（Q1–Q9 裁决 + 产品负责人标准人物复核）、`docs/art/p02-spec.md` v2.0、`docs/art/style-guide.md` §1.4/§2.2。
 
 ## 目录约定
@@ -32,7 +32,7 @@ docs/art/character-library/
   r2a-row2-compare.png          R2A 批 2 第 2 行 6 角色总览对比板（1680×860，220,653 B，≤300 KB）
 ```
 
-后续角色（R2A 19 整身、R2B 37 层变体）在评审草案通过后按同一 schema 建 `standard-*` / 条目；R3 落盘阶段再复制到 `src/assets/characters/`（本轮不写运行时目录）。
+后续角色（R2A 19 整身；P-02 v3 的 3 视角×3 帧行走 sheet 见文末）在评审草案通过后按同一 schema 建 `standard-*` / 条目；运行时落库 `src/assets/characters/roster/` 见文末（本轮已落 12 个前视 + 标准人物 sheet 样张）。
 
 ## 标准条目：R1C1（human-adventurer）
 
@@ -134,4 +134,16 @@ Pixelorama 实际操作记录：脚本生成 preedit `.pxo` → Pixelorama v1.2.
 - 角色条目：`p02v2_r{行}c{列}_{slug}`（行/列按定稿 3 行 6/6/7 顺序，如 `p02v2_r3c5_blue-knight`）。
 - 每角色文件：`.pxo`、`.png`（40×56）、`_2x.png`（80×112）、对照板 `*_compare.png`（≤300 KB）、`meta.json`（色数、bbox、图层像素数、sha1、Pixelorama 记录）。
 - 新角色入库前必须：跑 `WORKFLOW.md` 自检 + 在 LICENSES 登记 + 更新本 README 条目表。
-- 生产流程：R2A 整身（按定稿逐格重绘，先审标准再放批）→ R2B 37 层变体 → R3 落盘 `src/assets/characters/`（另派）→ P-05 量产恢复。
+- 生产流程（v2 存档；R2B 37 层变体已由 D-026 取消）：~~R2A 整身 → R2B 37 层变体~~ → R3 落盘 `src/assets/characters/`（另派）→ P-05 量产恢复。**现行流程见 `docs/art/p02-spec-v3.md`：19 定稿预设 + 3 视角×3 帧行走 sheet；样张通过后 R2A 批 3（第 3 行 7 个）→ 其余 18 个行走 sheet（6/6/6）。**
+
+## P-02 v3 垂直样张 · standard-r1c1 3×3 行走 sheet（D-026，待评审）
+
+- 规范：`docs/art/p02-spec-v3.md`；`p02-spec.md` v2.0 的 R2B 变体部分已被取代，其余 v2.0 规格继续有效。
+- 新文件（`standard-r1c1/`）：
+  - `standard-r1c1.pxo` 33,540 B sha1 `90a52ece1599…`：Pixelorama v1.2.5-stable，9 帧 × 5 层（线稿/底色/阴影/高光/道具），帧序 front-idle/front-stepA/front-stepB/back-idle/back-stepA/back-stepB/side-idle/side-stepA/side-stepB，fps 8。
+  - `sheet-1x.png` 5,745 B sha1 `3e37f2c105ce…`：120×168 RGBA；列=待机/迈步A/迈步B，行=正面/背面/右侧（朝右；左向镜像）。
+  - `compare.png` 184,050 B sha1 `2e967acedbaa…`：1440×900，定稿裁切 ↔ 3×3 放大 + 逐帧 bbox/规格；≤300 KB。
+  - `meta.json` 4,038 B sha1 `42475c68d23a…`：追加 `walk` 块（帧 bbox/循环/色数/哈希）。
+- 实测：9 帧 bbox `[7,5,33,55]`（front/back 6 帧）与 `[6,5,34,55]`（side idle）/ `[6,5,35,55]`（side step A/B）；全部在 x4..35 / y5..54，第 55 行透明；24 色 ⊆ 32 色角色板；alpha 仅 0/255；2× sheet `sheet.png` 240×336 为 1× 严格 2×2 最近邻；帧 0（正面待机）与已批准 R2A R1C1 1× 逐像素相同；`.pxo` 每帧 5 层合成 = 对应 1× tile。
+- 运行时落库（`src/assets/characters/`）：`roster.json`（12 个定稿角色：id/显示名/row/col/race/outfit/hair/detail/job/front/sheet/walkReady）、`roster/<id>/front.png`（12 张 80×112 2×，合计 30,720 B）、`roster/<id>/meta.json`（12 个）、`roster/standard-r1c1/sheet.png`（240×336，2× 样张）+ 该目录 `meta.json` 的 `walk` 块。新增角色 = 加目录 + 在 `roster.json` 的 `characters[]` 追加条目，零硬编码。
+- 未做：R2A 批 3（第 3 行 7 个前视）、其余 18 个行走 sheet、P-09 场景（另分支 `art/p-09-scene-kit-v2`）、style-guide 回写（待 v3 评审通过）。

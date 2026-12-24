@@ -13,5 +13,9 @@
 | `docs/art/tools/build_p02_concept.py` | 自制（Python + Pillow 脚本） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | 生成 p02-concept-sheet.png 并输出自检断言；字体引用系统已装微软雅黑/Consolas（不随仓库分发） |
 | `docs/art/tools/build_p02_assets.py` | 自制（Python + Pillow 脚本） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-02 量产脚本：按 p02-spec 写 28 张分层 PNG（32×32、16 色、alpha 0/255）；本轮只试跑到临时目录 |
 | `docs/art/tools/check_assets.py` | 自制（Python + Pillow 脚本） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-02 量产验收脚本：文件集/规格/bbox/叠放等价/384 全量组合校验 |
+| `docs/art/p03-concept-sheet.png` | 自制（由 `docs/art/tools/build_p03_concept.py` 生成） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-03 概念评审稿：主方案 A + 备选 B/C 同板对比、4× 局部、390×844 视口模拟、用色统计；纯像素程序化生成，未使用参考图像素与外链素材 |
+| `docs/art/p03-scene-draft.png` | 自制（同上脚本；主方案 A 场景稿 720×1280） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-03 场景草案（量产 `src/assets/scenes/guild-hall.png` 的候选，过审后另派量产） |
+| `docs/art/p03-spec.md` | 自制（文字草案） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | P-03 概念稿规格（分区坐标 / 用色映射 / 导出 / 自检 / P-04 建议 / 待拍板 Q） |
+| `docs/art/tools/build_p03_concept.py` | 自制（Python + Pillow 脚本） | 像素美术师（AI 助手，Orca 项目） | 项目原创，随仓库 MIT 许可分发 | 生成 p03 评审板与场景稿，解析 src/world/scene.ts 并输出自检断言；字体引用系统已装微软雅黑/Consolas（不随仓库分发） |
 
 > 正式素材（P-02…P-07）交付时逐件在下方追加。

@@ -1,0 +1,7 @@
+{
+  "pkgFileId": "<redapp upload --type pkg 返回的 fileId（占位）>",
+  "md5": "<redapp upload --type pkg 返回的 md5（占位）>",
+  "appName": "冒险者公会",
+  "version": "0.1.0",
+  "iconFileId": "<P-07 图标上传后的 fileId（占位；未交付）>"
+}

@@ -195,3 +195,10 @@
 - **验证**：总调度临时 worktree 重跑 `--layers --assets` 零差异（模板 A 20,399 B `ba432ded…`、sheet 234,240 B `e2b4a36f…`）；PIL 核 1080×1440 RGB 11 色；目检评审板 v1.0 头部与 sample-a / sample-worst；PR #28 合并 main `1165cd6`；`pnpm verify` PASS（15 文件 191 用例）。
 - **风险**：代码 fillText 字体依赖容器系统字体（真机未验证）；无头像区；T-008 代码占位卡片待换模板。
 - **下一步**：换模板代码任务（cards/quest-card-frame.png + p06-spec 坐标表替换 `src/render/card.ts` 占位版式）；P-07 上传件概念稿；T-010 侦察已派（基准 100fbf1）；P-02 量产待确认。
+
+## 2026-12-24 · T-010 · S8 合规审计 + 送审件（实现待验收）
+
+- **范围**：`scripts/audit_zip.py` 文本规则 19 → 25 条（+prompt / a[download] / target=_blank / location 跳转 / 传感器 / document.write；不加 `new Image(`）；新 `docs/RELEASE-CHECKLIST.md`（14 节实跑输出 + 真机复核表 + 送审步骤）与 `docs/release/{preview,submit}.example.json`；`src/views/profile.ts` 个人面板静态披露块 `[data-role="disclosure"]`（+24 行）+ `src/style.css` `.profile__disclosure*`（仅 `var(--*)`）；`tests/profilePanel.test.ts` +1 用例；`.gitignore` 加 `ref/`、`release/` → `/release/`；`README.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`（D-019）、`docs/TASKS.md`（T-010 行 + 卡）、`HANDOFF.md`。
+- **验证**：`pnpm verify` PASS（15 文件 192 用例）；`pack_zip` zip 48,734 B / 10 files（sha256 `8b622bdc…`）；`audit_zip` PASS 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warnings；hex 16/7；localStorage / clipboard / execCommand / http 在 `dist/app.js` 均 0；`src/`+`tests/` 无 clipboard/execCommand；`git ls-files | grep '^ref/'` 空；320×568 与 390×844 e2e（`t010-e2e/e2e_t010.py`）四屏 `scrollWidth===innerWidth`、`clipped:[]`、披露块 284×142 三条完整、`banned:[]`、`__errs:[]`、存储键仅 `profile/events`；8 张截图目检通过。
+- **风险 / 未验证**：P-07 上传件（图标 512×512、封面 3:4、名称 / 简介）未交付；`redapp` 未装未登录，upload / preview / submit 未执行；相册 `authorizations` code 与类别 code 待 `redapp config`；真机 17 项（见清单 §12）；软键盘未验证。
+- **下一步**：等 T-010 验收；P-07 交付后按其定稿核对 manifest / 文案并补送审；里程碑前用户扫码 preview → submit。

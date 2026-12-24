@@ -1,6 +1,9 @@
 node_modules/
 dist/
-release/
+/release/
 *.log
 .DS_Store
 Thumbs.db
+ref/
+
+# 说明：/release/ 仅忽略仓库根打包产物；docs/release/ 载荷模板入库

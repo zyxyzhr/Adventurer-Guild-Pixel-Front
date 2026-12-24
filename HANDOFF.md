@@ -266,3 +266,14 @@
 - **遗留与风险**：代码渲染字体真机未验证；无头像区；T-008 占位卡片待换模板；P-07 上传件未交付；T-010 侦察在途。
 - **恢复步骤**：读 AGENTS.md → `git status --short --branch` → `git log -3 --oneline` → 读 D-018 与 `p06-spec.md` v1.0 §3 → 派「卡片换模板」代码任务与 P-07 概念稿；T-010 侦察回信后裁决。
 - **下一步**：卡片换模板（代码）；P-07 上传件（美术师）；T-010 裁决与实现；场景换图接入；P-02 量产待确认。
+
+## 2026-12-24 · T-010 · 前端工程师（Orca bot）
+
+- **分支与基准**：`feat/t-010-release-audit` / origin/main `3e0780a`（claim 提交先行）。
+- **目标与边界**：S8 合规审计 + 送审件（T-010，D-019）：本地可自动化件（审计规则、清单、载荷模板、`.gitignore`、README、窄屏 e2e）+ 个人面板最小静态披露块（Q6 = B）；不装 redapp CLI、不登录、不送审；不改 schema / 键名 / `manifest.json` / `docs/art/` / `src/assets/` / 运行时流程。
+- **变更**：`scripts/audit_zip.py`（文本规则 19 → 25 条）；新 `docs/RELEASE-CHECKLIST.md`（14 节）、`docs/release/preview.example.json`、`docs/release/submit.example.json`；`src/views/profile.ts`（`[data-role="disclosure"]` 三条披露，纯静态）、`src/style.css`（`.profile__disclosure*`，仅 `var(--*)`）；`tests/profilePanel.test.ts`（+1 用例）；`.gitignore`（`ref/`、`release/` → `/release/`）；`README.md`；`docs/{ARCHITECTURE,TASKS,DECISIONS}.md`（D-019）；`PROGRESS.md`。
+- **验证**：`pnpm verify` 15 文件 192 用例；`pack_zip` 48,734 B / 10 files；`audit_zip` PASS 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warnings；hex 16/7；grep 禁用词 0；`git ls-files | grep '^ref/'` 空；320×568 + 390×844 e2e 全过（截图 8 张，`t010-e2e/out/`）。
+- **真机未验证表**（里程碑前 `redapp preview` + 真机，详见 `docs/RELEASE-CHECKLIST.md` §12）：postNote 返回 / 取消；writeTempFile；media_bean 接受度；saveImageToPhotosAlbum 权限；interactionOpenApi 宿主上下文 / 返回字段 / snapshot 读取 / 调用后关闭返回；WebView 61 长按选中复制；话题自动成话题；WebView 61 中文字体；软键盘遮挡；触控移动；「报酬 / 接单」文案审核口径；相册 authorizations code 与保存相册授权；类别 code；saveToAlbum:false 是否仍需相册授权。
+- **遗留与风险**：P-07 上传件（图标 512×512、封面 3:4、名称 / 简介）未交付；`redapp` CLI 未装、无 `~/.skillhub-upload` 凭证；送审步骤未执行。
+- **恢复步骤**：`git status --short --branch` → `pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py <zip>` → 读 `docs/RELEASE-CHECKLIST.md` §13 送审步骤。
+- **下一步**：等 T-010 验收合并；P-07 交付后核对上传件与 manifest / 文案；用户本人扫码 `redapp login / preview / submit`。

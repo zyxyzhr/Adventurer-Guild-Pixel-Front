@@ -394,6 +394,8 @@ body {
 
 /* ---------- S2 公会场景 v2（T-017）：全屏舞台 + 摇杆 + 交互键 ---------- */
 
+/* 舞台底座（T-020 / D-030）：舞台外区域用与 hall 地板底缘一致的暖深棕 + 向下渐暗渐变，
+   取代纯黑底；不裁切场景、不遮挡 HUD/公告栏/角色。 */
 .scene {
   position: relative;
   display: flex;
@@ -404,6 +406,8 @@ body {
   height: 100dvh;
   padding: 0;
   overflow: hidden;
+  background-color: hsl(15 25% 12%);
+  background-image: linear-gradient(180deg, hsl(16 26% 15%) 0%, hsl(15 25% 12%) 46%, hsl(15 24% 9%) 100%);
   touch-action: none;
   overscroll-behavior: none;
   user-select: none;
@@ -415,6 +419,8 @@ body {
   width: 100%;
   overflow: hidden;
   background: var(--bg);
+  /* 舞台底座压条：与 hall 底缘木色衔接的暖棕细边 + 柔和落影（T-020） */
+  box-shadow: 0 6px 0 hsl(15 30% 20%), 0 7px 0 hsl(15 28% 14%), 0 22px 26px rgba(0, 0, 0, 0.42);
   touch-action: none;
 }
 
@@ -584,19 +590,26 @@ body {
   background: rgba(224, 192, 74, 0.32);
 }
 
+/* 虚拟摇杆（T-020 / D-030）：左下安全区常驻淡显底盘，落指后跟随手指并加深；不遮公告栏/角色。 */
 .joystick {
   position: absolute;
-  left: 90px;
-  top: 70%;
+  left: 46px;
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
   z-index: 6;
   width: 0;
   height: 0;
-  display: none;
+  display: block;
+  opacity: 0.28;
+  transition: opacity 0.12s ease-out;
   pointer-events: none;
 }
 
+.joystick.is-idle {
+  opacity: 0.28;
+}
+
 .joystick.is-active {
-  display: block;
+  opacity: 1;
 }
 
 .joystick__base {
@@ -605,9 +618,10 @@ body {
   top: -32px;
   width: 64px;
   height: 64px;
-  border: 1px solid var(--line);
+  border: 1px solid hsl(38 55% 74%);
   border-radius: 50%;
   background: rgba(31, 26, 36, 0.55);
+  box-shadow: inset 0 0 0 2px rgba(224, 192, 74, 0.16);
 }
 
 .joystick__thumb {
@@ -619,6 +633,10 @@ body {
   border-radius: 50%;
   background: rgba(224, 192, 74, 0.55);
   border: 1px solid var(--accent);
+}
+
+.joystick.is-idle .joystick__thumb {
+  background: rgba(224, 192, 74, 0.34);
 }
 
 /* 创建页：角色名册选择（T-017） */

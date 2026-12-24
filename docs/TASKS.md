@@ -25,7 +25,8 @@
 | T-016b | 相册保存按钮改 `.onclick`（平台扫描不认压缩后反引号 `click`） | T-016 | DONE | 前端工程师（Orca bot） | fix/t-016b-click-literal | 69e3e14 | 实现完成待验收（D-023 补段；verify 15/204；dist `.onclick=` 上下文、相册字面 =1；e2e_t008 HTTP `album_sync=1`）；总调度验收：PR #41 → d45ee33|
 | T-017 | 大厅场景 v2：摇杆 / 交互键 / 3 视角行走动画 / 19 预设角色名册 / 坐标 v2 | - | DONE | 前端工程师（Orca bot） | feat/t-017-hall-v2 | 192dbc1（原 67d3866，rebase PR #46 后） | 实现完成待验收（D-027；verify 17/227；zip 52,784 B；e2e 通过）；总调度验收：PR #47 → 9831f0b；素材收口由 T-019 承接 |
 | T-018 | 任务公告栏面板 v2（参考图 #2 结构；CSS 先落地，P-10 贴图槽位预留） | - | DONE | 前端工程师（Orca bot） | feat/t-018-board-panel | 9831f0b | 实现完成待验收（D-028；verify 17/236；zip 56,167 B；e2e 通过）；总调度验收：PR #49 → a6a1f20；P-10 换肤另派 |
-| T-019 | 大厅 v2 真素材收口（HALL_V2_READY=true + 真场景/真名册 e2e + 4 张截图） | B | REVIEW | 前端工程师（Orca bot） | feat/t-019-hall-v2-finalize | 403e587 | 实现完成待验收（D-029；verify 17/239；zip 160,631 B；e2e 逐帧像素对比 sheet 全 match；截图 4 张目检） |
+| T-019 | 大厅 v2 真素材收口（HALL_V2_READY=true + 真场景/真名册 e2e + 4 张截图） | B | DONE | 前端工程师（Orca bot） | feat/t-019-hall-v2-finalize | 403e587 | 实现完成待验收（D-029；verify 17/239；zip 160,631 B；e2e 逐帧像素对比 sheet 全 match）；总调度验收：PR #51 → 52f7038 |
+| T-020 | 大厅小修：底部黑边处理 + 摇杆常驻淡显 | B | REVIEW | 前端工程师（Orca bot） | feat/t-020-hall-polish | 52f7038 | 实现完成待验收（D-030；verify 17/240；zip 160,785 B；390/360 e2e + 3 截图目检） |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵（v3 定稿 40×56；标准 R1C1 已入库；R2A 批 1/2 已验收合并 `67d3866`/`192dbc1`；**D-026：19 定稿预设 + 3 视角×3 帧行走；标准人物 3×3 sheet 样张待评审**） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-v3-walk | a6a1f20 | D-025（v2 画布/锚点/32 色板/硬规则）+ R1C1 标准入库（40×56、26×50、24 色、5 层 `.pxo` 8,120 B、1×/2×、对比板 111,393 B；SOP `WORKFLOW.md`、`palette-p02v2.json`）；R2A 批 1（PR #45 → `67d3866`）与批 2（PR #46 → `192dbc1`）共 12 个前视验收合并。**D-026 取代 R2B 37 层**：角色=19 定稿预设 + 3 视角×3 帧行走（单帧 40×56/主体 ≤32×50/锚点 (20,55)/第 55 行透明；sheet 列待机·迈步A·迈步B，行正·背·右；1× 120×168、2× 240×336；9 帧×5 层 `.pxo`；循环 [1,0,2,0]@8fps；规范 `docs/art/p02-spec-v3.md`）。样张交付：`character-library/standard-r1c1/{standard-r1c1.pxo 33,182 B 9 帧×5 层, sheet-1x.png 120×168 5,442 B, compare.png 1440×900 185,201 B, meta.json 4,213 B}`；落库 `src/assets/characters/roster.json` + 12×`roster/<id>/front.png`（80×112）+ 12×`meta.json` + `roster/standard-r1c1/sheet.png`（240×336）；9 帧 bbox 全 ⊆ x4..35/y5..54、第 55 行透明、24 色 ⊆ 32 色板、alpha 0/255、2× 2×2 最近邻、帧 0=已批准 R1C1 逐像素、每帧 5 层合成=1×；未写 src 代码、未改 style-guide（待 v3 批复）、未做批 3/其余 18 行走；P-09 场景套件另分支 `art/p-09-scene-kit-v2`；复核修正背面走步并 rebase `a6a1f20`，verify 17/236 |
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
@@ -377,6 +378,12 @@
 - **口径**：派单 `msg_d793fed63a05`（D-029）。基准 `403e587`；`HALL_V2_READY=true` + hall 尺寸守卫/抛错回退；roster 兼容 P-02 v3 真 meta（displayName/walk、无 tags）；真素材 e2e 验证创建页 12 角色、front 静止、hall/道具叠放、行走 down/up/right/left 帧像素对比 sheet（含 flip）、靠近公告栏→面板→接取→关闭；4 张截图目检。
 - **结果注记（实现完成，待验收）**：见 D-029。verify 17/239；dist app.js 133.64 kB（lib 模式内联 roster ?url 为 data URL）/ style.css 22.71 kB；zip 160,631 B / 36 files / unzipped 261,468 B / sha256 `877b6715…`；audit_zip 与官方 audit PASS 0 warning；源码 hex 7；album 字面 1；e2e_t019 `errs=[]`，截图 `scratch/t019-e2e/out/t019-{create-roster,hall-stand,hall-near-board,walk-sheet}-390.png`。
 - **不做**：不换肤（P-10 槽位等落盘）、不改业务逻辑/存储、不碰 docs/art 与 src/assets、不部署。
+
+### T-020 · 大厅小修：底部黑边处理 + 摇杆常驻淡显
+
+- **口径**：派单 `msg_66afb112c420`（D-030）。`.scene` 暖深棕渐变舞台底座 + `.scene__frame` 底座压条（选 a，不裁场景不贴底）；摇杆左下安全区常驻淡显（`is-idle` opacity 0.28）落指加深跟随（`is-active` opacity 1）松手清内联 left/top 回位；交互键右下 safe-area 且与摇杆无重叠；逻辑/存储/素材/文案不动。
+- **结果注记（实现完成，待验收）**：verify 17/240；dist app.js 133.74 kB（含 roster base64 属预期）/ style.css 23.10 kB；zip 160,785 B / 36 files / unzipped 261,953 B / sha256 `41d695c6…`；audit 双 PASS 0 warning；源码 hex 7；album 1；e2e 390×844 与 360×640 `errs=[]`，截图 `scratch/t020-e2e/out/t020-{hall-390,hall-360x640,hall-near-390,hall-390-rest}.png` 目检通过。
+- **不做**：不改业务逻辑/存储/素材/文案；不换肤（P-10 待落盘）；不部署。
 
 ## 美工轨（P 系列，美工任务）
 

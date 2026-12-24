@@ -134,7 +134,7 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   main.appendChild(actionBtn);
 
   // 虚拟摇杆（左下悬浮；左半屏任意落点即圆心）
-  const joystick = el("div", "joystick");
+  const joystick = el("div", "joystick is-idle");
   joystick.setAttribute("aria-hidden", "true");
   const base = el("div", "joystick__base");
   const thumb = el("div", "joystick__thumb");
@@ -231,6 +231,7 @@ export function renderHallScene(options: HallSceneOptions): () => void {
     joyOrigin = { x: pe.clientX, y: pe.clientY };
     joystick.style.left = pe.clientX - rect.left + "px";
     joystick.style.top = pe.clientY - rect.top + "px";
+    joystick.classList.remove("is-idle");
     joystick.classList.add("is-active");
     joystick.setAttribute("aria-hidden", "false");
     try {
@@ -262,6 +263,9 @@ export function renderHallScene(options: HallSceneOptions): () => void {
     joyId = null;
     joyVec = { x: 0, y: 0 };
     joystick.classList.remove("is-active");
+    joystick.classList.add("is-idle");
+    joystick.style.left = "";
+    joystick.style.top = "";
     joystick.setAttribute("aria-hidden", "true");
     moveThumb(0, 0);
     syncLoop();

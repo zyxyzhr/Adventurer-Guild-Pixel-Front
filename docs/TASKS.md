@@ -36,7 +36,7 @@
 | P-07 | 上传件（图标 / 封面 / 名称简介） | P-01 | DONE | 像素美术师（Orca bot） | art/p-07-uploads | 4769a3a | 2026-12-24 定稿 v1.0（D-022 Q1–Q7 全 A，组 1 文案）：量产 `docs/release/app-icon-512.png`（2,058 B sha1 `503c6db1…`）/ `app-cover-1080x1440.png`（28,238 B `cf218c25…`）/ `submission.md`（6,019 B `69fcf3db…`）；板 v1.0 261,439 B `f8297ca3…`；连跑两次 sha1 全同；`pnpm verify` 15/194 PASS；manifest 由总调度台账 PR 同步；T-010 前；总调度验收：PR #34 → f7f891e|
 | P-08 | （可选）BGM / 音效 | - | TODO | - | - | - | 美工轨，可选，后续 |
 | P-09 | 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯新比例，D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-09-scene-kit-v2 | a6a1f20 | 2026-12-24 | 概念复审通过；小修完成：hall v3 润色（火把/旗串/地板细节/窗光斑/PLAY_AREA 外环境道具）、mock-390 HUD 改头像+昵称+职级（无货币）、落盘 `src/assets/scenes/` 五件替换 v1（board-crest 留 docs/p09）；rebase `a6a1f20`，`pnpm verify` 17/236；PR #50。**P-09b 小修（2026-12-24，msg_b8fb8d15e7c5，另分支 `art/p-09b-hall-no-crest`）**：hall.png 移除墙中央大盾徽（含顶冠/射线/小印），留空素灰泥，公告栏盾徽为唯一焦点；重导 hall.png 720×1280 22,165 B sha1 `55f501a7…` 并同步 src/assets/scenes/guild-hall.png；mock 52,619 B `3c8e52be…`、mock-390 26,690 B `c78a0388…`；其余 P-09 不动；PR #54（https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/54） |
-| P-10 | UI 套件 v2 贴图 13 槽位（九宫格木框/纸卡/按钮/页签/chip/关闭盾徽/类别插画/羽毛笔；D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-10-ui-kit-v2 | f8d76b5 | 2026-12-24 完成待复核：13 槽位 1×+@2x 落 `src/assets/ui/v2/`（26 PNG + `ui-kit.json`）；`docs/art/p10/spec.md` / `palette-ui-v2.json` / `ui-kit-preview.png`；PR #待填；`pnpm verify` 17/240 PASS |
+| P-10 | UI 套件 v2 贴图 13 槽位（九宫格木框/纸卡/按钮/页签/chip/关闭盾徽/类别插画/羽毛笔；D-026） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-10-ui-kit-v2 | f8d76b5 | 2026-12-24 完成待复核：13 槽位 1×+@2x 落 `src/assets/ui/v2/`（26 PNG + `ui-kit.json`）；`docs/art/p10/spec.md` / `palette-ui-v2.json` / `ui-kit-preview.png`；PR #55；`pnpm verify` 17/240 PASS |
 
 ## 状态说明
 
@@ -512,7 +512,7 @@
 
 ### P-10 · UI 套件 v2 贴图 13 槽位（公告栏面板 T-018 换肤素材）
 
-- **PR**：待填（分支 `art/p-10-ui-kit-v2`）。
+- **PR**：#55（https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/55；分支 `art/p-10-ui-kit-v2`）。
 - **来源 / 基准**：D-026；总调度派单 `msg_664e1ef63719`（P-02 批 1 合并后开工）；分支 `art/p-10-ui-kit-v2` 自 `origin/main` `f8d76b5`（含 P-09b PR #54）。
 - **交付**：`src/assets/ui/v2/` 13 槽位 ×（1× + @2x）= 26 PNG + `ui-kit.json`（27 文件）；`docs/art/p10/spec.md`、`palette-ui-v2.json`、`ui-kit-preview.png`（1440×1024，173,619 B ≤300 KB，sha1 `51a61b657d906da44cd3077fad039c334623f964`）；生成脚本 `docs/art/tools/build_p10_ui_kit.py`（Pillow，固定色板/无随机，重跑产物字节一致）。
 - **槽位**：`panel-frame.png` 48×48 slice16、`card-paper.png` 48×48 slice16、`btn-gold.png`/`btn-blue.png` 32×32 slice12、`tab-on.png`/`tab-off.png` 48×20、`chip-on.png`/`chip-off.png` 40×16、`close-x.png` 16×16、`crest.png` 24×24、`cat-code.png`/`cat-art.png` 40×40、`icon-quill.png` 16×16；每件 1× 逻辑尺寸 + `@2x` 严格 2×2 NEAREST。色数 5–19；26 PNG 合计 5,033 B（1×）+ 6,741 B（@2x）= 11,774 B。

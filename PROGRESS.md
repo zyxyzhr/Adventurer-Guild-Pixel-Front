@@ -113,9 +113,9 @@
 - **自检**：1× 360×640 硬边绘制→2× NEAREST；2× 逐块相等；无板外色；hall 23 色；mock 仅合成预览。`pnpm verify` 17/240 通过（本次未改 src 代码/测试/文案/ref/）。
 - **未做**：其余 P-09 内容不返工；未改其它场景文件。随 PR 待复核。
 
-## 2026-12-24 · P-10 · UI 套件 v2 13 槽位（待评审；PR #待填）
+## 2026-12-24 · P-10 · UI 套件 v2 13 槽位（待评审；PR #55）
 
-- **分支 / 基准**：`art/p-10-ui-kit-v2` / `origin/main` `f8d76b5`（含 P-09b PR #54）。
+- **分支 / 基准**：`art/p-10-ui-kit-v2` / `origin/main` `f8d76b5`（含 P-09b PR #54）；PR #55 https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/55。
 - **交付**：13 槽位 1× + @2x 落 `src/assets/ui/v2/`（26 PNG + `ui-kit.json`）；`docs/art/p10/{spec.md,palette-ui-v2.json,ui-kit-preview.png}`；生成脚本 `docs/art/tools/build_p10_ui_kit.py`。
 - **尺寸 / 字节**：1×：panel-frame 48×48（732 B）、card-paper 48×48（368）、btn-gold 32×32（237）、btn-blue 32×32（232）、tab-on 48×20（204）、tab-off 48×20（214）、chip-on 40×16（195）、chip-off 40×16（203）、close-x 16×16（240）、crest 24×24（357）、cat-code 40×40（795）、cat-art 40×40（1,017）、icon-quill 16×16（239）；合计 5,033 B；@2x 合计 6,741 B；预览板 1440×1024 173,619 B ≤300 KB sha1 `51a61b657d906da44cd3077fad039c334623f964`。
 - **色板**：24 色（std16 ⊆ palette-p02v2 std24 + supplement8）；`newColors=[]`；单件 5–19 色；并集 24 色 = 调色板；alpha 0/255、硬边零 AA。

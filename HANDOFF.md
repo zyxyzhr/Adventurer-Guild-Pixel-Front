@@ -70,7 +70,7 @@
 - **数字**：hall 22,165 B sha1 `55f501a74105df14caa727be559dac80025b33f3` 23 色；mock 52,619 B `3c8e52be…`；mock-390 26,690 B `c78a0388…`；`pnpm verify` 17/240。
 - **复现**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p09/{p09_hall.py,p09_mock.py}`（已删 WALL CREST 段，注释 P-09b）；重跑 `python p09_hall.py && python p09_mock.py`。
 
-## 2026-12-24 · P-10 UI 套件 v2 13 槽位（分支 art/p-10-ui-kit-v2，基准 f8d76b5；PR #待填）
+## 2026-12-24 · P-10 UI 套件 v2 13 槽位（分支 art/p-10-ui-kit-v2，基准 f8d76b5；PR #55 https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/55）
 
 - **状态**：已完成并待复核合并。`src/assets/ui/v2/` 26 PNG（13× 1× + 13× @2x）+ `ui-kit.json`；`docs/art/p10/{spec.md,palette-ui-v2.json,ui-kit-preview.png}`；`docs/art/tools/build_p10_ui_kit.py`；TASKS/PROGRESS/HANDOFF/LICENSES 已登记。
 - **关键数字**：26 PNG 合计 11,774 B（1× 5,033 + @2x 6,741）；色板 24 色无新增；单件 5–19 色；预览板 173,619 B sha1 `51a61b657d906da44cd3077fad039c334623f964`；`pnpm verify` 17/240 PASS；规则校验 `items 13 problems 0 ALL OK`。

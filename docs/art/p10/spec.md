@@ -1,6 +1,6 @@
 # P-10 · UI 套件 v2 贴图 13 槽位（冒险者公会像素前端）
 
-- **状态**：2026-12-24 完成，待总调度复核（分支 `art/p-10-ui-kit-v2`，基准 `origin/main` `f8d76b5`，含 P-09b `hall.png` 小修）。
+- **状态**：2026-12-24 完成，待总调度复核（分支 `art/p-10-ui-kit-v2`，基准 `origin/main` `f8d76b5`，含 P-09b `hall.png` 小修；PR #55 https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/55）。
 - **派单**：`msg_664e1ef63719`（D-026，P-02 批 1 合并后开工）；为 T-018 任务公告栏面板 v2 的 13 个 `--skin-*` 槽位交付正式贴图。
 - **范围**：新增 `src/assets/ui/v2/` 26 PNG（13× 1× + 13× @2x）+ `ui-kit.json`；新增 `docs/art/p10/{palette-ui-v2.json,spec.md,ui-kit-preview.png}`；新增生成脚本 `docs/art/tools/build_p10_ui_kit.py`。未改业务代码/测试/文案，未改 `src/style.css`（`:root` 13 个 `--skin-*` 默认 none 已由 T-018 预置），未改 `ref/` 与其它 P-0x 资产。
 - **参考边界**：`ref/bulletin-board-ui-ref-2.png` 只作本地只读风格/构造参考，未复制/描摹/打包/入库；13 件均为原创像素重绘（仅 `crest.png` 复用本仓库自产 P-09 `docs/art/p09/board-crest.png` 48×48 → 24×24 NEAREST 重采样）。资产内无文字、无 logo、无真实品牌/货币符号。

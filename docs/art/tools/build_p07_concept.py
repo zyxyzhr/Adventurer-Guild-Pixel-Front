@@ -1,17 +1,20 @@
-"""P-07 上传件（应用图标 512×512 + 封面 1080×1440 + 名称/简介）概念稿生成脚本（可复现；Pillow）。
+"""P-07 上传件（应用图标 512×512 + 封面 1080×1440 + 名称/简介）生成脚本（定稿 v1.0；可复现；Pillow）。
 
 用法（仓库根目录）：
-    python docs/art/tools/build_p07_concept.py --layers             # 出图标/封面候选 + 评审板 + 打印自检
+    python docs/art/tools/build_p07_concept.py --layers --assets    # 定稿：写 docs/release/ 三件 + 评审板 + 打印自检
+    python docs/art/tools/build_p07_concept.py --layers             # 出图标/封面候选 + 评审板 + 打印自检（不写 docs/release）
     python docs/art/tools/build_p07_concept.py --layers --dump DIR  # 另存全尺寸样张 / 4× 局部 / 缩略
-    python docs/art/tools/build_p07_concept.py --layers --assets    # 定稿后写 docs/release/（图标 / 封面 / submission.md）
     python docs/art/tools/build_p07_concept.py --no-board           # 只出候选与局部（调试）
 
-产物（概念稿，docs/art/）：
-    p07-concept-sheet.png          评审板（≤300 KB；图标/封面候选 + 缩略 + 4× 局部 + 用色统计 + 名称/简介表 + 右栏）
+产物（定稿 v1.0，D-022）：
+    docs/release/app-icon-512.png       应用图标 512×512 RGB（= p07-drafts/icon-a.png 同字节）
+    docs/release/app-cover-1080x1440.png 上传封面 1080×1440 RGB（= p07-drafts/cover-a.png 同字节）
+    docs/release/submission.md          上传元信息（名称/简介、类别、authorizations、封面文案一致性、许可、预检）
+    p07-concept-sheet.png          评审板 v1.0（≤300 KB；图标/封面候选 + 缩略 + 4× 局部 + 用色统计 + 名称/简介表 + 右栏）
     p07-drafts/icon-a.png          图标主方案 A（512×512 RGB；深绿底 + 08 金边 + 盾徽 16px 格）
-    p07-drafts/icon-b.png          图标备选 B（512×512 RGB；木牌 + 盾徽 14px 格）
+    p07-drafts/icon-b.png          图标备选 B（512×512 RGB；木牌 + 盾徽 14px 格；留档）
     p07-drafts/cover-a.png         封面主方案 A（1080×1440 RGB；大厅场景海报）
-    p07-drafts/cover-b.png         封面备选 B（1080×1440 RGB；羊皮纸公告单 + P-06 卡片 0.5× 缩略）
+    p07-drafts/cover-b.png         封面备选 B（1080×1440 RGB；羊皮纸公告单 + P-06 卡片 0.5× 缩略；留档）
     p07-drafts/thumb-390-a.png     封面 A 缩到 390 宽（列表缩略可读性检查）
     p07-drafts/crop-*.png          4× 最近邻局部（图标盾徽 / 标题字 / 场景细节 / 底部文案）
 
@@ -19,7 +22,7 @@
     - 图标 512×512（1:1）≤5 MiB（目标 ≤80 KB）；封面 1080×1440（3:4）≤10 MiB（目标 ≤300 KB）；PNG RGB 不透明。
     - 主色取 style-guide 16 色；文字用 微软雅黑 + PIL fontmode="1" 零抗锯齿位图放大（×2/×3）→ 逐像素在 16 色内，板外色 0，不申请扩展色。
     - 封面文案与实装权限一致：本地存储 / 离线 / 无账号 / 无真实交易支付 / 无跨用户同步；无 http(s)://、无二维码、无 logo。
-    - 本轮为概念稿：只写 docs/art/，不写 docs/release/（--assets 定稿后写）。
+    - 定稿 v1.0（D-022 Q1–Q7 全 A，名称 / 简介 组 1）：--assets 写 docs/release/ 三件；不加 --assets 只写 docs/art/。
 """
 
 from __future__ import annotations
@@ -578,20 +581,20 @@ def build_board(imgs: dict, stats: dict) -> Image.Image:
         return y
 
     # ---- 头部 ----
-    txt((28, 20), "P-07 · 上传件（图标 512×512 + 封面 3:4 + 名称/简介）— 概念评审稿 v0.1（待审核 · 2026-12-24）",
-        f_t(34), TXTC, maxw=1624)
+    txt((28, 20), "P-07 · 上传件（图标 512×512 + 封面 3:4 + 名称/简介）— 定稿 v1.0（已审核通过 · 2026-12-24 · D-022）",
+        f_t(32), TXTC, maxw=1624)
     txt((28, 74),
-        "图标主 A「深绿底 + 08 金边 + 盾徽 16px 格」/ 备 B「木牌 + 盾徽 14px 格」· 封面主 A「大厅场景海报」/ 备 B「羊皮纸公告单 + P-06 卡片 0.5×」· 全 16 色内（板外色 0，无扩展色）· 零抗锯齿像素字",
+        "图标 主 A「深绿底 10 + 08 金边 24 + 盾徽 16px 格」（B 木牌留档）· 封面 主 A「大厅场景海报」（B 羊皮纸留档）· 全 16 色内（板外色 0，不申请扩展色）· 零抗锯齿像素字",
         f_r(17), TXTC, maxw=1624)
     txt((28, 100),
-        "交付：docs/art/p07-concept-sheet.png（本板）· p07-spec.md · tools/build_p07_concept.py · 定稿后 --assets 写 docs/release/（本轮未写）",
+        "交付：docs/release/{app-icon-512.png, app-cover-1080x1440.png, submission.md}（--assets 写出，= draft 同字节）· docs/art/p07-spec.md v1.0 · tools/build_p07_concept.py · 本板",
         f_r(18), DIM, maxw=1624)
     txt((28, 125),
-        "封面文案与实装一致：本地存储（xhs.setStorage，guild:v1:*）· 离线 · 无账号 · 无登录 · 无云端 · 无真实交易支付 · 无跨用户同步 · 无二维码/URL/logo",
+        "裁决 D-022：Q1–Q7 全 A · 名称/简介 组 1「冒险者公会：像素任务大厅」(12) /「像素大厅里发布与接取任务」(12) · 封面文案 S1–S4（无 S5）· 只交 512 + 1080×1440",
         f_r(18), DIM, maxw=1624)
     txt((28, 150),
         f"自检：图标 A {stats['iconA']['bytes']:,} B（sha1 {stats['iconA']['sha'][:10]}…）· 封面 A {stats['coverA']['bytes']:,} B"
-        f"（sha1 {stats['coverA']['sha'][:10]}…）· 64 / 128 缩略可辨 · 390 宽可读 · 板外色 0 · 连跑两次 sha1 相同",
+        f"（sha1 {stats['coverA']['sha'][:10]}…）· 量产 = draft 同字节 √ · 64/128 缩略可辨 · 390 宽可读 · 板外色 0 · 连跑两次 sha1 相同",
         f_r(18), GOLDC, maxw=1624)
 
     # ---- ① 图标 ----
@@ -707,9 +710,9 @@ def build_board(imgs: dict, stats: dict) -> Image.Image:
     def sec(title):
         nonlocal y
         txt((ix, y), title, f_t(18), GOLDC, maxw=iw)
-        y += 30
+        y += 27
 
-    def body(s, font=None, fill=TXTC, lh=22, gap=0):
+    def body(s, font=None, fill=TXTC, lh=21, gap=0):
         nonlocal y
         font = font or f_r(15)
         y = wrap_draw(ix, y, s, font, fill, iw, lh)
@@ -717,18 +720,19 @@ def build_board(imgs: dict, stats: dict) -> Image.Image:
 
     sec("自检（真实数字）")
     body(f"图标 A 512×512 RGB · {stats['iconA']['bytes']:,} B · {stats['iconA']['colors']}/16 色 · 板外色 {stats['iconA']['off']} · sha1 {stats['iconA']['sha'][:12]}…", fill=DIM)
-    body(f"图标 B 512×512 RGB · {stats['iconB']['bytes']:,} B · {stats['iconB']['colors']}/16 色 · 板外色 {stats['iconB']['off']} · sha1 {stats['iconB']['sha'][:12]}…", fill=DIM)
+    body(f"图标 B 512×512 RGB · {stats['iconB']['bytes']:,} B · {stats['iconB']['colors']}/16 色 · 板外色 {stats['iconB']['off']} · sha1 {stats['iconB']['sha'][:12]}…（留档）", fill=DIM)
     body(f"封面 A 1080×1440 RGB · {stats['coverA']['bytes']:,} B · {stats['coverA']['colors']}/16 色 · 板外色 {stats['coverA']['off']} · sha1 {stats['coverA']['sha'][:12]}…", fill=DIM)
-    body(f"封面 B 1080×1440 RGB · {stats['coverB']['bytes']:,} B · {stats['coverB']['colors']}/16 色 · 板外色 {stats['coverB']['off']} · sha1 {stats['coverB']['sha'][:12]}…", fill=DIM)
+    body(f"封面 B 1080×1440 RGB · {stats['coverB']['bytes']:,} B · {stats['coverB']['colors']}/16 色 · 板外色 {stats['coverB']['off']} · sha1 {stats['coverB']['sha'][:12]}…（留档）", fill=DIM)
+    body("量产 = draft 同字节：docs/release/app-icon-512.png = icon-a 2,058 B 503c6db1… √；app-cover-1080x1440.png = cover-a 28,238 B cf218c25… √", fill=DIM)
     body("64×64 / 128×128 缩略（深底 / 浅底）：盾徽金菱与绿心仍可辨 √", fill=DIM)
     body("封面缩 390 宽：标题 825px 源 → 298px 可读、标语 662px → 239px 可读；底行退为纹理仍成行 √", fill=DIM)
-    body("连跑两次：图标 A/B、封面 A/B、4× 局部、评审板 sha1 全部相同 √", fill=DIM)
+    body("连跑两次（--layers --assets）：图标 / 封面 / 局部 / docs/release 两图 / 评审板 sha1 全部相同 √", fill=DIM)
     body(f"评审板 ≈{stats['sheet_kb']} KB（≤300 KB）√ · pnpm verify：{stats['verify']} PASS √", fill=DIM, gap=8)
 
     sec("尺寸 / 体积 / 格式")
-    body("图标 512×512 PNG RGB 不透明 · 目标 ≤80 KB · 平台上限 ≤5 MiB", fill=DIM)
-    body("封面 1080×1440（3:4 精确）PNG RGB · 目标 ≤300 KB · 平台上限 ≤10 MiB", fill=DIM)
-    body("名称 ≤14 字 · 简介 ≤14 字（3 组，含标点计数，逐条自检）", fill=DIM)
+    body("图标 512×512 PNG RGB 不透明 2,058 B（目标 ≤80 KB · 平台上限 ≤5 MiB）", fill=DIM)
+    body("封面 1080×1440（3:4 精确）PNG RGB 不透明 28,238 B（目标 ≤300 KB · 上限 ≤10 MiB）", fill=DIM)
+    body("名称 ≤14 字 · 简介 ≤14 字（定稿 组 1：12 / 12，含标点）", fill=DIM)
     body("无二维码 / URL / logo；图标内无文字；封面无透明边、无 http(s)://", fill=DIM, gap=8)
 
     sec("权限一致性对照（封面文案 与 实装）")
@@ -753,48 +757,49 @@ def build_board(imgs: dict, stats: dict) -> Image.Image:
     y += 6
 
     sec("打包 / 台账口径")
-    body("docs/release/ 纳入仓库版本管理，不入 zip、不影响 audit_zip；本轮为概念稿未写 docs/release/（--assets 定稿后写）。未动 P-03 / P-04 / P-06 已入库文件，未写 src/assets/，未改业务代码。ref/ 仅本地参考、未入库、未描摹。", f_r(14), DIM, lh=20)
+    body("docs/release/ 纳入仓库版本管理，不入 zip、不影响 audit_zip；定稿 v1.0 已由 --assets 写出 app-icon-512.png / app-cover-1080x1440.png / submission.md。未动 P-03 / P-04 / P-06 已入库文件，未写 src/assets/，未改业务代码，未动 manifest.json。ref/ 仅本地参考、未入库、未描摹。", f_r(14), DIM, lh=20)
     y += 6
 
     sec("送审交接（T-010）")
     for s_ in [
-        "① 图标：docs/release/app-icon-512.png（512×512 RGB）",
-        "② 封面：docs/release/app-cover-1080x1440.png（1080×1440 3:4）",
-        "③ 名称 / 简介：取裁决组（推荐 组 1）；submission.md 列 3 组 + 类别建议 + authorizations 建议",
-        "④ 类别建议：游戏 / 像素（与 manifest type=game、tags 像素/游戏/公会 一致）",
-        "⑤ 权限：现无 authorizations；若 T-010 需相册 → 仅勾 photos，说明写「保存任务单卡片到相册」",
-        "⑥ 复现：python docs/art/tools/build_p07_concept.py --layers；定稿 --layers --assets 写 docs/release/",
+        "① 图标：docs/release/app-icon-512.png（512×512 RGB，2,058 B，= draft A）",
+        "② 封面：docs/release/app-cover-1080x1440.png（1080×1440 3:4 RGB，28,238 B，= draft A）",
+        "③ 名称 / 简介：定稿 组 1（12 / 12）；submission.md 含定稿 + 组 2/3 备选",
+        "④ 类别建议：休闲玩法 / 游戏类（7 选 1，code 待 redapp config；与 type=game 一致）",
+        "⑤ 权限：当前无非必须权限；若 T-010 后续为「保存卡片到相册」声明相册权限属新增，封面 S1–S4 不提权限，文案不变",
+        "⑥ 复现：python docs/art/tools/build_p07_concept.py --layers --assets（已跑，写 docs/release/ 三件）",
     ]:
         body(s_, f_r(14), DIM, lh=20, gap=2)
     y += 6
 
-    sec("待拍板 Q1–Q7（推荐默认全 A）")
+    sec("裁决结果（v1.0 · D-022，Q1–Q7 全 A）")
     for q in [
-        "Q1 图标：推荐 A 深绿底 + 08 金边 + 盾徽 16px 格（64px 可辨）；B 木牌盾徽备选。",
-        "Q2 封面：推荐 A 大厅场景海报（P-03/P-04 原像素 + 像素字）；B 羊皮纸公告单（P-06 模板 0.5×）备选。",
-        "Q3 名称 / 简介：推荐 组 1（名称「冒险者公会：像素任务大厅」12 字 / 简介「像素大厅里发布与接取任务」12 字）。",
-        "Q4 扩展色：推荐不申请（图标 / 封面全 16 色内，板外色 0）。",
-        "Q5 封面文案定稿：标题「冒险者公会」；标语「像素风任务大厅 · 本地发布与接取」；底行「创建像素角色 · 发布与接取任务 · 任务单卡片」+「本地存储 · 无需账号 · 离线可用」。",
-        "Q6 字体：推荐零抗锯齿烘焙像素字（16 色内、观感统一）；AA 系统字仅备选。",
-        "Q7 1024 高清版：推荐只交 512（平台规格）；如需可加 --icon-1024 同脚本 2× 留档，本轮不产。",
+        "Q1 = A：图标深绿底 10 + 08 金边 24 + 盾徽 16px 格；B 木牌留档 p07-drafts/，不进 docs/release/。",
+        "Q2 = A：封面大厅场景海报（P-03/P-04 原像素 + 像素字）；B 羊皮纸留档。",
+        "Q3 = 组 1：名称「冒险者公会：像素任务大厅」12 字 / 简介「像素大厅里发布与接取任务」12 字；manifest 由总调度在台账 PR 同步。",
+        "Q4 = 不申请扩展色（0 个，16 色内完成）。",
+        "Q5 = 封面文案定稿 S1–S4 照 A 四句；无 S5（B 的底行 3 不启用）。",
+        "Q6 = 零抗锯齿像素字（16 色内），不另做 AA 版。",
+        "Q7 = 只交 512 图标 + 1080×1440 封面；不产 1024 版。",
     ]:
         body(q, f_r(14), DIM, lh=20, gap=3)
     y += 6
 
-    sec("本轮交付文件（docs/art/）")
+    sec("本轮交付文件")
     for s_ in [
-        "p07-concept-sheet.png（本板）· p07-spec.md v0.1 · tools/build_p07_concept.py",
-        "p07-drafts/：icon-a.png · icon-b.png · cover-a.png · cover-b.png · thumb-390-a.png · crop-*.png（4 张）",
-        "LICENSES.md 追加登记 · TASKS P-07 行/卡；未写 docs/release/、未写 src/assets/、未改代码",
+        "docs/release/：app-icon-512.png · app-cover-1080x1440.png · submission.md（--assets 写出；入库，不入 zip）",
+        "docs/art/：p07-concept-sheet.png（本板 v1.0）· p07-spec.md v1.0 · tools/build_p07_concept.py · p07-drafts/（9 张）",
+        "LICENSES.md 追加 docs/release 两图行 · TASKS P-07 行 REVIEW + 卡结果注记 · DECISIONS D-022 · PROGRESS / HANDOFF 各一条",
+        "未写 src/assets/、未改代码、未动 manifest.json / style-guide 16 色本体；ref/ 未入库未描摹",
     ]:
         body(s_, f_r(14), DIM, lh=20, gap=2)
     y += 6
 
     sec("复现命令（仓库根目录）")
     for s_ in [
-        "python docs/art/tools/build_p07_concept.py --layers            # 图标/封面 + 评审板 + 自检",
+        "python docs/art/tools/build_p07_concept.py --layers --assets   # 定稿：写 docs/release/ 三件 + 本板",
         "python docs/art/tools/build_p07_concept.py --layers --dump DIR # 另存样张 / 4× 局部 / 390 缩略",
-        "python docs/art/tools/build_p07_concept.py --layers --assets   # 定稿后写 docs/release/",
+        "python docs/art/tools/build_p07_concept.py --layers            # 复现板 + 候选（不写 docs/release）",
     ]:
         body(s_, f_r(12), DIM, lh=17, gap=2)
     y += 8
@@ -802,7 +807,8 @@ def build_board(imgs: dict, stats: dict) -> Image.Image:
     sec("预期输出（复跑对数值）")
     body(f"iconA {stats['iconA']['bytes']:,} B sha1 {stats['iconA']['sha'][:12]}… · iconB {stats['iconB']['bytes']:,} B sha1 {stats['iconB']['sha'][:12]}…", f_r(12), DIM, lh=17)
     body(f"coverA {stats['coverA']['bytes']:,} B sha1 {stats['coverA']['sha'][:12]}… · coverB {stats['coverB']['bytes']:,} B sha1 {stats['coverB']['sha'][:12]}…", f_r(12), DIM, lh=17)
-    body(f"评审板 ≈{stats['sheet_kb']} KB；--layers 连跑两次：图标 / 封面 / 局部 / 评审板 sha1 全同", f_r(12), DIM, lh=17)
+    body("docs/release 两图 = draft A 同字节（2,058 B 503c6db1… / 28,238 B cf218c25…）", f_r(12), DIM, lh=17)
+    body(f"评审板 ≈{stats['sheet_kb']} KB；--layers --assets 连跑两次：全部产物 sha1 全同", f_r(12), DIM, lh=17)
     y += 8
     assert y <= SH - 50, y
     return sheet
@@ -812,44 +818,67 @@ def build_board(imgs: dict, stats: dict) -> Image.Image:
 # main
 # =====================================================================
 
-SUBMISSION_MD = """# 小红书小工具 · 送审上传件（P-07）
+SUBMISSION_MD = """# 小红书小工具 · 送审上传件（P-07 · 定稿 v1.0）
 
-> 产物由 `docs/art/tools/build_p07_concept.py --layers --assets` 生成；文案口径见 `docs/art/p07-spec.md`。
+> 由 `docs/art/tools/build_p07_concept.py --layers --assets` 生成（确定性、可复跑）；口径裁决 D-022（Q1–Q7 全 A，名称 / 简介 组 1）；规格与几何见 `docs/art/p07-spec.md` v1.0；许可登记见 `docs/art/LICENSES.md`。
 
-## 文件
+## 1. 文件与规格
 
-| 字段 | 文件 | 规格 |
-| --- | --- | --- |
-| 应用图标 | `docs/release/app-icon-512.png` | 512×512 PNG RGB，不透明；主方案 {icon_plan} |
-| 上传封面 | `docs/release/app-cover-1080x1440.png` | 1080×1440（3:4）PNG RGB，不透明；主方案 {cover_plan} |
+| 字段 | 文件 | 规格 | 字节 | sha1 |
+| --- | --- | --- | ---: | --- |
+| 应用图标 | `docs/release/app-icon-512.png` | 512×512（1:1）PNG RGB 不透明；主方案 A（深绿底 10 + 08 金边 24 + 盾徽 16px 格）；无文字 | {icon_bytes:,} | `{icon_sha}` |
+| 上传封面 | `docs/release/app-cover-1080x1440.png` | 1080×1440（3:4 精确）PNG RGB 不透明、无透明边；主方案 A（大厅场景海报）；无二维码 / URL / logo | {cover_bytes:,} | `{cover_sha}` |
 
-## 名称 / 简介候选（各 1 主 + 2 备；≤14 字）
+- 两图与 `docs/art/p07-drafts/icon-a.png` / `cover-a.png` 同字节（`--assets` 断言 sha1 相等）；平台上限：图标 ≤5 MiB、封面 ≤10 MiB。
+- 备选 B（图标木牌 / 封面羊皮纸公告单）只留档 `docs/art/p07-drafts/icon-b.png` / `cover-b.png`，不进 `docs/release/`（D-022 Q1 / Q2 = A）。
+
+## 2. 名称 / 简介定稿（D-022 Q3 = 组 1）
+
+- **名称（12 字）**：{n1}
+- **简介（12 字）**：{b1}
+- 说明：`public/manifest.json` 的 `name` / `description` 由总调度在 P-07 台账 PR 同步为上述两串（本文件只记定稿取值，不改代码）。两组备选留档：
 
 | 组 | 名称（字数） | 简介（字数） |
 | --- | --- | --- |
-| {g1} | {n1}（{n1c}） | {b1}（{b1c}） |
-| {g2} | {n2}（{n2c}） | {b2}（{b2c}） |
-| {g3} | {n3}（{n3c}） | {b3}（{b3c}） |
+| {g1} · 定稿 | {n1}（{n1c}） | {b1}（{b1c}） |
+| {g2} · 备选 | {n2}（{n2c}） | {b2}（{b2c}） |
+| {g3} · 备选 | {n3}（{n3c}） | {b3}（{b3c}） |
 
-## 类别与勾选建议
+## 3. 类别建议（7 选 1）
 
-- 类别：游戏 / 像素（与 `public/manifest.json` 的 `type: game`、`tags: 像素/游戏/公会` 一致）
-- authorizations：`public/manifest.json` 现无权限项；若 T-010 送审需保存任务单卡片到相册，仅勾 `photos`，用途说明写「保存任务单卡片到相册」
-- 不承诺：登录 / 云端 / 跨用户同步 / 真实交易 / 支付 / 审核结果（实装均无）
+- 建议「休闲玩法 / 游戏类」；具体 `categories[].code` 以 `redapp config` 返回为准（送审 `submit.json` 的 `categories` 必须且只能填 1 个 code，见 `docs/release/submit.example.json`）。
+- 与 `public/manifest.json` 的 `type: game`、`tags: 像素/游戏/公会` 一致。
 
-## 封面文案（逐句 ↔ 权限一致性）
+## 4. authorizations 建议
 
-| 文案 | 位置 | 对应实装 |
-| --- | --- | --- |
-| {title} | 顶部横幅 | 应用名（manifest name） |
-| {slogan} | 标语条 | 本地任务大厅；发布 = 写本机 `guild:v1:quests`，接取 = 写本机 `guild:v1:accepted` |
-| {line1} | 底部第一行 | 角色创建（S1）+ 任务发布（S5）+ 接取（S7）+ 任务单卡片（S6） |
-| {line2} | 底部第二行 | `xhs.setStorage` 本地存储；`offline: true` 无网络；无账号体系 |
+- 当前无非必须权限：`public/manifest.json` 无 `authorizations`，默认 `authorizations: []`。
+- 若 T-010 后续为「保存任务单卡片到相册」声明相册权限，属**新增**授权（code 以 `redapp config` 为准；声明后会写进送审载荷 `submit.json`，不进 `manifest.json`，见 D-019 / `submit.example.json`）；封面文案 S1–S4 不提权限，文案不变（也不写「无需权限」）。
 
-## 许可与来源
+## 5. 封面文案（逐句 ↔ 实装一致性，定稿 S1–S4）
 
-- 全部素材自制（`docs/art/tools/build_p07_concept.py`，Python + Pillow），项目原创，随仓库 MIT 许可分发；无第三方图库 / 字体随包分发（生成期用系统微软雅黑与 Consolas）。
-- 未使用 `ref/` 参考图像素；未描摹现有商业应用图标。
+| 句 | 文案 | 位置 | 对应实装 |
+| --- | --- | --- | --- |
+| S1 | {title} | 顶部横幅 | `public/manifest.json` `name`（定稿后为「{n1}」的前缀应用名） |
+| S2 | {slogan} | 标语条 | 任务大厅（T-005）+ 本地发布（写本机 `guild:v1:quests`）+ 接取（写本机 `guild:v1:accepted`），均在本机、无后端 |
+| S3 | {line1} | 底部第一行 | 像素角色创建（S1 / T-012 五维组合）+ 发布 + 接取 + 任务单卡片（S6 / T-008） |
+| S4 | {line2} | 底部第二行 | `window.xhs.setStorage` 本地存储；`offline: true`、无网络请求；无账号 / 登录 / 云端；无跨用户同步；无真实交易 / 支付 |
+
+- 红线自检：全部文案不含「交易 / 报酬 / 接单 / 其他用户 / 信用评级 / 真实 / 平台 / 市场 / 登录 / 云端 / 审核 / http(s)://」；不承诺审核、撮合、支付、跨用户同步；无二维码 / URL / logo。定稿无 S5（备选 B 的底行 3 未启用）。
+
+## 6. 素材许可与来源
+
+- 自制：由 `docs/art/tools/build_p07_concept.py`（Python + Pillow）程序化绘制，项目原创，随仓库 MIT 许可分发；无第三方图库 / logo 素材；字体不随包（生成期引用系统微软雅黑 / Consolas，烘焙为零抗锯齿位图字并落在 16 色板内，板外色 0）。
+- 封面底图引用已入库并已登记的素材：P-03 `src/assets/scenes/guild-hall.png`（墙面 / 地面原像素 1:1）、P-04 `src/assets/scenes/board.png` / `rug.png` / `table.png` / `chair.png`（原像素叠放）；其余（外框 / 横幅 / 像素字）程序化自绘。未使用 P-06 模板文件（仅备选 B 用 `quest-card-frame.png` 0.5×，B 未入库）。
+- 未使用 `ref/` 参考图像素，未描摹现有商业应用图标；登记条目见 `docs/art/LICENSES.md`（`docs/release/app-icon-512.png`、`docs/release/app-cover-1080x1440.png` 两行及 `docs/art/` p07 各行）。
+
+## 7. 上传前预检
+
+- [ ] 图标 `docs/release/app-icon-512.png`：512×512（1:1）、PNG RGB 不透明、{icon_bytes:,} B ≤ 5 MiB、无文字、64px 缩略可辨、sha1 `{icon_sha}`。
+- [ ] 封面 `docs/release/app-cover-1080x1440.png`：1080×1440（3:4 精确）、PNG RGB 不透明、无透明边、{cover_bytes:,} B ≤ 10 MiB、无二维码 / URL / logo、sha1 `{cover_sha}`。
+- [ ] 文案：名称 / 简介 = 组 1（12 / 12 字）；封面 S1–S4 与实装一致、无红线词（脚本 `check_copy()` 硬断言）。
+- [ ] `submit.json`：`slogan` 取封面定稿标语或名称（`submit.example.json` 当前 `slogan` 为「待 P-07 定稿」占位，送审时替换）；`categories` 1 个 code（`redapp config`）；`authorizations` 见 §4。
+- [ ] 复跑核对：`python docs/art/tools/build_p07_concept.py --layers --assets` 连跑两次，两图与 `submission.md` sha1 全同。
+- [ ] 两图上传后记 `fileId`（图标 / 封面各一，预览与送审共用，见 `docs/RELEASE-CHECKLIST.md` §13）。
 """
 
 
@@ -924,6 +953,8 @@ def main(argv: list[str]) -> int:
         assert sha1_file(os.path.join(RELEASE, "app-cover-1080x1440.png")) == stats["coverA"]["sha"]
         md = SUBMISSION_MD.format(
             icon_plan="A（深绿底 + 08 金边 + 盾徽 16px 格）", cover_plan="A（大厅场景海报）",
+            icon_bytes=stats["iconA"]["bytes"], icon_sha=stats["iconA"]["sha"],
+            cover_bytes=stats["coverA"]["bytes"], cover_sha=stats["coverA"]["sha"],
             g1=NAME_BLURB[0][0], n1=NAME_BLURB[0][1], n1c=len(NAME_BLURB[0][1]), b1=NAME_BLURB[0][2], b1c=len(NAME_BLURB[0][2]),
             g2=NAME_BLURB[1][0], n2=NAME_BLURB[1][1], n2c=len(NAME_BLURB[1][1]), b2=NAME_BLURB[1][2], b2c=len(NAME_BLURB[1][2]),
             g3=NAME_BLURB[2][0], n3=NAME_BLURB[2][1], n3c=len(NAME_BLURB[2][1]), b3=NAME_BLURB[2][2], b3c=len(NAME_BLURB[2][2]),
@@ -946,7 +977,7 @@ def main(argv: list[str]) -> int:
         return 0
 
     imgs = dict(iconA=iconA, iconB=iconB, coverA=coverA, coverB=coverB, thumb390=thumb390, crops=crops)
-    stats["verify"] = "15 files / 191 tests"
+    stats["verify"] = "15 files / 194 tests"
     stats["sheet_kb"] = 0
     sheet_path = os.path.join(ART, "p07-concept-sheet.png")
     for _ in range(8):

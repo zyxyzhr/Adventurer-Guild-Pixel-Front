@@ -280,7 +280,7 @@
 
 ## 2026-12-24 · T-010 验收合并（PR #32）
 - **变更**：`scripts/audit_zip.py` BANNED 规则 19→25；`docs/RELEASE-CHECKLIST.md`（14 节）；`docs/release/{preview,submit}.example.json`；`src/views/profile.ts` 披露块「关于本工具」+ `src/style.css`；`.gitignore`（`/release/` 收窄 + `ref/`）；README / D-019 / ARCHITECTURE / TASKS。
-- **实跑验证**：verify 15/192；zip 48,734 B、10 files、sha256 8b622bdc…；audit_zip PASS；官方 audit_artifact PASS 10 files 0 warnings；hex app 16 / css 7；localStorage/clipboard/execCommand/http 0；`git ls-files | grep ref/` 空；e2e_t010 320/390 四屏 scrollWidth=innerWidth、披露块 284×142 / 354×142、banned []、errs []。
+- **实跑验证**：verify 15/194；zip 48,734 B、10 files、sha256 8b622bdc…；audit_zip PASS；官方 audit_artifact PASS 10 files 0 warnings；hex app 16 / css 7；localStorage/clipboard/execCommand/http 0；`git ls-files | grep ref/` 空；e2e_t010 320/390 四屏 scrollWidth=innerWidth、披露块 284×142 / 354×142、banned []、errs []。
 - **遗留**：P-07 上传件未交付；redapp 未装未登录；submit/preview 未执行；真机 17 项；软键盘；相册/类别 code 待 redapp config。
 - **恢复步骤**：`pnpm verify` → `python scripts/pack_zip.py` → 官方 `audit_artifact.py release/adventurer-guild-pixel-front-0.1.0.zip` → `docs/RELEASE-CHECKLIST.md` §13。
 - **下一步**：T-014 / T-015 侦察 → 实现 → 验收；P-07 概念稿评审；里程碑前用户扫码 preview/submit。
@@ -301,3 +301,13 @@
 - **实跑验证**：verify 15/194；zip 48,859 B、10 files、sha256 74ce7cc0…；audit PASS；hex 16/7；e2e_t014（本地 HTTP、headless Edge）8 采样点与参考合成逐像素相等、热区 390/320 可点、__errs []；截图目检角色桌后遮挡与板下层级正确。
 - **已知限制**：角色可穿过桌/椅并站在桌面区域（无碰撞，按 D-020 不修）。
 - **下一步**：T-015 卡片换模板实现（基准 a7aa305）；P-07 定稿复核合并；P-02 量产等用户确认。
+
+## 2026-12-24 · P-07 · 像素美术师（Orca bot）
+
+- **分支与基准**：`art/p-07-uploads` / origin/main `4769a3a`（rebase 后，PR #34，force-with-lease）。
+- **目标与边界**：P-07 上传件定稿 v1.0 + 量产（D-022 Q1–Q7 全 A，组 1 文案）：只改 `docs/art/`、`docs/release/` 与台账（TASKS / DECISIONS / PROGRESS / HANDOFF）＋ LICENSES；不写 `src/assets/`、不改业务代码、不动 `public/manifest.json` 与 `style-guide.md` 16 色本体。
+- **变更**：`docs/release/app-icon-512.png`（2,058 B，sha1 `503c6db1…`）、`docs/release/app-cover-1080x1440.png`（28,238 B，sha1 `cf218c25…`）、`docs/release/submission.md`（6,019 B，sha1 `69fcf3db…`）；`docs/art/p07-spec.md` v1.0；`docs/art/p07-concept-sheet.png` v1.0（261,439 B，sha1 `f8297ca3…`）；`docs/art/tools/build_p07_concept.py`（评审板 v1.0 头部 / 裁决段 / 量产同字节行；`SUBMISSION_MD` 重写；`--assets` 断言两图 sha1 = draft A）；`docs/art/LICENSES.md`（+ `docs/release/` 两图行、p07 行更新 v1.0）；`docs/TASKS.md`（P-07 行 REVIEW + 卡结果注记）；`docs/DECISIONS.md`（D-022）；`PROGRESS.md`、`HANDOFF.md`。
+- **验证**：`python docs/art/tools/build_p07_concept.py --layers --assets` 连跑两次 13 产物 sha1 全同；icon-a 2,058 B 8/16 色 / cover-a 28,238 B 12/16 色、板外色 0；评审板 261,439 B ≤300 KB；目检头部 / 右栏 11 段 / 4× 局部 / 用色统计无重叠越界；`pnpm verify` 15 files / 194 tests PASS。
+- **遗留与风险**：`manifest.json` 的 `name` / `description` 由总调度台账 PR 同步组 1；`submit.example.json` 占位（`slogan` / `iconFileId` / `coverFileId` / `categories`）送审前替换；`redapp` 未装未登录，上传 / 预览 / 送审未执行；相册 authorizations 若新增不影响封面 S1–S4。
+- **恢复步骤**：`git status --short --branch` → `git log -3 --oneline` → 读 `docs/DECISIONS.md` D-022 与 `docs/art/p07-spec.md` v1.0 → `python docs/art/tools/build_p07_concept.py --layers --assets` 复跑对 sha1 → 读 `docs/release/submission.md` §7 与 `docs/RELEASE-CHECKLIST.md` §13。
+- **下一步**：等总调度复核合并 PR #34；台账 PR 同步 manifest；T-010 送审（用户本人扫码）用 `docs/release/` 三件。

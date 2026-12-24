@@ -36,5 +36,92 @@
    "bytes": 2566,
    "sha1": "870159a85fe41d35278ba86dda3246c606fd5c17"
   }
+ },
+ "walkReady": true,
+ "walk": {
+  "sheet": "sheet.png",
+  "size": [
+   240,
+   336
+  ],
+  "bytes": 8361,
+  "sha1": "f629f5df56750d1ff8ed18ca587f40ea26dd86ac",
+  "layerCount": 5,
+  "frameCount": 9,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameBboxes": [
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    7,
+    6,
+    33,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "editableSource": "docs/art/character-library/r2a-r1c3-blue-coat-adventurer/r2a-r1c3-blue-coat-adventurer.pxo",
+  "compare": "docs/art/character-library/r2a-r1c3-blue-coat-adventurer/compare.png"
  }
 }

@@ -102,8 +102,129 @@
   "p02v2_r2c1_brown-hair-adventurer_compare.png": {
    "bytes": 98713,
    "sha1": "ef2d34fbe1ea7bfcd6959eae20c482374266fd65"
+  },
+  "r2a-r2c1-brown-hair-adventurer.pxo": {
+   "bytes": 31390,
+   "sha1": "66738ffb2fce698cfbbdf82d74c680f5b31173ca"
+  },
+  "sheet-1x.png": {
+   "bytes": 5089,
+   "sha1": "4b6d31d3a12bbec017690c01d24bccd23f07cabb"
+  },
+  "compare.png": {
+   "bytes": 175811,
+   "sha1": "07f13a59d0fe62acc772126b8f318ea55788802d"
   }
  },
  "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
- "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）"
+ "repro": "按 docs/art/character-library/WORKFLOW.md：逐格取样 → 量化 24 色 → 5 层 preedit .pxo → Pixelorama 实际编辑保存 → CLI 导出 1×/2×；本批 preedit 生成脚本为本地 scratch（未入库）",
+ "walk": {
+  "sheet": "sheet-1x.png",
+  "sheet2x": "src/assets/characters/roster/r2a-r2c1-brown-hair-adventurer/sheet.png",
+  "size1x": [
+   120,
+   168
+  ],
+  "size2x": [
+   240,
+   336
+  ],
+  "frames": 9,
+  "layers": 5,
+  "fps": 8,
+  "loop": [
+   1,
+   0,
+   2,
+   0
+  ],
+  "columns": [
+   "idle",
+   "step_a",
+   "step_b"
+  ],
+  "rows": [
+   "front",
+   "back",
+   "right"
+  ],
+  "frameOrder": [
+   "front-idle",
+   "front-stepA",
+   "front-stepB",
+   "back-idle",
+   "back-stepA",
+   "back-stepB",
+   "side-idle",
+   "side-stepA",
+   "side-stepB"
+  ],
+  "frameBboxes": [
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    7,
+    7,
+    33,
+    55
+   ],
+   [
+    6,
+    5,
+    34,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ],
+   [
+    6,
+    5,
+    35,
+    55
+   ]
+  ],
+  "palette": "palette-p02v2.json",
+  "colors": 24,
+  "export": "Pixelorama v1.2.5-stable: --spritesheet --frames 1-3|4-6|7-9 --scale 1|2 (NEAREST); 3 row strips stitched",
+  "sha1": {
+   "r2a-r2c1-brown-hair-adventurer.pxo": "66738ffb2fce698cfbbdf82d74c680f5b31173ca",
+   "sheet-1x.png": "4b6d31d3a12bbec017690c01d24bccd23f07cabb",
+   "src/assets/characters/roster/r2a-r2c1-brown-hair-adventurer/sheet.png": "d0464c5ed060d966da6674b631e658a8e51c519c"
+  },
+  "note": "front-idle = approved R2A r2c1 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = hair back + alternating leg lift 2px (A screen-right leg, B screen-left leg) + arm swing 1px; side step = 2-3px stride + arm swing 1px; left facing = engine mirror of right row",
+  "spec": "docs/art/p02-spec-v3.md",
+  "decision": "D-026"
+ }
 }

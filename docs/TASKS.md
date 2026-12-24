@@ -15,7 +15,7 @@
 | T-007 | S5 接取任务 + 个人面板 | T-006 | DONE | 前端工程师（Orca bot） | feat/t-007-accept-profile（PR #22 已合并 908e75c） | e6c71a2 | 总调度复核通过并合并：`pnpm verify` PASS（13 文件 144 用例）；zip 24,018 B（5 files）；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（面板空态/已接取→接取 seed-01 留详情+notice+accepted 1 条→chip 我接取的 count=1→reload 后仍在→再接 seed-02→发布自己任务无接取按钮→events 9 条 5 事件含 quest_published 无 PII→errs=[]）；D-014 已记录 |
 | T-008 | S6 任务单卡片 + postNote | T-006 | DONE | 前端工程师（Orca bot） | feat/t-008-note-card（PR #26 已合并 da562e2） | 503a269 | 总调度复核通过并合并：verify 15 文件 179 用例；zip 34,311 B（9 files）audit PASS 0 warning；localStorage 0；app 16 色 / css 7 色；card.ts 无字面 hex；xhs.ts 仅 +76 行（不改现有函数）；e2e_t008 重跑全通（postNote title 7 / content 144 / photo_publish / 1 图 / 无 http；postedToNote:true 其余字段不变；events quest_posted_to_note 6 名无 PII；reload 保持；再次发起 quests 仍 1 条；种子无按钮；失败兜底保存相册）；卡片 PNG 1080×1440 128,363 B 目检通过；口径 D-016 |
 | T-009 | S7 评论接单 + 话题引导 | T-008 | DONE | 前端工程师（Orca bot） | feat/t-009-comment-guide（PR #29 已合并 86d6c97） | 7507a66 | 总调度复核通过并合并：verify 15 文件 191 用例；zip 35,210 B（9 files）audit PASS 0 warning；localStorage / clipboard / execCommand 均 0；app 16 色 / css 7 色；xhs.ts 仅 +68 行无删除；e2e_t009 重跑全通（话术 38 字 → payload post_comment + media_bean filePath + snapshot 21 B + saveToAlbum false；三种失败文案 + 按钮恢复；无 API / 低版本无按钮但话术仍在；seed-04 / 已接取无接单区；events 7 名无 PII）；截图目检 390 无溢出；口径 D-017 |
-| T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | TODO | - | - | - | 切片 S8 |
+| T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-010-release-audit | 3e0780a | 开工认领；口径见任务卡（Q1–Q12，D-019） |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
 | T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
@@ -260,6 +260,27 @@
 - **已知限制（未验证项，真机复核）**：① `interactionOpenApi` 宿主上下文（评论落到哪条笔记）；② 返回字段是否 `{ routed, savedToAlbum, albumFailReason? }` 及 `routed:false` 的 errMsg 形态；③ `miniToolSnapshotInfo` 读取入口（kit 未写明）；④ `media_bean` 用 `writeTempFile` 产物是否被评论侧接受；⑤ 调用后小工具被关闭、用户从评论区返回路径；⑥ WebView 61 长按选中复制（device-capabilities 记「长按菜单已禁用」与「可选中文本」并存）。
 - **回退**：revert 本 PR（无 schema / key 变化；新事件旧代码忽略；话题块与接单区纯展示无写入）。
 - **总调度验收（2026-12-24，PR #29 合并 main `86d6c97`）**：独立重跑 `pnpm verify`（15 文件 191 用例）、`pack_zip`（35,210 B，9 files）、`audit_zip` PASS、hex 16/7、`grep localStorage/clipboard/execCommand dist/app.js` 均 0、`grep -rn clipboard\|execCommand src tests` 零命中、`xhs.ts` diff 仅 +68 行无删除、`hall.ts`/`app.ts`/`manifest.json` 未改；重跑 `e2e_t009.py` 报告核对（列表话题块 userSelect text 位于返回按钮前；seed-01 按钮顺序 accept → comment-guide、话术「嗨，我是E2E冒险者。这条「公告板列表加分类筛选」我想接！会按交付说明来做～」、__commentCalls[0] action post_comment / media_bean cover_image_url wxfile://tmp/card.png / snapshot {"v":1,"q":"seed-01"} / saveToAlbum false；routed:false / reject / errMsg fail 三次失败均错误文案 + 按钮恢复、events 累计 4 次 comment_guide_opened；删 writeTempFile 后无 media_bean 仍调用；buildVersion 9480 与删 API 后无按钮而话术/话题仍在；seed-04 与本地接取 seed-03 后无接单区；`window.__errs=[]`）；目检 seed-01 详情截图排版正常无溢出。
+
+### T-010 · S8 合规审计 + 送审件（FR-007 / 退出条件）
+
+- **目标**：把 S0–S8 合规证据固化成可复跑清单与送审件模板；补齐 PRD §9 本地审计规则；个人面板加最小静态披露块；明确 P-07 缺项与真机 / 送审步骤（不代用户扫码、不替代平台审核）。
+- **负责人 / 分支 / 基准**：前端工程师（Orca bot）/ `feat/t-010-release-audit` / origin/main `3e0780a`；依赖 T-004 / T-007 / T-009（DONE）、P-06（DONE，D-018；`src/assets/cards/quest-card-frame.png` 已入库 → 包 10 files）；P-07 未交付。
+- **口径（D-019，总调度 msg_cfffaecd3301，Q1–Q12 照准）**：
+  - Q1 = A：只交本地可自动化件（扩审计规则 + 官方 `audit_artifact.py` 留证 + 清单 + 载荷模板 + `.gitignore` + README + 窄屏 e2e），不装 redapp CLI、不登录、不送审；upload / preview / submit 写成步骤并标「未验证（待用户扫码）」。
+  - Q2 = A：`authorizations` 不进 `public/manifest.json`（在送审载荷 `submit.json`，修订 D-016 Q12 措辞）；`docs/release/submit.example.json` 放 `"authorizations": []` 与注释（相册 code 以 `redapp config` 为准；送审前核对 `plan.payload.authorizations`；若声明相册权限，封面不得写「无需权限」）；`preview.example.json` 不带 authorizations。
+  - Q3 = A：等 P-07，前端不自绘占位；清单标缺项（图标 512×512、封面 3:4、名称 / 简介定稿）；若 P-07 定稿已在 main 则核对 manifest 并记清单。
+  - Q4 = A：`scripts/audit_zip.py` `BANNED_TEXT_RULES` 增 6 条：`\bprompt\s*\(`、`<a[^>]+download\b`、`target\s*=\s*["']_blank`、`location\s*\.\s*(href|assign|replace)`、`DeviceMotionEvent|DeviceOrientationEvent|Accelerometer|Gyroscope`、`document\.write\s*\(`；不加 `new Image(`；复跑现有 dist / zip 0 命中、10 files PASS 0 warning。
+  - Q5 = A：新 `docs/RELEASE-CHECKLIST.md` + `docs/release/{preview.example.json,submit.example.json}`（占位 fileId / md5、无凭证）；`release/` 仍不进 git（`docs/release/` ≠ `release/`，写明）。
+  - Q6 = B：个人面板底部加静态披露块 `[data-role="disclosure"]`（`.profile__disclosure`，仅 `var(--*)`、无新 hex），三条短句（本地演示 / 平台能力取决于容器版本 / 不上报不采集非必要信息）；同步 `tests/profilePanel.test.ts` + 390 与 320 e2e；可改范围增加 `src/views/profile.ts`、`src/style.css`（仅本块）、`tests/profilePanel.test.ts`。
+  - Q7 = A：`.gitignore` 加 `ref/`（`git ls-files | grep ref/` 为空）。
+  - Q8 = A：README 更新「项目状态」（T-001…T-009 DONE、T-010 在制、P 系列状态）+「发布与送审」指向 `docs/RELEASE-CHECKLIST.md`。
+  - Q9 = A：新增 320×568 只读 e2e（沿用 t009 骨架）：列表、详情、发布页、个人面板 4 张截图，断言 `scrollWidth === innerWidth` 与无关键控件被裁；若 320 发现横向溢出允许最小 CSS 修复（仅 `src/style.css`，不改布局逻辑，写明前后对比）；软键盘继续标真机未验证。
+  - Q10：分支 `feat/t-010-release-audit`。
+  - Q11：数字按实跑报（P-06 素材入包后文件数 / zip 字节会变）；硬指标 `pnpm verify` PASS、`pack_zip` + `audit_zip` PASS 0 warning、官方 `audit_artifact.py` PASS、hex 16/7、`grep -c localStorage|clipboard|execCommand dist/app.js` = 0、`src/` + `tests/` 无 clipboard / execCommand、`git ls-files | grep ref/` 空。
+  - Q12：名称「冒险者公会」（5/14）；简介以 P-07 定稿为准，`submit.example.json` 占位「待 P-07 定稿」；manifest 现有 description 14 字先不动；类别 / authorizations code 待 `redapp config`（标未验证）。
+- **可改**：`scripts/audit_zip.py`、`docs/RELEASE-CHECKLIST.md`（新）、`docs/release/{preview,submit}.example.json`（新）、`src/views/profile.ts`、`src/style.css`、`tests/profilePanel.test.ts`、`docs/{ARCHITECTURE,TASKS,DECISIONS}.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md`、`.gitignore`。禁改：`docs/art/`、`src/assets/`、P 行、schema / 键名、`world/*`、`render/*`、`platform/*`、ENTRY、`hall.ts`、`manifest.json`；不引依赖 / 网络 / 外链 / innerHTML / 行内事件 / 新 hex；不做 T-011 以外事项。
+- **已知限制 / 未验证项**：P-07 上传件（图标 / 封面 / 名称简介）；`redapp` CLI 未装、未登录；upload / preview / submit 全链路（preview 不带 authorizations）；相册权限 code；真机 17 项复核（`postNote`、`writeTempFile`、`saveImageToPhotosAlbum` 权限、`interactionOpenApi` 六项、长按复制、话题自动成话题、WebView 61 字体、软键盘）；含「报酬 / 接单」UI 文案审核口径。
+- **回退**：revert 本 PR（无 schema / key / 运行时行为变化；审计规则只增严、披露块纯静态、`.gitignore` / README / 清单纯文档）。
 
 ## 美工轨（P 系列，美工任务）
 

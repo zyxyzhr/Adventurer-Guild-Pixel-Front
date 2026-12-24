@@ -15,10 +15,12 @@
 | T-007 | S5 接取任务 + 个人面板 | T-006 | DONE | 前端工程师（Orca bot） | feat/t-007-accept-profile（PR #22 已合并 908e75c） | e6c71a2 | 总调度复核通过并合并：`pnpm verify` PASS（13 文件 144 用例）；zip 24,018 B（5 files）；audit PASS；localStorage=0；app.js 16 色 / style.css 7 色；390×844 CDP e2e（面板空态/已接取→接取 seed-01 留详情+notice+accepted 1 条→chip 我接取的 count=1→reload 后仍在→再接 seed-02→发布自己任务无接取按钮→events 9 条 5 事件含 quest_published 无 PII→errs=[]）；D-014 已记录 |
 | T-008 | S6 任务单卡片 + postNote | T-006 | DONE | 前端工程师（Orca bot） | feat/t-008-note-card（PR #26 已合并 da562e2） | 503a269 | 总调度复核通过并合并：verify 15 文件 179 用例；zip 34,311 B（9 files）audit PASS 0 warning；localStorage 0；app 16 色 / css 7 色；card.ts 无字面 hex；xhs.ts 仅 +76 行（不改现有函数）；e2e_t008 重跑全通（postNote title 7 / content 144 / photo_publish / 1 图 / 无 http；postedToNote:true 其余字段不变；events quest_posted_to_note 6 名无 PII；reload 保持；再次发起 quests 仍 1 条；种子无按钮；失败兜底保存相册）；卡片 PNG 1080×1440 128,363 B 目检通过；口径 D-016 |
 | T-009 | S7 评论接单 + 话题引导 | T-008 | DONE | 前端工程师（Orca bot） | feat/t-009-comment-guide（PR #29 已合并 86d6c97） | 7507a66 | 总调度复核通过并合并：verify 15 文件 191 用例；zip 35,210 B（9 files）audit PASS 0 warning；localStorage / clipboard / execCommand 均 0；app 16 色 / css 7 色；xhs.ts 仅 +68 行无删除；e2e_t009 重跑全通（话术 38 字 → payload post_comment + media_bean filePath + snapshot 21 B + saveToAlbum false；三种失败文案 + 按钮恢复；无 API / 低版本无按钮但话术仍在；seed-04 / 已接取无接单区；events 7 名无 PII）；截图目检 390 无溢出；口径 D-017 |
-| T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | IN_PROGRESS | 前端工程师（Orca bot） | feat/t-010-release-audit | 3e0780a | 开工认领；口径见任务卡（Q1–Q12，D-019） |
+| T-010 | S8 合规审计 + 送审件 | T-004, T-007, T-009 | DONE | 前端工程师（Orca bot） | feat/t-010-release-audit | 3e0780a | 开工认领；口径见任务卡（Q1–Q12，D-019）；PR #32 → 8f5cb3a |
 | T-011 | 美工轨任务台账（P-01…P-08） | T-001 | DONE | Hermes Agent | docs/t-011-art-track-ledger | ed1edd4 | 见文末任务卡；文档改动，`pnpm verify` 仍通过 |
 | T-012 | S1b 角色五维自由组合（gender / race / hair / outfit / job） | T-003 | DONE | Hermes Agent | feat/t-012-character-builder | 4fd831f | `pnpm verify` PASS（38 tests）；zip 6,130 B；audit PASS；CDP mock e2e 通过（含 v1 升级） |
 | T-013 | 占位色板 + CSS 变量对齐 16 色 | P-01 | DONE | 前端工程师（Orca bot） | feat/t-013-placeholder-palette | 8eebbf5 | 验收通过并合并 PR #11（merge 0c09c29）；`pnpm verify` PASS（7 文件 58 用例）；zip 8,891 B + `audit_zip.py` PASS；`grep -c localStorage dist/app.js` = 0；`dist/app.js` distinct hex = 16 色板（0 个旧值/场景临时色）；`dist/style.css` 规则体无字面 hex（仅 5 个按 D-009 Q5 保留的 CSS 变量）；390×844 CDP 截图 + 计算样式确认配色正常；PR 见链接 |
+| T-014 | 场景换图接入（P-03 背景 + P-04 四物件） | T-007, P-03, P-04 | TODO | - | - | - | 代码轨；D-013 / D-015 |
+| T-015 | 卡片换模板（P-06 底图 + T1–T8） | T-008, P-06 | TODO | - | - | - | 代码轨；D-016 / D-018 |
 | P-01 | 视觉规范（色板 / 像素粒度 / 逻辑尺寸） | - | DONE | 像素美术师（Orca bot） | art/p-01-visual-spec | 26037c2 | v1.0 审核通过（D-009）；PR #9 合并（merge 1fc09b7）；交付 docs/art/{style-guide.md,palette.png,LICENSES.md,reference-notes.md,tools/build_palette.py}；`pnpm verify` 仍 PASS |
 | P-02 | 主角精灵 32×32（idle 1 帧） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-02-concept（PR #13 已合并 e810c25） | 8eebbf5 | 概念稿 v1.0 审核通过（D-010）：`p02-concept-sheet.png` + `p02-spec.md`（层序 / 28 张分层 / 384 组合 / 武器边界）；量产脚本已备（试跑 28/28、5,864 B、check PASS）；待产品负责人审美确认后派 art/p-02-assets 量产 |
 | P-03 | 公会场景背景 720×1280 | P-01 | DONE | 像素美术师（Orca bot） | art/p-03-concept（PR #17 已合并 b43ab56） | af865d0 | 总调度复核通过并合并：`src/assets/scenes/guild-hall.png` 720×1280 RGB 10,114 B，12/16 色、0 板外色、2×2 对齐零抗锯齿、sha1 = draft；评审板 v1.0（107,562 B）；spec v1.0；`--layers --assets` 复现同 sha1；`pnpm verify` PASS（10 文件 109 用例） |
@@ -261,6 +263,24 @@
 - **回退**：revert 本 PR（无 schema / key 变化；新事件旧代码忽略；话题块与接单区纯展示无写入）。
 - **总调度验收（2026-12-24，PR #29 合并 main `86d6c97`）**：独立重跑 `pnpm verify`（15 文件 191 用例）、`pack_zip`（35,210 B，9 files）、`audit_zip` PASS、hex 16/7、`grep localStorage/clipboard/execCommand dist/app.js` 均 0、`grep -rn clipboard\|execCommand src tests` 零命中、`xhs.ts` diff 仅 +68 行无删除、`hall.ts`/`app.ts`/`manifest.json` 未改；重跑 `e2e_t009.py` 报告核对（列表话题块 userSelect text 位于返回按钮前；seed-01 按钮顺序 accept → comment-guide、话术「嗨，我是E2E冒险者。这条「公告板列表加分类筛选」我想接！会按交付说明来做～」、__commentCalls[0] action post_comment / media_bean cover_image_url wxfile://tmp/card.png / snapshot {"v":1,"q":"seed-01"} / saveToAlbum false；routed:false / reject / errMsg fail 三次失败均错误文案 + 按钮恢复、events 累计 4 次 comment_guide_opened；删 writeTempFile 后无 media_bean 仍调用；buildVersion 9480 与删 API 后无按钮而话术/话题仍在；seed-04 与本地接取 seed-03 后无接单区；`window.__errs=[]`）；目检 seed-01 详情截图排版正常无溢出。
 
+### T-014 · 场景换图接入（P-03 背景 + P-04 四物件）
+
+- **目标**：把 `src/render/scene.ts` 的代码占位场景替换为已入库素材：`src/assets/scenes/guild-hall.png`（720×1280，逻辑 360×640，1 LP = 2 文件像素）+ `board.png`（280×236）/`table.png`（224×116）/`chair.png`（88×124）/`rug.png`（336×216）；按 D-015 坐标冻结与叠放（毯 → 桌/椅 → 角色 y-sort → 公告板）绘制，公告板热区 `[data-hotspot]` 保持可点；不引依赖、不改玩法/文案/schema。
+- **负责人 / 分支 / 基准**：待认领（前端工程师）/ `feat/t-014-scene-assets` / 认领时 origin/main。
+- **依赖**：T-007（角色/世界坐标）、P-03（D-013）、P-04（D-015）均 DONE。
+- **关键约束**：素材路径 `./assets/scenes/*.png`（`copySrcAssets` 已递归复制，无需改配置）；逻辑坐标：毯中心 180,486 / 桌底 84,390 / 椅底 272,384 / 板底 180,214（均以底边中点/中心对齐，详见 `docs/art/p04-spec.md` §5）；叠放顺序固定；y-sort 只对角色与其身后/身前物件用落地 y；`PLAY_AREA` 14..346×220..616 与 `SPAWN` 180,520 不变；`PROP_RECTS` 与 `HOTSPOT` 若与冻结坐标冲突，以 p04-spec 为准并在卡内注明；不得加新 hex；不重绘素材。
+- **验收**：`pnpm verify` PASS；390×844（及 320×568）e2e：场景截图与 P-03/P-04 原图一致（无拉伸模糊）、角色可在毯/桌/椅/板间移动且不穿过公告板热区遮挡、点公告板进任务大厅、角色 y-sort 在桌椅前后正确、无横向溢出；`pack_zip` + `audit_zip` PASS；`dist/app.js` hex 16 / css 7。
+- **检查与回退**：revert PR 即回占位场景；素材文件在 `src/assets/scenes/` 已入库不删。
+
+### T-015 · 卡片换模板（P-06 底图 + T1–T8）
+
+- **目标**：`src/render/card.ts` 从代码占位版式升级为 P-06 模板：`drawImage(quest-card-frame.png, 0, 0)`（1080×1440）+ 按 `docs/art/p06-spec.md` §3/§4.4 在 T1–T8 八区 `fillText` 动态字段（标题 / 分类 / 谢礼 / 描述 / 交付说明 / 发布者 / 日期 / 话题），静态标签全部由底图烘焙；沿用 `PALETTE` 16 色，无字面 hex；换行/溢出/字号下限照 D-018。
+- **负责人 / 分支 / 基准**：待认领（前端工程师）/ `feat/t-015-card-template` / 认领时 origin/main。
+- **依赖**：T-008（D-016）、P-06（D-018，`src/assets/cards/quest-card-frame.png` 20,399 B）。
+- **关键约束**：资源路径 `./assets/cards/quest-card-frame.png`；模板加载为异步时须保持对外契约稳定（`buildQuestCardDataUrl` 可改 Promise，但调用方 `board.ts` postToWall、`tests/card.test.ts` 同步改；失败降级到现有占位绘制或明确 `{ok:false}` 二选一，侦察时给方案我来裁）；`postNote` 参数与 `writeTempFile` 流程不变（标题 ≤20 / 正文 ≤1000 / 1 张图）；卡片不得画头像/二维码/外链；不得改 `p06-spec` 坐标表（要改先找美术师+总调度）。
+- **验收**：`pnpm verify` PASS；假 ctx 单测断言 `drawImage` 被调、T1–T8 字段文本与字号（含最坏 20/20/200/100 字缩字号/截断）、颜色只取 `PALETTE`；真实 Canvas e2e 生成卡片 PNG 1080×1440 并用 `vision_analyze` 目检（示例与最坏各 1 张）；`pack_zip` + `audit_zip` PASS；在包的 `dist` 里能加载到模板图。
+- **检查与回退**：revert PR 即回 T-008 占位卡片版式；素材不删。
+
 ### T-010 · S8 合规审计 + 送审件（FR-007 / 退出条件）
 
 - **目标**：把 S0–S8 合规证据固化成可复跑清单与送审件模板；补齐 PRD §9 本地审计规则；个人面板加最小静态披露块；明确 P-07 缺项与真机 / 送审步骤（不代用户扫码、不替代平台审核）。
@@ -281,6 +301,7 @@
 - **可改**：`scripts/audit_zip.py`、`docs/RELEASE-CHECKLIST.md`（新）、`docs/release/{preview,submit}.example.json`（新）、`src/views/profile.ts`、`src/style.css`、`tests/profilePanel.test.ts`、`docs/{ARCHITECTURE,TASKS,DECISIONS}.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md`、`.gitignore`。禁改：`docs/art/`、`src/assets/`、P 行、schema / 键名、`world/*`、`render/*`、`platform/*`、ENTRY、`hall.ts`、`manifest.json`；不引依赖 / 网络 / 外链 / innerHTML / 行内事件 / 新 hex；不做 T-011 以外事项。
 - **已知限制 / 未验证项**：P-07 上传件（图标 / 封面 / 名称简介）；`redapp` CLI 未装、未登录；upload / preview / submit 全链路（preview 不带 authorizations）；相册权限 code；真机 17 项复核（`postNote`、`writeTempFile`、`saveImageToPhotosAlbum` 权限、`interactionOpenApi` 六项、长按复制、话题自动成话题、WebView 61 字体、软键盘）；含「报酬 / 接单」UI 文案审核口径。
 - **回退**：revert 本 PR（无 schema / key / 运行时行为变化；审计规则只增严、披露块纯静态、`.gitignore` / README / 清单纯文档）。
+- **结果注记（2026-12-24，总调度验收通过）**：合并 PR #32（merge `8f5cb3a`，基准 3e0780a）。总调度独立复核：`pnpm verify` PASS（15 文件 192 用例）；`pack_zip` zip 48,734 B、10 files（含 P-06 `cards/quest-card-frame.png`）、sha256 `8b622bdc…`；`audit_zip` PASS 10 files 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warnings；dist hex app 16 / css 7；`localStorage`/`clipboard`/`execCommand`/`http` 在 `dist/app.js` 均 0；`src/`+`tests/` 无 clipboard/execCommand；`git ls-files | grep ref/` 空；`docs/release/{preview,submit}.example.json` 已入库（`.gitignore` 收窄为 `/release/` 并加 `ref/`，合理保留）；重跑 `e2e_t010.py` 至 scratch：320/390 四屏 `scrollWidth===innerWidth`、`clipped:[]`、披露块「关于本工具」三条完整、`banned:[]`、`__errs:[]`、存储键仅 `profile/events`；目检 320 个人面板截图披露块排版完整。验收通过，T-010 DONE。
 
 ## 美工轨（P 系列，美工任务）
 

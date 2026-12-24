@@ -202,3 +202,8 @@
 - **验证**：`pnpm verify` PASS（15 文件 192 用例）；`pack_zip` zip 48,734 B / 10 files（sha256 `8b622bdc…`）；`audit_zip` PASS 0 warning；官方 `audit_artifact.py` PASS 10 files 0 warnings；hex 16/7；localStorage / clipboard / execCommand / http 在 `dist/app.js` 均 0；`src/`+`tests/` 无 clipboard/execCommand；`git ls-files | grep '^ref/'` 空；320×568 与 390×844 e2e（`t010-e2e/e2e_t010.py`）四屏 `scrollWidth===innerWidth`、`clipped:[]`、披露块 284×142 三条完整、`banned:[]`、`__errs:[]`、存储键仅 `profile/events`；8 张截图目检通过。
 - **风险 / 未验证**：P-07 上传件（图标 512×512、封面 3:4、名称 / 简介）未交付；`redapp` 未装未登录，upload / preview / submit 未执行；相册 `authorizations` code 与类别 code 待 `redapp config`；真机 17 项（见清单 §12）；软键盘未验证。
 - **下一步**：等 T-010 验收；P-07 交付后按其定稿核对 manifest / 文案并补送审；里程碑前用户扫码 preview → submit。
+
+## 2026-12-24 · T-010 DONE（S8 合规审计 + 送审件）
+- **里程碑**：PR #32 合并（`8f5cb3a`）；T-010 DONE、D-019 落账（修订 D-016 Q12 措辞：authorizations 属送审载荷 submit.json）；台账新增 T-014（场景换图接入）、T-015（卡片换模板）。
+- **验证**：总调度复核 verify 15 文件 192 用例；zip 48,734 B / 10 files；audit_zip 与官方 audit_artifact 均 PASS；hex 16/7；禁用 API grep 0；320×568 + 390×844 e2e 四屏无溢出；披露块目检通过。
+- **下一任务**：T-014 / T-015 只读侦察派单；P-07 等美术师概念稿；P-02 量产等产品负责人审美确认；P-05 / P-08 待排。

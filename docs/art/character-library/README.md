@@ -140,10 +140,11 @@ Pixelorama 实际操作记录：脚本生成 preedit `.pxo` → Pixelorama v1.2.
 
 - 规范：`docs/art/p02-spec-v3.md`；`p02-spec.md` v2.0 的 R2B 变体部分已被取代，其余 v2.0 规格继续有效。
 - 新文件（`standard-r1c1/`）：
-  - `standard-r1c1.pxo` 33,540 B sha1 `90a52ece1599…`：Pixelorama v1.2.5-stable，9 帧 × 5 层（线稿/底色/阴影/高光/道具），帧序 front-idle/front-stepA/front-stepB/back-idle/back-stepA/back-stepB/side-idle/side-stepA/side-stepB，fps 8。
-  - `sheet-1x.png` 5,745 B sha1 `3e37f2c105ce…`：120×168 RGBA；列=待机/迈步A/迈步B，行=正面/背面/右侧（朝右；左向镜像）。
-  - `compare.png` 184,050 B sha1 `2e967acedbaa…`：1440×900，定稿裁切 ↔ 3×3 放大 + 逐帧 bbox/规格；≤300 KB。
-  - `meta.json` 4,038 B sha1 `42475c68d23a…`：追加 `walk` 块（帧 bbox/循环/色数/哈希）。
+  - `standard-r1c1.pxo` 33,182 B sha1 `86a13766…`：Pixelorama v1.2.5-stable，9 帧 × 5 层（线稿/底色/阴影/高光/道具），帧序 front-idle/front-stepA/front-stepB/back-idle/back-stepA/back-stepB/side-idle/side-stepA/side-stepB，fps 8。
+  - `sheet-1x.png` 5,442 B sha1 `28c99720…`：120×168 RGBA；列=待机/迈步A/迈步B，行=正面/背面/右侧（朝右；左向镜像）。
+  - `compare.png` 185,201 B sha1 `39868f59…`：1440×900，定稿裁切 ↔ 3×3 放大 + 逐帧 bbox/规格；≤300 KB。
+  - `meta.json` 4,213 B sha1 `3a87141806b3…`：追加 `walk` 块（帧 bbox/循环/色数/哈希）。
 - 实测：9 帧 bbox `[7,5,33,55]`（front/back 6 帧）与 `[6,5,34,55]`（side idle）/ `[6,5,35,55]`（side step A/B）；全部在 x4..35 / y5..54，第 55 行透明；24 色 ⊆ 32 色角色板；alpha 仅 0/255；2× sheet `sheet.png` 240×336 为 1× 严格 2×2 最近邻；帧 0（正面待机）与已批准 R2A R1C1 1× 逐像素相同；`.pxo` 每帧 5 层合成 = 对应 1× tile。
 - 运行时落库（`src/assets/characters/`）：`roster.json`（12 个定稿角色：id/显示名/row/col/race/outfit/hair/detail/job/front/sheet/walkReady）、`roster/<id>/front.png`（12 张 80×112 2×，合计 30,720 B）、`roster/<id>/meta.json`（12 个）、`roster/standard-r1c1/sheet.png`（240×336，2× 样张）+ 该目录 `meta.json` 的 `walk` 块。新增角色 = 加目录 + 在 `roster.json` 的 `characters[]` 追加条目，零硬编码。
+- 复核修正（2026-12-24）：背面 row1 stepA/B 补双腿交替（A 抬画面右脚 / B 抬画面左脚 2 px，裤脚/靴随动）+ 双臂 1 px + 发尾 ±1 px；其余 8 帧逐像素未变；rebase main `a6a1f20`，`pnpm verify` 17 文件 236 用例。
 - 未做：R2A 批 3（第 3 行 7 个前视）、其余 18 个行走 sheet、P-09 场景（另分支 `art/p-09-scene-kit-v2`）、style-guide 回写（待 v3 评审通过）。

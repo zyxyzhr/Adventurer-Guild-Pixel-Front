@@ -630,7 +630,7 @@ def build_board(results: list[dict], out_path: str) -> None:
     d = ImageDraw.Draw(img)
 
     d.text((28, 22), "ADVENTURER GUILD · PIXEL FRONT", font=f_monob(12), fill=GOLD)
-    d.text((28, 40), "P-02 主角精灵 · 概念评审稿 v0.1（待审核）", font=f_bd(28), fill=INK)
+    d.text((28, 40), "P-02 主角精灵 · 概念评审稿 v1.0（已审核通过 · 2026-12-24）", font=f_bd(28), fill=INK)
     d.text((28, 82), "6 组典型组合 · 32×32 画布 / 19×31 有效轮廓（含 1px 描边）· 16 色色板 · 8× 最近邻放大",
            font=f_cn(13), fill=MUTED)
     d.line([(28, 104), (Wb - 28, 104)], fill=LINE)
@@ -694,11 +694,14 @@ def build_board(results: list[dict], out_path: str) -> None:
     for j, ln in enumerate(["Base", "→ Outfit", "→ Race", "→ Hair", "→ Detail", "→ Job"]):
         d.text((sx + 12 + (j % 2) * 110, yy + 38 + (j // 2) * 20), ln, font=f_mono(12), fill=INK)
     d.text((sx + 12, yy + 108), "描边", font=f_bd(14), fill=GOLD)
-    for j, ln in enumerate(["01 墨黑 1px，各层自带", "仅描在身体基座之外，", "层间不描边（靠色块对比）"]):
+    for j, ln in enumerate(["01 墨黑 1px，各层自带", "仅描在身体基座之外，", "共享层按男女基座交集排除", "层间不描边（靠色块对比）"]):
         d.text((sx + 12, yy + 130 + j * 18), ln, font=f_cn(11), fill=MUTED)
-    d.text((sx + 12, yy + 186), "注意", font=f_bd(14), fill=GOLD)
-    for j, ln in enumerate(["16 色无蓝槽位：法袍用", "13 暮紫（见 style-guide", "§1.4 扩展登记流程）"]):
-        d.text((sx + 12, yy + 208 + j * 18), ln, font=f_cn(11), fill=MUTED)
+    d.text((sx + 12, yy + 204), "注意", font=f_bd(14), fill=GOLD)
+    for j, ln in enumerate(["16 色无蓝槽位：法袍用", "13 暮紫（Q5 已裁决：", "暂不申请第 17 色）"]):
+        d.text((sx + 12, yy + 226 + j * 18), ln, font=f_cn(11), fill=MUTED)
+    d.text((sx + 12, yy + 294), "状态（v1.0）", font=f_bd(14), fill=GOLD)
+    for j, ln in enumerate(["已审核通过：2026-12-24，", "总调度受权裁决 Q1–Q9", "（详见 p02-spec §6）。", "层序 Race 压 Outfit 为正式变更；", "不生成 manifest.json。"]):
+        d.text((sx + 12, yy + 316 + j * 18), ln, font=f_cn(11), fill=MUTED)
 
     # ---- 底部：1× 原尺寸 + 色板条 ----
     by = 752

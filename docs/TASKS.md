@@ -39,6 +39,7 @@
 | P-08 | （可选）BGM / 音效 | - | TODO | - | - | - | 美工轨，可选，后续 |
 | P-09 | 场景比例套件 v2（大厅 v3 + 公告栏重绘 + 桌椅地毯新比例，D-026） | P-01 | DONE | 像素美术师（Orca bot） | art/p-09-scene-kit-v2 | a6a1f20 | 2026-12-24 | 概念复审通过；小修完成：hall v3 润色（火把/旗串/地板细节/窗光斑/PLAY_AREA 外环境道具）、mock-390 HUD 改头像+昵称+职级（无货币）、落盘 `src/assets/scenes/` 五件替换 v1（board-crest 留 docs/p09）；rebase `a6a1f20`，`pnpm verify` 17/236；PR #50。**P-09b 小修（2026-12-24，msg_b8fb8d15e7c5，另分支 `art/p-09b-hall-no-crest`）**：hall.png 移除墙中央大盾徽（含顶冠/射线/小印），留空素灰泥，公告栏盾徽为唯一焦点；重导 hall.png 720×1280 22,165 B sha1 `55f501a7…` 并同步 src/assets/scenes/guild-hall.png；mock 52,619 B `3c8e52be…`、mock-390 26,690 B `c78a0388…`；其余 P-09 不动；PR #54（https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/54）；总调度验收：PR #50 → 403e587（5 图落 src/assets/scenes，尺寸=rect×2）、P-09b PR #54 → f8d76b5（去墙面重复盾徽） |
 | P-10 | UI 套件 v2 贴图 13 槽位（九宫格木框/纸卡/按钮/页签/chip/关闭盾徽/类别插画/羽毛笔；D-026） | P-01 | DONE | 像素美术师（Orca bot） | art/p-10-ui-kit-v2 | f8d76b5 | 2026-12-24 完成待复核：13 槽位 1×+@2x 落 `src/assets/ui/v2/`（26 PNG + `ui-kit.json`）；`docs/art/p10/spec.md` / `palette-ui-v2.json` / `ui-kit-preview.png`；PR #55；`pnpm verify` 17/240 PASS；总调度验收：PR #55 → 01414ec（26 PNG + ui-kit.json；@2x 全严格最近邻；24 色 ⊆ p02v2 板；预览板目检通过） |
+| P-11 | 公会看板娘素材（立绘抠图透明 PNG + 40×56 正/侧/2 帧待机像素） | P-01 | REVIEW | 像素美术师（Orca bot） | art/p-11-receptionist | 8f50b66 | 2026-12-25 完成待复核：立绘 portrait.png 1024×1536 RGBA 407,751 B（138 色，alpha 0/255，边缘亮中性灰白 0）；像素 front/side/idle 2×（80×112/80×112/160×112 两帧）+ 1× docs + 5 层×2 帧 `.pxo`；18 色 ⊆ palette-p02v2 无新增；待机 A/B 差异 22 px 限眼部；`pnpm verify` 18/248 PASS；PR #62；参考 ref/ 仅本地只读未入库 |
 
 ## 状态说明
 
@@ -545,3 +546,13 @@
 - **预览板**：① 九宫格拉伸 mock（panel-frame 拉至 200×230 逻辑、2× 展示，实贴全部槽位）；② 4 件切片 4× + 蓝虚线；③ 13 槽位 @2x 原尺寸；④ 24 色色票。板内文字均为标注。
 - **自检**：`python docs/art/tools/build_p10_ui_kit.py` → `items 13 problems 0 ALL OK`（13 件 alpha 0/255、全部色 ⊆ palette-ui-v2、@2x 逐像素=2×2 NEAREST、slice/边/fill/x-stretch 规则全过）；`pnpm verify` 17 文件 240 用例 PASS；`git diff --check` 通过。
 - **未做**：未改 `src/` 业务代码/测试/文案/`ref/`；未改 `src/style.css`（T-018 预置 13 个 `--skin-*` 默认 none 保持）；未改其它 P-0x 资产；未部署；换肤接线由前端后续小 PR 按 `ui-kit.json` 完成（@2x 使用 slice×2）。
+
+
+### P-11 · 公会看板娘素材（立绘抠图 + 40×56 正/侧/2 帧待机）
+
+- **PR**：#62（https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/62；分支 `art/p-11-receptionist`，基准 main `8f50b66`）。
+- **来源 / 边界**：总调度派单 `msg_6a657a1384d9` / `msg_ce1b4104f4ea` / `msg_d031db11dcd2`。立绘来自产品负责人提供 `ref/看板娘.jpg`（不改画风，仅去烘焙灰白棋盘格假透明 → 真透明 + PNG 量化）；像素按 `ref/看板娘像素.jpg` 40×56 逐像素原创重绘（非缩放 AI 图）。两参考图仅本地只读，未复制/未打包/未入库，`ref/` 未改；像素 18 色全在 `palette-p02v2` 32 色内、未新增颜色。
+- **交付**：`src/assets/npc/receptionist/{portrait.png,front.png,side.png,idle.png,meta.json}`（运行契约 T-023）；`docs/art/p11/{front-1x.png,side-1x.png,idle-1x.png,receptionist.pxo,receptionist-compare.png,portrait-check.png,meta.json,spec.md}`。
+- **数字**：立绘 1024×1536 RGBA **407,751 B**（≤600 KB）138 色 alpha 仅 0/255 opaque 434,999 px（27.66%）bbox (239,15)–(915,1526)，边缘亮中性灰白（chroma≤25 & bright≥150）=0、过亮（bright≥220）=0，sha1 `ead8d54ee08a4b3fbada94772fa1ba65c1a38b13`；像素 40×56 / 锚点 (20,55) / 第 55 行透明 / bbox front (4,5)-(33,54)、side (4,5)-(34,54)；`front.png` 80×112 1,574 B、`side.png` 80×112 1,491 B、`idle.png` 160×112 2 帧 1,931 B；1× `front-1x` 1,399 B / `side-1x` 1,410 B / `idle-1x` 1,639 B；待机 A/B 差异 22 px 限眼部 (15,17)-(24,20)，fps 4 / 250 ms / loop；`.pxo` 5 层×2 帧 8,930 B sha1 `4a677ec5b51d5ab8df642c75918a841aaa5cd8a7`；对比板 165,601 B、立绘检查板 351,367 B。
+- **自检**：像素 PIL/numpy 断言全 PASS；Pixelorama v1.2.5-stable CLI 重开 `.pxo` 导出 1×/2× 与 `idle-1x.png`/`idle.png`/`front-1x.png`/`front.png` 逐像素一致（帧 1 = front）；`pnpm verify` 18 文件 248 用例 PASS；`check_roster_sheets.py` 不适用（未改 `src/assets/characters/`）。
+- **未做**：未改 `src/` 业务代码/测试/文案/`src/style.css`/其它 P-0x 素材/`ref/`；未部署；P-05 量产仍冻结；运行时接线由前端按 T-023 另开任务。

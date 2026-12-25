@@ -1,0 +1,268 @@
+{
+ "id": "receptionist",
+ "displayName": "看板娘·艾琳",
+ "role": "公会看板娘",
+ "task": "P-11",
+ "version": "1.0",
+ "date": "2026-12-25",
+ "canvas": {
+  "logicalSize": [
+   40,
+   56
+  ],
+  "export2xSize": [
+   80,
+   112
+  ],
+  "anchor": [
+   20,
+   55
+  ],
+  "transparentRow": 55,
+  "nearest2x": true
+ },
+ "bbox1x": {
+  "front": [
+   4,
+   5,
+   33,
+   54
+  ],
+  "side": [
+   4,
+   5,
+   34,
+   54
+  ],
+  "idleA": [
+   4,
+   5,
+   33,
+   54
+  ],
+  "idleB": [
+   4,
+   5,
+   33,
+   54
+  ]
+ },
+ "palette_used": {
+  "palette": "palette-p02v2",
+  "palettePath": "docs/art/character-library/palette-p02v2.json",
+  "colorCount": 18,
+  "newColors": [],
+  "inkOutline": "#080606",
+  "colors": [
+   "#080606",
+   "#120B0A",
+   "#1C1413",
+   "#271B18",
+   "#34211C",
+   "#412923",
+   "#4C3027",
+   "#57382E",
+   "#613E32",
+   "#6D4537",
+   "#795E52",
+   "#85553E",
+   "#A06C54",
+   "#B38670",
+   "#D0AE96",
+   "#D9A94E",
+   "#EEDFCD",
+   "#F0D4BC"
+  ],
+  "alphaValues": [
+   0,
+   255
+  ]
+ },
+ "layers": {
+  "count": 5,
+  "orderBottomToTop": [
+   "底色",
+   "阴影",
+   "高光",
+   "发饰或围裙",
+   "线稿"
+  ],
+  "pxo": "docs/art/p11/receptionist.pxo",
+  "frames": 2,
+  "fps": 4,
+  "frameOrder": [
+   "idleA_front",
+   "idleB_blink"
+  ],
+  "editablePerFrame": true
+ },
+ "idle": {
+  "sheet": "idle.png",
+  "frames": 2,
+  "layout": "horizontal",
+  "frameSize1x": [
+   40,
+   56
+  ],
+  "frameSize2x": [
+   80,
+   112
+  ],
+  "sheetSize1x": [
+   80,
+   56
+  ],
+  "sheetSize2x": [
+   160,
+   112
+  ],
+  "columns": 2,
+  "rows": 1,
+  "fps": 4,
+  "frameMs": 250,
+  "loop": true,
+  "frameA": "睁眼（与 front 逐像素相同）",
+  "frameB": "眨眼（仅眼睑/眼部）",
+  "diffPixels1x": 22,
+  "diffBBox1x": [
+   15,
+   17,
+   24,
+   20
+  ],
+  "note": "A/B 差异限定眼部，无身体抖动"
+ },
+ "files": {
+  "portrait.png": {
+   "path": "src/assets/npc/receptionist/portrait.png",
+   "bytes": 407751,
+   "sha1": "ead8d54ee08a4b3fbada94772fa1ba65c1a38b13",
+   "size": [
+    1024,
+    1536
+   ],
+   "mode": "RGBA"
+  },
+  "front.png": {
+   "path": "src/assets/npc/receptionist/front.png",
+   "bytes": 1574,
+   "sha1": "79e94fbcf0f4eac2cd22861d71e532489de323ae",
+   "size": [
+    80,
+    112
+   ],
+   "mode": "RGBA"
+  },
+  "side.png": {
+   "path": "src/assets/npc/receptionist/side.png",
+   "bytes": 1491,
+   "sha1": "39e42b7c8cf8c434604a0fbdfb8199dbe81e0b83",
+   "size": [
+    80,
+    112
+   ],
+   "mode": "RGBA"
+  },
+  "idle.png": {
+   "path": "src/assets/npc/receptionist/idle.png",
+   "bytes": 1931,
+   "sha1": "1af596d1cf2a935ce300d328823764118a7107e0",
+   "size": [
+    160,
+    112
+   ],
+   "mode": "RGBA"
+  },
+  "front-1x.png": {
+   "path": "docs/art/p11/front-1x.png",
+   "bytes": 1399,
+   "sha1": "df0fdd6b880c1ecf97df958a28662ac6c628adea",
+   "size": [
+    40,
+    56
+   ],
+   "mode": "RGBA"
+  },
+  "side-1x.png": {
+   "path": "docs/art/p11/side-1x.png",
+   "bytes": 1410,
+   "sha1": "c9183df68dc9c75c3b3639359b0a2b40e26af622",
+   "size": [
+    40,
+    56
+   ],
+   "mode": "RGBA"
+  },
+  "idle-1x.png": {
+   "path": "docs/art/p11/idle-1x.png",
+   "bytes": 1639,
+   "sha1": "1492e66ce0d3e77ef0f4319c3ae0379ec784cbf4",
+   "size": [
+    80,
+    56
+   ],
+   "mode": "RGBA"
+  },
+  "receptionist.pxo": {
+   "path": "docs/art/p11/receptionist.pxo",
+   "bytes": 8930,
+   "sha1": "4a677ec5b51d5ab8df642c75918a841aaa5cd8a7"
+  },
+  "receptionist-compare.png": {
+   "path": "docs/art/p11/receptionist-compare.png",
+   "bytes": 165601,
+   "sha1": "e1bcf39f99b9067dfdac9addd3a888dd99833de1",
+   "size": [
+    1440,
+    900
+   ],
+   "mode": "RGB"
+  },
+  "portrait-check.png": {
+   "path": "docs/art/p11/portrait-check.png",
+   "bytes": 351367,
+   "sha1": "b253928af62da874e3fac05f108ba8a7a3c94022",
+   "size": [
+    1440,
+    820
+   ],
+   "mode": "RGB"
+  },
+  "spec.md": {
+   "path": "docs/art/p11/spec.md",
+   "bytes": 7983,
+   "sha1": "4322c1619779c0a1f0e3b295f0b927a4bc401b5e"
+  }
+ },
+ "portrait": {
+  "role": "公会看板娘立绘（用户原图直接复用，不改画风）",
+  "source": "产品负责人提供 ref/看板娘.jpg（本地只读；未复制/未打包/未入库）",
+  "processing": "烘焙灰白棋盘格假透明 → 真透明；连通域背景+边缘灰白剥离；PNG 256 色量化后 RGBA 重存（实际 138 色）",
+  "transparent": true,
+  "opaquePixels": 434999,
+  "opaqueRatio": 0.2766,
+  "bbox": [
+   239,
+   15,
+   915,
+   1526
+  ],
+  "edgePixels": 4986,
+  "edgeBrightNeutral": 0,
+  "edgeVeryBright": 0,
+  "coloredPixels": 138,
+  "checkBoard": "docs/art/p11/portrait-check.png"
+ },
+ "spriteSource": {
+  "reference": "产品负责人提供 ref/看板娘像素.jpg（左正面/右朝右侧面；本地只读；未入库/未打包/未重采样入库）",
+  "method": "40×56 逐像素原创重绘（非缩放 AI 像素图）；5 层硬边像素；2× 最近邻导出",
+  "checkBoard": "docs/art/p11/receptionist-compare.png"
+ },
+ "verification": {
+  "pixelAssertions": "PASS（尺寸/alpha/row55/bbox/18 色 ⊆ 32 色板/2× 最近邻/idle diff 22px 限眼部/5 层合成=1×）",
+  "pxoReopen": "Pixelorama v1.2.5-stable CLI --spritesheet --frames 1-2 --scale 1|2 与 idle-1x/idle.png 逐像素一致；--export 帧1 与 front-1x/front.png 逐像素一致",
+  "pxoNote": "确定性构建 pxo_version 8；未声称 GUI 手工编辑",
+  "pnpmVerify": "18 files / 248 tests PASS",
+  "checkRosterSheets": "不适用（本轮未改 src/assets/characters/）"
+ }
+}

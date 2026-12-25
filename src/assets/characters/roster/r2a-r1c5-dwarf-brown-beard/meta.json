@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 7937,
-  "sha1": "0789c119e7d403ba9b554eb6f00b4de0d734e799",
+  "bytes": 8749,
+  "sha1": "1b361f8fd7a15931b048b95438ba7f56be5a4138",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -103,25 +103,31 @@
     55
    ],
    [
-    7,
-    16,
-    35,
+    10,
+    19,
+    31,
     55
    ],
    [
-    7,
-    16,
-    35,
+    9,
+    19,
+    31,
     55
    ],
    [
-    7,
-    16,
-    36,
+    11,
+    19,
+    31,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/r2a-r1c5-dwarf-brown-beard.pxo",
-  "compare": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/compare.png"
+  "compare": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/r2a-r1c5-dwarf-brown-beard.pxo"
+  }
  }
 }

@@ -45,8 +45,8 @@
    240,
    336
   ],
-  "bytes": 7923,
-  "sha1": "a30a6396365909809ec6ad226e8754e80fa747c1",
+  "bytes": 9002,
+  "sha1": "8d71091282f1b452cecdedf937f890edca513a60",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -104,25 +104,31 @@
     55
    ],
    [
-    5,
-    5,
-    36,
+    6,
+    8,
+    33,
     55
    ],
    [
     5,
-    5,
-    36,
+    8,
+    33,
     55
    ],
    [
-    5,
-    5,
-    36,
+    6,
+    8,
+    33,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r3c7-green-hood-archer/r2a-r3c7-green-hood-archer.pxo",
-  "compare": "docs/art/character-library/r2a-r3c7-green-hood-archer/compare.png"
+  "compare": "docs/art/character-library/r2a-r3c7-green-hood-archer/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r3c7-green-hood-archer/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r3c7-green-hood-archer/r2a-r3c7-green-hood-archer.pxo"
+  }
  }
 }

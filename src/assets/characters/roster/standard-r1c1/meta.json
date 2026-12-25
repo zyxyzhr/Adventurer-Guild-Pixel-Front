@@ -43,8 +43,8 @@
    240,
    336
   ],
-  "bytes": 9356,
-  "sha1": "14267c57069e0c5a1f0567b6f7dac8fb5fb5e9cf",
+  "bytes": 9619,
+  "sha1": "7885db847319ddc4d40c70310b966ea7e17609cf",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -108,19 +108,25 @@
     55
    ],
    [
-    6,
     5,
-    35,
+    5,
+    34,
     55
    ],
    [
-    6,
+    7,
     5,
-    35,
+    34,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/standard-r1c1/standard-r1c1.pxo",
-  "compare": "docs/art/character-library/standard-r1c1/compare.png"
+  "compare": "docs/art/character-library/standard-r1c1/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/standard-r1c1/side-revision-compare.png",
+   "pxo": "docs/art/character-library/standard-r1c1/standard-r1c1.pxo"
+  }
  }
 }

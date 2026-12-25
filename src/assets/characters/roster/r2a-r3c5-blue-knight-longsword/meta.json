@@ -45,8 +45,8 @@
    240,
    336
   ],
-  "bytes": 8801,
-  "sha1": "0b862a2592f431ceafe593cb2bf9179530f60f56",
+  "bytes": 9437,
+  "sha1": "fdc6e6fa3af5ed1cf08e7f074ea2b0631d03d43d",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -104,25 +104,31 @@
     55
    ],
    [
-    5,
-    5,
-    36,
+    8,
+    8,
+    33,
     55
    ],
    [
-    5,
-    5,
-    36,
+    8,
+    8,
+    33,
     55
    ],
    [
-    5,
-    5,
-    36,
+    8,
+    8,
+    33,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/r2a-r3c5-blue-knight-longsword.pxo",
-  "compare": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/compare.png"
+  "compare": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/r2a-r3c5-blue-knight-longsword.pxo"
+  }
  }
 }

@@ -45,8 +45,8 @@
    240,
    336
   ],
-  "bytes": 8195,
-  "sha1": "80b52886ec76f559a017ffed8c8a28040377b31a",
+  "bytes": 8751,
+  "sha1": "c60bf51e9352705a7dd54dca417b39494a1d25cf",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -104,25 +104,31 @@
     55
    ],
    [
-    6,
-    5,
-    34,
+    8,
+    7,
+    31,
     55
    ],
    [
-    6,
-    5,
-    35,
+    7,
+    7,
+    31,
     55
    ],
    [
-    6,
-    5,
-    35,
+    9,
+    7,
+    31,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/r2a-r3c2-leather-armor-adventurer.pxo",
-  "compare": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/compare.png"
+  "compare": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/r2a-r3c2-leather-armor-adventurer.pxo"
+  }
  }
 }

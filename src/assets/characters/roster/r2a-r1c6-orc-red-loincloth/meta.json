@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 8631,
-  "sha1": "140430bf34e9ca429a1a4f7f54696dc75f6829c8",
+  "bytes": 9208,
+  "sha1": "1921aaffc6423bf36f427a393b4be17975875a22",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -103,25 +103,31 @@
     55
    ],
    [
-    5,
-    5,
-    35,
+    9,
+    9,
+    31,
     55
    ],
    [
-    5,
-    5,
-    35,
+    8,
+    9,
+    31,
     55
    ],
    [
-    5,
-    5,
-    35,
+    9,
+    9,
+    31,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r1c6-orc-red-loincloth/r2a-r1c6-orc-red-loincloth.pxo",
-  "compare": "docs/art/character-library/r2a-r1c6-orc-red-loincloth/compare.png"
+  "compare": "docs/art/character-library/r2a-r1c6-orc-red-loincloth/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r1c6-orc-red-loincloth/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r1c6-orc-red-loincloth/r2a-r1c6-orc-red-loincloth.pxo"
+  }
  }
 }

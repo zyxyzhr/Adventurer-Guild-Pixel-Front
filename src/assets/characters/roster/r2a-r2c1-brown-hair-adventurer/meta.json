@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 8206,
-  "sha1": "d0464c5ed060d966da6674b631e658a8e51c519c",
+  "bytes": 9054,
+  "sha1": "6cf369ba8a6da5de50c34c27cfd65f937134912e",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -103,25 +103,31 @@
     55
    ],
    [
-    6,
-    5,
-    34,
+    7,
+    7,
+    33,
     55
    ],
    [
     6,
-    5,
-    35,
+    7,
+    33,
     55
    ],
    [
-    6,
-    5,
-    35,
+    8,
+    7,
+    33,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r2c1-brown-hair-adventurer/r2a-r2c1-brown-hair-adventurer.pxo",
-  "compare": "docs/art/character-library/r2a-r2c1-brown-hair-adventurer/compare.png"
+  "compare": "docs/art/character-library/r2a-r2c1-brown-hair-adventurer/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r2c1-brown-hair-adventurer/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r2c1-brown-hair-adventurer/r2a-r2c1-brown-hair-adventurer.pxo"
+  }
  }
 }

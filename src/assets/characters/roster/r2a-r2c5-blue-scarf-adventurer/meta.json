@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 7349,
-  "sha1": "043f41fd2bbb682825aba04b1684a798cbf0d70c",
+  "bytes": 8087,
+  "sha1": "38cac6df53988f2d05ac7235e459ad7d658112c9",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -103,25 +103,31 @@
     55
    ],
    [
-    6,
-    5,
-    34,
+    7,
+    7,
+    33,
     55
    ],
    [
     6,
-    5,
-    35,
+    7,
+    33,
     55
    ],
    [
-    6,
-    5,
-    35,
+    8,
+    7,
+    33,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r2c5-blue-scarf-adventurer/r2a-r2c5-blue-scarf-adventurer.pxo",
-  "compare": "docs/art/character-library/r2a-r2c5-blue-scarf-adventurer/compare.png"
+  "compare": "docs/art/character-library/r2a-r2c5-blue-scarf-adventurer/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r2c5-blue-scarf-adventurer/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r2c5-blue-scarf-adventurer/r2a-r2c5-blue-scarf-adventurer.pxo"
+  }
  }
 }

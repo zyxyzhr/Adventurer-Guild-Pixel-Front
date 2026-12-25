@@ -45,8 +45,8 @@
    240,
    336
   ],
-  "bytes": 8370,
-  "sha1": "ef99d3451d3c06c267e39cad764b3e955aa2f505",
+  "bytes": 8545,
+  "sha1": "aa780eb20414db78bdb6c0613e49b22816be548f",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -104,25 +104,31 @@
     55
    ],
    [
-    5,
-    5,
-    36,
+    10,
+    8,
+    31,
     55
    ],
    [
-    5,
-    5,
-    36,
+    9,
+    8,
+    31,
     55
    ],
    [
-    5,
-    5,
-    36,
+    11,
+    8,
+    31,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r3c3-purple-robe-mage/r2a-r3c3-purple-robe-mage.pxo",
-  "compare": "docs/art/character-library/r2a-r3c3-purple-robe-mage/compare.png"
+  "compare": "docs/art/character-library/r2a-r3c3-purple-robe-mage/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r3c3-purple-robe-mage/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r3c3-purple-robe-mage/r2a-r3c3-purple-robe-mage.pxo"
+  }
  }
 }

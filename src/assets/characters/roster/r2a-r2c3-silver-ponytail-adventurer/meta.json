@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 7868,
-  "sha1": "2325c6d5832ed92dcc3525b88b550a6fb2d0e8c8",
+  "bytes": 8909,
+  "sha1": "7a6b9bc3293919da94e270bd302209dedb14df37",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -104,24 +104,30 @@
    ],
    [
     5,
-    5,
-    34,
+    6,
+    35,
     55
    ],
    [
-    5,
-    5,
+    4,
+    6,
     35,
     55
    ],
    [
     5,
-    5,
+    6,
     35,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r2c3-silver-ponytail-adventurer/r2a-r2c3-silver-ponytail-adventurer.pxo",
-  "compare": "docs/art/character-library/r2a-r2c3-silver-ponytail-adventurer/compare.png"
+  "compare": "docs/art/character-library/r2a-r2c3-silver-ponytail-adventurer/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r2c3-silver-ponytail-adventurer/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r2c3-silver-ponytail-adventurer/r2a-r2c3-silver-ponytail-adventurer.pxo"
+  }
  }
 }

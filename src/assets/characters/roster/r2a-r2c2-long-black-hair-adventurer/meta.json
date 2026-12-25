@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 7627,
-  "sha1": "edc32bcdd229ae7c5a5a45d467e47dcd6b824c08",
+  "bytes": 8342,
+  "sha1": "d70d54a72f6bdb9a255bc626f8ad517337017191",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -103,25 +103,31 @@
     55
    ],
    [
-    4,
-    5,
-    34,
-    55
-   ],
-   [
-    4,
-    5,
+    6,
+    6,
     35,
     55
    ],
    [
-    4,
     5,
+    6,
+    35,
+    55
+   ],
+   [
+    7,
+    6,
     35,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r2c2-long-black-hair-adventurer/r2a-r2c2-long-black-hair-adventurer.pxo",
-  "compare": "docs/art/character-library/r2a-r2c2-long-black-hair-adventurer/compare.png"
+  "compare": "docs/art/character-library/r2a-r2c2-long-black-hair-adventurer/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r2c2-long-black-hair-adventurer/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r2c2-long-black-hair-adventurer/r2a-r2c2-long-black-hair-adventurer.pxo"
+  }
  }
 }

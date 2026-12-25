@@ -86,8 +86,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/standard-r1c1/sheet-1x.png",
-   "sheetBytes": 9356,
-   "sheetSha1": "14267c57069e0c5a1f0567b6f7dac8fb5fb5e9cf"
+   "sheetBytes": 9619,
+   "sheetSha1": "7885db847319ddc4d40c70310b966ea7e17609cf"
   },
   {
    "id": "r2a-r1c2-human-ponytail-adventurer",
@@ -114,8 +114,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r1c2-human-ponytail-adventurer/sheet-1x.png",
-   "sheetBytes": 8072,
-   "sheetSha1": "791f6e23c532953c8a2688370946f5fff7be19a5"
+   "sheetBytes": 9108,
+   "sheetSha1": "032d9cd1938eddca1b4cb35503c6739dec177099"
   },
   {
    "id": "r2a-r1c3-blue-coat-adventurer",
@@ -142,8 +142,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r1c3-blue-coat-adventurer/sheet-1x.png",
-   "sheetBytes": 8361,
-   "sheetSha1": "f629f5df56750d1ff8ed18ca587f40ea26dd86ac"
+   "sheetBytes": 8767,
+   "sheetSha1": "86453c609ab066c57d4f3b95b4aa2f56b79b641c"
   },
   {
    "id": "r2a-r1c4-elf-green-cloak",
@@ -170,8 +170,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r1c4-elf-green-cloak/sheet-1x.png",
-   "sheetBytes": 8150,
-   "sheetSha1": "713729d4de500d08332d252ca3381228c40a2450"
+   "sheetBytes": 9289,
+   "sheetSha1": "381eab0deffff6d7f5b386bf890ec28a9a06a494"
   },
   {
    "id": "r2a-r1c5-dwarf-brown-beard",
@@ -198,8 +198,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r1c5-dwarf-brown-beard/sheet-1x.png",
-   "sheetBytes": 7937,
-   "sheetSha1": "0789c119e7d403ba9b554eb6f00b4de0d734e799"
+   "sheetBytes": 8749,
+   "sheetSha1": "1b361f8fd7a15931b048b95438ba7f56be5a4138"
   },
   {
    "id": "r2a-r1c6-orc-red-loincloth",
@@ -226,8 +226,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r1c6-orc-red-loincloth/sheet-1x.png",
-   "sheetBytes": 8631,
-   "sheetSha1": "140430bf34e9ca429a1a4f7f54696dc75f6829c8"
+   "sheetBytes": 9208,
+   "sheetSha1": "1921aaffc6423bf36f427a393b4be17975875a22"
   },
   {
    "id": "r2a-r2c1-brown-hair-adventurer",
@@ -254,8 +254,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r2c1-brown-hair-adventurer/sheet-1x.png",
-   "sheetBytes": 8206,
-   "sheetSha1": "d0464c5ed060d966da6674b631e658a8e51c519c"
+   "sheetBytes": 9054,
+   "sheetSha1": "6cf369ba8a6da5de50c34c27cfd65f937134912e"
   },
   {
    "id": "r2a-r2c2-long-black-hair-adventurer",
@@ -282,8 +282,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r2c2-long-black-hair-adventurer/sheet-1x.png",
-   "sheetBytes": 7627,
-   "sheetSha1": "edc32bcdd229ae7c5a5a45d467e47dcd6b824c08"
+   "sheetBytes": 8342,
+   "sheetSha1": "d70d54a72f6bdb9a255bc626f8ad517337017191"
   },
   {
    "id": "r2a-r2c3-silver-ponytail-adventurer",
@@ -310,8 +310,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r2c3-silver-ponytail-adventurer/sheet-1x.png",
-   "sheetBytes": 7868,
-   "sheetSha1": "2325c6d5832ed92dcc3525b88b550a6fb2d0e8c8"
+   "sheetBytes": 8909,
+   "sheetSha1": "7a6b9bc3293919da94e270bd302209dedb14df37"
   },
   {
    "id": "r2a-r2c4-blond-short-hair-adventurer",
@@ -338,8 +338,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r2c4-blond-short-hair-adventurer/sheet-1x.png",
-   "sheetBytes": 7406,
-   "sheetSha1": "870f8d6a2becffd5703b1cc0c496d5d3b361e93d"
+   "sheetBytes": 7942,
+   "sheetSha1": "0b8377421ef13154bb05bb0abba5641d3f344ce4"
   },
   {
    "id": "r2a-r2c5-blue-scarf-adventurer",
@@ -366,8 +366,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r2c5-blue-scarf-adventurer/sheet-1x.png",
-   "sheetBytes": 7349,
-   "sheetSha1": "043f41fd2bbb682825aba04b1684a798cbf0d70c"
+   "sheetBytes": 8087,
+   "sheetSha1": "38cac6df53988f2d05ac7235e459ad7d658112c9"
   },
   {
    "id": "r2a-r2c6-red-scarf-adventurer",
@@ -394,8 +394,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/sheet-1x.png",
-   "sheetBytes": 7256,
-   "sheetSha1": "97df1664c08f648cdf192e21a9c3026fa3bb0902"
+   "sheetBytes": 8112,
+   "sheetSha1": "964beaeedc30f1e530ef2f7ff7b2bc824a217112"
   },
   {
    "id": "r2a-r3c1-blue-tunic-adventurer",
@@ -422,8 +422,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r3c1-blue-tunic-adventurer/sheet-1x.png",
-   "sheetBytes": 7635,
-   "sheetSha1": "4131c2724098930f40df9d8fac643140744d9f97"
+   "sheetBytes": 8021,
+   "sheetSha1": "54204c0e535e3bcbf93c6568bd24d8134ffadc11"
   },
   {
    "id": "r2a-r3c2-leather-armor-adventurer",
@@ -450,8 +450,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r3c2-leather-armor-adventurer/sheet-1x.png",
-   "sheetBytes": 8195,
-   "sheetSha1": "80b52886ec76f559a017ffed8c8a28040377b31a"
+   "sheetBytes": 8751,
+   "sheetSha1": "c60bf51e9352705a7dd54dca417b39494a1d25cf"
   },
   {
    "id": "r2a-r3c3-purple-robe-mage",
@@ -478,8 +478,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r3c3-purple-robe-mage/sheet-1x.png",
-   "sheetBytes": 8370,
-   "sheetSha1": "ef99d3451d3c06c267e39cad764b3e955aa2f505"
+   "sheetBytes": 8545,
+   "sheetSha1": "aa780eb20414db78bdb6c0613e49b22816be548f"
   },
   {
    "id": "r2a-r3c4-silver-plate-knight",
@@ -506,8 +506,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r3c4-silver-plate-knight/sheet-1x.png",
-   "sheetBytes": 7654,
-   "sheetSha1": "399d6330bcc3e70d12fbe16ae3eb93c08aeced6c"
+   "sheetBytes": 8130,
+   "sheetSha1": "566aeab7c92574e0df9b38ca3a660603ef7f84c7"
   },
   {
    "id": "r2a-r3c5-blue-knight-longsword",
@@ -534,8 +534,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r3c5-blue-knight-longsword/sheet-1x.png",
-   "sheetBytes": 8801,
-   "sheetSha1": "0b862a2592f431ceafe593cb2bf9179530f60f56"
+   "sheetBytes": 9437,
+   "sheetSha1": "fdc6e6fa3af5ed1cf08e7f074ea2b0631d03d43d"
   },
   {
    "id": "r2a-r3c6-blue-robe-staff-mage",
@@ -562,8 +562,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/sheet-1x.png",
-   "sheetBytes": 8763,
-   "sheetSha1": "b4e82af8dd8ab0fdadd8c037b314a3b2e1c2ad78"
+   "sheetBytes": 9456,
+   "sheetSha1": "3b4bb089c82d51552f478c1ca3643f15c2543020"
   },
   {
    "id": "r2a-r3c7-green-hood-archer",
@@ -590,8 +590,8 @@
     336
    ],
    "sheet1x": "docs/art/character-library/r2a-r3c7-green-hood-archer/sheet-1x.png",
-   "sheetBytes": 7923,
-   "sheetSha1": "a30a6396365909809ec6ad226e8754e80fa747c1"
+   "sheetBytes": 9002,
+   "sheetSha1": "8d71091282f1b452cecdedf937f890edca513a60"
   }
  ]
 }

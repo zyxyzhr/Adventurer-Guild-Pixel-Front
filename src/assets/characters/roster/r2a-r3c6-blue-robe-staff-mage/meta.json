@@ -45,8 +45,8 @@
    240,
    336
   ],
-  "bytes": 8763,
-  "sha1": "b4e82af8dd8ab0fdadd8c037b314a3b2e1c2ad78",
+  "bytes": 9456,
+  "sha1": "3b4bb089c82d51552f478c1ca3643f15c2543020",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -104,25 +104,31 @@
     55
    ],
    [
-    5,
-    5,
-    36,
+    6,
+    8,
+    35,
     55
    ],
    [
     5,
-    5,
-    36,
+    8,
+    35,
     55
    ],
    [
-    5,
-    5,
-    36,
+    7,
+    8,
+    35,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/r2a-r3c6-blue-robe-staff-mage.pxo",
-  "compare": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/compare.png"
+  "compare": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r3c6-blue-robe-staff-mage/r2a-r3c6-blue-robe-staff-mage.pxo"
+  }
  }
 }

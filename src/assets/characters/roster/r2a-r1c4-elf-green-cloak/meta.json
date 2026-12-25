@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 8150,
-  "sha1": "713729d4de500d08332d252ca3381228c40a2450",
+  "bytes": 9289,
+  "sha1": "381eab0deffff6d7f5b386bf890ec28a9a06a494",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -103,25 +103,31 @@
     55
    ],
    [
-    4,
-    5,
-    34,
+    6,
+    7,
+    33,
     55
    ],
    [
-    4,
     5,
-    35,
+    7,
+    33,
     55
    ],
    [
-    4,
-    5,
-    35,
+    7,
+    7,
+    33,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r1c4-elf-green-cloak/r2a-r1c4-elf-green-cloak.pxo",
-  "compare": "docs/art/character-library/r2a-r1c4-elf-green-cloak/compare.png"
+  "compare": "docs/art/character-library/r2a-r1c4-elf-green-cloak/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r1c4-elf-green-cloak/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r1c4-elf-green-cloak/r2a-r1c4-elf-green-cloak.pxo"
+  }
  }
 }

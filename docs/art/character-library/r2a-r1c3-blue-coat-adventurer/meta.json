@@ -104,16 +104,20 @@
    "sha1": "62010009bc52363295628efdf6055944d155258e"
   },
   "r2a-r1c3-blue-coat-adventurer.pxo": {
-   "bytes": 31403,
-   "sha1": "7a1f991627ac49ece531afd74ce24291cab563c0"
+   "bytes": 31799,
+   "sha1": "428cae46ea34355d5ebcdd5edb01f55243511c5b"
   },
   "sheet-1x.png": {
-   "bytes": 4996,
-   "sha1": "f78ea735bf3ea0d6f0259b47008e5a0b5660053b"
+   "bytes": 5304,
+   "sha1": "21681fc37cbe5099b55574c65bceb0bc0f1c69c9"
   },
   "compare.png": {
-   "bytes": 176627,
-   "sha1": "465fcc52e8d2739478563e383e6a20e93ad29745"
+   "bytes": 177609,
+   "sha1": "16e2f4d8ac3ff3e0534259ff70ee9b653b7a54d3"
+  },
+  "side-revision-compare.png": {
+   "bytes": 50285,
+   "sha1": "daa3bfef89bccd47e7ad8d8f7a67fcac78ce4020"
   }
  },
  "source_note": "定稿参考 ref/characters-final-sheet-20261224.png 仅本地参考，不入库不打包；项目原创逐像素重绘",
@@ -198,20 +202,20 @@
    ],
    [
     6,
-    5,
-    34,
+    6,
+    33,
     55
    ],
    [
-    6,
     5,
-    35,
+    6,
+    33,
     55
    ],
    [
+    7,
     6,
-    5,
-    35,
+    33,
     55
    ]
   ],
@@ -226,5 +230,64 @@
   "note": "front-idle = approved R2A r1c3 1x, pixel-identical, 5 layers unchanged; back/right and step frames deterministic build under same 5-layer split; back stepA/B = hair back + alternating leg lift 2px (A screen-right leg, B screen-left leg) + arm swing 1px; side step = 2-3px stride + arm swing 1px; left facing = engine mirror of right row",
   "spec": "docs/art/p02-spec-v3.md",
   "decision": "D-026"
+ },
+ "sideRevision": {
+  "date": "2026-12-25",
+  "round": "P-02 v3 side-row revision (user side design ref/d9cd4091da0a326a959376dfadd12952.jpg, local read-only)",
+  "scope": "row 2 only (right / facing right): frame 6 side-idle, frame 7 side-stepA, frame 8 side-stepB; front/back rows 0 px changed",
+  "source_note": "ref/d9cd4091da0a326a959376dfadd12952.jpg user-provided side sheet; local read-only, not stored/packaged/traced into repo",
+  "method": "side 1x sampled per-cell from side sheet, quantized to approved front 24-color palette; 5-layer preedit .pxo; Pixelorama v1.2.5-stable 2-px hi-light edit; step frames redrawn legs/boots with alternating near/far stride + arm/prop/hair/cloak follow-through",
+  "sideFrameBboxes": [
+   [
+    6,
+    6,
+    33,
+    55
+   ],
+   [
+    5,
+    6,
+    33,
+    55
+   ],
+   [
+    7,
+    6,
+    33,
+    55
+   ]
+  ],
+  "gaitMetrics2x": {
+   "idle_A": {
+    "full1x": 211,
+    "leg1x": 134,
+    "full2x": 844,
+    "leg2x": 536
+   },
+   "idle_B": {
+    "full1x": 198,
+    "leg1x": 130,
+    "full2x": 792,
+    "leg2x": 520
+   },
+   "A_B": {
+    "full1x": 185,
+    "leg1x": 94,
+    "full2x": 740,
+    "leg2x": 376
+   }
+  },
+  "changed1xPixels": 3118,
+  "checked": {
+   "colors": 24,
+   "palette": "palette-p02v2.json 32-color (all used colors subset)",
+   "alpha": "0/255",
+   "row55": "transparent",
+   "frame0EqualsApprovedFront": true,
+   "sheet2xStrictNearest": true,
+   "fiveLayerCompositeEquals1x": true,
+   "pxoReopenExportPixelEqual": "Pixelorama v1.2.5-stable CLI --spritesheet frames 1-3/4-6/7-9 scale 1/2"
+  },
+  "compareBoard": "side-revision-compare.png"
  }
 }

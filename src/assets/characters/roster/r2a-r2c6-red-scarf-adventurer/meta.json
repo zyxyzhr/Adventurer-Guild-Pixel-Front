@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 7256,
-  "sha1": "97df1664c08f648cdf192e21a9c3026fa3bb0902",
+  "bytes": 8112,
+  "sha1": "964beaeedc30f1e530ef2f7ff7b2bc824a217112",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -103,25 +103,31 @@
     55
    ],
    [
+    7,
     6,
-    5,
-    34,
+    33,
     55
    ],
    [
     6,
-    5,
-    35,
+    6,
+    33,
     55
    ],
    [
+    8,
     6,
-    5,
-    35,
+    33,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/r2a-r2c6-red-scarf-adventurer.pxo",
-  "compare": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/compare.png"
+  "compare": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r2c6-red-scarf-adventurer/r2a-r2c6-red-scarf-adventurer.pxo"
+  }
  }
 }

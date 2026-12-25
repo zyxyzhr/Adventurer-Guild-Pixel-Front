@@ -44,8 +44,8 @@
    240,
    336
   ],
-  "bytes": 7406,
-  "sha1": "870f8d6a2becffd5703b1cc0c496d5d3b361e93d",
+  "bytes": 7942,
+  "sha1": "0b8377421ef13154bb05bb0abba5641d3f344ce4",
   "layerCount": 5,
   "frameCount": 9,
   "fps": 8,
@@ -103,25 +103,31 @@
     55
    ],
    [
-    6,
-    5,
-    34,
+    10,
+    9,
+    30,
     55
    ],
    [
-    6,
-    5,
-    35,
+    9,
+    9,
+    30,
     55
    ],
    [
-    6,
-    5,
-    35,
+    11,
+    9,
+    30,
     55
    ]
   ],
   "editableSource": "docs/art/character-library/r2a-r2c4-blond-short-hair-adventurer/r2a-r2c4-blond-short-hair-adventurer.pxo",
-  "compare": "docs/art/character-library/r2a-r2c4-blond-short-hair-adventurer/compare.png"
+  "compare": "docs/art/character-library/r2a-r2c4-blond-short-hair-adventurer/compare.png",
+  "sideRevision": {
+   "date": "2026-12-25",
+   "scope": "row 2 redrawn to user side design; front/back untouched",
+   "board": "docs/art/character-library/r2a-r2c4-blond-short-hair-adventurer/side-revision-compare.png",
+   "pxo": "docs/art/character-library/r2a-r2c4-blond-short-hair-adventurer/r2a-r2c4-blond-short-hair-adventurer.pxo"
+  }
  }
 }

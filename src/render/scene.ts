@@ -1,12 +1,13 @@
 /**
  * 公会场景渲染（S2 / T-017 坐标 v2）：背景与四物件用已入库素材（2× 直贴），缺图 / 抛错回落代码占位。
  * 角色：有 roster sheet → 3 视角行走帧动画；只有 front → 静止；都缺 / 无名册 → drawAvatarRect 占位。
- * 叠放顺序：背景 → 地毯 → 公告板 → y-sort(椅 396 / 桌 396 / 角色 pos.y；同 y 角色后画在上)。
+ * 叠放顺序：背景 → 地毯 → 公告板 → y-sort(椅 396 / 桌 396 / 看板娘 404 / 角色 pos.y；同 y 角色后画在上)。
  */
 
 import type { CharacterProfile } from "../domain/profile";
 import { PALETTE, drawAvatarRect } from "./avatar";
 import type { AssetStore } from "./assets";
+import { drawNpc, type NpcStore } from "./npc";
 import type { RosterEntry, SpriteStore } from "./roster";
 import { FRAME_H, FRAME_W, frameSource, idleAnim, type AnimState } from "../world/anim";
 import {
@@ -14,6 +15,7 @@ import {
   AVATAR_ANCHOR_Y,
   AVATAR_H,
   AVATAR_W,
+  NPC_FOOT,
   PROP_RECTS,
   SCENE_H,
   SCENE_SCALE,
@@ -52,6 +54,10 @@ export interface SceneActor {
   roster?: RosterEntry | null;
   sprites?: SpriteStore | null;
   anim?: AnimState;
+  /** 看板娘素材（T-023）；缺省不绘制，由 DOM CSS 占位。 */
+  npc?: NpcStore | null;
+  /** 看板娘待机帧号（0/1，T-023）。 */
+  npcFrame?: number;
 }
 
 function fill(ctx: CanvasRenderingContext2D, rect: Rect, color: string): void {
@@ -221,11 +227,13 @@ export function drawScene(
   const layer = [
     { foot: PROP_RECTS.chair.y + PROP_RECTS.chair.h, order: 0, key: "chair" as const },
     { foot: PROP_RECTS.table.y + PROP_RECTS.table.h, order: 0, key: "table" as const },
+    { foot: NPC_FOOT.y, order: 0, key: "npc" as const },
     { foot: Math.round(pos.y), order: 1, key: "avatar" as const },
   ];
   layer.sort((a, b) => a.foot - b.foot || a.order - b.order);
   layer.forEach((item) => {
     if (item.key === "avatar") drawActor(ctx, profile, pos, actor);
+    else if (item.key === "npc") drawNpc(ctx, actor && actor.npc, actor && actor.npcFrame ? actor.npcFrame : 0);
     else drawProp(ctx, assets, item.key, PROP_RECTS[item.key]);
   });
 }

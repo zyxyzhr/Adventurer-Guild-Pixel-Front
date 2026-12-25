@@ -1,3 +1,11 @@
+## 2026-12-25 · T-023 实现完成待验收（feat/t-023-receptionist-dialog，基准 main d41465e，D-034）
+
+- **状态**：代码/测试/文档完成，置 REVIEW 并回信 `msg_2efc008c3483`；P-11 真素材未落盘，真素材 e2e 未跑（缺图占位已验 + scratch 合成 fixture 两态已验）。
+- **改动**：`src/world/scene.ts`（NPC 常量/BLOCKERS +NPC/nearNpc/sceneActionTarget）、`src/render/npc.ts`（新建：运行时素材加载/meta/2 帧 idle/drawNpc）、`src/render/scene.ts`（y-sort 看板娘层）、`src/views/npcDialog.ts`（新建：离线对话浮层 6 选项/状态机/焦点/Esc）、`src/views/hall.ts`（NPC 热点/单键双目标/E/idle 动画）、`src/app.ts`（events/quests 读取、状态透传、首次写 `npc_talked`）、`src/platform/events.ts`（末尾 +`npc_talked`，9 项）、`src/style.css`（T-023 段，hsl/rgba 无新增 hex）、`tests/{npc,npcDialog,scene,events,app}.test.ts`、`docs/{DECISIONS,ARCHITECTURE,TASKS,phase-01/PRD,RELEASE-CHECKLIST}.md`、`README.md`、`PROGRESS.md`、`HANDOFF.md`。
+- **实跑**：verify 20 文件 276 用例；dist app.js 427,003 B / style.css 33,780 B；zip 547,518 B / 95 files / unzipped 794,447 B / sha256 `f4fb94c4acf858211c2a44abd0a21dca0475dc54b92ae277272d5162a2971119`；audit_zip 与官方 audit_artifact 双 PASS 0 warning；saveImageToPhotosAlbum 1、onclick= 2、localStorage 0、http 0、src hex distinct 7；e2e 390×844 + 360×640 `errs=[]`，14 张截图目检（`scratch/t023-e2e/out/`）。
+- **恢复/复跑**：`pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/...` → 官方 `audit_artifact.py` → `python scratch/t023-e2e/e2e_t023.py`。
+- **未做/下一步**：等总调度验收/PR；P-11 落盘后 rebase + 重新构建 + 重跑 e2e 两态截图接入真素材；T-022 已合并 main d41465e 结项；真机 preview/submit 仍待用户扫码。
+
 ## 2026-12-25 · T-022 实现完成待验收（feat/t-022-xhs-flow，基准 main 8f50b66，D-033）
 
 - **状态**：代码/测试/文档完成，置 REVIEW；未 push / 未开 PR（等验收口径）。

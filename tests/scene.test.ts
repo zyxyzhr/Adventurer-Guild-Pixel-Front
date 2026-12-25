@@ -17,6 +17,11 @@ import {
   BLOCKERS,
   HOTSPOTS,
   INTERACT_ZONE,
+  NPC_BLOCKER,
+  NPC_FOOT,
+  NPC_HOTSPOT_RECT,
+  NPC_INTERACT_ZONE,
+  NPC_RECT,
   PLAY_AREA,
   PROP_RECTS,
   SCENE_H,
@@ -26,7 +31,9 @@ import {
   hotspotAt,
   inRect,
   nearBoard,
+  nearNpc,
   rectToPercent,
+  sceneActionTarget,
 } from "../src/world/scene";
 import { JOY_DEADZONE, JOY_RADIUS, clampThumb, inJoystickZone, joystickVector } from "../src/world/touch";
 
@@ -46,7 +53,13 @@ describe("场景坐标 v2（T-017）", () => {
     expect(BLOCKERS).toEqual([
       { x: 28, y: 384, w: 56, h: 12 },
       { x: 300, y: 384, w: 16, h: 12 },
+      { x: 40, y: 390, w: 32, h: 14 },
     ]);
+    expect(NPC_FOOT).toEqual({ x: 56, y: 404 });
+    expect(NPC_RECT).toEqual({ x: 36, y: 349, w: 40, h: 56 });
+    expect(NPC_HOTSPOT_RECT).toEqual({ x: 32, y: 346, w: 48, h: 60 });
+    expect(NPC_BLOCKER).toEqual({ x: 40, y: 390, w: 32, h: 14 });
+    expect(NPC_INTERACT_ZONE).toEqual({ x: 24, y: 356, w: 72, h: 72 });
     // 角色 40×56，脚底中心 (20,55)
     expect(AVATAR_W).toBe(40);
     expect(AVATAR_H).toBe(56);
@@ -90,6 +103,34 @@ describe("场景坐标 v2（T-017）", () => {
     expect(nearBoard({ x: 121, y: 200 })).toBe(false);
     expect(nearBoard({ x: 180, y: 257 })).toBe(false);
     expect(nearBoard({ x: 300, y: 300 })).toBe(false);
+  });
+
+  it("看板娘坐标与可交互区（T-023）：脚底 (56,404)、阻挡不挡出生点/公告板、公告板优先", () => {
+    expect(NPC_FOOT.x).toBe(56);
+    expect(NPC_FOOT.y).toBe(404);
+    // 看板娘在桌脚底 396 之后绘制（y-sort 压在桌布前）
+    expect(NPC_FOOT.y).toBeGreaterThan(PROP_RECTS.table.y + PROP_RECTS.table.h);
+    expect(NPC_FOOT.x - AVATAR_ANCHOR_X).toBe(NPC_RECT.x);
+    expect(NPC_FOOT.y - AVATAR_ANCHOR_Y).toBe(NPC_RECT.y);
+    expect(inRect(NPC_HOTSPOT_RECT, NPC_RECT.x, NPC_RECT.y)).toBe(true);
+    expect(inRect(NPC_BLOCKER, SPAWN.x, SPAWN.y)).toBe(false);
+    expect(inRect(NPC_BLOCKER, PROP_RECTS.board.x + 4, PROP_RECTS.board.y + 4)).toBe(false);
+    expect(inRect(INTERACT_ZONE, NPC_INTERACT_ZONE.x, NPC_INTERACT_ZONE.y)).toBe(false);
+
+    expect(nearNpc({ x: 24, y: 356 })).toBe(true);
+    expect(nearNpc({ x: 96, y: 428 })).toBe(true);
+    expect(nearNpc({ x: 56, y: 404 })).toBe(true);
+    expect(nearNpc({ x: 23, y: 400 })).toBe(false);
+    expect(nearNpc({ x: 97, y: 400 })).toBe(false);
+    expect(nearNpc({ x: 56, y: 355 })).toBe(false);
+    expect(nearNpc({ x: 56, y: 429 })).toBe(false);
+    expect(nearNpc(SPAWN)).toBe(false);
+
+    expect(sceneActionTarget(SPAWN)).toBeNull();
+    expect(sceneActionTarget({ x: 60, y: 410 })).toBe("npc");
+    expect(sceneActionTarget({ x: 180, y: 200 })).toBe("board");
+    expect(sceneActionTarget({ x: 180, y: 256 })).toBe("board");
+    expect(nearNpc({ x: 180, y: 256 })).toBe(false);
   });
 });
 

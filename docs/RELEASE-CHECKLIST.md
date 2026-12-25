@@ -2,7 +2,7 @@
 
 > 用途：每次改版从「源码 → 打包 → 本地审计 → 官方审计 → 真机预览 → 送审」逐条复跑，把真实输出抄回本文件。
 > 本文件只记录**已实跑**的结果；未执行项写「待办」并注明依赖。`docs/release/` 是载荷模板目录，不是仓库根被 `.gitignore` 忽略的 `release/`（zip 产物）。
-> 最近一次更新：2026-12-25（T-022，基准 origin/main `8f50b66`，分支 `feat/t-022-xhs-flow`；D-033）。
+> 最近一次更新：2026-12-25（T-023，基准 origin/main `d41465e`，分支 `feat/t-023-receptionist-dialog`；D-034）。
 
 图例：`[x]` 已过（附证据）；`[ ]` 待办（附依赖）。
 
@@ -193,4 +193,17 @@
 - [x] 实跑数字：`pnpm verify` 18 文件 257 用例；`dist/app.js` 418,002 B / `dist/style.css` 28,672 B；zip 543,494 B / 95 files / unzipped 780,338 B / sha256 `8c2338a7d7ddc1cb1a2b35d3ec10e6e0a2b7ff632fb3910f2a97b33582ad8696`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`=0、`http`=0、源码 distinct hex 7（occurrences 8 未新增）。
 - [x] e2e `scratch/t022-e2e/e2e_t022.py`（390×844 + 360×640，headless Edge + HTTP dist + mock postNote/share）：全部断言通过、`errs=[]`、`scrollWidth===innerWidth`、无溢出；12 张截图目检通过（置顶列表/置顶详情底部/接取指引/降级/发布后列表/我的详情）。
 - [ ] 真机 postNote 发布页参数与实际发布结果、share 9.53+ 频控/半屏提示、真机预览与送审（待用户本人扫码；见 §12）。
-- [ ] T-023 看板娘（等 P-11 素材落盘与另行开工令，未动）。
+- [ ] T-023 看板娘（已启动并实现完成，见 §19；P-11 真素材未落盘，真素材 e2e 未跑）。
+
+## 19. T-023 看板娘站位/可点 + RPG 立绘对话 + 公告板引导自检（2026-12-25，D-034）
+
+- [x] 场景：看板娘脚底 `(56,404)`、`NPC_RECT={36,349,40,56}`、热点 `{32,346,48,60}`、阻挡 `{40,390,32,14}`（追加 `BLOCKERS`，不挡公告板/出生点）、交互区 `{24,356,72,72}`；y-sort 在桌椅 396 之后、桌布前；`nearNpc`/`sceneActionTarget`（公告板优先）。
+- [x] 入口：热点 `.scene__hotspot--npc[data-hotspot="npc"]` 点击开对话；靠近时提示胶囊「看板娘」+ 唯一 `.scene__action` 单键「与看板娘交谈」（`data-target="npc"`/`data-action="talk-npc"`，`actions:1` 无双键）；键盘 E 同口径；公告板区域仍优先。
+- [x] 素材：运行时相对路径 `./assets/npc/receptionist/{idle,front,portrait}.png` + `new Image()` onload/onerror 静默；不用 `?url` 导入 PNG、PNG 不进 app.js（dist 仅 1 处路径字面）；`meta.json` 可选 `?raw` glob，默认「看板娘·艾琳」；idle 2 帧 600ms → 缺 idle 回落 front → 缺图 CSS 剪影占位不抛错。
+- [x] 对话：离线 `closed→intro→menu→reply`，6 选项（发布悬赏/接任务/我的委托/征集说明/去公告板/再见），文案避开禁词；首次 intro，重开直接 menu；已有发布（events `quest_published` 或本机 quests `publisher==="me"`）提示「我的委托」；`去公告板看看` 关闭浮层并调 `onOpenBoard` 进公告板；无自由文本/网络/LLM。
+- [x] UI：底部浮层 `role=dialog`+`aria-modal=true`+`aria-labelledby`；立绘槽 48%（390 实测 47.3%、360 实测 47.2%）；Esc/✕/遮罩关闭、打开聚焦关闭钮、关闭归还焦点；选项最小高 44px；hsl/rgba 无新增 hex；`src/platform/storage.ts`、`guild:v1:*`、T-022 行为未动。
+- [x] 事件：`EVENT_NAMES` 末尾只增 `npc_talked`（9 项）；首次打开只写一次（重开与刷新后不重复）。
+- [x] 实跑数字：`pnpm verify` 20 文件 276 用例；`dist/app.js` 427,003 B / `dist/style.css` 33,780 B；zip 547,518 B / 95 files / unzipped 794,447 B / sha256 `f4fb94c4acf858211c2a44abd0a21dca0475dc54b92ae277272d5162a2971119`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`=0、`http`=0、源码 distinct hex 7（occurrences 8 未新增）。
+- [x] e2e `scratch/t023-e2e/e2e_t023.py`（390×844 + 360×640，headless Edge + HTTP dist + xhs storage mock）：全部断言通过、`errs=[]`、`scrollWidth===innerWidth`、对话框四边在视口内、对比度 11.6/6.48/7.82/10.28/12.98（≥4.5）、选项最小高 44；14 张截图（缺图占位 10 + scratch 合成素材 fixture 4）目检通过（`scratch/t023-e2e/out/`）。
+- [ ] P-11 真素材落盘后 rebase + 重新构建 + 重跑 e2e 两态截图（真素材 e2e 未跑；fixture 为 scratch 合成 PNG 不入库/不进 zip）。
+- [ ] 真机预览与送审（待用户本人扫码；见 §12）。

@@ -110,7 +110,9 @@ async function mount(data: Record<string, string> = {}, initial?: BoardState, ex
 }
 
 function cards(root: HTMLElement): HTMLButtonElement[] {
-  return Array.prototype.slice.call(root.querySelectorAll(".quest-card")) as HTMLButtonElement[];
+  return Array.prototype.slice.call(
+    root.querySelectorAll(".quest-card:not(.quest-card--pinned)"),
+  ) as HTMLButtonElement[];
 }
 
 function click(root: HTMLElement, selector: string): void {
@@ -206,7 +208,7 @@ describe("任务大厅列表（T-005）", () => {
 });
 
 describe("任务详情（T-005 Q6 / Q11）", () => {
-  it("点卡片进详情：字段齐全、无接取 / 发布按钮；返回列表还回同一筛选", async () => {
+  it("点卡片进详情：字段齐全、有接取按钮无发布按钮；返回列表还回同一筛选", async () => {
     const { root } = await mount();
     const main = root.querySelector('[data-view="board"]') as HTMLElement;
 
@@ -236,9 +238,9 @@ describe("任务详情（T-005 Q6 / Q11）", () => {
     expect(text).not.toContain("其他用户");
     expect(text).not.toContain("交易");
     expect(text).not.toContain("信用评级");
-    // T-009：可接种子详情有可选中话术块与手动指引（无 interactionOpenApi 时不渲染按钮）
-    expect(root.querySelector('[data-role="comment-guide"]')).not.toBeNull();
-    expect(root.querySelector('[data-role="comment-draft"]')).not.toBeNull();
+    // T-022：正常可用路径不显示旧「去评论区接单」降级区
+    expect(root.querySelector('[data-role="comment-guide"]')).toBeNull();
+    expect(root.querySelector('[data-role="comment-draft"]')).toBeNull();
     expect(root.querySelector('[data-action="comment-guide"]')).toBeNull();
 
     click(root, '[data-action="back-list"]');
@@ -387,7 +389,8 @@ describe("发布任务（T-006）", () => {
     expect(notice!.textContent).not.toContain("原记录已损坏");
 
     click(root, '[data-filter="all"]');
-    expect(main.dataset.count).toBe("9");
+    // 8 条种子 + 置顶征集 + 我刚发布的 1 条
+    expect(main.dataset.count).toBe("10");
     expect(cards(root).length).toBe(9);
     expect(cards(root)[0].dataset.questId).toBe("me-" + PUBLISH_TIME);
     click(root, '[data-filter="mine"]');
@@ -561,28 +564,48 @@ describe("发布任务（T-006）", () => {
 
 const ACCEPT_TIME = 1798085111111;
 
-describe("接取任务（T-007）", () => {
-  it("三 Tab + 两个分类 chip；「我的接取」空态引导", async () => {
+describe("接取任务（T-007 / T-022 改为发布小红书求接帖）", () => {
+  it("三 Tab + 两个分类 chip；「接取指引」固定三步指引、不显示空态按钮", async () => {
     const { root, store } = await mount();
     const tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]')) as HTMLElement[];
     expect(tabs.map((c) => c.dataset.tab)).toEqual(["all", "mine", "accepted"]);
-    expect(tabs.map((c) => (c.textContent || "").trim())).toEqual(["悬赏任务", "我的委托", "我的接取"]);
+    expect(tabs.map((c) => (c.textContent || "").trim())).toEqual(["悬赏任务", "我的委托", "接取指引"]);
     const chips = Array.prototype.slice.call(root.querySelectorAll("[data-filter]")) as HTMLElement[];
     expect(chips.map((c) => c.dataset.filter)).toEqual(["all", "mine", "accepted", "code", "art"]);
     expect(chips.map((c) => (c.textContent || "").trim())).toEqual([
       "悬赏任务",
       "我的委托",
-      "我的接取",
+      "接取指引",
       "代码",
       "美工",
     ]);
     click(root, '[data-filter="accepted"]');
-    expect(root.textContent).toContain("你还没有接取过任务");
-    expect(root.textContent).toContain("去「悬赏任务」里挑一条公会委托");
+    const guide = root.querySelector('[data-role="accept-guide"]') as HTMLElement;
+    expect(guide).toBeTruthy();
+    expect(guide.querySelectorAll(".accept-guide__step").length).toBe(3);
+    expect(guide.textContent).toContain("点「接取任务」，跳转小红书发布求接帖");
+    expect(root.querySelector('[data-action="empty-publish"]')).toBeNull();
+    expect(root.textContent).not.toContain("你还没有接取过任务");
     expect(store.writes).toEqual([]);
   });
 
-  it("种子 open 详情接取：留详情、状态已接取、notice、按钮消失、写 accepted 一次并记 quest_accepted", async () => {
+  it("种子 open 详情「接取任务」：postNote 带任务卡与「想接：」标题/意向正文，不写 accepted、不记 quest_accepted", async () => {
+    stubCanvas();
+    const calls: {
+      title: string;
+      content: string;
+      pageType: string;
+      mediaInfo: { image_resources: { url: string }[] };
+    }[] = [];
+    installMiniTool({
+      async postNote(opts: { title: string; content: string; pageType: string; mediaInfo: { image_resources: { url: string }[] } }) {
+        calls.push(opts);
+        return { errMsg: "postNote:ok" };
+      },
+      async writeTempFile() {
+        return { filePath: "wxfile://tmp/card.png" };
+      },
+    });
     const data: Record<string, string> = {};
     const { root, store } = await mount(data, undefined, { now: () => ACCEPT_TIME });
     const main = root.querySelector('[data-view="board"]') as HTMLElement;
@@ -591,49 +614,59 @@ describe("接取任务（T-007）", () => {
     expect(root.querySelector('[data-action="accept"]')).toBeTruthy();
 
     click(root, '[data-action="accept"]');
-    await tick();
-    await tick();
     await vi.waitFor(() => {
-      expect(store.writes).toContain("guild:v1:events");
+      expect(root.querySelector('[data-notice="accept-intent"]')).not.toBeNull();
     });
+    expect(calls.length).toBe(1);
+    expect(calls[0].title).toBe("想接：公告板列表加分类筛选");
+    expect(calls[0].title.length).toBeLessThanOrEqual(20);
+    expect(calls[0].content.length).toBeLessThanOrEqual(1000);
+    expect(calls[0].content).toContain("#冒险者公会任务单");
+    expect(calls[0].content).toContain("【想接的任务】公告板列表加分类筛选");
+    expect(calls[0].content).toContain("我想接这条委托，会按交付说明来做～ 具体可以在评论区商量。");
+    expect(calls[0].content).toContain("评论区");
+    expect(calls[0].pageType).toBe("photo_publish");
+    expect(calls[0].mediaInfo.image_resources[0].url).toBe("wxfile://tmp/card.png");
 
     expect(main.dataset.screen).toBe("detail");
-    expect(main.dataset.quest).toBe("seed-01");
-    expect(root.querySelector('[data-action="accept"]')).toBeNull();
-    expect((root.querySelector('[data-field="状态"]') as HTMLElement).textContent).toContain("已接取");
-    expect(root.querySelector(".quest-actions__hint")?.textContent).toBe("已接取（我）");
-    const notice = root.querySelector('[data-notice="accepted"]') as HTMLElement | null;
-    expect(notice).toBeTruthy();
-    expect(notice!.textContent).toContain("已接取：");
-    expect(notice!.textContent).not.toContain("原记录已损坏");
-
-    expect(store.writes).toEqual(["guild:v1:accepted", "guild:v1:events"]);
-    const saved = JSON.parse(data["guild:v1:accepted"]) as { id: string; at: number }[];
-    expect(saved).toEqual([{ id: "seed-01", at: ACCEPT_TIME }]);
+    expect((root.querySelector('[data-field="状态"]') as HTMLElement).textContent).toContain("待接取");
+    expect(root.querySelector('[data-action="accept"]')).not.toBeNull();
+    expect((root.querySelector('[data-notice="accept-intent"]') as HTMLElement).textContent).toBe(
+      "已唤起小红书发布页，发布结果以小红书为准。",
+    );
+    expect(data["guild:v1:accepted"]).toBeUndefined();
     expect(data["guild:v1:quests"]).toBeUndefined();
-    const events = JSON.parse(data["guild:v1:events"]) as { t: number; name: string }[];
-    expect(events.map((e) => e.name)).toEqual(["quest_accepted"]);
+    expect(store.writes).toEqual(["guild:v1:events"]);
+    const events = JSON.parse(data["guild:v1:events"]) as { name: string }[];
+    expect(events.map((e) => e.name)).toEqual(["quest_accept_intent_posted"]);
     expect(data["guild:v1:events"]).not.toContain("小冒险家");
   });
 
-  it("接取后返回列表：徽章变已接取，「我接取的」chip 1 条且 5 个 chip 仍在", async () => {
+  it("接取意向唤起后返回列表：任务仍是待接取，「接取指引」不生成新的接取记录", async () => {
+    stubCanvas();
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:ok" };
+      },
+    });
     const data: Record<string, string> = {};
     const { root } = await mount(data, undefined, { now: () => ACCEPT_TIME });
     click(root, '[data-quest-id="seed-02"]');
     click(root, '[data-action="accept"]');
-    await tick();
-    await tick();
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-notice="accept-intent"]')).not.toBeNull();
+    });
     click(root, '[data-action="back-list"]');
     const card = root.querySelector('[data-quest-id="seed-02"]') as HTMLElement;
-    expect(card.querySelector(".quest-badge--accepted")).toBeTruthy();
-    expect(card.textContent).toContain("已接取");
+    expect(card.querySelector(".quest-badge--accepted")).toBeNull();
+    expect(card.textContent).toContain("待接取");
     click(root, '[data-filter="accepted"]');
     const main = root.querySelector('[data-view="board"]') as HTMLElement;
-    expect(main.dataset.count).toBe("1");
-    expect(cards(root).length).toBe(1);
-    expect(cards(root)[0].dataset.questId).toBe("seed-02");
+    expect(main.dataset.count).toBe("0");
+    expect(root.querySelector('[data-role="accept-guide"]')).not.toBeNull();
+    expect(data["guild:v1:accepted"]).toBeUndefined();
     click(root, '[data-filter="all"]');
-    expect(main.dataset.count).toBe("8");
+    expect(main.dataset.count).toBe("9");
   });
 
   it("自己发布的任务：详情无接取按钮，显示「这是你发布的任务，等别的冒险者来接吧」", async () => {
@@ -666,51 +699,50 @@ describe("接取任务（T-007）", () => {
     expect(store.writes).toEqual([]);
   });
 
-  it("accepted 坏数据：列表不崩（视为无接取），接取成功后重置并提示", async () => {
+  it("accepted 坏数据：列表不崩（视为无记录），接取指引仍显示三步", async () => {
     const data: Record<string, string> = { "guild:v1:accepted": "{not-json" };
-    const { root } = await mount(data, undefined, { now: () => ACCEPT_TIME });
+    const { root, store } = await mount(data, undefined, { now: () => ACCEPT_TIME });
     expect(cards(root).length).toBe(8);
-    click(root, '[data-quest-id="seed-03"]');
-    click(root, '[data-action="accept"]');
-    await tick();
-    await tick();
-    const notice = root.querySelector('[data-notice="accepted"]') as HTMLElement | null;
-    expect(notice).toBeTruthy();
-    expect(notice!.textContent).toContain("原记录已损坏，已重置为这条接取记录。");
-    expect(notice!.textContent).toContain("已接取：");
-    expect(JSON.parse(data["guild:v1:accepted"])).toEqual([{ id: "seed-03", at: ACCEPT_TIME }]);
+    click(root, '[data-filter="accepted"]');
+    expect(root.querySelector('[data-role="accept-guide"]')).not.toBeNull();
+    expect(store.writes).toEqual([]);
+    expect(data["guild:v1:accepted"]).toBe("{not-json");
   });
 
-  it("写失败（D-005）：留详情、错误文案、按钮恢复可点、无 notice、不记 quest_accepted", async () => {
-    const { root, store } = await mount({}, undefined, { failWrites: true, now: () => ACCEPT_TIME });
+  it("postNote 不可用：留详情、错误文案、按钮恢复、显示 comment-guide 降级；不写 accepted、不记事件", async () => {
+    stubCanvas();
+    installMiniTool({});
+    const data: Record<string, string> = {};
+    const { root, store } = await mount(data, undefined, { failWrites: true, now: () => ACCEPT_TIME });
     const main = root.querySelector('[data-view="board"]') as HTMLElement;
     click(root, '[data-quest-id="seed-01"]');
     click(root, '[data-action="accept"]');
-    await tick();
-    await tick();
-
+    await vi.waitFor(() => {
+      expect(errText(root, "accept")).toContain("当前版本不支持唤起笔记发布页");
+    });
     expect(main.dataset.screen).toBe("detail");
-    expect(errText(root, "accept")).toBe("保存失败，任务还没有接取；请再点一次。");
     const btn = root.querySelector('[data-action="accept"]') as HTMLButtonElement;
     expect(btn.disabled).toBe(false);
-    expect((root.querySelector('[data-field="状态"]') as HTMLElement).textContent).toContain("待接取");
-    expect(root.querySelector('[data-notice="accepted"]')).toBeNull();
-    expect(store.writes).toEqual(["guild:v1:accepted"]);
-    await tick();
-    expect(JSON.stringify(store.writes)).not.toContain("guild:v1:events");
+    expect(root.querySelector('[data-role="comment-guide"]')).not.toBeNull();
+    expect(root.querySelector('[data-role="comment-draft"]')).not.toBeNull();
+    expect(root.querySelector('[data-notice="accept-intent"]')).toBeNull();
+    expect(data["guild:v1:accepted"]).toBeUndefined();
+    expect(store.writes).toEqual([]);
   });
 
-  it("满配额：不写、提示 50 条上限、按钮恢复", async () => {
+  it("旧 accepted 记录只读：详情提示已接取（我），接取指引列出旧记录，不写存储", async () => {
     const data = { "guild:v1:accepted": JSON.stringify([{ id: "seed-02", at: 1 }]) };
-    const { root, store } = await mount(data, undefined, { acceptedMax: 1 });
-    click(root, '[data-quest-id="seed-01"]');
-    click(root, '[data-action="accept"]');
-    await tick();
-    await tick();
-    expect(errText(root, "accept")).toBe("本机接取记录已满（50 条），暂时不能再接取。");
-    expect((root.querySelector('[data-action="accept"]') as HTMLButtonElement).disabled).toBe(false);
-    expect(store.writes).toEqual([]);
+    const { root, store } = await mount(data);
+    click(root, '[data-quest-id="seed-02"]');
+    expect(root.querySelector('[data-action="accept"]')).toBeNull();
+    expect(root.querySelector(".quest-actions__hint")?.textContent).toBe("已接取（我）");
+    click(root, '[data-action="back-list"]');
+    click(root, '[data-filter="accepted"]');
+    expect(root.querySelector('[data-role="accept-guide"]')).not.toBeNull();
+    expect(cards(root).length).toBe(1);
+    expect(cards(root)[0].dataset.questId).toBe("seed-02");
     expect(JSON.parse(data["guild:v1:accepted"])).toEqual([{ id: "seed-02", at: 1 }]);
+    expect(store.writes).toEqual([]);
   });
 });
 
@@ -790,12 +822,12 @@ afterEach(() => {
 });
 
 describe("任务墙：发布到任务墙（T-008）", () => {
-  it("仅 me 详情有「发布到任务墙」按钮；种子详情完全没有", async () => {
+  it("仅 me 详情有「再发一次到小红书」按钮；种子详情完全没有", async () => {
     stubCanvas();
     const { root } = await mount(mineData(), { screen: "detail", id: "me-1" });
     const btn = root.querySelector('[data-action="post-note"]') as HTMLButtonElement | null;
     expect(btn).not.toBeNull();
-    expect(btn!.textContent).toBe("发布到任务墙");
+    expect(btn!.textContent).toBe("再发一次到小红书");
     expect(root.querySelector('[data-action="save-card"]')).toBeNull();
     expect(root.querySelector(".quest-actions__hint--posted")).toBeNull();
 
@@ -855,14 +887,14 @@ describe("任务墙：发布到任务墙（T-008）", () => {
     expect(saved[0].createdAt).toBe(SEED_TIME_BASE + 3600000);
 
     const notice = root.querySelector('[data-notice="posted"]') as HTMLElement;
-    expect(notice.textContent).toBe("已唤起发布页，发布结果以小红书为准。");
+    expect(notice.textContent).toBe("已唤起小红书发布页，发布结果以小红书为准。");
     const all = root.textContent || "";
     expect(all).not.toContain("已发布成功");
     expect(all).not.toContain("已通过审核");
     expect(all).not.toContain("已发布到小红书");
-    expect((root.querySelector('[data-action="post-note"]') as HTMLElement).textContent).toBe("再次发布到任务墙");
+    expect((root.querySelector('[data-action="post-note"]') as HTMLElement).textContent).toBe("再发一次到小红书");
     expect((root.querySelector(".quest-actions__hint--posted") as HTMLElement).textContent).toBe(
-      "已发过任务墙 · 以小红书实际发布结果为准",
+      "已发过小红书 · 以实际发布结果为准",
     );
     expect(errText(root, "post-note")).toBe("");
 
@@ -1152,14 +1184,14 @@ describe("任务墙：发布到任务墙（T-008）", () => {
     click(root, '[data-action="post-note"]');
     await vi.waitFor(() => {
       expect(errText(root, "post-note")).toBe(
-        "发布页已唤起；本地「已发任务墙」标记没保存成功（不影响发布页，刷新后可能看不到标记）。",
+        "发布页已唤起；本地「已发小红书」标记没保存成功（不影响发布页，刷新后可能看不到标记）。",
       );
     });
     expect((root.querySelector('[data-notice="posted"]') as HTMLElement).textContent).toBe(
-      "已唤起发布页，发布结果以小红书为准。",
+      "已唤起小红书发布页，发布结果以小红书为准。",
     );
     expect(data["guild:v1:quests"]).toBe(JSON.stringify([mineQuest()]));
-    expect((root.querySelector('[data-action="post-note"]') as HTMLElement).textContent).toBe("发布到任务墙");
+    expect((root.querySelector('[data-action="post-note"]') as HTMLElement).textContent).toBe("再发一次到小红书");
     expect(root.querySelector(".quest-actions__hint--posted")).toBeNull();
   });
 
@@ -1195,7 +1227,7 @@ describe("任务墙：发布到任务墙（T-008）", () => {
     const before = data["guild:v1:quests"];
     const { root, store } = await mount(data, { screen: "detail", id: "me-1" });
     const btn = root.querySelector('[data-action="post-note"]') as HTMLButtonElement;
-    expect(btn.textContent).toBe("再次发布到任务墙");
+    expect(btn.textContent).toBe("再发一次到小红书");
     expect(root.querySelector(".quest-actions__hint--posted")).not.toBeNull();
 
     click(root, '[data-action="post-note"]');
@@ -1249,6 +1281,11 @@ describe("评论区接单与话题引导（T-009）", () => {
     });
     const data: Record<string, string> = {};
     const { root, store } = await mount(data, { screen: "detail", id: "seed-01" });
+    // T-022：先走接取意向降级（无 postNote），才显示旧评论区接单区
+    click(root, '[data-action="accept"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-action="comment-guide"]')).not.toBeNull();
+    });
 
     const accept = root.querySelector('[data-action="accept"]') as HTMLElement | null;
     const btn = root.querySelector('[data-action="comment-guide"]') as HTMLButtonElement | null;
@@ -1317,6 +1354,10 @@ describe("评论区接单与话题引导（T-009）", () => {
       },
     });
     const { root } = await mount({}, { screen: "detail", id: "seed-05" });
+    click(root, '[data-action="accept"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-action="comment-guide"]')).not.toBeNull();
+    });
     click(root, '[data-action="comment-guide"]');
     await vi.waitFor(() => {
       expect(calls.length).toBe(1);
@@ -1340,6 +1381,10 @@ describe("评论区接单与话题引导（T-009）", () => {
       });
       const data: Record<string, string> = {};
       const { root, store } = await mount(data, { screen: "detail", id: "seed-01" });
+      click(root, '[data-action="accept"]');
+      await vi.waitFor(() => {
+        expect(root.querySelector('[data-action="comment-guide"]')).not.toBeNull();
+      });
       click(root, '[data-action="comment-guide"]');
       await vi.waitFor(() => {
         expect(errText(root, "comment-guide")).toBe(
@@ -1357,8 +1402,12 @@ describe("评论区接单与话题引导（T-009）", () => {
     }
   });
 
-  it("无 interactionOpenApi 或同步版本 < 9.49：不渲染按钮，话术块 / 指引 / 话题仍在且无错误行", async () => {
+  it("降级后无 interactionOpenApi 或同步版本 < 9.49：不渲染按钮，话术块 / 指引 / 话题仍在且无错误行", async () => {
     const none = await mount({}, { screen: "detail", id: "seed-01" });
+    click(none.root, '[data-action="accept"]');
+    await vi.waitFor(() => {
+      expect(none.root.querySelector('[data-role="comment-guide"]')).not.toBeNull();
+    });
     expect(none.root.querySelector('[data-action="comment-guide"]')).toBeNull();
     expect(none.root.querySelector('[data-err="comment-guide"]')).toBeNull();
     expect(none.root.querySelector('[data-role="comment-draft"]')).not.toBeNull();
@@ -1370,6 +1419,10 @@ describe("评论区接单与话题引导（T-009）", () => {
       launchOptions: { miniToolEnv: { buildVersion: 9480000 } },
     });
     const old = await mount({}, { screen: "detail", id: "seed-05" });
+    click(old.root, '[data-action="accept"]');
+    await vi.waitFor(() => {
+      expect(old.root.querySelector('[data-role="comment-guide"]')).not.toBeNull();
+    });
     expect(old.root.querySelector('[data-action="comment-guide"]')).toBeNull();
     expect(old.root.querySelector('[data-role="comment-draft"]')).not.toBeNull();
 
@@ -1378,6 +1431,10 @@ describe("评论区接单与话题引导（T-009）", () => {
       launchOptions: { miniToolEnv: { buildVersion: 9490000 } },
     });
     const ok = await mount({}, { screen: "detail", id: "seed-05" });
+    click(ok.root, '[data-action="accept"]');
+    await vi.waitFor(() => {
+      expect(ok.root.querySelector('[data-role="comment-guide"]')).not.toBeNull();
+    });
     expect(ok.root.querySelector('[data-action="comment-guide"]')).not.toBeNull();
   });
 
@@ -1422,6 +1479,10 @@ describe("评论区接单与话题引导（T-009）", () => {
     installMiniTool({ async interactionOpenApi() { return { routed: false }; } });
     const data: Record<string, string> = {};
     const { root, store } = await mount(data, { screen: "detail", id: "seed-01" });
+    click(root, '[data-action="accept"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-action="comment-guide"]')).not.toBeNull();
+    });
     click(root, '[data-action="comment-guide"]');
     await vi.waitFor(() => {
       expect(errText(root, "comment-guide")).toBeTruthy();
@@ -1453,7 +1514,7 @@ describe("任务公告栏面板 v2（T-018）", () => {
 
     const tabs = Array.prototype.slice.call(main.querySelectorAll('[role="tab"]')) as HTMLElement[];
     expect(tabs.length).toBe(3);
-    expect(tabs.map((t) => t.textContent)).toEqual(["悬赏任务", "我的委托", "我的接取"]);
+    expect(tabs.map((t) => t.textContent)).toEqual(["悬赏任务", "我的委托", "接取指引"]);
     expect(tabs[0].classList.contains("is-on")).toBe(true);
     expect(tabs[0].getAttribute("aria-selected")).toBe("true");
 
@@ -1464,7 +1525,7 @@ describe("任务公告栏面板 v2（T-018）", () => {
     expect(store.writes).toEqual([]);
   });
 
-  it("切 Tab 更新列表与选中态；我的委托 / 我的接取空态带图标位与去发布按钮", async () => {
+  it("切 Tab 更新列表与选中态；我的委托空态带去发布按钮，接取指引固定三步无空态按钮", async () => {
     const { root, store } = await mount();
     click(root, '[data-tab="mine"]');
     expect(cards(root).length).toBe(0);
@@ -1476,10 +1537,12 @@ describe("任务公告栏面板 v2（T-018）", () => {
     expect(root.querySelector(".board__filterrow")).toBeNull();
 
     click(root, '[data-tab="accepted"]');
-    expect(root.textContent).toContain("你还没有接取过任务");
-    expect(root.querySelector('[data-action="empty-publish"]')).toBeTruthy();
+    expect(root.querySelector('[data-role="accept-guide"]')).not.toBeNull();
+    expect(root.textContent).toContain("如何接取");
+    expect(root.querySelector('[data-action="empty-publish"]')).toBeNull();
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.count).toBe("0");
 
-    click(root, '[data-action="empty-publish"]');
+    (root.querySelector(".board__publish") as HTMLButtonElement).click();
     expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("publish");
     expect(root.querySelector('[data-form="publish"]')).toBeTruthy();
     click(root, '[data-action="back-list"]');
@@ -1551,27 +1614,33 @@ describe("任务公告栏面板 v2（T-018）", () => {
     }
   });
 
-  it("卡片动作：非我发布可接取 → 蓝色接取任务直接接取并更新卡片；我的委托/已接取 → 金色查看详情", async () => {
-    const { root, store } = await mount({}, undefined, { now: () => ACCEPT_TIME });
+  it("卡片动作：非我发布可接取 → 蓝色接取任务唤起 postNote 求接帖（不写 accepted）；我的委托/旧已接取 → 金色查看详情", async () => {
+    stubCanvas();
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:ok" };
+      },
+    });
+    const data: Record<string, string> = {};
+    const { root, store } = await mount(data, undefined, { now: () => ACCEPT_TIME });
     const target = SEED_QUESTS.filter((q) => q.publisher === "seed" && q.status === "open")[0];
     const card = () => root.querySelector('[data-quest-id="' + target.id + '"]') as HTMLElement;
     expect(card().querySelector('[data-action="accept-card"]')?.textContent).toBe("接取任务");
 
-    // 点动作按钮不冒泡到卡片（不进入详情），直接接取
+    // 点动作按钮不冒泡到列表卡：直接发起求接帖并进入详情展示提示
     (card().querySelector('[data-action="accept-card"]') as HTMLButtonElement).click();
     await vi.waitFor(() => {
-      expect(root.querySelector('[data-notice="accepted"]')?.textContent).toContain("已接取：");
+      expect(root.querySelector('[data-notice="accept-intent"]')?.textContent).toBe(
+        "已唤起小红书发布页，发布结果以小红书为准。",
+      );
     });
     expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("list");
-    expect(card().querySelector(".quest-badge--accepted")).toBeTruthy();
-    expect(card().querySelector('[data-action="accept-card"]')).toBeNull();
-    expect(card().querySelector(".quest-card__act--gold")?.textContent).toBe("查看详情");
-    expect(JSON.parse(store.writes.indexOf("guild:v1:accepted") >= 0 ? "1" : "0")).toBe(1);
+    expect(root.textContent).toContain("发布结果以小红书为准");
+    expect(data["guild:v1:accepted"]).toBeUndefined();
+    expect(store.writes).toEqual(["guild:v1:events"]);
 
-    // 已接取的卡片点金色按钮进详情
-    (card().querySelector(".quest-card__act--gold") as HTMLButtonElement).click();
-    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("detail");
-    expect(root.textContent).toContain("已接取（我）");
+    expect(card().querySelector(".quest-badge--accepted")).toBeNull();
+    expect(card().querySelector('[data-action="accept-card"]')).not.toBeNull();
   });
 
   it("关闭：标题条 ✕ 与 Esc 都回大厅；面板加锁滚动 class，关闭清理并归还焦点", async () => {
@@ -1617,5 +1686,247 @@ describe("任务公告栏面板 v2（T-018）", () => {
     expect(src.slice(onclickAt, albumAt)).not.toContain("await ");
     expect(src.slice(onclickAt, albumAt)).not.toContain("async ");
     expect(src.indexOf("`click`")).toBe(-1);
+  });
+});
+
+/* ---------------- T-022：置顶征集 / 跳转小红书 / 分享 ---------------- */
+
+describe("T-022 公告栏置顶征集与分享入口", () => {
+  it("置顶虚拟任务卡只在 悬赏任务+全部分类 首位显示；切分类/Tab 隐藏；可点开详情双 CTA 且不写存储", async () => {
+    const { root, store } = await mount();
+    const main = root.querySelector('[data-view="board"]') as HTMLElement;
+    const first = main.querySelector(".quest-card") as HTMLElement;
+    expect(first.classList.contains("quest-card--pinned")).toBe(true);
+    expect(first.dataset.questId).toBe("pinned-recruit");
+    expect(first.dataset.pinned).toBe("1");
+    expect(first.dataset.readOnly).toBe("1");
+    expect(first.dataset.cat).toBe("pinned");
+    expect(first.querySelector(".quest-card__pin-flag")?.textContent).toBe("征集");
+    expect(first.querySelector(".quest-badge--pinned")?.textContent).toBe("置顶 · 征集");
+    expect(first.textContent).toContain("征集悬赏人和冒险者");
+    expect(first.querySelector('[data-action="pinned-publish"]')?.textContent).toBe("发布悬赏");
+    expect(first.querySelector('[data-action="accept-card"]')?.textContent).toBe("接取任务");
+    expect(main.dataset.count).toBe("9");
+
+    click(root, '[data-cat="code"]');
+    expect(root.querySelector(".quest-card--pinned")).toBeNull();
+    expect(main.dataset.count).toBe("4");
+    click(root, '[data-cat="all"]');
+    expect(root.querySelector(".quest-card--pinned")).not.toBeNull();
+    click(root, '[data-tab="mine"]');
+    expect(root.querySelector(".quest-card--pinned")).toBeNull();
+    click(root, '[data-tab="accepted"]');
+    expect(root.querySelector(".quest-card--pinned")).toBeNull();
+    click(root, '[data-tab="all"]');
+
+    click(root, '[data-quest-id="pinned-recruit"]');
+    expect(main.dataset.screen).toBe("detail");
+    expect(main.dataset.pinned).toBe("1");
+    expect(main.dataset.readOnly).toBe("1");
+    expect(root.textContent).toContain("公会征集 · 置顶");
+    expect((root.querySelector('[data-field="状态"]') as HTMLElement).textContent).toContain("征集");
+    expect((root.querySelector('[data-field="说明"]') as HTMLElement).textContent).toContain("虚拟任务");
+    expect(root.querySelector('[data-action="pinned-publish"]')).not.toBeNull();
+    expect(root.querySelector('[data-action="accept"]')).not.toBeNull();
+    expect(root.querySelector('[data-action="post-note"]')).toBeNull();
+
+    click(root, '[data-action="pinned-publish"]');
+    expect(main.dataset.screen).toBe("publish");
+    expect(root.querySelector('[data-form="publish"]')).not.toBeNull();
+    expect(store.writes).toEqual([]);
+  });
+
+  it("置顶卡「接取任务」走 postNote 求接帖（虚拟任务卡 + 公会征集），记 quest_accept_intent_posted、不写 accepted/quests", async () => {
+    stubCanvas();
+    const calls: { title: string; content: string; mediaInfo: { image_resources: { url: string }[] } }[] = [];
+    installMiniTool({
+      async postNote(opts: { title: string; content: string; mediaInfo: { image_resources: { url: string }[] } }) {
+        calls.push(opts);
+        return { errMsg: "postNote:ok" };
+      },
+      async writeTempFile() {
+        return { filePath: "wxfile://tmp/pinned.png" };
+      },
+    });
+    const data: Record<string, string> = {};
+    const { root, store } = await mount(data, { screen: "detail", id: "pinned-recruit" });
+    click(root, '[data-action="accept"]');
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-notice="accept-intent"]')).not.toBeNull();
+    });
+    expect(calls.length).toBe(1);
+    expect(calls[0].title).toBe("想接：征集悬赏人和冒险者");
+    expect(calls[0].title.length).toBeLessThanOrEqual(20);
+    expect(calls[0].content.length).toBeLessThanOrEqual(1000);
+    expect(calls[0].content).toContain("【想接的任务】征集悬赏人和冒险者");
+    expect(calls[0].content).toContain("【分类】公会征集");
+    expect(calls[0].content).toContain("我想接这条委托，会按交付说明来做～ 具体可以在评论区商量。");
+    expect(calls[0].mediaInfo.image_resources[0].url).toBe("wxfile://tmp/pinned.png");
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.pinned).toBe("1");
+    expect(data["guild:v1:accepted"]).toBeUndefined();
+    expect(data["guild:v1:quests"]).toBeUndefined();
+    expect(store.writes).toEqual(["guild:v1:events"]);
+    const ev = JSON.parse(data["guild:v1:events"]) as { name: string }[];
+    expect(ev.map((e) => e.name)).toEqual(["quest_accept_intent_posted"]);
+  });
+
+  it("置顶卡点击空白进详情；双 CTA 都在且不写库；发布悬赏进入发布页", async () => {
+    const { root, store } = await mount();
+    const card = root.querySelector(".quest-card--pinned") as HTMLElement;
+    card.click();
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("detail");
+    const ctaPub = root.querySelector('[data-action="pinned-publish"]') as HTMLButtonElement;
+    const ctaAccept = root.querySelector('[data-action="accept"]') as HTMLButtonElement;
+    expect(ctaPub).not.toBeNull();
+    expect(ctaAccept).not.toBeNull();
+    ctaAccept.click();
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-role="comment-guide"]')).not.toBeNull();
+    });
+    expect(root.querySelector('[data-notice="accept-intent"]')).toBeNull();
+    expect(store.writes).toEqual([]);
+    ctaPub.click();
+    expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("publish");
+  });
+
+  it("发布提交并本地保存后自动唤起 postNote（任务卡+任务文案）；成功记事件并标 postedToNote，不承诺发布成功", async () => {
+    stubCanvas();
+    const calls: { title: string; content: string; pageType: string; mediaInfo: { image_resources: { url: string }[] } }[] = [];
+    installMiniTool({
+      async postNote(opts: { title: string; content: string; pageType: string; mediaInfo: { image_resources: { url: string }[] } }) {
+        calls.push(opts);
+        return { errMsg: "postNote:ok" };
+      },
+      async writeTempFile() {
+        return { filePath: "wxfile://tmp/pub.png" };
+      },
+    });
+    const data: Record<string, string> = {};
+    const { root } = await mount(data, undefined, { now: () => PUBLISH_TIME });
+    await openPublish(root);
+    fillValid(root);
+    submitForm(root);
+    await vi.waitFor(() => {
+      expect(calls.length).toBe(1);
+    });
+    expect(calls[0].title).toBe("帮我画一个像素招牌");
+    expect(calls[0].content).toContain("#冒险者公会任务单");
+    expect(calls[0].content).toContain("【任务】帮我画一个像素招牌");
+    expect(calls[0].pageType).toBe("photo_publish");
+    expect(calls[0].mediaInfo.image_resources[0].url).toBe("wxfile://tmp/pub.png");
+
+    await vi.waitFor(() => {
+      const notice = root.querySelector('[data-notice="published"]') as HTMLElement | null;
+      expect(notice).not.toBeNull();
+      expect(notice!.textContent).toContain("已唤起小红书发布页，发布结果以小红书为准。");
+    });
+    const notice = root.querySelector('[data-notice="published"]') as HTMLElement;
+    expect(notice.textContent).toContain("已发布：帮我画一个像素招牌");
+    const text = root.textContent || "";
+    expect(text).not.toContain("已发布成功");
+    expect(text).not.toContain("已通过审核");
+    expect(text).not.toContain("已发布到小红书");
+    const saved = JSON.parse(data["guild:v1:quests"]) as { id: string; postedToNote?: boolean }[];
+    expect(saved[0].id).toBe("me-" + PUBLISH_TIME);
+    expect(saved[0].postedToNote).toBe(true);
+    await vi.waitFor(() => {
+      const events = JSON.parse(data["guild:v1:events"] || "[]") as { name: string }[];
+      const names = events.map((e) => e.name);
+      expect(names).toContain("quest_published");
+      expect(names).toContain("quest_posted_to_note");
+    });
+  });
+
+  it("发布后 postNote 失败：本地已保存、不标 postedToNote；详情可「再发一次到小红书」重试", async () => {
+    stubCanvas();
+    installMiniTool({
+      async postNote() {
+        return { errMsg: "postNote:fail" };
+      },
+    });
+    const data: Record<string, string> = {};
+    const { root } = await mount(data, undefined, { now: () => PUBLISH_TIME });
+    await openPublish(root);
+    fillValid(root);
+    submitForm(root);
+    await vi.waitFor(() => {
+      const notice = root.querySelector('[data-notice="published"]') as HTMLElement | null;
+      expect(notice).not.toBeNull();
+      expect(notice!.textContent).toContain("未唤起：没能唤起笔记发布页");
+    });
+    const saved = JSON.parse(data["guild:v1:quests"]) as { id: string; postedToNote?: boolean }[];
+    expect(saved[0].id).toBe("me-" + PUBLISH_TIME);
+    expect("postedToNote" in saved[0] ? saved[0].postedToNote : false).toBe(false);
+    click(root, '[data-quest-id="me-' + PUBLISH_TIME + '"]');
+    const retry = root.querySelector('[data-action="post-note"]') as HTMLButtonElement;
+    expect(retry).not.toBeNull();
+    expect(retry.textContent).toBe("再发一次到小红书");
+  });
+
+  it("分享给好友：9.53+ 详情底部次要按钮；点击调 share({type:'card'}) 并给一行非阻塞提示", async () => {
+    const calls: unknown[] = [];
+    setXhs({
+      miniTool: {
+        async share(opts: unknown) {
+          calls.push(opts);
+          return { errMsg: "share:ok" };
+        },
+      },
+      launchOptions: { miniToolEnv: { buildVersion: 9530000 } },
+    });
+    const { root, store } = await mount({}, { screen: "detail", id: "seed-01" });
+    const btn = root.querySelector('[data-action="share-card"]') as HTMLButtonElement;
+    expect(btn).not.toBeNull();
+    expect(btn.textContent).toBe("分享给好友");
+    btn.click();
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-role="share-notice"]')).not.toBeNull();
+    });
+    expect(calls).toEqual([{ type: "card" }]);
+    const notice = root.querySelector('[data-role="share-notice"]') as HTMLElement;
+    expect(notice.textContent).toBe("已打开分享面板，是否送达以小红书为准。");
+    expect(root.textContent).not.toContain("已分享成功");
+    expect(root.textContent).not.toContain("已送达");
+    expect((root.querySelector('[data-action="share-card"]') as HTMLButtonElement).disabled).toBe(false);
+    expect(store.writes).toEqual([]);
+  });
+
+  it("分享失败/频控/半屏：一行提示，不承诺已分享；不影响接取主 CTA", async () => {
+    for (const mode of ["rate", "blocked", "failed"] as const) {
+      document.body.innerHTML = "";
+      setXhs({
+        miniTool: {
+          async share() {
+            if (mode === "rate") return { errCode: 15503, errMsg: "fail" };
+            if (mode === "blocked") return { errMsg: "fail not full screen" };
+            return { errMsg: "share:fail" };
+          },
+        },
+        launchOptions: { miniToolEnv: { buildVersion: 9530000 } },
+      });
+      const { root } = await mount({}, { screen: "detail", id: "seed-01" });
+      expect(root.querySelector('[data-action="accept"]')).not.toBeNull();
+      (root.querySelector('[data-action="share-card"]') as HTMLButtonElement).click();
+      await vi.waitFor(() => {
+        expect(root.querySelector('[data-role="share-notice"]')).not.toBeNull();
+      });
+      const notice = root.querySelector('[data-role="share-notice"]') as HTMLElement;
+      if (mode === "rate") expect(notice.textContent).toBe("今天的分享次数到上限了，明天再试吧。");
+      if (mode === "blocked") expect(notice.textContent).toBe("当前容器打不开分享面板，请在全屏页面里再试。");
+      if (mode === "failed") expect(notice.textContent).toBe("分享面板暂时打不开，可稍后再试。");
+      expect(root.textContent).not.toContain("已分享成功");
+    }
+  });
+
+  it("分享入口门控：无 share 方法或同步版本 < 9.53 不显示", async () => {
+    const none = await mount({}, { screen: "detail", id: "seed-01" });
+    expect(none.root.querySelector('[data-action="share-card"]')).toBeNull();
+
+    setXhs({
+      miniTool: { async share() { return { errMsg: "share:ok" }; } },
+      launchOptions: { miniToolEnv: { buildVersion: 9529000 } },
+    });
+    const old = await mount({}, { screen: "detail", id: "seed-05" });
+    expect(old.root.querySelector('[data-action="share-card"]')).toBeNull();
   });
 });

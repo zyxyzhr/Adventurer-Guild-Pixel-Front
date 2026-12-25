@@ -170,6 +170,30 @@ export function isQuestCategory(v: string): v is QuestCategory {
   return v === "code" || v === "art";
 }
 
+/* ---------- T-022 置顶虚拟任务（不落存储、不占本地 id、不进 accepted） ---------- */
+
+export const PINNED_QUEST_ID = "pinned-recruit";
+/** 仅虚拟置顶任务用的分类标识：不进 QUEST_CATEGORIES，不写存储，只让卡片/详情显示「公会征集」。 */
+const PINNED_CATEGORY = "guild-collect";
+
+export const PINNED_QUEST: Quest = {
+  id: PINNED_QUEST_ID,
+  title: "征集悬赏人和冒险者",
+  category: PINNED_CATEGORY as QuestCategory,
+  description:
+    "悬赏人：把任务发布到公告板并发布到小红书；冒险者：选一条任务点接取任务，发布求接帖，在评论区联系。",
+  rewardLabel: "一份好心意",
+  deliveryNote: "在笔记评论区商量细节，按约定交付。",
+  publisher: "seed",
+  status: "open",
+  acceptedBy: null,
+  createdAt: SEED_TIME_BASE,
+};
+
+export function isPinnedQuestId(id: string): boolean {
+  return id === PINNED_QUEST_ID;
+}
+
 export function isQuestStatus(v: string): v is QuestStatus {
   return v === "open" || v === "accepted";
 }
@@ -210,6 +234,7 @@ export function isQuest(v: unknown): v is Quest {
 }
 
 export function categoryLabel(id: QuestCategory): string {
+  if (id === (PINNED_CATEGORY as QuestCategory)) return "公会征集";
   const hit = QUEST_CATEGORIES.filter((c) => c.id === id)[0];
   return hit ? hit.label : id;
 }
@@ -479,17 +504,38 @@ export const NOTE_CONTENT_MAX = 1000;
 /** 小红书笔记话题标签（D-003 A 层）。 */
 export const NOTE_TOPIC = "#冒险者公会任务单";
 
-/** 笔记标题：直接用任务标题并卡上限（任务标题本就 ≤ QUEST_TITLE_MAX）。 */
-export function buildNoteTitle(quest: Quest): string {
+/** 笔记变体：任务单（发布）/ 接取意向（T-022：想接 + 评论区联系）。 */
+export type NoteVariant = "quest" | "accept-intent";
+
+/**
+ * 笔记标题（T-022 扩 variant）：任务单直接用任务标题；接取意向用「想接：」+ 任务标题，均卡 ≤ QUEST_TITLE_MAX。
+ */
+export function buildNoteTitle(quest: Quest, variant: NoteVariant = "quest"): string {
+  if (variant === "accept-intent") return ("想接：" + quest.title).slice(0, QUEST_TITLE_MAX);
   return quest.title.slice(0, QUEST_TITLE_MAX);
 }
 
 /**
  * 笔记正文模板（≤ NOTE_CONTENT_MAX）：
- * 话题首行 + 【任务】【分类】【谢礼】【描述】【交付说明】 + 发布者 / 发布日期 + 末句。
+ * - quest：话题首行 + 【任务】【分类】【谢礼】【描述】【交付说明】 + 发布者 / 发布日期 + 末句。
+ * - accept-intent：话题首行 + 【想接的任务】【分类】【谢礼】【发布者】 + 接取意向句 + 评论区联系提示。
  * 红线：不含「报酬 / 接单 / 其他用户 / 信用评级」、不含外链。
  */
-export function buildNoteContent(quest: Quest, nickname: string): string {
+export function buildNoteContent(quest: Quest, nickname: string, variant: NoteVariant = "quest"): string {
+  if (variant === "accept-intent") {
+    const intentLines = [
+      NOTE_TOPIC,
+      "",
+      "【想接的任务】" + quest.title,
+      "【分类】" + categoryLabel(quest.category),
+      "【谢礼】" + quest.rewardLabel,
+      "【发布者】" + publisherLabel(quest, nickname),
+      "",
+      "我想接这条委托，会按交付说明来做～ 具体可以在评论区商量。",
+      "想接的冒险者可以在小红书笔记评论区联系悬赏人，商量细节。",
+    ];
+    return intentLines.join("\n").slice(0, NOTE_CONTENT_MAX);
+  }
   const lines = [
     NOTE_TOPIC,
     "",

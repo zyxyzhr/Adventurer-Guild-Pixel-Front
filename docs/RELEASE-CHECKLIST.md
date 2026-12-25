@@ -2,7 +2,7 @@
 
 > 用途：每次改版从「源码 → 打包 → 本地审计 → 官方审计 → 真机预览 → 送审」逐条复跑，把真实输出抄回本文件。
 > 本文件只记录**已实跑**的结果；未执行项写「待办」并注明依赖。`docs/release/` 是载荷模板目录，不是仓库根被 `.gitignore` 忽略的 `release/`（zip 产物）。
-> 最近一次更新：2026-12-24（T-010，基准 origin/main `3e0780a`，分支 `feat/t-010-release-audit`）。
+> 最近一次更新：2026-12-25（T-022，基准 origin/main `8f50b66`，分支 `feat/t-022-xhs-flow`；D-033）。
 
 图例：`[x]` 已过（附证据）；`[ ]` 待办（附依赖）。
 
@@ -181,3 +181,16 @@
 - [x] 产物：dist app.js 224.57 kB（13 张 @2x base64 内联属预期）/ style.css 27.39 kB；zip 286,377 B / 69 files / unzipped 429,546 B / sha256 `be513def67d19f9ea25ea4028a78e90ad27a61ee24d2fa4d97bf27b154acb3cd`；audit 双 PASS 0 warning；album 1、onclick= 2、localStorage 0、http 0、源码 hex 7。
 - [x] 复审对比度修正：标题带浅象牙/浅金（>8:1）、发布表单浅纸底深墨字+深棕描边+2px 焦框+placeholder 55%+input≥44px、分类 chips 纸底/金底深字、页签与 chips 浅象牙/深墨、空态话题段浅字；verify 18/248，重截 detail/publish/mine-empty 目检通过。
 - [ ] 总调度验收合并 + 真机预览（T-015/T-016b 平台行为待用户本人扫码）。
+
+## 18. T-022 置顶征集 / 接取与发布跳转小红书自检（2026-12-25，D-033）
+
+- [x] 置顶虚拟任务「征集悬赏人和冒险者」：仅 `tab=all && cat=all` 列表首位；虚拟 `pinned-recruit` + 私有 `guild-collect` 分类，不写 store/不占 id/不进 accepted；金边 + 角标「征集」/「置顶 · 征集」；详情 pinned/readOnly + 双 CTA「发布悬赏」「接取任务」；筛选/其他 Tab 隐藏。
+- [x] 接取意向：普通/置顶「接取任务」→ `buildQuestCardDataUrl` → `writeTempImage` → `postNote`（`photo_publish`）；标题 `想接：`+任务标题 ≤20；正文 ≤1000 含 `#冒险者公会任务单`/`【想接的任务】【分类】【谢礼】【发布者】`/意向句「我想接这条委托，会按交付说明来做～ 具体可以在评论区商量。」；成功记 `quest_accept_intent_posted` + 提示「已唤起小红书发布页，发布结果以小红书为准」；不写 accepted、不记 `quest_accepted`、状态仍待接取。
+- [x] 发布自动 postNote：提交校验 + 本地保存成功后自动 `postNote`；成功记 `quest_posted_to_note` + `markPostedToNote`，提示不承诺发布成功；失败/取消本地保留 + 详情「再发一次到小红书」重试（`data-action="post-note"`）；保留 T-016b 相册按钮与字面守卫。
+- [x] `share` 薄封装：`canShare()`（buildVersion 9530+ 且方法存在）与 `shareMiniTool({type:'card'})`；详情底部次要「分享给好友」；失败/频控/半屏一行非阻塞提示、不承诺已分享；mock 单测覆盖。
+- [x] 第三 Tab：id `accepted`、label「接取指引」；三步指引 + 旧 accepted 只读（无记录仅指引、无「去接取」按钮）；seed `acceptedBy:"seed"` 只读「已被接取」；事件 `EVENT_NAMES` 末尾只增 `quest_accept_intent_posted`（8 项）。
+- [x] 降级：`canPostNote()` 前置判断；postNote 不可用/失败 → 不写本地/不标 postedToNote，提示 + `comment-guide`（T-009 例外文案仅此处）；正常路径不同时显示双主 CTA。
+- [x] 实跑数字：`pnpm verify` 18 文件 257 用例；`dist/app.js` 418,002 B / `dist/style.css` 28,672 B；zip 543,494 B / 95 files / unzipped 780,338 B / sha256 `8c2338a7d7ddc1cb1a2b35d3ec10e6e0a2b7ff632fb3910f2a97b33582ad8696`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`=0、`http`=0、源码 distinct hex 7（occurrences 8 未新增）。
+- [x] e2e `scratch/t022-e2e/e2e_t022.py`（390×844 + 360×640，headless Edge + HTTP dist + mock postNote/share）：全部断言通过、`errs=[]`、`scrollWidth===innerWidth`、无溢出；12 张截图目检通过（置顶列表/置顶详情底部/接取指引/降级/发布后列表/我的详情）。
+- [ ] 真机 postNote 发布页参数与实际发布结果、share 9.53+ 频控/半屏提示、真机预览与送审（待用户本人扫码；见 §12）。
+- [ ] T-023 看板娘（等 P-11 素材落盘与另行开工令，未动）。

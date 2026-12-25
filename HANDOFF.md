@@ -1,3 +1,11 @@
+## 2026-12-25 · T-022 实现完成待验收（feat/t-022-xhs-flow，基准 main 8f50b66，D-033）
+
+- **状态**：代码/测试/文档完成，置 REVIEW；未 push / 未开 PR（等验收口径）。
+- **改动**：`src/domain/quest.ts`（`PINNED_QUEST`/`PINNED_QUEST_ID`/`guild-collect`/`NoteVariant` 扩模板）、`src/platform/events.ts`（末尾 +`quest_accept_intent_posted`，8 项）、`src/platform/xhs.ts`（`canShare`/`shareMiniTool`/`canPostNote`）、`src/views/board.ts`（置顶虚拟卡、求接帖、发布自动 postNote、接取指引、分享入口、降级）、`src/style.css`（T-022 段，hsl/rgba）、`tests/{board,app,events,xhs}.test.ts`。
+- **实跑**：verify 18 文件 257 用例；dist app.js 418,002 B / style.css 28,672 B；zip 543,494 B / 95 files / unzipped 780,338 B / sha256 `8c2338a7d7ddc1cb1a2b35d3ec10e6e0a2b7ff632fb3910f2a97b33582ad8696`；audit_zip 与官方 audit_artifact 双 PASS 0 warning；album 1、onclick= 2、localStorage 0、http 0、src hex distinct 7；e2e 390×844 + 360×640 `errs=[]`，12 张截图目检（`scratch/t022-e2e/out/`）。
+- **恢复/复跑**：`pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/...` → 官方 `audit_artifact.py` → `python scratch/t022-e2e/e2e_t022.py`。
+- **未做/下一步**：等总调度验收/PR；T-023 看板娘等 P-11 落盘与另行开工令；真机 preview/submit 仍待用户扫码。
+
 ## 2026-12-24 · 总调度收口（main 113e0b5）
 
 - **合并**：PR #57（P-02 批 2 → 664f183）、PR #58（P-02 批 3 → 113e0b5）、PR #56（T-021 换肤 → 89ec09a）、PR #55（P-10 → 01414ec）、PR #54（P-09b → f8d76b5）、PR #52（T-020 → 63056a5）、PR #51（T-019 → 52f7038）、PR #49（T-018 → a6a1f20）、PR #47（T-017 → 9831f0b）。

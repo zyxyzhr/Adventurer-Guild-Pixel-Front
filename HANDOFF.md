@@ -123,3 +123,10 @@
 - **验证**：`check_roster_sheets.py` 19/19 flags=OK；`verify_pxo_exports.py` 19/19 `PXO EXPORT OK ... px equal`；`pnpm verify` 18 文件 248 用例 PASS；正面/背面 6 帧与 main 逐像素 0 差异；帧 0 = 已批准 front.png 逐像素。
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p02side/{side_gait.py, specs16.py, build_repo_side.py, verify_pxo_exports.py, make_side_boards.py, update_meta_side.py}`（不入库）；侧面定稿仅本地只读 `ref/d9cd4091da0a326a959376dfadd12952.jpg`，不入库/不打包/不描摹；`.pxo` 9 帧 × 5 层（线稿/底色/阴影/高光/道具）可重开逐帧改。
 - **下一步**：PR #60 已开（base main `1e6e9cf`，待合并）并回信总调度；PR 合并后立即从新 main 切 `art/p-11-receptionist` 做 P-11 看板娘；P-05 仍冻结。
+
+## 2026-12-25 · P-11 · 公会看板娘素材（待评审；分支 `art/p-11-receptionist`，基准 main `8f50b66`，PR #62：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/62）
+- **状态**：立绘抠图 + 40×56 像素正/侧/待机 2 帧已落盘并自检通过；PR #62 待总调度复核。
+- **交付**：`src/assets/npc/receptionist/{portrait.png,front.png,side.png,idle.png,meta.json}` + `docs/art/p11/{front-1x.png,side-1x.png,idle-1x.png,receptionist.pxo,receptionist-compare.png,portrait-check.png,meta.json,spec.md}`；`docs/art/LICENSES.md`、`docs/TASKS.md`、`PROGRESS.md`、`HANDOFF.md` 已登记。
+- **数字 / 自检**：立绘 1024×1536 RGBA 407,751 B 138 色 alpha 0/255 opaque 434,999 px bbox (239,15)–(915,1526)，边缘亮中性灰白 0；像素 40×56 锚点 (20,55) 第 55 行透明、bbox front (4,5)-(33,54)/side (4,5)-(34,54)、18 色 ⊆ 32 色板；front 80×112 1,574 B、side 80×112 1,491 B、idle 160×112 两帧 1,931 B；待机 A/B 22 px 限眼部；`.pxo` 5 层×2 帧 8,930 B，Pixelorama CLI 重开导出 1×/2× 逐像素一致；`pnpm verify` 18/248 PASS。
+- **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11/{pix_v3.py,pix_side.py,pix_final.py,p11_pxo.py,make_p11_boards.py,make_meta_p11.py}`（不入库）；参考 `ref/看板娘.jpg`、`ref/看板娘像素.jpg` 仅本地只读，未复制/未打包/未入库。
+- **下一步**：复核通过合并后 P-11 结项；运行时接线（大厅显示看板娘）由前端按 T-023 契约另开任务；P-05 量产仍冻结。

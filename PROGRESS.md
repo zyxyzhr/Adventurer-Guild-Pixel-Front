@@ -223,3 +223,12 @@
 - **文件 / 元数据**：19 角色 `.pxo`（9 帧 × 5 层）与 `sheet-1x.png`、`compare.png`、`side-revision-compare.png`、roster `sheet.png`（240×336）全部同步；`docs/art/character-library/README.md` 换成全量 19 表；新增 `r2a-row2-walk-compare.png`（第 2 行 6 角色全量 54,290 B）并重绘 `r2a-row1-walk-compare.png`（60,705 B）/ `r2a-row3-walk-compare.png`（66,388 B）；`docs/art/LICENSES.md` 追加 19 角色侧面修订来源与文件 sha1；`docs/TASKS.md` P-02 行/卡更新为 19/19 已补齐待 PR；`src/assets/characters/roster.json` 19 条 `sheetBytes/sheetSha1` 同步（front.png/roster 结构未动）。
 - **自检**：24 色 ⊆ palette-p02v2 32 色板（r1c2 22 色、其余 24 色）；alpha 仅 0/255；第 55 行透明；9 帧 bbox ⊆ x4..35/y5..54；2× 严格 2×2 最近邻；每帧 5 层合成=1×；Pixelorama v1.2.5-stable CLI 从仓库 `.pxo` 逐行重开导出 1×/2× 与 `sheet-1x.png`/roster `sheet.png` 逐像素一致（19/19 `px equal`）；`check_roster_sheets.py` 19/19 flags=OK；`compare.png` 145,112–181,145 B、`side-revision-compare.png` 50,217–55,311 B，均 ≤300 KB；`pnpm verify` 18 文件 248 用例 PASS（见提交说明/PR）。
 - **未做 / 下一步**：PR #60 已开（base main `1e6e9cf`，待合并）并回信总调度；PR 合并后立即从新 main 切 `art/p-11-receptionist` 做 P-11 看板娘三段式；P-05 仍冻结；未改业务代码/测试/文案/ref。
+
+## 2026-12-25 · P-11 · 公会看板娘素材（立绘抠图 + 40×56 像素正/侧/待机，待复核；分支 `art/p-11-receptionist`，基准 main `8f50b66`，PR #62）
+
+- **状态**：已从最新 main `8f50b66` 切分支落盘并自检通过，PR #62 待总调度复核/合并。
+- **交付**：`src/assets/npc/receptionist/{portrait.png,front.png,side.png,idle.png,meta.json}`；`docs/art/p11/{front-1x.png,side-1x.png,idle-1x.png,receptionist.pxo,receptionist-compare.png,portrait-check.png,meta.json,spec.md}`。
+- **数字**：立绘 1024×1536 RGBA 407,751 B（≤600 KB）138 色 alpha 0/255 opaque 434,999 px（27.66%）bbox (239,15)–(915,1526)，边缘亮中性灰白 0 / 过亮 0；像素 40×56、锚点 (20,55)、第 55 行透明，bbox front (4,5)-(33,54) / side (4,5)-(34,54)，18 色 ⊆ palette-p02v2 未新增；`front.png` 80×112 1,574 B / `side.png` 80×112 1,491 B / `idle.png` 160×112 两帧 1,931 B；1× `front-1x` 1,399 B / `side-1x` 1,410 B / `idle-1x` 1,639 B；待机 A/B 差异 22 px 限眼部 (15,17)-(24,20)，fps 4 / 250 ms / loop；`.pxo` 5 层×2 帧 8,930 B；对比板 165,601 B、立绘检查板 351,367 B。
+- **自检**：像素 PIL/numpy 断言全 PASS；Pixelorama v1.2.5-stable CLI 重开 `.pxo` 导出 1×/2× 与入库 `idle-1x.png`/`idle.png`/`front-1x.png`/`front.png` 逐像素一致（帧 1 = front）；`pnpm verify` 18 文件 248 用例 PASS；`check_roster_sheets.py` 不适用（未改名册）。
+- **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11/{pix_v3.py,pix_side.py,pix_final.py,p11_pxo.py,make_p11_boards.py,make_meta_p11.py}`（不入库）；参考 `ref/看板娘.jpg`、`ref/看板娘像素.jpg` 仅本地只读，未复制/未打包/未入库；`.pxo` 5 层×2 帧（底色/阴影/高光/发饰或围裙/线稿）可重开逐帧改。
+- **未做 / 下一步**：未改 `src/` 业务代码/测试/文案/`src/style.css`/其它 P-0x 素材/`ref/`；未部署；P-05 量产仍冻结；PR #62 复核通过合并后 P-11 结项，运行时接线由前端按 T-023 另开任务。

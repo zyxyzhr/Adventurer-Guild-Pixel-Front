@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { startApp, type AppOptions } from "../src/app";
 import { createStore, type KeyValueStore } from "../src/platform/storage";
+import type { NpcStore } from "../src/render/npc";
 import type { RosterEntry } from "../src/render/roster";
 
 function newRoot(): HTMLElement {
@@ -480,5 +481,167 @@ describe("大厅舞台底座与摇杆常驻样式（T-020 / D-030）", () => {
     const actionBlock = css.slice(css.indexOf("\n.scene__action {"), css.indexOf("\n.scene__action[aria-hidden"));
     expect(actionBlock).toContain("right: 22px");
     expect(actionBlock).toContain("env(safe-area-inset-bottom, 0px)");
+  });
+});
+
+describe("看板娘与离线对话（T-023）", () => {
+  const stored = JSON.stringify({
+    schemaVersion: 2,
+    charId: "standard-r1c1",
+    nickname: "小冒险家",
+    gender: "male",
+    race: "human",
+    hair: "short",
+    outfit: "tunic",
+    job: "swordsman",
+    createdAt: 1,
+  });
+
+  async function enter(events?: unknown[], quests?: unknown[], extra: AppOptions = {}): Promise<HTMLElement> {
+    localStorage.setItem("guild:v1:profile", stored);
+    if (events) localStorage.setItem("guild:v1:events", JSON.stringify(events));
+    if (quests) localStorage.setItem("guild:v1:quests", JSON.stringify(quests));
+    const root = newRoot();
+    await startApp(root, await createStore(), { ...OPTS, ...extra });
+    return root;
+  }
+
+  it("看板娘热点常驻；缺图纯 CSS 占位；点立绘开首次 intro，npc_talked 只记一次，Esc 关闭归还焦点", async () => {
+    const root = await enter();
+    const npc = root.querySelector('[data-hotspot="npc"]') as HTMLButtonElement;
+    expect(npc).toBeTruthy();
+    expect(npc.classList.contains("has-sprite")).toBe(false);
+    expect(npc.querySelector(".scene__npc-figure")).toBeTruthy();
+    expect(npc.querySelector(".scene__npc-label")?.textContent).toBe("看板娘");
+    expect(npc.getAttribute("aria-label")).toBe("看板娘（交谈）");
+    // 出生点不触发看板娘交互键
+    expect((root.querySelector(".scene__action") as HTMLButtonElement).disabled).toBe(true);
+    expect((root.querySelector(".scene__hint") as HTMLElement).hidden).toBe(true);
+
+    npc.focus();
+    npc.click();
+    const dialog = root.querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialog).toBeTruthy();
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(root.querySelector(".npc-dialog__text")?.textContent).toContain("第一次来吗");
+    expect(root.querySelector(".npc-dialog__portrait")?.classList.contains("is-fallback")).toBe(true);
+    expect(root.querySelector(".npc-dialog__fallback-name")?.textContent).toBe("看板娘");
+    expect(document.activeElement).toBe(root.querySelector(".npc-dialog__close"));
+
+    await vi.waitFor(() => {
+      const raw = JSON.parse(localStorage.getItem("guild:v1:events") || "[]") as Array<{ name: string }>;
+      expect(raw.filter((e) => e.name === "npc_talked").length).toBe(1);
+    });
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(root.querySelector(".npc-dialog")).toBeNull();
+    expect(document.activeElement).toBe(npc);
+
+    // 第二次打开：直接进 menu，不再写 npc_talked
+    npc.click();
+    expect(root.querySelectorAll(".npc-dialog__option").length).toBe(6);
+    expect(root.querySelector('[data-action="npc-continue"]')).toBeNull();
+    (root.querySelector(".npc-dialog__close") as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 0));
+    const raw = JSON.parse(localStorage.getItem("guild:v1:events") || "[]") as Array<{ name: string }>;
+    expect(raw.filter((e) => e.name === "npc_talked").length).toBe(1);
+  });
+
+  it("靠近看板娘：提示胶囊 + 单键「与看板娘交谈」，E 同口径打开对话；公告板区域仍显示公告板", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    let root: HTMLElement;
+    const action = () => root.querySelector(".scene__action") as HTMLButtonElement;
+    const hint = () => root.querySelector(".scene__hint") as HTMLElement;
+    try {
+      root = await enter();
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
+      vi.advanceTimersByTime(1500);
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowLeft" }));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
+      vi.advanceTimersByTime(500);
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowUp" }));
+      const frame = root.querySelector(".scene__frame") as HTMLElement;
+      expect(frame.dataset.pos).toBe("36,422");
+      expect(action().disabled).toBe(false);
+      expect(action().textContent).toBe("与看板娘交谈");
+      expect(action().dataset.target).toBe("npc");
+      expect(action().dataset.action).toBe("talk-npc");
+      expect(hint().hidden).toBe(false);
+      expect(hint().textContent).toBe("看板娘");
+
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "e" }));
+      expect(root.querySelector('[role="dialog"]')).toBeTruthy();
+      expect(root.querySelector('[data-action="npc-continue"]')).toBeTruthy();
+      (root.querySelector(".npc-dialog__close") as HTMLButtonElement).click();
+      action().click();
+      expect(root.querySelectorAll(".npc-dialog__option").length).toBe(6);
+
+      // 对话打开时方向键不移动角色
+      const before = frame.dataset.pos;
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      vi.advanceTimersByTime(300);
+      expect(frame.dataset.pos).toBe(before);
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowRight" }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("对话选项「去公告板看看」：关闭浮层并进入公告栏；返回后仍回大厅", async () => {
+    const root = await enter();
+    (root.querySelector('[data-hotspot="npc"]') as HTMLButtonElement).click();
+    (root.querySelector('[data-action="npc-continue"]') as HTMLButtonElement).click();
+    (root.querySelector('[data-npc-option="board"]') as HTMLButtonElement).click();
+    expect(root.querySelector(".npc-dialog")).toBeNull();
+    expect(root.querySelector('[data-view="board"]')).toBeTruthy();
+    expect(root.querySelectorAll(".quest-card").length).toBe(9);
+    (root.querySelector('[data-action="back"]') as HTMLButtonElement).click();
+    expect(root.querySelector(".scene")).toBeTruthy();
+  });
+
+  it("状态感知：本机已有发布（events / quests）时开场提示「我的委托」", async () => {
+    const events = [
+      { t: 1, name: "npc_talked" },
+      { t: 2, name: "quest_published" },
+    ];
+    const root = await enter(events);
+    (root.querySelector('[data-hotspot="npc"]') as HTMLButtonElement).click();
+    expect(root.querySelector(".npc-dialog__text")?.textContent).toContain("你的委托在公告板「我的委托」");
+    expect(root.querySelectorAll(".npc-dialog__option").length).toBe(6);
+
+    // 仅有本机 quests（已对话过）也视为已有发布
+    const quest = {
+      id: "me-1",
+      title: "我发布的任务",
+      category: "code",
+      description: "说明",
+      rewardLabel: "一杯热可可",
+      deliveryNote: "交付说明",
+      publisher: "me",
+      status: "open",
+      acceptedBy: null,
+      createdAt: 1,
+    };
+    const root2 = await enter([{ t: 1, name: "npc_talked" }], [quest]);
+    (root2.querySelector('[data-hotspot="npc"]') as HTMLButtonElement).click();
+    expect(root2.querySelector(".npc-dialog__text")?.textContent).toContain("你的委托在公告板「我的委托」");
+  });
+
+  it("真素材态（注入已加载图片）：站立热点 has-sprite、半身立绘入槽", async () => {
+    const idle = document.createElement("img");
+    const portrait = document.createElement("img");
+    const npcStore: NpcStore = {
+      get: (kind) => (kind === "idle" ? idle : kind === "portrait" ? portrait : null),
+      name: () => "看板娘·艾琳",
+      meta: () => null,
+    };
+    const root = await enter([], [], { npcStore });
+    const npc = root.querySelector('[data-hotspot="npc"]') as HTMLButtonElement;
+    expect(npc.classList.contains("has-sprite")).toBe(true);
+    npc.click();
+    expect(root.querySelector(".npc-dialog__name")?.textContent).toBe("看板娘·艾琳");
+    const slot = root.querySelector(".npc-dialog__portrait") as HTMLElement;
+    expect(slot.classList.contains("is-fallback")).toBe(false);
+    expect(slot.contains(portrait)).toBe(true);
   });
 });

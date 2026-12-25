@@ -6,9 +6,12 @@ import {
   type CharacterProfile,
   type ProfileErrors,
 } from "./domain/profile";
-import { appendEvent } from "./platform/events";
+import { isQuest } from "./domain/quest";
+import { appendEvent, loadEvents } from "./platform/events";
 import { loadProfile, saveProfile } from "./state/profileStore";
+import { loadStoredQuests } from "./state/questStore";
 import type { KeyValueStore, StoreKind } from "./platform/storage";
+import type { NpcStore } from "./render/npc";
 import {
   createSpriteStore,
   DEFAULT_CHAR_ID,
@@ -33,12 +36,18 @@ export interface AppOptions {
   rosterList?: readonly RosterEntry[];
   /** 测试注入：精灵图片加载器。 */
   sprites?: SpriteStore;
+  /** 测试注入：看板娘素材加载器。 */
+  npcStore?: NpcStore;
 }
 
 /** 一次运行内的会话：记录当前视图的清理函数（场景视图要清定时器/监听）。 */
 interface Session extends AppContext {
   leave: (() => void) | null;
   options: AppOptions;
+  /** 本机是否已与看板娘对话过（首次打开写 npc_talked）。 */
+  npcTalked: boolean;
+  /** 本机是否已有发布（events quest_published 或 guild:v1:quests）。 */
+  hasPublished: boolean;
 }
 
 type FormErrors = ProfileErrors & { form?: string };
@@ -70,11 +79,46 @@ function storageNotice(kind: StoreKind): string | null {
 
 export async function startApp(root: HTMLElement, store: KeyValueStore, options: AppOptions = {}): Promise<void> {
   root.textContent = "";
-  const session: Session = { root, store, leave: null, options };
+  const session: Session = {
+    root,
+    store,
+    leave: null,
+    options,
+    npcTalked: false,
+    hasPublished: false,
+  };
   // T-017：旧存档无 charId 时由 upgradeProfile 运行时映射默认角色。
-  const profile = await loadProfile(store);
+  // T-023：同时读取本机 events / quests 作为看板娘开场状态（只读）。
+  const [profile, events, quests] = await Promise.all([
+    loadProfile(store),
+    loadEvents(store),
+    loadStoredQuests(store),
+  ]);
+  session.npcTalked = events.some((e) => e.name === "npc_talked");
+  session.hasPublished =
+    events.some((e) => e.name === "quest_published") ||
+    (Array.isArray(quests) && quests.filter(isQuest).some((q) => q.publisher === "me"));
   if (profile) showHall(session, profile);
   else renderCreate(session);
+}
+
+/** 重新读取本机状态（返回大厅时刷新；只读，不回退已置位的标记）。 */
+async function refreshHallStatus(session: Session): Promise<void> {
+  try {
+    const [events, quests] = await Promise.all([
+      loadEvents(session.store),
+      loadStoredQuests(session.store),
+    ]);
+    if (events.some((e) => e.name === "npc_talked")) session.npcTalked = true;
+    if (
+      events.some((e) => e.name === "quest_published") ||
+      (Array.isArray(quests) && quests.filter(isQuest).some((q) => q.publisher === "me"))
+    ) {
+      session.hasPublished = true;
+    }
+  } catch {
+    // 只读状态失败不影响大厅。
+  }
 }
 
 function renderCreate(ctx: Session): void {
@@ -272,6 +316,7 @@ function clearView(session: Session): void {
 /** S2 公会场景 v2。 */
 function showHall(session: Session, profile: CharacterProfile): void {
   clearView(session);
+  void refreshHallStatus(session);
   session.leave = renderHallScene({
     root: session.root,
     profile,
@@ -279,6 +324,15 @@ function showHall(session: Session, profile: CharacterProfile): void {
     onOpenProfile: () => showProfile(session, profile),
     rosterList: session.options.rosterList,
     sprites: session.options.sprites,
+    npcStore: session.options.npcStore,
+    npcTalked: session.npcTalked,
+    hasPublished: session.hasPublished,
+    getNpcStatus: () => ({ talked: session.npcTalked, hasPublished: session.hasPublished }),
+    onNpcTalked: () => {
+      if (session.npcTalked) return;
+      session.npcTalked = true;
+      void appendEvent(session.store, "npc_talked");
+    },
   });
 }
 

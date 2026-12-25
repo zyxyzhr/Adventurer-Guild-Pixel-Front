@@ -6,6 +6,7 @@
 import type { CharacterProfile } from "../domain/profile";
 import { jobLabel, raceLabel } from "../domain/profile";
 import { createAssetStore } from "../render/assets";
+import { createNpcStore, NPC_FRAME_MS, type NpcStore } from "../render/npc";
 import {
   createSpriteStore,
   findRosterEntry,
@@ -18,15 +19,17 @@ import { advanceAnim, frameOf, idleAnim, type AnimState } from "../world/anim";
 import { keysToVector, spawn, stepVector, type Dir, type Walker } from "../world/move";
 import {
   HOTSPOTS,
+  NPC_HOTSPOT_RECT,
   SCENE_H,
   SCENE_SCALE,
   SCENE_W,
-  nearBoard,
   rectToPercent,
+  sceneActionTarget,
   type Hotspot,
 } from "../world/scene";
 import { JOY_RADIUS, clampThumb, inJoystickZone, joystickVector } from "../world/touch";
 import { el } from "./dom";
+import { openNpcDialog, type NpcDialogHandle } from "./npcDialog";
 
 /** 移动循环节拍（毫秒）：摇杆/键盘推动期间用 setInterval 推进，松开即停。 */
 export const TICK_MS = 50;
@@ -41,6 +44,14 @@ export interface HallSceneOptions {
   rosterList?: readonly RosterEntry[];
   /** 测试注入：精灵图片加载器。 */
   sprites?: SpriteStore;
+  /** 测试注入：看板娘素材加载器（默认运行时相对路径加载）。 */
+  npcStore?: NpcStore;
+  /** 首次打开看板娘对话（app 写 npc_talked 一次）。 */
+  onNpcTalked?: () => void;
+  /** 读取最新状态（app 异步刷新 events / quests）；缺省用下面两个初始值。 */
+  getNpcStatus?: () => { talked: boolean; hasPublished: boolean };
+  npcTalked?: boolean;
+  hasPublished?: boolean;
 }
 
 function arrowDir(key: string): Dir | null {
@@ -111,26 +122,23 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   HOTSPOTS.forEach((spot) => {
     frame.appendChild(buildHotspotButton(spot, options.onOpenBoard));
   });
+  const npcBtn = buildNpcHotspotButton(() => openNpcDialogFor(npcBtn));
+  frame.appendChild(npcBtn);
   main.appendChild(frame);
 
-  // 靠近公告板的提示胶囊
+  // 靠近公告板 / 看板娘的提示胶囊（同一时刻只显示一个目标）
   const hint = el("div", "scene__hint", "公告板");
   hint.hidden = true;
   main.appendChild(hint);
 
-  // 情境交互键（右下圆键）：仅靠近公告板时出现/可点
+  // 情境交互键（右下圆键）：公告板优先，其次「与看板娘交谈」
   const actionBtn = el("button", "scene__action", "公告板");
   actionBtn.type = "button";
   actionBtn.dataset.action = "open-board";
   actionBtn.setAttribute("aria-label", "查看公告板");
   actionBtn.disabled = true;
   actionBtn.setAttribute("aria-hidden", "true");
-  actionBtn.addEventListener("click", () => {
-    if (!nearBoard(pos)) return;
-    anim = advanceAnim(anim, 0, -1, 0);
-    draw();
-    options.onOpenBoard();
-  });
+  actionBtn.addEventListener("click", triggerAction);
   main.appendChild(actionBtn);
 
   // 虚拟摇杆（左下悬浮；左半屏任意落点即圆心）
@@ -152,8 +160,22 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   const keys: Dir[] = [];
   let timer: ReturnType<typeof setInterval> | null = null;
   let lastTick = 0;
+  let npcTimer: ReturnType<typeof setInterval> | null = null;
+  let dialog: NpcDialogHandle | null = null;
+  let talkedLocal = false;
 
   const assets = createAssetStore({ onReady: () => draw() });
+  let npcStore: NpcStore | null = options.npcStore || null;
+  if (!npcStore) {
+    npcStore = createNpcStore({
+      onReady: () => {
+        syncNpcDom();
+        draw();
+        startNpcAnim();
+        if (dialog) dialog.refreshPortrait();
+      },
+    });
+  }
 
   function currentVector(): { x: number; y: number } {
     if (joyVec.x !== 0 || joyVec.y !== 0) return joyVec;
@@ -166,6 +188,7 @@ export function renderHallScene(options: HallSceneOptions): () => void {
     frame.dataset.frame = String(frameOf(anim));
     frame.dataset.flip = anim.flip ? "1" : "0";
     syncAction();
+    syncNpcDom();
     let ctx: CanvasRenderingContext2D | null = null;
     try {
       ctx = canvas.getContext("2d");
@@ -173,15 +196,92 @@ export function renderHallScene(options: HallSceneOptions): () => void {
       ctx = null;
     }
     if (!ctx) return;
-    drawScene(ctx, profile, pos, assets, { roster: entry, sprites, anim });
+    drawScene(ctx, profile, pos, assets, {
+      roster: entry,
+      sprites,
+      anim,
+      npc: npcStore,
+      npcFrame: npcFrame(),
+    });
+  }
+
+  function npcFrame(): number {
+    return Math.floor(Date.now() / NPC_FRAME_MS) % 2;
+  }
+
+  function syncNpcDom(): void {
+    const hasSprite = Boolean(npcStore && (npcStore.get("idle") || npcStore.get("front")));
+    npcBtn.classList.toggle("has-sprite", hasSprite);
+  }
+
+  function startNpcAnim(): void {
+    if (npcTimer !== null) return;
+    if (!npcStore || !npcStore.get("idle")) return;
+    npcTimer = setInterval(() => {
+      draw();
+    }, NPC_FRAME_MS);
+  }
+
+  function openNpcDialogFor(opener: HTMLElement): void {
+    if (dialog) return;
+    const status = options.getNpcStatus
+      ? options.getNpcStatus()
+      : { talked: options.npcTalked === true, hasPublished: options.hasPublished === true };
+    const firstTime = !status.talked && !talkedLocal;
+    if (firstTime) {
+      talkedLocal = true;
+      if (options.onNpcTalked) options.onNpcTalked();
+    }
+    dialog = openNpcDialog({
+      root: main,
+      npcName: npcStore ? npcStore.name() : undefined,
+      portrait: () => (npcStore ? npcStore.get("portrait") : null),
+      firstTime,
+      hasPublished: status.hasPublished,
+      opener,
+      onClose: () => {
+        dialog = null;
+      },
+      onOpenBoard: () => {
+        if (options.onOpenBoard) options.onOpenBoard();
+      },
+    });
+  }
+
+  function triggerAction(): void {
+    const target = sceneActionTarget(pos);
+    if (target === "board") {
+      anim = advanceAnim(anim, 0, -1, 0);
+      draw();
+      options.onOpenBoard();
+    } else if (target === "npc") {
+      openNpcDialogFor(actionBtn);
+    }
   }
 
   function syncAction(): void {
-    const near = nearBoard(pos);
+    const target = sceneActionTarget(pos);
+    const near = target !== null;
     actionBtn.disabled = !near;
     actionBtn.setAttribute("aria-hidden", near ? "false" : "true");
-    if (near) actionBtn.dataset.near = "1";
-    else delete actionBtn.dataset.near;
+    if (target === "board") {
+      actionBtn.dataset.near = "1";
+      actionBtn.dataset.target = "board";
+      actionBtn.dataset.action = "open-board";
+      actionBtn.textContent = "公告板";
+      actionBtn.setAttribute("aria-label", "查看公告板");
+      hint.textContent = "公告板";
+    } else if (target === "npc") {
+      actionBtn.dataset.near = "1";
+      actionBtn.dataset.target = "npc";
+      actionBtn.dataset.action = "talk-npc";
+      actionBtn.textContent = "与看板娘交谈";
+      actionBtn.setAttribute("aria-label", "与看板娘交谈");
+      hint.textContent = "看板娘";
+    } else {
+      delete actionBtn.dataset.near;
+      delete actionBtn.dataset.target;
+    }
     actionBtn.classList.toggle("is-near", near);
     hint.hidden = !near;
     hint.classList.toggle("is-on", near);
@@ -282,6 +382,15 @@ export function renderHallScene(options: HallSceneOptions): () => void {
     syncLoop();
   }
   function onKeyDown(ev: KeyboardEvent): void {
+    if (dialog) return;
+    if (ev.key === "e" || ev.key === "E") {
+      if (ev.repeat) return;
+      const target = ev.target as HTMLElement | null;
+      const tag = target && target.tagName ? target.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      triggerAction();
+      return;
+    }
     const dir = arrowDir(ev.key);
     if (!dir) return;
     if (keys.indexOf(dir) < 0) keys.push(dir);
@@ -315,6 +424,7 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   root.appendChild(main);
   fit();
   draw();
+  startNpcAnim();
   drawRosterPortrait(chipCanvas, profile, entry, sprites);
 
   let raf: number | null = null;
@@ -338,6 +448,15 @@ export function renderHallScene(options: HallSceneOptions): () => void {
     if (timer !== null) {
       clearInterval(timer);
       timer = null;
+    }
+    if (npcTimer !== null) {
+      clearInterval(npcTimer);
+      npcTimer = null;
+    }
+    if (dialog) {
+      const d = dialog;
+      dialog = null;
+      d.close();
     }
     window.removeEventListener("resize", scheduleFit);
     window.removeEventListener("keydown", onKeyDown);
@@ -366,6 +485,25 @@ function buildHotspotButton(spot: Hotspot, onOpenBoard: () => void): HTMLButtonE
   btn.style.width = pct.width;
   btn.style.height = pct.height;
   btn.addEventListener("click", () => onOpenBoard());
+  return btn;
+}
+
+function buildNpcHotspotButton(onTalk: () => void): HTMLButtonElement {
+  const btn = el("button", "scene__hotspot scene__hotspot--npc");
+  btn.type = "button";
+  btn.dataset.hotspot = "npc";
+  btn.setAttribute("aria-label", "看板娘（交谈）");
+  const pct = rectToPercent(NPC_HOTSPOT_RECT);
+  btn.style.left = pct.left;
+  btn.style.top = pct.top;
+  btn.style.width = pct.width;
+  btn.style.height = pct.height;
+  const placeholder = el("span", "scene__npc-placeholder");
+  placeholder.setAttribute("aria-hidden", "true");
+  placeholder.appendChild(el("span", "scene__npc-figure"));
+  placeholder.appendChild(el("span", "scene__npc-label", "看板娘"));
+  btn.appendChild(placeholder);
+  btn.addEventListener("click", () => onTalk());
   return btn;
 }
 

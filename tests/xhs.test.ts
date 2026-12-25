@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   canOpenComment,
   canSaveImage,
+  canShare,
   isMiniToolOk,
   openCommentDraft,
   postQuestNote,
+  shareMiniTool,
   writeTempImage,
 } from "../src/platform/xhs";
 
@@ -96,6 +98,40 @@ describe("xhs 任务墙封装（T-008 Q3）", () => {
     expect(canSaveImage()).toBe(false);
     setMiniTool({ saveImageToPhotosAlbum: "nope" });
     expect(canSaveImage()).toBe(false);
+  });
+
+  it("xhs share 封装（T-022）：无方法 / 版本 < 9530 → 不可用；成功与失败原因区分", async () => {
+    // 无容器
+    expect((await shareMiniTool()).ok).toBe(false);
+    // 方法存在但同步版本 < 9.53 → 不可用
+    (window as unknown as { xhs?: unknown }).xhs = {
+      miniTool: { share() { return { errMsg: "share:ok" }; } },
+      launchOptions: { miniToolEnv: { buildVersion: 9520000 } },
+    };
+    expect(canShare()).toBe(false);
+    expect(await shareMiniTool()).toEqual({ ok: false, reason: "unavailable" });
+    // 9.53+ 或不可读 → 可用
+    const calls: unknown[] = [];
+    setMiniTool({
+      async share(o: unknown) {
+        calls.push(o);
+        return { errMsg: "share:ok" };
+      },
+    });
+    expect(canShare()).toBe(true);
+    expect(await shareMiniTool()).toEqual({ ok: true });
+    expect(calls).toEqual([{ type: "card" }]);
+    // 失败原因
+    setMiniTool({ async share() { return { errMsg: "fail rate limit" }; } });
+    expect(await shareMiniTool()).toEqual({ ok: false, reason: "rate-limited" });
+    setMiniTool({ async share() { return { errCode: 15503, errMsg: "fail" }; } });
+    expect(await shareMiniTool()).toEqual({ ok: false, reason: "rate-limited" });
+    setMiniTool({ async share() { return { errMsg: "fail not full screen" }; } });
+    expect(await shareMiniTool()).toEqual({ ok: false, reason: "blocked" });
+    setMiniTool({ async share() { return { errMsg: "share:fail" }; } });
+    expect(await shareMiniTool()).toEqual({ ok: false, reason: "failed" });
+    setMiniTool({ async share(): Promise<unknown> { throw new Error("boom"); } });
+    expect(await shareMiniTool()).toEqual({ ok: false, reason: "failed" });
   });
 
   it("isMiniToolOk：:ok / 无 errMsg / 非对象为真；false / 失败 errMsg 为假", () => {

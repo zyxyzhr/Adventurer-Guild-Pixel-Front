@@ -1,3 +1,11 @@
+## 2026-12-25 · T-022 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-022-xhs-flow` / origin/main `8f50b66`（认领 `315352e`）；D-033。
+- **实现**：公告栏 `all/all` 首位虚拟置顶任务「征集悬赏人和冒险者」（`pinned-recruit`、私有分类 `guild-collect`、不落库、金边+征集角标、双 CTA、详情 pinned/readOnly）；普通/置顶「接取任务」统一 `postNote` 求接帖（任务卡图 + `NoteVariant="accept-intent"` 标题 `想接：`≤20 / 正文 ≤1000，记 `quest_accept_intent_posted`，不写 accepted/不记 quest_accepted）；发布提交本地保存后自动 postNote（成功 `quest_posted_to_note`+`markPostedToNote`，失败/取消本地保留 + 详情「再发一次到小红书」）；`share({type:'card'})` 次要入口（`canShare` 9530+）；第三 Tab `accepted` 改「接取指引」（三步指引 + 旧 accepted 只读，无「去接取」按钮）；postNote 不可用/失败降级 comment-guide + 相册兜底（T-009 例外文案仅此处）。
+- **数字**：`pnpm verify` 18 文件 257 用例全绿；`dist/app.js` 418,002 B（gzip 253.09 kB）/ `dist/style.css` 28,672 B（gzip 6.01 kB）；zip 543,494 B / 95 files / unzipped 780,338 B / sha256 `8c2338a7d7ddc1cb1a2b35d3ec10e6e0a2b7ff632fb3910f2a97b33582ad8696`；`audit_zip.py` 与官方 `audit_artifact.py` 均 PASS 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`=0、`http`=0、src/style.css distinct hex 7（无新增 hex）。
+- **e2e**：`scratch/t022-e2e/e2e_t022.py`（headless Edge + HTTP dist，390×844 与 360×640 双视口，mock postNote/share）：置顶卡首位 9 卡/筛选隐藏、置顶详情双 CTA 与求接帖、普通卡接取求接帖且状态仍待接取、发布自动 postNote 与提示、降级 comment-guide、接取指引三步无空按钮、分享次要入口 `{type:'card'}`、我的详情「再发一次到小红书」；`errs=[]`、`scrollWidth===innerWidth`；12 张截图目检通过（`scratch/t022-e2e/out/`）。
+- **未做**：T-023 看板娘（等 P-11 落盘/开工令）；不改素材/美术/构建配置/存储 schema；不部署。
+
 ## 2026-12-24 · 总调度收口（main 113e0b5）
 
 - P-02 v3 批 2/批 3 合并（664f183、113e0b5）：19/19 角色 front+sheet walkReady；P-09b（f8d76b5）、P-10（01414ec）、T-021（89ec09a）均已验收合并。TASKS 置 DONE：P-02、P-09、P-10、T-021；D-032 记录收口。

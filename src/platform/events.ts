@@ -22,6 +22,7 @@ export const EVENT_NAMES = [
   "profile_opened",
   "quest_posted_to_note",
   "comment_guide_opened",
+  "quest_accept_intent_posted",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];

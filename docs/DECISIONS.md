@@ -580,3 +580,19 @@
 - **P-10**：UI 套件 v2 13 槽位 ×(1×+@2x)=26 PNG + `ui-kit.json`（木框/纸卡/金蓝按钮/页签/chip/关闭/纹章/类别插画/羽毛笔）；24 色全在 v2 色板；PR #55 → 01414ec。
 - **前端**：T-017 大厅 v2（摇杆/交互键/行走/名册）PR #47 → 9831f0b；T-018 面板 v2 PR #49 → a6a1f20；T-019 真素材收口 PR #51 → 52f7038；T-020 舞台底座+摇杆常驻 PR #52 → 63056a5；T-021 换肤 PR #56 → 89ec09a（verify 18/248；zip 286,377 B sha256 be513def…）。
 - **状态**：四项预览反馈（行走动画/比例/元气骑士式布局/公告栏重绘）已全部落地；下一步重打包上传 redapp 出新预览码，等产品负责人真机预览意见（未见「预览通过」前不 submit）。
+
+## D-033 · 2026-12-25 T-022 裁决：停前端自接取，接取/发布跳转小红书（postNote 主路径 + share 次要）
+
+- **口径**：派单 `msg_ac41af89f81a`；Q1–Q10 裁决 `msg_07eee7ea037b`（T-022 先做、T-023 后做）。
+- **Q1 看板娘**：T-023 范围（RPG 视觉小说式分支脚本 + 选项/关键词 FAQ，纯离线、不接 LLM/网络、无自由文本输入；覆盖 发布悬赏/如何接取/我的委托在哪/看板娘是谁征集说明/再见）。T-022 不碰。
+- **Q2/Q7 停前端自接取**：`guild:v1:accepted` 不再新增写入、不记 `quest_accepted`；旧 accepted 记录只读保留、不迁移不删除；第三 Tab id 仍为 `accepted`、标签改「接取指引」= 固定三步指引 + 旧 accepted 只读列表（无记录只显示指引，不显示「去接取」按钮）；个人面板旧记录只读；seed `acceptedBy: "seed"` 那条继续只读「已被接取」。
+- **Q3 置顶虚拟任务**：「征集悬赏人和冒险者」仅 `tab=all && cat=all` 列表最前；虚拟对象 `PINNED_QUEST_ID = "pinned-recruit"` + 私有分类 `guild-collect`（不写 store、不占 id、不进 accepted），带 `pinned/readOnly` 标记；卡金边 + 角标「征集」/「置顶 · 征集」；可点开详情（复用纸卡，说明征集悬赏人与冒险者），双 CTA「发布悬赏」→发布页、「接取任务」→同普通任务的 postNote 求接帖；不能保存/接取写库，降级保留相册兜底。
+- **Q4 接取意向 postNote**：普通/置顶「接取任务」统一生成任务卡图（`buildQuestCardDataUrl`）→ `writeTempImage` → `postNote`（`photo_publish`）；标题 `想接：` + 任务标题截断 ≤20；正文 ≤1000，含 `#冒险者公会任务单`、`【想接的任务】【分类】【谢礼】【发布者】`、接取意向句「我想接这条委托，会按交付说明来做～ 具体可以在评论区商量。」与评论区联系提示；模板通过 `NoteVariant = "quest" | "accept-intent"` 扩展 `buildNoteTitle/buildNoteContent`，默认 quest 输出不变。成功只记 `quest_accept_intent_posted` 并提示「已唤起小红书发布页，发布结果以小红书为准」；不 `appendAccepted`、不写 accepted、不记 `quest_accepted`。
+- **postNote vs share 取舍**：`postNote` 是主路径——能带任务卡图 + 完整意向文案发公开笔记（A 层，评论区可联系）；`share({type:'card'})` 只作为详情/面板底部次要「分享给好友」入口（9.53+ 全屏容器、每人每工具每天 10 次、成功回调不代表送达、不做 share image），因此不承担接取/发布动作，也不承诺「已分享」；失败/频控/半屏只给一行非阻塞提示。
+- **Q5 发布自动 postNote**：publish 提交校验 + `appendStoredQuest` 成功后自动走同一 postNote 流程；成功记 `quest_posted_to_note` + `markPostedToNote`，提示「已唤起小红书发布页，发布结果以小红书为准」不承诺发布成功；取消/失败/不可用：本地已保存 + 详情页「再发一次到小红书」重试（`data-action="post-note"`）+ T-016b 相册按钮保留；自动流程不调相册，字面守卫 `saveImageToPhotosAlbum=1`、`onclick=`=2 不变。
+- **Q6 降级**：`canPostNote()` 前置判断；postNote 不可用/失败/无 canvas → 不写本地接取/不标 `postedToNote`，提示 + `comment-guide`（`interactionOpenApi` 可选中话术/手动指引）；旧「去评论区接单」仅作为降级入口保留（T-009 例外文案仅此处），正常可用路径不同时显示双主 CTA。
+- **Q8 事件**：`EVENT_NAMES` 末尾只增 `quest_accept_intent_posted`（现 8 项），`npc_talked` 留给 T-023。
+- **Q9 P-11 运行时约定**（T-023 备用）：`src/assets/npc/receptionist/{portrait,front,side,idle}.png + meta.json`；不用 `?url` 导入 PNG，改为运行时相对路径 `./assets/npc/receptionist/xxx.png` + Image onerror 兜底；meta 可 `?raw`；缺图不抛错，纯 CSS 占位。
+- **Q10 拆分**：T-022 先做本单；T-023 等 P-11 落盘与另行开工令，不提前动。
+- **实现结果（待验收）**：`pnpm verify` 18 文件 257 用例；dist app.js 418,002 B / style.css 28,672 B；zip 543,494 B / 95 files / unzipped 780,338 B / sha256 `8c2338a7b8...`（完整 `8c2338a7d7ddc1cb1a2b35d3ec10e6e0a2b7ff632fb3910f2a97b33582ad8696`）；audit_zip 与官方 audit_artifact 双 PASS 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`=0、`http`=0、src/style.css distinct hex 7（occurrences 8，未新增）；e2e 390×844 + 360×640 通过 `errs=[]`，截图目检通过。
+- **不做**：不改素材/美术/构建配置/存储 schema；不引依赖/网络/innerHTML；不部署；T-023 未动。

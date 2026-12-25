@@ -58,6 +58,8 @@ export interface MiniToolLike {
   saveImageToPhotosAlbum?(
     opts: { filePath: string },
   ): Promise<{ errMsg?: string }> | { errMsg?: string };
+  /** 拉起小工具卡片分享面板（T-022；9.53+，仅全屏容器；成功回调不代表送达）。 */
+  share?(opts: { type: "card" }): Promise<unknown> | unknown;
 }
 
 export interface LaunchOptions {
@@ -129,6 +131,12 @@ function resultOk(res: unknown): boolean {
 export type PostNoteResult = { ok: true } | { ok: false; reason: "unavailable" | "failed" };
 
 /** 唤起小红书笔记发布页（成功只代表发布页已唤起，不代表审核通过）。 */
+/** 当前容器是否提供 postNote（发布笔记 / 接取意向用）；不生成卡片即可提前降级。 */
+export function canPostNote(): boolean {
+  const mt = getMiniTool();
+  return !!mt && typeof mt.postNote === "function";
+}
+
 export async function postQuestNote(opts: PostNoteOptions): Promise<PostNoteResult> {
   const mt = getMiniTool();
   if (!mt || typeof mt.postNote !== "function") return { ok: false, reason: "unavailable" };
@@ -202,6 +210,45 @@ export async function openCommentDraft(opts: InteractionOpenApiOptions): Promise
     if (res && typeof res === "object") {
       const routed = (res as InteractionOpenApiResult).routed;
       if (routed === false) return { ok: false, reason: "not-routed" };
+    }
+    return resultOk(res) ? { ok: true } : { ok: false, reason: "failed" };
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+/* ---------- T-022 分享小工具卡片：share({ type: "card" }) 薄封装 ---------- */
+
+/** 分享卡片最低客户端版本 9.53（kit js-api.md）。 */
+export const SHARE_MIN_CLIENT_VERSION = 9530;
+
+/** 同步判定能否分享：方法存在，且同步 buildVersion 可读时不低于 9.53。 */
+export function canShare(): boolean {
+  const mt = getMiniTool();
+  if (!mt || typeof mt.share !== "function") return false;
+  const xhs = getXhs();
+  const sync = readBuildVersion(xhs && xhs.launchOptions);
+  if (sync && !isClientVersionAtLeast(sync, SHARE_MIN_CLIENT_VERSION)) return false;
+  return true;
+}
+
+export type ShareResult =
+  | { ok: true }
+  | { ok: false; reason: "unavailable" | "failed" | "rate-limited" | "blocked" };
+
+/** 拉起小工具卡片分享面板；仅全屏容器可用、每人每工具每天 10 次；成功只代表面板已拉起。 */
+export async function shareMiniTool(opts: { type: "card" } = { type: "card" }): Promise<ShareResult> {
+  if (!canShare()) return { ok: false, reason: "unavailable" };
+  const mt = getMiniTool();
+  if (!mt || typeof mt.share !== "function") return { ok: false, reason: "unavailable" };
+  try {
+    const res = await mt.share(opts);
+    if (res && typeof res === "object") {
+      const info = res as { errCode?: unknown; errMsg?: unknown };
+      const code = Number(info.errCode);
+      const msg = typeof info.errMsg === "string" ? info.errMsg : "";
+      if (code === 15503 || /rate|limit|frequency/i.test(msg)) return { ok: false, reason: "rate-limited" };
+      if (code === 15502 || /container|screen|full/i.test(msg)) return { ok: false, reason: "blocked" };
     }
     return resultOk(res) ? { ok: true } : { ok: false, reason: "failed" };
   } catch {

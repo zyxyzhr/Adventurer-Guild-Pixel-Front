@@ -23,7 +23,7 @@ function fakeStore(data: Record<string, string> = {}): Recorder {
 }
 
 describe("本地事件（T-007 Q12–Q14）", () => {
-  it("事件名固定 7 个 snake_case（T-009 末尾追加 comment_guide_opened）", () => {
+  it("事件名固定 8 个 snake_case（T-022 末尾追加 quest_accept_intent_posted）", () => {
     expect(EVENT_NAMES.slice()).toEqual([
       "character_created",
       "board_opened",
@@ -32,6 +32,7 @@ describe("本地事件（T-007 Q12–Q14）", () => {
       "profile_opened",
       "quest_posted_to_note",
       "comment_guide_opened",
+      "quest_accept_intent_posted",
     ]);
     expect(EVENT_MAX).toBe(100);
   });

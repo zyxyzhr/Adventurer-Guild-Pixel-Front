@@ -99,7 +99,7 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 | `src/assets/ui/*` | — | P-05 | CSS 画不出的 UI 件 |
 | `src/assets/cards/quest-card-frame.png` | 1080×1440 | P-06 | 任务单卡片模板底图（D-018；旧口径 `src/assets/ui/card-frame.png` 废止） |
 | `src/assets/audio/*.mp3` | — | P-08（可选） | 音效 / BGM |
-| `src/assets/npc/receptionist/{idle,front,portrait}.png` + `meta.json` | idle 2 帧（160×112 或 80×112 单帧）、front 80×112、portrait 约 240×300；meta 可选 `displayName/name` | P-11 | 看板娘站立（idle 600ms 两帧 → front 回落）/ 对话半身立绘 / 名字条（T-023） |
+| `src/assets/npc/receptionist/{idle,front,portrait}.png` + `meta.json` | idle 2 帧横向 160×112（80×112/帧）、front 80×112、portrait 1024×1536、side 可选；meta 含 `displayName/name` | P-11 | 看板娘站立（idle 2 帧 600ms → front 回落）/ 对话半身立绘 / 名字条（T-023） |
 
 - 占位优先：素材未交前由代码轨用代码 Canvas 占位（不往 `src/assets/` 放占位文件，该目录属美工轨写权限），交付后按接口路径替换。
 - 素材加载路径（T-004）：`src/render/assets.ts` 用页面相对路径字符串 `./assets/<接口路径去 src/ 前缀>` 加载（如 `./assets/scenes/guild-hall.png`）；lib 模式 iife 下不能用 `import.meta.url`，也不 `import` 素材（会被打 hash）。`vite.config.ts` 的自写 `guild-copy-src-assets` 插件在 `closeBundle` 把 `src/assets/` 复制到 `dist/assets/`，并设 `assetsInlineLimit: 0` 防止小图内联成 base64。加载失败 / 未交付时 `get()` 返回 `null`，渲染层回落代码占位，`drawImage` 抛错也不外泄。

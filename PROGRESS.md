@@ -177,7 +177,7 @@
 - **自检**：3 角色 24 色 ⊆ palette-p02v2 32 色板；alpha 仅 0/255；第 55 行透明；9 帧 bbox ⊆ x4..35/y5..54；2× 严格 2×2 最近邻；每帧 5 层合成=1×（`.pxo` 9 帧 × 5 层）；Pixelorama v1.2.5-stable CLI 从仓库 `.pxo` 逐行重开导出 1×/2× 与 `sheet-1x.png`/roster `sheet.png` 逐像素一致（`verify_pxo_exports.py` 3/3 OK）；`check_roster_sheets.py <verify-repo>` 19/19 flags=OK；`compare.png` 与 `side-revision-compare.png` 每张 ≤300 KB；行总览 `r2a-row1-walk-compare.png` / `r2a-row3-walk-compare.png` 已按新 sheet 重绘（row2 未动）。
 - **未做 / 下一步**：其余 16 个角色侧面行未开，等总调度目检 3 个样张方向通过后一次补齐并开 1 张 PR；P-11 看板娘素材等侧面修订合并后再开新分支；P-05 仍冻结；未改业务代码/测试/文案/ref。
 
-## 2026-12-25 · P-02 v3 侧面修订 · 全量 19 个补齐（r1c1–r3c7；分支 `art/p-02-side-views`，基准 main `1e6e9cf`，待 PR 合并）
+## 2026-12-25 · P-02 v3 侧面修订 · 全量 19 个补齐（r1c1–r3c7；分支 `art/p-02-side-views`，基准 main `1e6e9cf`，PR #60，待合并）
 - **背景 / 放行**：3 个代表样张（r1c1/r3c5/r3c7）目检通过（总调度 `msg_3bdc0eb16edf`）；按放行要求把其余 16 个角色侧面行一次补齐在同一分支，并重绘 row1/row2/row3 行走总览板、更新 README/LICENSES/TASKS/PROGRESS/HANDOFF 与 meta。
 - **口径**：仅重绘 3×3 行走 sheet 的 row 2（朝右；左向由引擎 flip）三帧（侧待机 = 参考姿态，迈步 A/B = 两腿前后交替 + 手/武器/发尾/披风/围巾随动）；正面/背面 6 帧逐像素未动（1× 0 px）；帧 0 仍与已批准 `front.png` 逐像素一致。侧面 1× 逐像素重绘自 `ref/d9cd4091da0a326a959376dfadd12952.jpg`（本地只读，不入库/不打包/不描摹），配色量化到各角色已批准前视 24 色板。
 - **数字（每角色：侧面 3 帧 bbox / 旧→新 1× 变化 px / 色数 / `.pxo` B / `sheet-1x.png` B / roster `sheet.png` B / `compare.png` B / `side-revision-compare.png` B）**：
@@ -222,4 +222,4 @@
   r3c7 待机-A 1196/724（299/181），待机-B 1156/704（289/176），A-B 912/452（228/113）；
 - **文件 / 元数据**：19 角色 `.pxo`（9 帧 × 5 层）与 `sheet-1x.png`、`compare.png`、`side-revision-compare.png`、roster `sheet.png`（240×336）全部同步；`docs/art/character-library/README.md` 换成全量 19 表；新增 `r2a-row2-walk-compare.png`（第 2 行 6 角色全量 54,290 B）并重绘 `r2a-row1-walk-compare.png`（60,705 B）/ `r2a-row3-walk-compare.png`（66,388 B）；`docs/art/LICENSES.md` 追加 19 角色侧面修订来源与文件 sha1；`docs/TASKS.md` P-02 行/卡更新为 19/19 已补齐待 PR；`src/assets/characters/roster.json` 19 条 `sheetBytes/sheetSha1` 同步（front.png/roster 结构未动）。
 - **自检**：24 色 ⊆ palette-p02v2 32 色板（r1c2 22 色、其余 24 色）；alpha 仅 0/255；第 55 行透明；9 帧 bbox ⊆ x4..35/y5..54；2× 严格 2×2 最近邻；每帧 5 层合成=1×；Pixelorama v1.2.5-stable CLI 从仓库 `.pxo` 逐行重开导出 1×/2× 与 `sheet-1x.png`/roster `sheet.png` 逐像素一致（19/19 `px equal`）；`check_roster_sheets.py` 19/19 flags=OK；`compare.png` 145,112–181,145 B、`side-revision-compare.png` 50,217–55,311 B，均 ≤300 KB；`pnpm verify` 18 文件 248 用例 PASS（见提交说明/PR）。
-- **未做 / 下一步**：开 PR（base main `1e6e9cf`）并回信总调度；PR 合并后立即从新 main 切 `art/p-11-receptionist` 做 P-11 看板娘三段式；P-05 仍冻结；未改业务代码/测试/文案/ref。
+- **未做 / 下一步**：PR #60 已开（base main `1e6e9cf`，待合并）并回信总调度；PR 合并后立即从新 main 切 `art/p-11-receptionist` 做 P-11 看板娘三段式；P-05 仍冻结；未改业务代码/测试/文案/ref。

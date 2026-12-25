@@ -116,10 +116,10 @@
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p02side/{side_gait.py, build_repo_side.py, verify_pxo_exports.py, make_side_boards.py, update_meta_side.py}`（不入库）；侧面定稿仅本地只读 `ref/d9cd4091da0a326a959376dfadd12952.jpg`，不入库/不打包/不描摹；`.pxo` 9 帧 × 5 层（线稿/底色/阴影/高光/道具）可重开逐帧改。
 - **下一步**：等总调度目检 3 个样张（`docs/art/character-library/<id>/side-revision-compare.png`）→ 通过后 16 个一次补齐（同一分支）→ 开 PR；P-11 看板娘等侧面修订合并后切新分支；P-05 仍冻结。
 
-## 2026-12-25 · P-02 v3 侧面修订 · 全量 19 个补齐（分支 `art/p-02-side-views`，基准 main `1e6e9cf`，待 PR 合并）
-- **状态**：3 个代表样张目检通过后，其余 16 个角色侧面行已一次补齐；19/19 全部落盘、自检与 Pixelorama 重开导出一致，待开 PR 合并后开 P-11。
+## 2026-12-25 · P-02 v3 侧面修订 · 全量 19 个补齐（分支 `art/p-02-side-views`，基准 main `1e6e9cf`，PR #60，待合并）
+- **状态**：3 个代表样张目检通过后，其余 16 个角色侧面行已一次补齐；19/19 全部落盘、自检与 Pixelorama 重开导出一致；PR #60 已开（base main `1e6e9cf`），待合并后开 P-11。
 - **交付**：每角色更新 `docs/art/character-library/<id>/{<id>.pxo, sheet-1x.png, compare.png, side-revision-compare.png, meta.json}` + `src/assets/characters/roster/<id>/{sheet.png, meta.json}`；重绘 `r2a-row1-walk-compare.png` / `r2a-row2-walk-compare.png` / `r2a-row3-walk-compare.png`（新增 row2 全量板）；更新 `docs/art/character-library/README.md`（全量 19 表）、`docs/art/LICENSES.md`、`docs/TASKS.md`、`PROGRESS.md`、`HANDOFF.md`、`src/assets/characters/roster.json`。
 - **数字（全量）**：旧→新 1× 变化 2,556–3,773 px；步态 2× full/leg 最小 640/372（r3c3 A-B 640/380、r3c6 812/352；1× 最小 full 160 / leg 88，均 ≥150/≥80 阈值）；色数 r1c2 22、其余 24 ⊆ 32 色板；`.pxo` 30,311–35,609 B、`sheet-1x.png` 4–8 KB、roster `sheet.png` 7,942–9,619 B、`compare.png` 144,805–181,145 B、`side-revision-compare.png` 50,217–55,311 B（均 ≤300 KB）。
 - **验证**：`check_roster_sheets.py` 19/19 flags=OK；`verify_pxo_exports.py` 19/19 `PXO EXPORT OK ... px equal`；`pnpm verify` 18 文件 248 用例 PASS；正面/背面 6 帧与 main 逐像素 0 差异；帧 0 = 已批准 front.png 逐像素。
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p02side/{side_gait.py, specs16.py, build_repo_side.py, verify_pxo_exports.py, make_side_boards.py, update_meta_side.py}`（不入库）；侧面定稿仅本地只读 `ref/d9cd4091da0a326a959376dfadd12952.jpg`，不入库/不打包/不描摹；`.pxo` 9 帧 × 5 层（线稿/底色/阴影/高光/道具）可重开逐帧改。
-- **下一步**：开 PR（base main `1e6e9cf`）并回信总调度；PR 合并后立即从新 main 切 `art/p-11-receptionist` 做 P-11 看板娘；P-05 仍冻结。
+- **下一步**：PR #60 已开（base main `1e6e9cf`，待合并）并回信总调度；PR 合并后立即从新 main 切 `art/p-11-receptionist` 做 P-11 看板娘；P-05 仍冻结。

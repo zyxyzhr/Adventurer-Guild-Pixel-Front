@@ -207,7 +207,7 @@ Pixelorama 实际操作记录：脚本生成 preedit `.pxo` → Pixelorama v1.2.
 - 第 3 行对比板：`r2a-row3-compare.png`（1920×860，272,658 B，前视 7 列）与 `r2a-row3-walk-compare.png`（1920×560，60,722 B，行走 7 列 C1–C7 全部 walkReady）。
 - 未做：19/19 角色已全部 walkReady，P-02 v3 行走批量收口待复核；P-05 仍冻结；P-10 已合并（main 01414ec），不返工。
 
-## P-02 v3 侧面修订 · 全量 19 个（2026-12-25，分支 `art/p-02-side-views`，待 PR 合并）
+## P-02 v3 侧面修订 · 全量 19 个（2026-12-25，分支 `art/p-02-side-views`，PR #60，待合并）
 
 按用户侧面定稿 `ref/d9cd4091da0a326a959376dfadd12952.jpg`（本地只读，不入库/不打包/不描摹）重绘 19 个角色 3×3 行走 sheet 的 row 2（朝右；左向仍由引擎 flip）。本轮只改 row 2 三帧（侧待机/迈步 A/迈步 B），正面/背面 6 帧 0 px 改动；先交 3 个代表样张（r1c1/r3c5/r3c7）目检通过后，将其余 16 个一次补齐到同一分支。每角色均出 `side-revision-compare.png`（1440×960：旧→新 1×/4× 侧面行 + 3 帧步态条 + 步态指标/文件哈希）。
 
@@ -235,4 +235,4 @@ Pixelorama 实际操作记录：脚本生成 preedit `.pxo` → Pixelorama v1.2.
 
 - 每角色更新 `docs/art/character-library/<id>/{<id>.pxo, sheet-1x.png, compare.png, side-revision-compare.png, meta.json}` 与 `src/assets/characters/roster/<id>/{sheet.png, meta.json}`；`r2a-row1-walk-compare.png` / `r2a-row2-walk-compare.png` / `r2a-row3-walk-compare.png` 全部按新 sheet 重绘（1680/1680/1920×560）；`meta.json` 追加 `sideRevision` 块；`src/assets/characters/roster.json` 的 `sheetBytes/sheetSha1` 同步。
 - 自检：24 色 ⊆ palette-p02v2 32 色板（r1c2 22 色、其余 23 个 24 色）；alpha 仅 0/255；第 55 行透明；9 帧 bbox ⊆ x4..35/y5..54；2× 严格 2×2 最近邻；每帧 5 层合成=1×；`.pxo` 9 帧 × 5 层（线稿/底色/阴影/高光/道具）经 Pixelorama v1.2.5-stable 重开导出 1×/2× 与入库逐像素一致（19/19）；步态三组差异（待机-A / 待机-B / A-B）腿区 ≥80 px 且全帧 ≥150 px（1× 均达标；2× 数值见各 `meta.json` 与对比板）；`scripts/check_roster_sheets.py <verify-repo>` 19/19 flags=OK。
-- 未做：待开 PR 合并；P-11 看板娘待侧面修订合并后从新 main 切 `art/p-11-receptionist`；P-05 仍冻结。
+- 未做：PR #60（base main `1e6e9cf`）待合并；P-11 看板娘待侧面修订合并后从新 main 切 `art/p-11-receptionist`；P-05 仍冻结。

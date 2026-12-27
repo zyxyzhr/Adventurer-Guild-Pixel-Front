@@ -146,3 +146,12 @@
 - **数字 / 自检**：立绘 1024×1536 RGBA 407,751 B 138 色 alpha 0/255 opaque 434,999 px bbox (239,15)–(915,1526)，边缘亮中性灰白 0；像素 40×56 锚点 (20,55) 第 55 行透明、bbox front (4,5)-(33,54)/side (4,5)-(34,54)、18 色 ⊆ 32 色板；front 80×112 1,574 B、side 80×112 1,491 B、idle 160×112 两帧 1,931 B；待机 A/B 22 px 限眼部；`.pxo` 5 层×2 帧 8,930 B，Pixelorama CLI 重开导出 1×/2× 逐像素一致；`pnpm verify` 18/248 PASS。
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11/{pix_v3.py,pix_side.py,pix_final.py,p11_pxo.py,make_p11_boards.py,make_meta_p11.py}`（不入库）；参考 `ref/看板娘.jpg`、`ref/看板娘像素.jpg` 仅本地只读，未复制/未打包/未入库。
 - **下一步**：复核通过合并后 P-11 结项；运行时接线（大厅显示看板娘）由前端按 T-023 契约另开任务；P-05 量产仍冻结。
+
+
+## 2026-12-25 · P-11b · 看板娘像素稿严格重绘（待评审；分支 `art/p-11b-receptionist-redraw`，基准 main `90f0253`，PR #65：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/65）
+- **状态**：按 `ref/看板娘像素参考-v2.jpg` 严格重绘完成并自检通过；PR #65 待复核。独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-art11b`（`pnpm install --frozen-lockfile`），主 checkout/其它 worktree 未动。
+- **交付**：`src/assets/npc/receptionist/{front.png,side.png,idle.png,meta.json}` + `docs/art/p11/{front-1x.png,side-1x.png,idle-1x.png,receptionist.pxo,receptionist-compare.png,meta.json,spec.md}`；`portrait.png`/`portrait-check.png` 未改；台账已登记。
+- **数字 / 自检**：front/side/idle 2× 1,694/1,608/2,071 B（sha1 `3e272e94…`/`cf2ac535…`/`af6195ad…`）；1× 1,531/1,512/1,774 B；`.pxo` 5 层×2 帧 8,935 B `a2ea139c…`；对比板 1520×1170 404,711 B `c4c95a82…`（参考 v2 正/侧裁切标注 + 新稿 2×/4× + 旧 P-11 2×/4× 同框）；meta 6,713 B/`3afd90cf…`；spec 10,624 B/`ce407f68…`；bbox front (5,5)-(34,54)/side (5,5)-(33,54)；18 色 ⊆ 32 色板未新增；idle diff 32 px 仅眼部；Pixelorama CLI 重开导出逐像素一致；`pnpm verify` 20/276 PASS。
+- **参考 v2 还原**：深棕 2px 弧形发带 + 脑后左侧蝴蝶结/垂带；中分刘海 + 两鬓垂胸长发、侧面发尾在身后；4×5 深棕大眼 + 1px 高光（几乎无眼白）、小嘴、腮红；白立领衬衫 + 棕领结；白泡袖→奶油袖口→棕腕带→手；束腰金方扣 + 左胯小包；围裙十字/U 纹；双层裙 + 浅米滚边 + 荷叶边；短靴翻边/窄管/外扩鞋头/深鞋底。
+- **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11b/{pix_new.py,pix_side_new.py,build_p11b.py,make_board_p11b.py,make_meta_p11b.py,update_ledgers_p11b.py}` + `scratch/p11/p11_pxo.py`（不入库）；参考图主仓库 `ref/` 只读，未复制/未打包/未入库。
+- **下一步**：PR #65 复核通过合并后 P-11b 结项；旧 P-11 保留；P-05 量产仍冻结。

@@ -248,3 +248,14 @@
 - **自检**：像素 PIL/numpy 断言全 PASS；Pixelorama v1.2.5-stable CLI 重开 `.pxo` 导出 1×/2× 与入库 `idle-1x.png`/`idle.png`/`front-1x.png`/`front.png` 逐像素一致（帧 1 = front）；`pnpm verify` 18 文件 248 用例 PASS；`check_roster_sheets.py` 不适用（未改名册）。
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11/{pix_v3.py,pix_side.py,pix_final.py,p11_pxo.py,make_p11_boards.py,make_meta_p11.py}`（不入库）；参考 `ref/看板娘.jpg`、`ref/看板娘像素.jpg` 仅本地只读，未复制/未打包/未入库；`.pxo` 5 层×2 帧（底色/阴影/高光/发饰或围裙/线稿）可重开逐帧改。
 - **未做 / 下一步**：未改 `src/` 业务代码/测试/文案/`src/style.css`/其它 P-0x 素材/`ref/`；未部署；P-05 量产仍冻结；PR #62 复核通过合并后 P-11 结项，运行时接线由前端按 T-023 另开任务。
+
+
+## 2026-12-25 · P-11b · 看板娘像素稿严格重绘（参考 v2，待复核；分支 `art/p-11b-receptionist-redraw`，基准 main `90f0253`，PR #65）
+
+- **状态**：按 `ref/看板娘像素参考-v2.jpg` 重绘完成并自检通过；PR #65 待总调度/产品负责人复核。旧 P-11 交付保留不删（main `e163a7c`/PR #62），对比板新旧同框；独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-art11b`（已 `pnpm install --frozen-lockfile`），未动主 checkout 与其它 worktree。
+- **交付**：`src/assets/npc/receptionist/{front.png,side.png,idle.png,meta.json}`（`portrait.png` 未动）；`docs/art/p11/{front-1x.png,side-1x.png,idle-1x.png,receptionist.pxo,receptionist-compare.png,meta.json,spec.md}`（`portrait-check.png` 未动）；台账 `docs/TASKS.md`、`docs/art/LICENSES.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md` 已登记。
+- **数字**：2× front 1,694 B / side 1,608 B / idle 2,071 B；1× front-1x 1,531 B / side-1x 1,512 B / idle-1x 1,774 B；`.pxo` 5 层×2 帧 8,935 B；对比板 1520×1170 404,711 B；meta 6,713 B；spec 10,624 B。bbox 1× front (5,5)-(34,54)、side (5,5)-(33,54)；锚点 (20,55)、第 55 行透明；18 色 ⊆ palette-p02v2 未新增；idle A/B 差异 32 px bbox (14,18)-(26,22) 仅眼部；fps 4 / 250 ms / loop。
+- **参考 v2 还原**：2px 弧形深棕发带 + 脑后左侧蝴蝶结/垂带；中分刘海 + 两鬓长发垂胸、侧面发尾到腰后；4×5 深棕大眼 + 1px 高光（几乎无眼白）、小嘴、腮红；白立领衬衫 + 棕领结；白泡袖→奶油袖口→棕腕带→手；束腰金方扣 + 左胯金扣小包；围裙十字/U 纹；双层裙 + 浅米滚边 + 荷叶边；短靴翻边/窄管/外扩鞋头/深鞋底。
+- **自检**：像素断言全 PASS；Pixelorama v1.2.5-stable CLI 重开 `.pxo` 导出 1×/2× 与 `idle-1x.png`/`idle.png` 逐像素一致（帧 1 = front、帧 2 = idle 帧 B，均 0 差异）；`pnpm verify` 20 文件 276 用例 PASS；`check_roster_sheets.py` 不适用。
+- **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11b/{pix_new.py,pix_side_new.py,build_p11b.py,make_board_p11b.py,make_meta_p11b.py,update_ledgers_p11b.py}` + `scratch/p11/p11_pxo.py`（不入库）；参考图仅在主仓库 `ref/` 只读，未复制/未打包/未入库。
+- **未做 / 下一步**：未改 `src/` 业务代码/测试/文案/`src/style.css`/其它 P-0x 素材/`ref/`；未部署；P-05 量产仍冻结；PR #65 复核通过合并后 P-11b 结项，P-11 旧稿继续保留于历史与对比板。

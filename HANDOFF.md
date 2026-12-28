@@ -1,3 +1,11 @@
+## 2026-12-28 · 总调度收口（main 7038599，第二轮反馈落地）
+
+- **合并**：PR #70 T-027（`0916be3`）、PR #71 P-12（`7b7a549`）、PR #72 T-028（`7038599`）。
+- **独立实跑**：T-028 `pnpm verify` 24 文件 242 用例 PASS；`pack_zip` 1,526,366 B / 120 files / unzipped 1,833,145 B；`audit_zip` PASS 120 files 0 warning；e2e 双视口 40 张截图目检通过；P-12 素材核 120 files 与 verify_assets PASS。
+- **用户四条对应**：① HUD 缩略图跟随所选角色 → T-027；② 摇杆跟随手指（拇指在指下、底盘随超出半径滑移）→ T-027；③ “看板娘”提示移到头顶（公告板提示亦归位）→ T-027；④ 待机/入场界面（loading-bg 净版 + 进度条 + 进入公会 + 点击任意位置继续）与个人面板重做（深蓝金框/头像框/等级 EXP/卷轴/返回按钮）→ P-12 + T-028。
+- **预览/发布**：待用 main `7038599` 重新打包、redapp upload、生成 preview QR v7 并微信通知；`submit` 等用户明确“预览通过”。
+- **恢复**：`pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip` → redapp CLI（`D:/ai-tools/redapp-cli/prefix`）；真机待确认 @2x 清晰度/性能、原生顶栏高度、950ms 进度动画、摇杆手感。
+
 ## 2026-12-28 · T-027 · 前端工程师（Orca bot）实现，待验收（feat/t-027-hall-fixes，基准 main ae41293，D-037）
 
 - **状态**：实现/测试/文档完成，TASKS 置 REVIEW，待 PR 合并与验收；未部署、未送审。

@@ -286,7 +286,7 @@
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11c/{build_p11c.py,make_board_p11c.py,update_ledgers_r2.py,stats.json}`（不入库；r2 在 build_p11c.py `refine_face()` 固化）；参考图仅主仓库 `ref/` 只读，未复制/未打包/未入库。
 - **未做 / 下一步**：未改 `src/` 业务代码/测试/文案/`src/style.css`/其它 P-0x 素材/`ref/`；未部署；P-05 量产仍冻结；PR #66 复核合并后 P-11c 结项，P-11b 旧稿保留于 main 历史与对比板。
 
-## 2026-12-28 · P-12 · 待机/入场界面 + 个人面板像素素材套件（待复核；分支 `art/p-12-guild-waiting-profile`，基准 main `ae41293`）
+## 2026-12-28 · P-12 · 待机/入场界面 + 个人面板像素素材套件（待复核；分支 `art/p-12-guild-waiting-profile`，基准 main `ae41293`，PR #71：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/71）
 
 - **状态**：按总调度 handoff `msg_2ad27a3d0783` 完成交付并自检通过，待总调度/产品负责人复核；独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-art12`，主 checkout/其它 worktree 未动。
 - **交付**：`src/assets/ui/waiting/{loading-bg,bar-frame,bar-fill,btn-blue-gold,guild-crest}*.png` + `kit.json`；`src/assets/ui/profile/{panel-frame,avatar-frame,divider,icon-scroll,icon-shield}*.png`（10 件 1× + 9 件 @2x + kit，共 563,504 B）；`docs/art/p12/{loading-profile-compare.png,spec.md,palette-p12.json,verify_assets.py}` + 10 个 `.pxo`；`docs/art/LICENSES.md`、`docs/TASKS.md`、`PROGRESS.md`、`HANDOFF.md` 已登记。

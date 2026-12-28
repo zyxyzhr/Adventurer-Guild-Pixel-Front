@@ -4,7 +4,7 @@ import { createProfile } from "../src/domain/profile";
 import type { Quest } from "../src/domain/quest";
 import { SEED_TIME_BASE } from "../src/domain/quest";
 import type { KeyValueStore } from "../src/platform/storage";
-import { renderProfilePanel } from "../src/views/profile";
+import { adventureExp, renderProfilePanel } from "../src/views/profile";
 
 interface Recorder extends KeyValueStore {
   writes: string[];
@@ -81,8 +81,16 @@ describe("个人面板（T-007 / T-025 精简）", () => {
     expect(root.textContent).toContain("精灵 · 女 · 马尾 · 法袍 · 法师");
     expect(root.textContent).toContain("加入于 12-24");
     expect(root.querySelector("canvas.avatar__canvas")).toBeTruthy();
+    expect(root.querySelector(".profile__panel.p12-panel")).toBeTruthy();
+    expect(root.querySelector(".profile__crest")).toBeTruthy();
+    expect(root.querySelector(".profile-avatar__frame")).toBeTruthy();
+    expect(root.querySelector(".profile__divider.p12-divider")).toBeTruthy();
+    expect(root.querySelectorAll(".profile-section__icon").length).toBe(2);
     expect(root.textContent).toContain("冒险等级 Lv.1 · 见习");
-    expect(root.textContent).toContain("已发布 0 条 · 已接取 0 条");
+    expect(root.textContent).toContain("我发布的 0 条");
+    expect(root.textContent).toContain("我接取的 0 条");
+    expect(root.querySelector(".profile-exp__value")?.textContent).toBe("0 / 100");
+    expect((root.querySelector('[data-action="back"]') as HTMLElement).classList.contains("p12-btn")).toBe(true);
     expect(root.textContent).toContain("还没有发布过悬赏");
     expect(root.textContent).toContain("还没有接取记录");
 
@@ -132,10 +140,21 @@ describe("个人面板（T-007 / T-025 精简）", () => {
     expect(acc.textContent).not.toContain("已接取</");
     expect(acc.textContent).not.toContain("征集");
 
-    // 发布 1 条 + 接取 0 → 2 分 → Lv.2 正式
+    // 发布 1 条 + 接取 0 → 2 分 → Lv.2 正式（本级 EXP 0/100）
     expect(root.textContent).toContain("冒险等级 Lv.2 · 正式");
-    expect(root.textContent).toContain("已发布 1 条 · 已接取 0 条");
+    expect(root.textContent).toContain("我发布的 1 条");
+    expect(root.textContent).toContain("我接取的 0 条");
+    expect(pub.textContent).toContain("我发布的 1 条");
+    expect(root.querySelector(".profile-exp__value")?.textContent).toBe("0 / 100");
     expect(store.writes).toEqual([]);
+  });
+
+  it("EXP 由 score/level 确定性计算：每级 2 分=100，满级显示 100/100", () => {
+    expect(adventureExp(0, 1)).toBe(0);
+    expect(adventureExp(1, 1)).toBe(50);
+    expect(adventureExp(2, 2)).toBe(0);
+    expect(adventureExp(3, 2)).toBe(50);
+    expect(adventureExp(8, 5)).toBe(100);
   });
 
   it("本机存储项过滤 publisher=me；读取抛错时不崩，保持一行空态", async () => {

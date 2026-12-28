@@ -1,0 +1,261 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { startApp } from "../src/app";
+import { createProfile } from "../src/domain/profile";
+import { createStore } from "../src/platform/storage";
+import type { RosterEntry } from "../src/render/roster";
+import { renderWaiting } from "../src/views/waiting";
+
+const ROSTER: RosterEntry[] = [
+  {
+    id: "standard-r1c1",
+    name: "见习剑士",
+    meta: {
+      id: "standard-r1c1",
+      name: "见习剑士",
+      row: 1,
+      col: 1,
+      gender: "male",
+      race: "human",
+      hair: "short",
+      outfit: "tunic",
+      job: "swordsman",
+    },
+    frontUrl: "./assets/characters/roster/standard-r1c1/front.png",
+    sheetUrl: "./assets/characters/roster/standard-r1c1/sheet.png",
+    tags: ["人类", "剑士"],
+  },
+];
+
+function newRoot(): HTMLElement {
+  const div = document.createElement("div");
+  document.body.appendChild(div);
+  return div;
+}
+
+function fillForm(root: HTMLElement, nickname: string): void {
+  const input = root.querySelector<HTMLInputElement>("#nickname");
+  if (!input) throw new Error("nickname input not found");
+  input.value = nickname;
+  const form = root.querySelector("form");
+  if (!form) throw new Error("form not found");
+  form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+}
+
+function stubReducedMotion(matches: boolean): () => void {
+  const original = Object.getOwnPropertyDescriptor(window, "matchMedia");
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: (query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }),
+  });
+  return () => {
+    if (original) Object.defineProperty(window, "matchMedia", original);
+    else delete (window as unknown as { matchMedia?: unknown }).matchMedia;
+  };
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  document.body.innerHTML = "";
+  (HTMLCanvasElement.prototype as unknown as { getContext: () => null }).getContext = () => null;
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("待机/入场界面（T-028 / FR-013）", () => {
+  it("结构正确；进度 0→100；完成前点击不跳过；完成后点非按钮区域只进入一次", () => {
+    vi.useFakeTimers();
+    const root = newRoot();
+    const onEnter = vi.fn();
+    const stop = renderWaiting({ root, onEnter, durationMs: 800 });
+
+    const main = root.querySelector("main.waiting") as HTMLElement;
+    expect(main).toBeTruthy();
+    expect(main.dataset.view).toBe("waiting");
+    expect(main.dataset.ready).toBe("false");
+    expect(main.dataset.progress).toBe("0");
+    const art = root.querySelector(".waiting__art") as HTMLImageElement;
+    expect(art.alt).toBe("冒险者公会");
+    expect(art.getAttribute("src")).toContain("./assets/ui/waiting/loading-bg.png");
+    expect(root.textContent).toContain("正在连接公会…");
+    expect(root.textContent).toContain("点击任意位置继续");
+    const btn = root.querySelector('[data-action="enter-guild"]') as HTMLButtonElement;
+    expect(btn.textContent).toBe("进入公会");
+    expect(btn.disabled).toBe(true);
+    expect(btn.getAttribute("aria-label")).toBe("进入公会");
+    const bar = root.querySelector('[role="progressbar"]') as HTMLElement;
+    expect(bar.getAttribute("aria-valuenow")).toBe("0");
+
+    // 完成前点击（含按钮）不可跳过
+    (root.querySelector(".waiting__hint") as HTMLElement).click();
+    main.click();
+    expect(onEnter).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(400);
+    expect(main.dataset.ready).toBe("false");
+    const mid = Number(main.dataset.progress);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(100);
+    (root.querySelector(".waiting__hint") as HTMLElement).click();
+    expect(onEnter).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1000);
+    expect(main.dataset.ready).toBe("true");
+    expect(main.dataset.progress).toBe("100");
+    expect(bar.getAttribute("aria-valuenow")).toBe("100");
+    expect(btn.disabled).toBe(false);
+
+    (root.querySelector(".waiting__hint") as HTMLElement).click();
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    main.click();
+    (root.querySelector(".waiting__hint") as HTMLElement).click();
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("完成后点按钮进入一次；重复点击不重复触发；返回的 stop 清掉定时器", () => {
+    vi.useFakeTimers();
+    const root = newRoot();
+    const onEnter = vi.fn();
+    const stop = renderWaiting({ root, onEnter, durationMs: 400 });
+    const btn = root.querySelector('[data-action="enter-guild"]') as HTMLButtonElement;
+    btn.click();
+    expect(onEnter).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(500);
+    expect(btn.disabled).toBe(false);
+    btn.click();
+    btn.click();
+    (root.querySelector("main.waiting") as HTMLElement).click();
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    stop();
+    // 清理后不再有 pending timer
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("prefers-reduced-motion：直接 100% 并启用按钮", () => {
+    const restore = stubReducedMotion(true);
+    try {
+      const root = newRoot();
+      const onEnter = vi.fn();
+      const stop = renderWaiting({ root, onEnter });
+      const main = root.querySelector("main.waiting") as HTMLElement;
+      expect(main.dataset.ready).toBe("true");
+      expect(main.dataset.progress).toBe("100");
+      const btn = root.querySelector('[data-action="enter-guild"]') as HTMLButtonElement;
+      expect(btn.disabled).toBe(false);
+      btn.click();
+      expect(onEnter).toHaveBeenCalledTimes(1);
+      stop();
+    } finally {
+      restore();
+    }
+  });
+
+  it("启动已存角色：先待机再进大厅；公告栏/个人面板返回不再出现待机；重启会话再次出现", async () => {
+    const profile = createProfile(
+      {
+        nickname: "小冒险家",
+        charId: "standard-r1c1",
+        gender: "male",
+        race: "human",
+        hair: "short",
+        outfit: "tunic",
+        job: "swordsman",
+      },
+      123456,
+    )!;
+    localStorage.setItem("guild:v1:profile", JSON.stringify(profile));
+
+    const root = newRoot();
+    const store = await createStore();
+    await startApp(root, store, { rosterList: ROSTER, waitingDurationMs: 10 });
+    await vi.waitFor(() => expect(root.querySelector("main.waiting")).toBeTruthy());
+    expect(root.querySelector(".scene")).toBeNull();
+    await vi.waitFor(() =>
+      expect((root.querySelector("main.waiting") as HTMLElement).dataset.ready).toBe("true"),
+    );
+    (root.querySelector(".waiting__hint") as HTMLElement).click();
+    await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
+    expect(root.querySelector(".waiting")).toBeNull();
+
+    // 个人面板 → 返回大厅：不重复出现待机
+    (root.querySelector(".scene__chip") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector('[data-view="profile"]')).toBeTruthy());
+    expect(root.querySelector(".waiting")).toBeNull();
+    (root.querySelector('.profile [data-action="back"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
+    expect(root.querySelector(".waiting")).toBeNull();
+
+    // 公告栏 → 返回大厅：不重复出现待机
+    (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector(".board")).toBeTruthy());
+    expect(root.querySelector(".waiting")).toBeNull();
+    (root.querySelector(".board__close") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
+    expect(root.querySelector(".waiting")).toBeNull();
+
+    // 新会话（刷新后新的 root/store）：按现有 profile 再次先进待机
+    const root2 = newRoot();
+    await startApp(root2, await createStore(), { rosterList: ROSTER, waitingDurationMs: 10 });
+    await vi.waitFor(() => expect(root2.querySelector("main.waiting")).toBeTruthy());
+    expect(root2.querySelector(".scene")).toBeNull();
+  });
+
+  it("创建角色保存成功后：先进待机，完成后进大厅", async () => {
+    const root = newRoot();
+    const store = await createStore();
+    await startApp(root, store, { rosterList: ROSTER, waitingDurationMs: 10 });
+    expect(root.querySelector("form")).toBeTruthy();
+    fillForm(root, "新冒险家");
+    await vi.waitFor(() => expect(root.querySelector("main.waiting")).toBeTruthy());
+    expect(root.querySelector(".scene")).toBeNull();
+    expect(localStorage.getItem("guild:v1:profile")).toBeTruthy();
+
+    await vi.waitFor(() =>
+      expect((root.querySelector("main.waiting") as HTMLElement).dataset.ready).toBe("true"),
+    );
+    (root.querySelector('[data-action="enter-guild"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
+    expect(root.querySelector(".waiting")).toBeNull();
+  });
+
+  it("测试开关 skipWaiting 可跳过；生产默认（不传）必展示待机", async () => {
+    const profile = createProfile(
+      {
+        nickname: "老冒险家",
+        charId: "standard-r1c1",
+        gender: "male",
+        race: "human",
+        hair: "short",
+        outfit: "tunic",
+        job: "swordsman",
+      },
+      123456,
+    )!;
+    localStorage.setItem("guild:v1:profile", JSON.stringify(profile));
+
+    const rootSkip = newRoot();
+    await startApp(rootSkip, await createStore(), { rosterList: ROSTER, skipWaiting: true });
+    await vi.waitFor(() => expect(rootSkip.querySelector(".scene")).toBeTruthy());
+    expect(rootSkip.querySelector(".waiting")).toBeNull();
+
+    const rootDefault = newRoot();
+    await startApp(rootDefault, await createStore(), { rosterList: ROSTER, waitingDurationMs: 10 });
+    await vi.waitFor(() => expect(rootDefault.querySelector("main.waiting")).toBeTruthy());
+    expect(rootDefault.querySelector(".scene")).toBeNull();
+  });
+});

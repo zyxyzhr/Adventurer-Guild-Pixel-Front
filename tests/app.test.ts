@@ -481,7 +481,8 @@ describe("大厅舞台底座与摇杆常驻样式（T-020 / D-030）", () => {
     const css = readFileSync(resolve(__dirname, "../src/style.css"), "utf8");
     const sceneBlock = css.slice(css.indexOf("\n.scene {"), css.indexOf("\n.scene__frame {"));
     expect(sceneBlock).toContain("background-color: hsl(15 25% 12%)");
-    expect(sceneBlock).toContain("linear-gradient(180deg, hsl(16 26% 15%)");
+    expect(sceneBlock).toContain("repeating-linear-gradient(0deg, hsl(16 26% 15%) 0 8px");
+    expect(sceneBlock).not.toContain("linear-gradient(180deg");
     expect(sceneBlock).not.toContain("--bg");
     const frameBlock = css.slice(css.indexOf("\n.scene__frame {"), css.indexOf("\n.scene__canvas {"));
     expect(frameBlock).toContain("box-shadow: 0 6px 0 hsl(15 30% 20%)");

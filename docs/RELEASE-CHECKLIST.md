@@ -2,7 +2,7 @@
 
 > 用途：每次改版从「源码 → 打包 → 本地审计 → 官方审计 → 真机预览 → 送审」逐条复跑，把真实输出抄回本文件。
 > 本文件只记录**已实跑**的结果；未执行项写「待办」并注明依赖。`docs/release/` 是载荷模板目录，不是仓库根被 `.gitignore` 忽略的 `release/`（zip 产物）。
-> 最近一次更新：2026-12-25（T-023，原基准 origin/main `d41465e`，rebase `e163a7c` 含 P-11，分支 `feat/t-023-receptionist-dialog`；D-034）。
+> 最近一次更新：2026-12-28（T-026，基准 origin/main `16db23e`，分支 `feat/t-026-pixel8-unify`；D-036）。
 
 图例：`[x]` 已过（附证据）；`[ ]` 待办（附依赖）。
 
@@ -207,3 +207,14 @@
 - [x] e2e `scratch/t023-e2e/e2e_t023.py`（390×844 + 360×640，headless Edge + HTTP dist + xhs storage mock）：real 态（P-11 真素材）`has-sprite`、`portrait.png` 加载（naturalWidth 1024）、立绘槽 47.3%/47.2%；fallback 态（scratch 副本删除 `assets/npc/`）CSS 占位无报错；首次 intro→menu、`npc_talked` 1 次、去公告板 9 卡再返回；全部断言通过、`errs=[]`、`scrollWidth===innerWidth`、对话框四边在视口内、对比度 11.6/6.48/7.82/10.28/12.98（≥4.5）、选项最小高 44；14 张截图（fallback 10 + real 4）目检通过（`scratch/t023-e2e/out/`，real 为 `t023-hall-real-*`/`t023-dialog-real-*`）。
 - [x] P-11 真素材已落盘并接入（rebase `e163a7c` 含 PR #62，zip 新增 front/idle/portrait/side/meta 5 文件）；真素材 e2e 已跑。
 - [ ] 真机预览与送审（待用户本人扫码；见 §12）。
+
+## 20. T-026 全站 8bit 像素视觉统一自检（2026-12-28，D-036）
+
+- [x] 造型：全站 UI 直角（`border-radius:0 !important`）+ 硬边描边/硬 offset 阴影；创建页/大厅 HUD/提示/交互键/摇杆/公告栏列表详情发布/个人面板/立绘对话逐页像素化；无圆角胶囊/平滑渐变/柔光/模糊投影（e2e 全元素样式扫描 radius=0、无平滑 gradient、box-shadow/text-shadow/drop-shadow blur=0）。
+- [x] P-10 复用：13 个 `--skin-*` 槽位与九宫格/`has-ui-skin` 机制未改；缺图仍回落 CSS 像素框；未改 `src/assets/**`、`docs/art/**`、P-11c 立绘与 P-10 贴图源文件；无新增图片/字体。
+- [x] 观感修复：公告栏单卡列表底加像素木纹格与 `.board__list::after` 纹章收尾、返回按钮降为木牌；发布/详情页 `.board__head` 改独立深蓝金边像素页头（返回条下 6px，不裁字不叠字）。
+- [x] 对话：保留 T-024 版式/8×8 图标/portrait 原图；卡片/选项/对话框/名牌/按钮改纯色/硬阶深蓝底 + 2px 金边 + 内 1px 深色间隔 + 方形硬边（无渐变/无模糊阴影/按压位移）；遮罩硬边色带+像素网格；`prefers-reduced-motion` 关闭平滑过渡。
+- [x] 可用性：按钮/选项/输入最小高 ≥44px、输入字号 16px、focus-visible 2px 金色描边、文字对比度 ≥4.5（e2e 逐页关键元素）；保留 T-025 顶栏避让 top≥56、空昵称聚焦、P-11c 素材、tags 入参、对话 6 选项。
+- [x] 实跑数字：`pnpm verify` 21 文件 230 用例 PASS（新增 `tests/pixel.test.ts` 8 例；`tests/app.test.ts` 场景色带断言同步）；`dist/app.js` 429,827 B / `dist/style.css` 58,036 B；zip 959,574 B / 100 files / unzipped 1,245,861 B / sha256 `49b1baab719e43da418fabe9f19c680c2299b60de8677f096c9b6083298a8894`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 100 files 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`/`clipboard`/`execCommand`/`http`/`innerHTML`=0；`src/style.css` hex 8 处/7 distinct 未新增。
+- [x] e2e `scratch/t026-e2e/e2e_t026.py`（390×844 + 360×640，headless Edge + HTTP dist + xhs mock）：创建/大厅/公告栏列表/发布/已发布列表/置顶详情/个人面板 + 对话 intro/menu/reply，20 张截图 `scratch/t026-e2e/out/t026-*.png` 目检通过；`errs=[]`、无横向溢出/顶栏遮挡。
+- [ ] 真机预览与送审（待用户本人扫码；见 §12）；真机待确认新像素描边/性能、P-10 贴图实际加载态、软键盘与顶栏避让。

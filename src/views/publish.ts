@@ -40,7 +40,7 @@ export interface PublishedPayload {
 export interface PublishFormOptions {
   mount: HTMLElement;
   store: KeyValueStore;
-  /** 现有全部任务 id（种子 + 本机），用于 id 撞车时追加 -2、-3…（Q7）。 */
+  /** 现有全部任务 id（本机），用于 id 撞车时追加 -2、-3…（Q7）。 */
   existingIds: readonly string[];
   /** 本机任务条数上限（默认 QUEST_LOCAL_MAX）。 */
   max?: number;
@@ -190,7 +190,7 @@ export function renderPublishForm(options: PublishFormOptions): void {
 
   // 4) 谢礼（展示用；不做违禁词硬拦，Q13）
   form.appendChild(
-    textField("rewardLabel", "谢礼（展示用，不用写真实金额）", QUEST_REWARD_MAX, "例如：一杯热可可"),
+    textField("rewardLabel", "谢礼", QUEST_REWARD_MAX, "例如：一杯热可可"),
   );
   form.appendChild(errorNode("rewardLabel"));
 

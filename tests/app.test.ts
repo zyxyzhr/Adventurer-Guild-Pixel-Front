@@ -133,13 +133,27 @@ describe("角色创建流程（T-017 名册选择）", () => {
     expect(stored.race).toBe("human");
   });
 
-  it("空昵称与超长昵称有提示，且不写入存储", async () => {
+  it("空昵称与超长昵称有提示，且不写入存储；T-025 空昵称提交聚焦 #nickname 并标 aria-invalid", async () => {
     const root = newRoot();
     await startApp(root, await createStore(), OPTS);
+    expect(root.querySelector(".screen__sub")).toBeNull();
+    const input = root.querySelector("#nickname") as HTMLInputElement;
     fillForm(root, "   ");
     expect(root.textContent).toContain("请输入昵称");
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(root.querySelector('[data-err="nickname"]')?.textContent).toBe("请输入昵称");
+    expect(localStorage.getItem("guild:v1:profile")).toBeNull();
+    expect(root.querySelector(".scene")).toBeNull();
+    input.value = "小";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+    expect(root.querySelector('[data-err="nickname"]')?.textContent).toBe("");
+
     fillForm(root, "一二三四五六七八九十十一十二十三");
     expect(root.textContent).toContain("昵称最多 12 个字");
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(localStorage.getItem("guild:v1:profile")).toBeNull();
   });
 
@@ -319,20 +333,22 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     expect(root.querySelector('[data-view="board"]')).toBeTruthy();
   });
 
-  it("点公告板热点进入任务大厅列表（8 条预置 + 置顶征集），可看详情，返回后回场景且位置重置", async () => {
+  it("点公告板热点进入任务大厅列表（T-025 仅置顶征集），可看详情，返回后回场景且位置重置", async () => {
     const root = await enterScene();
     (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
     expect(root.textContent).toContain("任务公告栏");
     expect(root.querySelector(".scene")).toBeNull();
     expect(root.querySelector('[data-view="board"]')).toBeTruthy();
-    expect(root.querySelectorAll(".quest-card").length).toBe(9);
+    expect(root.querySelectorAll(".quest-card").length).toBe(1);
     expect(root.querySelector(".quest-card--pinned")).toBeTruthy();
+    expect(root.querySelectorAll(".board__tab").length).toBe(2);
+    expect(root.querySelector("[data-filter]")).toBeNull();
 
-    (root.querySelector(".quest-card:not(.quest-card--pinned)") as HTMLButtonElement).click();
+    (root.querySelector(".quest-card--pinned") as HTMLButtonElement).click();
     expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.screen).toBe("detail");
     expect(root.querySelector(".quest-detail")).toBeTruthy();
     (root.querySelector('[data-action="back-list"]') as HTMLButtonElement).click();
-    expect(root.querySelectorAll(".quest-card:not(.quest-card--pinned)").length).toBe(8);
+    expect(root.querySelectorAll(".quest-card").length).toBe(1);
 
     (root.querySelector('[data-action="back"]') as HTMLButtonElement).click();
     expect(root.querySelector('[data-view="hall"]')).toBeTruthy();
@@ -385,7 +401,7 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     await startApp(root2, await createStore(), OPTS);
     (root2.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
     await vi.waitFor(() => {
-      expect(root2.querySelectorAll(".quest-card:not(.quest-card--pinned)").length).toBe(9);
+      expect(root2.querySelectorAll(".quest-card:not(.quest-card--pinned)").length).toBe(1);
     });
     expect(root2.querySelector(".quest-card:not(.quest-card--pinned)")?.textContent).toContain("会发光的门牌");
     localStorage.removeItem("guild:v1:quests");
@@ -407,18 +423,18 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     expect(root.textContent).toContain("人类 · 男 · 短发 · 布衣 · 剑士");
     expect(root.textContent).toContain("冒险等级 Lv.1 · 见习");
     expect(root.textContent).toContain("已发布 0 条 · 已接取 0 条");
-    expect(root.textContent).toContain("还没发布过任务，去任务大厅点「发布任务」试试。");
-    expect(root.textContent).toContain("还没接取过任务，去任务大厅看看公会委托吧。");
-    expect(root.textContent).toContain("本地统计，仅作成长反馈，不代表真实信用或交易。");
+    expect(root.textContent).toContain("还没有发布过悬赏");
+    expect(root.textContent).toContain("还没有接取记录");
+    expect(root.querySelector('[data-role="disclosure"]')).toBeNull();
+    expect(root.textContent).not.toContain("本地统计");
 
     (root.querySelector('[data-action="back"]') as HTMLButtonElement).click();
     expect(root.querySelector('[data-view="hall"]')).toBeTruthy();
 
     (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(root.querySelectorAll(".quest-card:not(.quest-card--pinned)").length).toBe(8));
+    expect(root.querySelectorAll(".quest-card").length).toBe(1);
     expect(root.querySelector(".quest-card--pinned")).toBeTruthy();
-    expect(root.querySelectorAll("[data-filter]").length).toBe(5);
-    (root.querySelector('[data-quest-id="seed-01"]') as HTMLButtonElement).click();
+    (root.querySelector('[data-quest-id="pinned-recruit"]') as HTMLButtonElement).click();
     const accept = root.querySelector('[data-action="accept"]') as HTMLButtonElement;
     expect(accept).toBeTruthy();
     accept.click();
@@ -432,10 +448,10 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     expect(localStorage.getItem("guild:v1:quests")).toBeNull();
 
     (root.querySelector('[data-action="back-list"]') as HTMLButtonElement).click();
-    (root.querySelector('[data-filter="accepted"]') as HTMLButtonElement).click();
+    (root.querySelector('[data-tab="mine"]') as HTMLButtonElement).click();
     expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.count).toBe("0");
-    expect(root.querySelector('[data-role="accept-guide"]')).not.toBeNull();
-    expect(root.querySelector('[data-action="empty-publish"]')).toBeNull();
+    expect(root.querySelector('[data-role="accept-guide"]')).toBeNull();
+    expect(root.querySelector(".board__empty")?.textContent).toContain("还没有发布过悬赏");
 
     await vi.waitFor(() => {
       const raw = localStorage.getItem("guild:v1:events") || "";
@@ -443,7 +459,7 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
       expect(raw).toContain("profile_opened");
       expect(raw).not.toContain("quest_accepted");
       expect(raw).not.toContain("小冒险家");
-      expect(raw).not.toContain("公告板列表加分类筛选");
+      expect(raw).not.toContain("quest_accepted");
     });
 
     // 重启 app（等价刷新）：仍无接取记录，个人面板计数为 0
@@ -454,7 +470,7 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
       expect(root2.textContent).toContain("已发布 0 条 · 已接取 0 条");
     });
     expect(root2.textContent).toContain("冒险等级 Lv.1 · 见习");
-    expect(root2.textContent).toContain("还没接取过任务，去任务大厅看看公会委托吧。");
+    expect(root2.textContent).toContain("还没有接取记录");
     localStorage.removeItem("guild:v1:accepted");
     localStorage.removeItem("guild:v1:events");
   });
@@ -523,7 +539,7 @@ describe("看板娘与离线对话（T-023）", () => {
     const dialog = root.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).toBeTruthy();
     expect(dialog.getAttribute("aria-modal")).toBe("true");
-    expect(root.querySelector(".npc-dialog__text")?.textContent).toContain("第一次来吗");
+    expect(root.querySelector(".npc-dialog__text")?.textContent).toContain("我是公会看板娘艾琳");
     expect(root.querySelector(".npc-dialog__portrait")?.classList.contains("is-fallback")).toBe(true);
     expect(root.querySelector(".npc-dialog__fallback-name")?.textContent).toBe("看板娘");
     expect(document.activeElement).toBe(root.querySelector(".npc-dialog__close"));
@@ -594,7 +610,7 @@ describe("看板娘与离线对话（T-023）", () => {
     (root.querySelector('[data-npc-option="board"]') as HTMLButtonElement).click();
     expect(root.querySelector(".npc-dialog")).toBeNull();
     expect(root.querySelector('[data-view="board"]')).toBeTruthy();
-    expect(root.querySelectorAll(".quest-card").length).toBe(9);
+    expect(root.querySelectorAll(".quest-card").length).toBe(1);
     (root.querySelector('[data-action="back"]') as HTMLButtonElement).click();
     expect(root.querySelector(".scene")).toBeTruthy();
   });

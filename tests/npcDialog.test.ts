@@ -90,13 +90,13 @@ describe("看板娘离线对话（T-023）", () => {
     expect(topicLabel("publish")).toBe("怎么发布悬赏？");
     expect(topicLabel("missing" as never)).toBe("");
     expect(greetingText(true, false)).toBe(NPC_INTRO_TEXT);
-    expect(greetingText(true, true)).toContain(NPC_INTRO_TEXT);
+    expect(greetingText(true, true)).not.toContain(NPC_INTRO_TEXT);
     expect(greetingText(true, true)).toContain("你的委托在公告板「我的委托」");
     expect(greetingText(false, true)).toContain("你的委托在公告板「我的委托」");
     expect(greetingText(false, false)).toContain("要发布悬赏");
     expect(replyText("publish")).toContain("小红书发布页");
     expect(replyText("accept")).toContain("评论区");
-    expect(replyText("accept")).toContain("站内不做接取");
+    expect(replyText("accept")).toContain("接取任务");
     expect(replyText("mine")).toContain("我的委托");
     expect(replyText("npc")).toContain("征集悬赏人和冒险者");
     expect(NPC_MENU_PROMPT).toBe("想聊点什么？");

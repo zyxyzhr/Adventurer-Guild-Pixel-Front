@@ -55,22 +55,19 @@ export const PROP_RECTS = {
 /** 公告板可交互区（脚点落入其中 = 可交互）；覆盖公告板本体与前方一小段地面。 */
 export const INTERACT_ZONE: Rect = { x: 122, y: 84, w: 116, h: 172 };
 
-/** 看板娘站位（T-023）：脚底锚点 (56,404)，站桌子前，y-sort 在桌脚底 396 之后。 */
-export const NPC_FOOT = { x: 56, y: 404 } as const;
+/** 看板娘站位（T-025）：脚底锚点 (56,389)，站桌子后；脚底 389 < 桌脚 396，桌子后画遮住下半身。 */
+export const NPC_FOOT = { x: 56, y: 389 } as const;
 /** 看板娘绘制矩形（40×56，脚底中心锚点，与主角同尺寸）。 */
-export const NPC_RECT: Rect = { x: 36, y: 349, w: 40, h: 56 };
-/** 看板娘可点击热点（略放大便于触控，覆盖立绘本体）。 */
-export const NPC_HOTSPOT_RECT: Rect = { x: 32, y: 346, w: 48, h: 60 };
-/** 看板娘脚边小阻挡（不挡公告板/出生点）。 */
-export const NPC_BLOCKER: Rect = { x: 40, y: 390, w: 32, h: 14 };
-/** 看板娘可交互区（脚点进入即可交互）。 */
-export const NPC_INTERACT_ZONE: Rect = { x: 24, y: 356, w: 72, h: 72 };
+export const NPC_RECT: Rect = { x: 36, y: 334, w: 40, h: 56 };
+/** 看板娘可点击热点（略放大便于触控，覆盖立绘上半身与桌面）。 */
+export const NPC_HOTSPOT_RECT: Rect = { x: 32, y: 330, w: 48, h: 60 };
+/** 看板娘可交互区（脚点进入即可交互；够从桌前 y≈400 触发）。 */
+export const NPC_INTERACT_ZONE: Rect = { x: 24, y: 360, w: 72, h: 84 };
 
-/** 静态阻挡矩形（桌椅脚边占比 + 看板娘脚边小阻挡）：脚点不能进入，轴分离移动用。 */
+/** 静态阻挡矩形（桌椅脚边占比）：脚点不能进入，轴分离移动用。桌子 blocker 已封住桌脚，桌后看板娘不可达。 */
 export const BLOCKERS: readonly Rect[] = [
   { x: 28, y: 384, w: 56, h: 12 },
   { x: 300, y: 384, w: 16, h: 12 },
-  NPC_BLOCKER,
 ];
 
 export function inRect(rect: Rect, x: number, y: number): boolean {

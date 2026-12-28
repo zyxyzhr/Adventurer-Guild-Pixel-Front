@@ -2,9 +2,8 @@
  * S3 任务公告栏面板 v2（T-005 起，T-018 改版）：全屏木框面板 overlay。
  *
  * 结构（T-018 口径 / D-028）：
- * - 全屏面板覆盖大厅：标题条（纹章位 + 「冒险者公会 · 任务公告栏」+ ✕ 关闭）/ 三 Tab
- *   （悬赏任务 / 我的委托 / 我的接取）/ 筛选行（全部 / 代码 / 美工 + 最新发布，仅悬赏任务 Tab）/
- *   任务卡列表 / 底部固定「发布悬赏」区。
+ * - T-025 精简：标题条 / 两 Tab（悬赏任务 / 我的委托）/ 任务卡列表（置顶征集 + 本机任务）/
+ *   底部固定「发布悬赏」区；无分类筛选、无接取指引、无任务墙跳转块、无静态说明文字。
  * - 原 list / detail / publish 状态机与全部数据流、存储、事件、T-015/T-016b 逻辑不变，仅换皮肤与结构。
  * - 面板为 overlay：锁 body 滚动、focus 管理（打开聚焦面板，关闭归还焦点）、Esc 关闭。
  * - 素材未交付（P-10）：木框/纸卡/按钮/图标全部 CSS（hsl/rgba）占位；--skin-* 变量集中管理贴图槽位，
@@ -15,15 +14,12 @@ import type { CharacterProfile } from "../domain/profile";
 import {
   NOTE_TOPIC,
   PINNED_QUEST,
-  QUEST_CATEGORIES,
   SEED_QUESTS,
-  applyAccepted,
   buildCommentDraft,
   buildNoteContent,
   buildNoteTitle,
   canAcceptQuest,
   categoryLabel,
-  filterQuests,
   findQuest,
   formatQuestDate,
   isPinnedQuestId,
@@ -31,7 +27,6 @@ import {
   mergeQuests,
   publisherLabel,
   statusLabel,
-  type AcceptedRecord,
   type Quest,
   type QuestFilter,
 } from "../domain/quest";
@@ -50,7 +45,6 @@ import {
   writeTempImage,
 } from "../platform/xhs";
 import { buildQuestCardDataUrl, type CardDataResult } from "../render/card";
-import { loadAccepted } from "../state/acceptedStore";
 import { loadStoredQuests, markPostedToNote } from "../state/questStore";
 import { el } from "./dom";
 import { renderPublishForm, type PublishedPayload } from "./publish";
@@ -73,9 +67,8 @@ export interface BoardOptions {
   cardBuilder?: (quest: Quest, nickname: string) => Promise<CardDataResult>;
 }
 
-/** 三个 Tab：悬赏任务（全部）/ 我的委托（我发布）/ 接取指引（旧接取记录只读）；id accepted 兼容旧入口。 */
-export type BoardTab = "all" | "mine" | "accepted";
-/** 悬赏任务 Tab 的分类筛选：全部 / 代码 / 美工。 */
+/** T-025 两个 Tab：悬赏任务（置顶 + 本机发布）/ 我的委托（我发布）。 */
+export type BoardTab = "all" | "mine";
 export type BoardCat = "all" | "code" | "art";
 
 export type BoardState =
@@ -83,13 +76,12 @@ export type BoardState =
   | { screen: "detail"; id: string }
   | { screen: "publish" };
 
-type ListState = { screen: "list"; tab: BoardTab; cat: BoardCat };
+type ListState = { screen: "list"; tab: BoardTab };
 type InternalState = ListState | { screen: "detail"; id: string } | { screen: "publish" };
 
 const TABS: { id: BoardTab; label: string }[] = [
   { id: "all", label: "悬赏任务" },
   { id: "mine", label: "我的委托" },
-  { id: "accepted", label: "接取指引" },
 ];
 
 /** 面板内分类短标签（「代码」/「美工」）：由 QUEST_CATEGORIES 派生，去掉「任务」后缀。 */
@@ -97,18 +89,9 @@ function shortCategoryLabel(id: string): string {
   return categoryLabel(id as Quest["category"]).replace(/任务$/, "");
 }
 
-const CATS: { id: BoardCat; label: string }[] = [
-  { id: "all", label: "全部" },
-  ...QUEST_CATEGORIES.map((c) => ({ id: c.id as BoardCat, label: shortCategoryLabel(c.id) })),
-];
-
-function normalizeList(filter: QuestFilter | undefined, tab?: BoardTab, cat?: BoardCat): ListState {
-  if (tab) return { screen: "list", tab, cat: cat || "all" };
-  if (filter === "mine") return { screen: "list", tab: "mine", cat: "all" };
-  if (filter === "accepted") return { screen: "list", tab: "accepted", cat: "all" };
-  if (filter === "code") return { screen: "list", tab: "all", cat: "code" };
-  if (filter === "art") return { screen: "list", tab: "all", cat: "art" };
-  return { screen: "list", tab: "all", cat: "all" };
+function normalizeList(filter: QuestFilter | undefined, tab?: BoardTab): ListState {
+  if (tab === "mine" || filter === "mine") return { screen: "list", tab: "mine" };
+  return { screen: "list", tab: "all" };
 }
 
 export function renderBoard(options: BoardOptions): () => void {
@@ -125,20 +108,18 @@ export function renderBoard(options: BoardOptions): () => void {
 
   let state: InternalState;
   if (options.initial && options.initial.screen === "list") {
-    state = normalizeList(options.initial.filter, options.initial.tab, options.initial.cat);
+    state = normalizeList(options.initial.filter, options.initial.tab);
   } else {
     state = (options.initial as InternalState) || normalizeList("all");
   }
 
-  /** 进详情前最后一次列表视图（Tab + 分类），返回列表时还原。 */
+  /** 进详情前最后一次列表视图（Tab），返回列表时还原。 */
   let lastList: ListState = state.screen === "list" ? { ...state } : normalizeList("all");
   let quests: Quest[] = mergeQuests(SEED_QUESTS, []);
   /** 只存本机发布的任务（已校验、publisher "me"）；发布后用写回结果整体替换（T-006）。 */
   let localQuests: Quest[] = [];
-  /** mergeQuests 结果（未合成接取态）；接取只改 accepted 后重新 applyAccepted 合成（T-007 Q2）。 */
+  /** mergeQuests 结果（T-025：旧 seed accepted 记录不再显示）。 */
   let merged: Quest[] = mergeQuests(SEED_QUESTS, []);
-  /** 本机接取记录（guild:v1:accepted，T-007 Q1）。 */
-  let accepted: AcceptedRecord[] = [];
   let destroyed = false;
   /** 发布成功后的顶部一行提示（只活到下一次导航）。 */
   let publishedNotice: string | null = null;
@@ -181,7 +162,7 @@ export function renderBoard(options: BoardOptions): () => void {
   let scrollEl: HTMLElement | null = null;
 
   function refreshQuests(): void {
-    quests = applyAccepted(merged, accepted);
+    quests = merged;
   }
 
   function currentScroll(): number {
@@ -309,7 +290,7 @@ export function renderBoard(options: BoardOptions): () => void {
     return bar;
   }
 
-  /** 三 Tab：悬赏任务 / 我的委托 / 我的接取。 */
+  /** 两 Tab：悬赏任务 / 我的委托。 */
   function buildTabs(view: ListState): HTMLElement {
     const tabs = el("div", "board__tabs");
     tabs.setAttribute("role", "tablist");
@@ -321,48 +302,15 @@ export function renderBoard(options: BoardOptions): () => void {
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", on ? "true" : "false");
       btn.dataset.tab = spec.id;
-      btn.dataset.filter = spec.id;
       btn.appendChild(el("span", "board__tab-label", spec.label));
       btn.addEventListener("click", () => {
-        if (state.screen === "list" && state.tab === spec.id && (spec.id !== "all" || state.cat === "all")) return;
+        if (state.screen === "list" && state.tab === spec.id) return;
         pendingScroll = 0;
-        goList({ screen: "list", tab: spec.id, cat: "all" });
+        goList({ screen: "list", tab: spec.id });
       });
       tabs.appendChild(btn);
     });
     return tabs;
-  }
-
-  /** 悬赏任务筛选行：分类 chips + 排序按钮（最新发布，唯一排序；静态展示）。 */
-  function buildFilterRow(view: ListState): HTMLElement {
-    const row = el("div", "board__filterrow");
-    const chips = el("div", "chips board__filters");
-    chips.setAttribute("role", "group");
-    chips.setAttribute("aria-label", "任务分类筛选");
-    CATS.forEach((spec) => {
-      const on = spec.id === view.cat;
-      const btn = el("button", "chip board__chip" + (on ? " is-on" : ""));
-      btn.type = "button";
-      btn.dataset.cat = spec.id;
-      // 兼容旧选择器：分类 code/art 继续带 data-filter；「全部」用 data-cat 避免与悬赏任务 Tab 重名。
-      if (spec.id !== "all") btn.dataset.filter = spec.id;
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      btn.appendChild(el("span", "chip__label", spec.label));
-      btn.addEventListener("click", () => {
-        if (state.screen === "list" && state.tab === "all" && state.cat === spec.id) return;
-        pendingScroll = 0;
-        goList({ screen: "list", tab: "all", cat: spec.id });
-      });
-      chips.appendChild(btn);
-    });
-    row.appendChild(chips);
-
-    const sort = el("button", "board__sort", "最新发布 ▾");
-    sort.type = "button";
-    sort.setAttribute("aria-label", "排序：最新发布");
-    sort.dataset.role = "sort";
-    row.appendChild(sort);
-    return row;
   }
 
   function buildList(scroll: HTMLElement, view: ListState): void {
@@ -379,60 +327,21 @@ export function renderBoard(options: BoardOptions): () => void {
       scroll.appendChild(notice);
     }
 
-    if (view.tab === "all") scroll.appendChild(buildFilterRow(view));
+    const visible = (view.tab === "mine" ? quests.filter((q) => q.publisher === "me") : quests.slice())
+      .sort((a, b) => b.createdAt - a.createdAt);
+    const showPinned = view.tab === "all";
+    const total = visible.length + (showPinned ? 1 : 0);
+    main.dataset.count = String(total);
 
-    if (view.tab === "accepted") {
-      // T-022：「接取指引」固定三步指引 + 旧 accepted 只读记录（有则列出；无则仅指引，不显示空态按钮）。
-      scroll.appendChild(buildAcceptGuide());
-      const legacy = filterQuests(quests, "accepted")
-        .slice()
-        .sort((a, b) => b.createdAt - a.createdAt);
-      main.dataset.count = String(legacy.length);
-      if (legacy.length > 0) {
-        scroll.appendChild(el("h2", "accept-guide__legacy-title", "以前的接取记录（只读）"));
-        const oldList = el("div", "board__list");
-        oldList.dataset.count = String(legacy.length);
-        legacy.forEach((quest) => oldList.appendChild(buildCard(quest)));
-        scroll.appendChild(oldList);
-      }
+    if (total === 0) {
+      scroll.appendChild(buildEmpty());
     } else {
-      let visible: Quest[];
-      if (view.tab === "all") {
-        visible = filterQuests(filterQuests(quests, "all"), view.cat);
-      } else {
-        visible = filterQuests(quests, view.tab);
-      }
-      // 最新发布：createdAt 降序（唯一排序，稳定）。
-      visible = visible.slice().sort((a, b) => b.createdAt - a.createdAt);
-      const showPinned = view.tab === "all" && view.cat === "all";
-      const total = visible.length + (showPinned ? 1 : 0);
-      main.dataset.count = String(total);
-
-      if (total === 0) {
-        scroll.appendChild(buildEmpty(view));
-      } else {
-        const list = el("div", "board__list");
-        list.dataset.count = String(total);
-        if (showPinned) list.appendChild(buildPinnedCard());
-        visible.forEach((quest) => list.appendChild(buildCard(quest)));
-        scroll.appendChild(list);
-      }
+      const list = el("div", "board__list");
+      list.dataset.count = String(total);
+      if (showPinned) list.appendChild(buildPinnedCard());
+      visible.forEach((quest) => list.appendChild(buildCard(quest)));
+      scroll.appendChild(list);
     }
-
-    const topic = el("section", "topic-guide");
-    topic.dataset.role = "topic-guide";
-    topic.appendChild(el("h2", "topic-guide__title", "去小红书逛逛任务墙"));
-    const topicTag = el("p", "topic-guide__topic", NOTE_TOPIC);
-    topicTag.dataset.role = "topic-tag";
-    topic.appendChild(topicTag);
-    topic.appendChild(
-      el(
-        "p",
-        "topic-guide__hint",
-        "在小红书搜索这个话题，能看到别人公开出来的任务单；这里列出的是你本机上的任务。",
-      ),
-    );
-    scroll.appendChild(topic);
 
     // 兼容旧「返回公会场景」入口与测试（主关闭按钮为标题条 ✕ close-board）。
     const back = el("button", "secondary board__leave", "返回公会场景");
@@ -442,45 +351,25 @@ export function renderBoard(options: BoardOptions): () => void {
     scroll.appendChild(back);
   }
 
-  /** 空状态：我的委托 / 我的接取带「去发布」按钮；分类筛选无结果给提示。 */
-  function buildEmpty(view: ListState): HTMLElement {
+  /** 空状态（T-025）：最多一行短句 + 去发布按钮。 */
+  function buildEmpty(): HTMLElement {
     const stub = el("section", "stub board__empty");
     const art = el("span", "board__empty-art");
     art.setAttribute("aria-hidden", "true");
     stub.appendChild(art);
-
-    if (view.tab === "mine") {
-      stub.appendChild(el("p", "stub__title", "你还没有在本机发布过任务"));
-      stub.appendChild(el("p", "stub__hint", "点下面的「发布悬赏」写下第一条。"));
-      const goBtn = el("button", "primary board__empty-cta", "去发布悬赏");
-      goBtn.type = "button";
-      goBtn.dataset.action = "empty-publish";
-      goBtn.addEventListener("click", () => {
-        pendingScroll = 0;
-        go({ screen: "publish" });
-      });
-      stub.appendChild(goBtn);
-      return stub;
-    }
-    stub.appendChild(el("p", "stub__title", "这一类暂时没有悬赏"));
-    stub.appendChild(el("p", "stub__hint", "换个分类看看，或点「全部」查看所有悬赏。"));
+    stub.appendChild(el("p", "stub__title", "还没有发布过悬赏"));
+    const goBtn = el("button", "primary board__empty-cta", "去发布悬赏");
+    goBtn.type = "button";
+    goBtn.dataset.action = "empty-publish";
+    goBtn.addEventListener("click", () => {
+      pendingScroll = 0;
+      go({ screen: "publish" });
+    });
+    stub.appendChild(goBtn);
     return stub;
   }
 
-  /** T-022 接取指引：固定在「接取指引」Tab 顶部，不让玩家再误以为能在站内接取。 */
-  function buildAcceptGuide(): HTMLElement {
-    const guide = el("section", "accept-guide");
-    guide.dataset.role = "accept-guide";
-    guide.appendChild(el("h2", "accept-guide__title", "如何接取"));
-    const steps = el("ol", "accept-guide__steps");
-    steps.appendChild(el("li", "accept-guide__step", "在「悬赏任务」里选一条任务"));
-    steps.appendChild(el("li", "accept-guide__step", "点「接取任务」，跳转小红书发布求接帖"));
-    steps.appendChild(el("li", "accept-guide__step", "在笔记评论区与悬赏人联系"));
-    guide.appendChild(steps);
-    return guide;
-  }
-
-  /** 底部固定区：金色主按钮「发布悬赏」+ 副标语。 */
+  /** 底部固定区：金色主按钮「发布悬赏」（T-025 去副标语）。 */
   function buildFoot(): HTMLElement {
     const foot = el("footer", "board__foot");
     const publish = el("button", "primary board__publish");
@@ -496,7 +385,6 @@ export function renderBoard(options: BoardOptions): () => void {
       go({ screen: "publish" });
     });
     foot.appendChild(publish);
-    foot.appendChild(el("p", "board__tagline", "发布任务，让冒险者助你完成委托"));
     return foot;
   }
 
@@ -548,8 +436,7 @@ export function renderBoard(options: BoardOptions): () => void {
     reward.appendChild(el("span", "quest-card__reward-v", quest.rewardLabel));
     side.appendChild(reward);
 
-    const acceptedIds = accepted.map((r) => r.id);
-    if (quest.publisher !== "me" && canAcceptQuest(quest, acceptedIds)) {
+    if (quest.publisher !== "me" && canAcceptQuest(quest, [])) {
       const take = el("button", "quest-card__act quest-card__act--blue", "接取任务");
       take.type = "button";
       take.dataset.action = "accept-card";
@@ -646,12 +533,9 @@ export function renderBoard(options: BoardOptions): () => void {
 
     const quest = resolveQuest(id);
     if (!quest) {
-      scroll.appendChild(buildPanelHead("任务不存在或已失效", "回列表重新挑一条吧。"));
+      scroll.appendChild(buildPanelHead("任务不存在或已失效"));
       const stub = el("section", "stub board__missing");
       stub.appendChild(el("p", "stub__title", "这条任务找不到了"));
-      stub.appendChild(
-        el("p", "stub__hint", "可能是本地记录被清理或已经失效，返回列表可以看到其它任务。"),
-      );
       scroll.appendChild(stub);
       return;
     }
@@ -700,35 +584,26 @@ export function renderBoard(options: BoardOptions): () => void {
     detail.appendChild(detailRow("状态", pinned ? "征集" : statusLabel(quest.status)));
     detail.appendChild(detailRow("发布者", publisherLabel(quest, nickname)));
     detail.appendChild(detailRow("发布时间", formatQuestDate(quest.createdAt)));
-    if (pinned) {
-      detail.appendChild(
-        detailRow("说明", "这是置顶的虚拟任务，不写入本机记录；可点「发布悬赏」或「接取任务」开始。"),
-      );
-    }
     scroll.appendChild(detail);
 
     scroll.appendChild(buildDetailActions(quest));
   }
 
-  /** 详情 / 发布页的纸面标题（替代旧 screen__head）。 */
-  function buildPanelHead(title: string, sub: string): HTMLElement {
+  /** 详情 / 发布页的纸面标题（替代旧 screen__head；T-025 起说明副标题可选）。 */
+  function buildPanelHead(title: string, sub?: string): HTMLElement {
     const head = el("header", "board__head");
     head.appendChild(el("p", "eyebrow", "冒险者公会"));
     head.appendChild(el("h2", "board__head-title", title));
-    head.appendChild(el("p", "board__head-sub", sub));
+    if (sub) head.appendChild(el("p", "board__head-sub", sub));
     return head;
   }
 
   /** 详情底部操作区（T-022：接取/发布走 postNote；置顶虚拟任务双 CTA；旧接取只读）。 */
   function buildDetailActions(quest: Quest): HTMLElement {
     const actions = el("div", "quest-actions");
-    const acceptedIds = accepted.map((r) => r.id);
     const pinned = isPinnedQuestId(quest.id);
 
     if (pinned) {
-      actions.appendChild(
-        el("p", "quest-actions__hint", "置顶征集：把任务发布到公告板并发布到小红书；冒险者选一条任务接取。"),
-      );
       const pub = el("button", "secondary", "发布悬赏");
       pub.type = "button";
       pub.dataset.action = "pinned-publish";
@@ -758,8 +633,6 @@ export function renderBoard(options: BoardOptions): () => void {
     }
 
     if (quest.publisher === "me") {
-      actions.appendChild(el("p", "quest-actions__hint", "这是你发布的任务，等别的冒险者来接吧"));
-
       const post = el("button", "primary", "再发一次到小红书");
       post.type = "button";
       post.dataset.action = "post-note";
@@ -786,7 +659,7 @@ export function renderBoard(options: BoardOptions): () => void {
       appendShare(actions);
       return actions;
     }
-    if (!canAcceptQuest(quest, acceptedIds)) {
+    if (!canAcceptQuest(quest, [])) {
       actions.appendChild(el("p", "quest-actions__hint", "已被接取（公会委托）"));
       appendShare(actions);
       return actions;
@@ -962,7 +835,7 @@ export function renderBoard(options: BoardOptions): () => void {
     if (commentBusy || destroyed) return;
     const quest = resolveQuest(id);
     if (!quest || quest.publisher === "me") return;
-    if (!canAcceptQuest(quest, accepted.map((r) => r.id))) return;
+    if (!canAcceptQuest(quest, [])) return;
 
     commentError = null;
     commentBusy = true;
@@ -1005,7 +878,7 @@ export function renderBoard(options: BoardOptions): () => void {
     if (intentBusy || destroyed) return;
     const quest = resolveQuest(id);
     if (!quest || quest.publisher === "me") return;
-    if (!canAcceptQuest(quest, accepted.map((r) => r.id))) return;
+    if (!canAcceptQuest(quest, [])) return;
 
     intentNotice = null;
     intentError = null;
@@ -1055,6 +928,7 @@ export function renderBoard(options: BoardOptions): () => void {
     const res = await postQuestNote({
       title: buildNoteTitle(quest, "accept-intent"),
       content: buildNoteContent(quest, nickname, "accept-intent"),
+      tags: NOTE_TOPIC,
       pageType: "photo_publish",
       mediaInfo: { image_resources: [{ url: imageUrl }] },
     });
@@ -1133,6 +1007,7 @@ export function renderBoard(options: BoardOptions): () => void {
     const res = await postQuestNote({
       title: buildNoteTitle(quest),
       content: buildNoteContent(quest, nickname),
+      tags: NOTE_TOPIC,
       pageType: "photo_publish",
       mediaInfo: { image_resources: [{ url: imageUrl }] },
     });
@@ -1215,9 +1090,7 @@ export function renderBoard(options: BoardOptions): () => void {
     backList.addEventListener("click", () => goList({ ...lastList }));
     scroll.appendChild(backList);
 
-    scroll.appendChild(
-      buildPanelHead("发布任务", "填好后只保存在本机，刷新也在；提交后会唤起小红书发布页，发布结果以小红书为准。"),
-    );
+    scroll.appendChild(buildPanelHead("发布任务"));
 
     const sheet = el("div", "board__sheet");
     scroll.appendChild(sheet);
@@ -1240,9 +1113,9 @@ export function renderBoard(options: BoardOptions): () => void {
             (payload.lostOnReload ? "（当前环境不支持本地保存，刷新后会丢失）" : "（排在列表最前）"),
         );
         publishedNotice = parts.join(" ");
-        lastList = { screen: "list", tab: "mine", cat: "all" };
+        lastList = { screen: "list", tab: "mine" };
         pendingScroll = 0;
-        state = { screen: "list", tab: "mine", cat: "all" };
+        state = { screen: "list", tab: "mine" };
         wantFocus = true;
         render();
         void appendEvent(store, "quest_published");
@@ -1276,14 +1149,13 @@ export function renderBoard(options: BoardOptions): () => void {
   root.appendChild(main);
   render();
 
-  // 加载本机发布的任务与接取记录，到达后合并重绘（保持当前筛选 / 详情与滚动位置）。
-  void Promise.all([loadStoredQuests(store), loadAccepted(store)]).then(
-    ([stored, acceptedRecords]) => {
+  // 加载本机发布的任务，到达后合并重绘（保持当前 Tab / 详情与滚动位置）；旧 accepted 记录不再读取展示。
+  void Promise.all([loadStoredQuests(store)]).then(
+    ([stored]) => {
       if (destroyed) return;
       const kept = stored.filter(isQuest);
       localQuests = kept;
       merged = mergeQuests(SEED_QUESTS, kept);
-      accepted = acceptedRecords;
       refreshQuests();
       // 正在发布表单里时不重绘（免得顶掉输入）；列表 / 详情照常刷新。
       if (state.screen === "publish") return;

@@ -409,7 +409,18 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   // ---------- 舞台：等比适配 + 阻止滚动 ----------
   function fit(): void {
     const vw = main.clientWidth || window.innerWidth || SCENE_W;
-    const vh = main.clientHeight || window.innerHeight || SCENE_H;
+    // T-025：clientHeight 含 padding（顶部 xhs 顶栏预留），可用高度须扣除上下 padding。
+    let padTop = 0;
+    let padBottom = 0;
+    try {
+      const cs = getComputedStyle(main);
+      padTop = parseFloat(cs.paddingTop) || 0;
+      padBottom = parseFloat(cs.paddingBottom) || 0;
+    } catch {
+      // 极简环境无 getComputedStyle 时按无 padding 处理
+    }
+    const availH = Math.max(0, (main.clientHeight || window.innerHeight || SCENE_H) - padTop - padBottom);
+    const vh = availH || window.innerHeight || SCENE_H;
     if (!vw || !vh) return;
     const scale = Math.min(vw / SCENE_W, vh / SCENE_H);
     frame.style.width = Math.max(1, Math.floor(SCENE_W * scale)) + "px";

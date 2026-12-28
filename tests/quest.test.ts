@@ -1,21 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
+  COMMENT_DRAFT_MAX,
+  NOTE_CONTENT_MAX,
+  NOTE_TOPIC,
+  PINNED_QUEST,
   QUEST_DESC_MAX,
+  QUEST_FILTERS,
   QUEST_LOCAL_MAX,
   QUEST_NOTE_MAX,
   QUEST_REWARD_MAX,
   QUEST_TITLE_MAX,
   QUESTS_ACCEPTED_MAX,
-  COMMENT_DRAFT_MAX,
-  NOTE_CONTENT_MAX,
-  NOTE_TOPIC,
-  QUEST_FILTERS,
   SEED_QUESTS,
   SEED_TIME_BASE,
   adventureRank,
   applyAccepted,
-  buildLocalQuest,
   buildCommentDraft,
+  buildLocalQuest,
   buildNoteContent,
   buildNoteTitle,
   canAcceptQuest,
@@ -35,10 +36,6 @@ import {
   type QuestFormInput,
 } from "../src/domain/quest";
 
-function clone(): Quest[] {
-  return JSON.parse(JSON.stringify(SEED_QUESTS)) as Quest[];
-}
-
 function make(over: Partial<Quest> = {}): Quest {
   return {
     id: "me-1",
@@ -55,47 +52,35 @@ function make(over: Partial<Quest> = {}): Quest {
   };
 }
 
-describe("预置种子任务（T-005 Q1 / Q7）", () => {
-  it("8 条：4 代码 + 4 美工；7 open + 1 accepted（acceptedBy seed）；id 稳定 seed-01…seed-08", () => {
-    expect(SEED_QUESTS.length).toBe(8);
-    const code = SEED_QUESTS.filter((q) => q.category === "code").length;
-    const art = SEED_QUESTS.filter((q) => q.category === "art").length;
-    expect(code).toBe(4);
-    expect(art).toBe(4);
+/** 测试用合成委托（T-025 起 SEED_QUESTS 已清空，领域逻辑用 fixture 验证）。 */
+function seedQuest(over: Partial<Quest> = {}): Quest {
+  return make({ id: "seed-x", publisher: "seed", createdAt: SEED_TIME_BASE - 1000, ...over });
+}
 
-    const open = SEED_QUESTS.filter((q) => q.status === "open").length;
-    const accepted = SEED_QUESTS.filter((q) => q.status === "accepted");
-    expect(open).toBe(7);
-    expect(accepted.length).toBe(1);
-    expect(accepted[0].acceptedBy).toBe("seed");
+const SEEDS: Quest[] = [
+  seedQuest({ id: "seed-a", category: "code", createdAt: SEED_TIME_BASE - 1000 }),
+  seedQuest({ id: "seed-b", category: "art", createdAt: SEED_TIME_BASE - 2000 }),
+  seedQuest({ id: "seed-taken", status: "accepted", acceptedBy: "seed", createdAt: SEED_TIME_BASE - 3000 }),
+];
 
-    expect(SEED_QUESTS.map((q) => q.id)).toEqual([
-      "seed-01",
-      "seed-02",
-      "seed-03",
-      "seed-04",
-      "seed-05",
-      "seed-06",
-      "seed-07",
-      "seed-08",
-    ]);
-    expect(new Set(SEED_QUESTS.map((q) => q.id)).size).toBe(8);
+describe("种子任务移除（T-025）与置顶征集", () => {
+  it("SEED_QUESTS 为空数组；8 条 demo 不再进入领域层", () => {
+    expect(SEED_QUESTS).toEqual([]);
+    expect(SEED_QUESTS.length).toBe(0);
   });
 
-  it("每条都通过 isQuest；标题 ≤20 字、描述 ≤200 字；种子全部 publisher seed、createdAt 固定常量", () => {
-    SEED_QUESTS.forEach((q) => {
-      expect(isQuest(q)).toBe(true);
-      expect(q.title.length).toBeLessThanOrEqual(QUEST_TITLE_MAX);
-      expect(q.description.length).toBeLessThanOrEqual(QUEST_DESC_MAX);
-      expect(q.publisher).toBe("seed");
-      expect(q.createdAt).toBeLessThanOrEqual(SEED_TIME_BASE);
-    });
-    const times = SEED_QUESTS.map((q) => q.createdAt);
-    expect(new Set(times).size).toBe(8);
-  });
-
-  it("种子文案不含「报酬 / 接单 / 其他用户」这类措辞（Q8）", () => {
-    const text = SEED_QUESTS.map((q) => [q.title, q.description, q.rewardLabel, q.deliveryNote].join(" ")).join(" ");
+  it("置顶征集任务：专用分类不参与存储校验；publisher seed / open / 待接取；文案不含红线词", () => {
+    expect(isQuest(PINNED_QUEST)).toBe(false);
+    expect(PINNED_QUEST.category).toBe("guild-collect");
+    expect(PINNED_QUEST.publisher).toBe("seed");
+    expect(PINNED_QUEST.status).toBe("open");
+    expect(PINNED_QUEST.acceptedBy).toBeNull();
+    const text = [
+      PINNED_QUEST.title,
+      PINNED_QUEST.description,
+      PINNED_QUEST.rewardLabel,
+      PINNED_QUEST.deliveryNote,
+    ].join(" ");
     expect(text).not.toContain("报酬");
     expect(text).not.toContain("接单");
     expect(text).not.toContain("其他用户");
@@ -129,7 +114,7 @@ describe("isQuest 校验（Q2 容错入口）", () => {
 });
 
 describe("mergeQuests（Q1 / Q2）", () => {
-  it("本地任务在前（createdAt 倒序）、种子在后；非法项与种子发布者混入项被丢弃", () => {
+  it("本地任务在前（createdAt 倒序）、种子在后；非法项与种子混入本机项被丢弃", () => {
     const mine = [
       make({ id: "me-old", createdAt: 100 }),
       make({ id: "me-new", createdAt: 300 }),
@@ -137,43 +122,42 @@ describe("mergeQuests（Q1 / Q2）", () => {
       { ...make({ id: "me-seedpub" }), publisher: "seed" },
       null,
     ];
-    const merged = mergeQuests(SEED_QUESTS, mine);
-    expect(merged.length).toBe(10);
+    const merged = mergeQuests(SEEDS, mine);
+    expect(merged.length).toBe(5);
     expect(merged.slice(0, 2).map((q) => q.id)).toEqual(["me-new", "me-old"]);
-    expect(merged.slice(2).map((q) => q.id)).toEqual(SEED_QUESTS.map((q) => q.id));
+    expect(merged.slice(2).map((q) => q.id)).toEqual(SEEDS.map((q) => q.id));
+    expect(mergeQuests([], mine).map((q) => q.id)).toEqual(["me-new", "me-old"]);
   });
 
   it("id 重复只保留先到的一条（本地优先、种子里撞 id 也不重复）", () => {
-    const merged = mergeQuests(SEED_QUESTS, [make({ id: "seed-01" }), make({ id: "me-1" })]);
-    expect(merged.length).toBe(9);
-    expect(merged[0].id).toBe("seed-01");
+    const merged = mergeQuests(SEEDS, [make({ id: "seed-a" }), make({ id: "me-1" })]);
+    expect(merged.length).toBe(4);
+    expect(merged.slice(0, 2).map((q) => q.id)).toEqual(["seed-a", "me-1"]);
     expect(merged[0].publisher).toBe("me");
-    expect(merged.filter((q) => q.id === "seed-01").length).toBe(1);
+    expect(merged.filter((q) => q.id === "seed-a").length).toBe(1);
   });
 
   it("本地任务为空时就是种子列表本身", () => {
-    const merged = mergeQuests(SEED_QUESTS, []);
-    expect(merged.map((q) => q.id)).toEqual(SEED_QUESTS.map((q) => q.id));
+    const merged = mergeQuests(SEEDS, []);
+    expect(merged.map((q) => q.id)).toEqual(SEEDS.map((q) => q.id));
   });
 });
 
 describe("筛选与查询（Q4）", () => {
   it("all / code / art 按分类；mine 只留本机发布", () => {
     const mine = [make({ id: "me-1" })];
-    const merged = mergeQuests(SEED_QUESTS, mine);
-    expect(filterQuests(merged, "all").length).toBe(9);
+    const merged = mergeQuests(SEEDS, mine);
+    expect(filterQuests(merged, "all").length).toBe(4);
     expect(filterQuests(merged, "code").every((q) => q.category === "code")).toBe(true);
-    expect(filterQuests(merged, "code").length).toBe(5);
-    expect(filterQuests(merged, "art").length).toBe(4);
-    expect(filterQuests(SEED_QUESTS, "code").length).toBe(4);
-    expect(filterQuests(SEED_QUESTS, "art").length).toBe(4);
+    expect(filterQuests(merged, "code").length).toBe(3);
+    expect(filterQuests(merged, "art").length).toBe(1);
     expect(filterQuests(merged, "mine").map((q) => q.id)).toEqual(["me-1"]);
-    expect(filterQuests(SEED_QUESTS, "mine")).toEqual([]);
+    expect(filterQuests(SEEDS, "mine")).toEqual([]);
   });
 
   it("findQuest 命中与落空", () => {
-    expect(findQuest(SEED_QUESTS, "seed-03")?.title).toBe(SEED_QUESTS[2].title);
-    expect(findQuest(SEED_QUESTS, "seed-99")).toBeNull();
+    expect(findQuest(SEEDS, "seed-b")?.title).toBe("我发布的任务");
+    expect(findQuest(SEEDS, "seed-99")).toBeNull();
   });
 });
 
@@ -184,21 +168,13 @@ describe("文案与日期（Q8 / Q11）", () => {
     expect(statusLabel("open")).toBe("待接取");
     expect(statusLabel("accepted")).toBe("已接取");
     expect(publisherLabel(make(), "小冒险家")).toBe("小冒险家（我）");
-    expect(publisherLabel(SEED_QUESTS[0], "小冒险家")).toBe("公会委托");
+    expect(publisherLabel(SEEDS[0], "小冒险家")).toBe("公会委托");
   });
 
-  it("日期显示为绝对 mm-dd（种子固定 12-24）", () => {
+  it("日期显示为绝对 mm-dd（固定时间基准 12-24）", () => {
     expect(formatQuestDate(SEED_TIME_BASE)).toBe("12-24");
     const jan5 = new Date(2026, 0, 5, 9, 0).getTime();
     expect(formatQuestDate(jan5)).toBe("01-05");
-  });
-});
-
-describe("种子列表可独立断言", () => {
-  it("克隆种子上执行 filter 不改变 SEED_QUESTS 本体", () => {
-    const copy = clone();
-    copy[0].title = "改过的";
-    expect(SEED_QUESTS[0].title).not.toBe("改过的");
   });
 });
 
@@ -228,15 +204,14 @@ describe("发布表单归一化与校验（T-006 Q3–Q6）", () => {
     expect(clean.deliveryNote).toBe("a\n\nb");
   });
 
-  it("空字段 / 纯空白 / 非法分类：逐字段报错（提示文案不含「报酬 / 接单 / 其他用户」）", () => {
+  it("空字段 / 纯空白 / 非法分类：逐字段报错，谢礼文案精简（T-025）", () => {
     const errors = validateQuestInput(
       normalizeQuestInput({ title: "   ", category: "text", description: "\n \n", rewardLabel: "", deliveryNote: " " }),
     );
     expect(hasQuestErrors(errors)).toBe(true);
     expect(errors.title).toBe("请输入标题");
     expect(errors.description).toBe("请写一句任务描述");
-    expect(errors.rewardLabel).toContain("谢礼");
-    expect(errors.rewardLabel).toContain("不用写真实金额");
+    expect(errors.rewardLabel).toBe("请写一句谢礼");
     expect(errors.deliveryNote).toBeTruthy();
     expect(errors.category).toBe("请选择任务分类");
     const all = Object.keys(errors).map((k) => (errors as Record<string, string>)[k]).join(" ");
@@ -254,12 +229,10 @@ describe("发布表单归一化与校验（T-006 Q3–Q6）", () => {
       deliveryNote: "字".repeat(QUEST_NOTE_MAX),
     };
     expect(hasQuestErrors(validateQuestInput(ok))).toBe(false);
-
-    const bad = { ...ok };
-    expect(validateQuestInput({ ...bad, title: ok.title + "多" }).title).toBe("标题最多 20 个字");
-    expect(validateQuestInput({ ...bad, description: ok.description + "多" }).description).toBe("描述最多 200 个字");
-    expect(validateQuestInput({ ...bad, rewardLabel: ok.rewardLabel + "多" }).rewardLabel).toBe("谢礼最多 20 个字");
-    expect(validateQuestInput({ ...bad, deliveryNote: ok.deliveryNote + "多" }).deliveryNote).toBe("交付说明最多 100 个字");
+    expect(validateQuestInput({ ...ok, title: ok.title + "多" }).title).toBe("标题最多 20 个字");
+    expect(validateQuestInput({ ...ok, description: ok.description + "多" }).description).toBe("描述最多 200 个字");
+    expect(validateQuestInput({ ...ok, rewardLabel: ok.rewardLabel + "多" }).rewardLabel).toBe("谢礼最多 20 个字");
+    expect(validateQuestInput({ ...ok, deliveryNote: ok.deliveryNote + "多" }).deliveryNote).toBe("交付说明最多 100 个字");
   });
 });
 
@@ -306,23 +279,10 @@ describe("buildLocalQuest（T-006 Q7：id 与字段形状）", () => {
   });
 });
 
-/* ---------------- 接取记录与成长反馈（T-007） ---------------- */
-
 describe("接取状态机（T-007 Q1 / Q2 / Q8 / Q17）", () => {
-  const seedOpen = SEED_QUESTS.filter((q) => q.status === "open")[0];
-  const seedTaken = SEED_QUESTS.filter((q) => q.status === "accepted")[0];
-  const mine: Quest = {
-    id: "me-1",
-    title: "我发布的任务",
-    category: "code",
-    description: "描述",
-    rewardLabel: "热可可",
-    deliveryNote: "交付",
-    publisher: "me",
-    status: "open",
-    acceptedBy: null,
-    createdAt: SEED_TIME_BASE + 1,
-  };
+  const seedOpen = SEEDS.filter((q) => q.status === "open")[0];
+  const seedTaken = SEEDS.filter((q) => q.status === "accepted")[0];
+  const mine: Quest = make({ id: "me-1", createdAt: SEED_TIME_BASE + 1 });
 
   it("常量与筛选表：上限 50、5 项筛选", () => {
     expect(QUESTS_ACCEPTED_MAX).toBe(50);
@@ -333,36 +293,38 @@ describe("接取状态机（T-007 Q1 / Q2 / Q8 / Q17）", () => {
   it("normalizeAcceptedList：过滤非法项、同 id 保留最早 at", () => {
     expect(
       normalizeAcceptedList([
-        { id: "seed-01", at: 9 },
-        { id: "seed-02", at: 4 },
-        { id: "seed-01", at: 2 },
+        { id: "a", at: 9 },
+        { id: "b", at: 4 },
+        { id: "a", at: 2 },
         { id: "", at: 1 },
         { id: "x".repeat(65), at: 1 },
-        { id: "seed-03", at: "3" },
+        { id: "c", at: "3" },
         null,
       ]),
     ).toEqual([
-      { id: "seed-01", at: 2 },
-      { id: "seed-02", at: 4 },
+      { id: "a", at: 2 },
+      { id: "b", at: 4 },
     ]);
   });
 
-  it("canAcceptQuest：只接种子 open 且未在我接取记录里的任务", () => {
+  it("canAcceptQuest：只接种子 open 且未在我接取记录里的任务（含置顶征集）", () => {
     expect(canAcceptQuest(seedOpen, [])).toBe(true);
     expect(canAcceptQuest(seedOpen, [seedOpen.id])).toBe(false);
     expect(canAcceptQuest(seedTaken, [])).toBe(false);
     expect(canAcceptQuest(mine, [])).toBe(false);
+    expect(canAcceptQuest(PINNED_QUEST, [])).toBe(true);
+    expect(canAcceptQuest(PINNED_QUEST, [PINNED_QUEST.id])).toBe(false);
   });
 
-  it("applyAccepted：返回新对象不改入参 / 种子；未知 id 与已 accepted 不覆盖；me 任务不应用", () => {
-    const before = JSON.stringify(SEED_QUESTS);
-    const seeds = mergeQuests(SEED_QUESTS, []);
+  it("applyAccepted：返回新对象不改入参；未知 id 与已 accepted 不覆盖；me 任务不应用", () => {
+    const before = JSON.stringify(SEEDS);
+    const seeds = mergeQuests(SEEDS, []);
     const out = applyAccepted(seeds, [
       { id: seedOpen.id, at: 1 },
       { id: seedTaken.id, at: 2 },
       { id: "seed-unknown", at: 3 },
     ]);
-    expect(JSON.stringify(SEED_QUESTS)).toBe(before);
+    expect(JSON.stringify(SEEDS)).toBe(before);
     const hit = findQuest(out, seedOpen.id)!;
     expect(hit.status).toBe("accepted");
     expect(hit.acceptedBy).toBe("me");
@@ -370,7 +332,6 @@ describe("接取状态机（T-007 Q1 / Q2 / Q8 / Q17）", () => {
     const taken = findQuest(out, seedTaken.id)!;
     expect(taken.acceptedBy).toBe("seed");
     expect(taken.status).toBe("accepted");
-
     const withMine = [mine].concat(seeds);
     const out2 = applyAccepted(withMine, [{ id: "me-1", at: 1 }]);
     expect(findQuest(out2, "me-1")!.acceptedBy).toBeNull();
@@ -378,11 +339,11 @@ describe("接取状态机（T-007 Q1 / Q2 / Q8 / Q17）", () => {
   });
 
   it("filterQuests(\"accepted\")：只回我接取的任务", () => {
-    const list = applyAccepted(mergeQuests(SEED_QUESTS, []), [{ id: seedOpen.id, at: 1 }]);
+    const list = applyAccepted(mergeQuests(SEEDS, []), [{ id: seedOpen.id, at: 1 }]);
     const accepted = filterQuests(list, "accepted");
     expect(accepted.length).toBe(1);
     expect(accepted[0].id).toBe(seedOpen.id);
-    expect(filterQuests(list, "all").length).toBe(8);
+    expect(filterQuests(list, "all").length).toBe(3);
   });
 
   it("adventureRank：score = 发布×2 + 接取，level 1..5，称号表", () => {
@@ -397,7 +358,7 @@ describe("接取状态机（T-007 Q1 / Q2 / Q8 / Q17）", () => {
   });
 });
 
-describe("任务墙笔记模板（T-008 Q4 / Q5）", () => {
+describe("任务墙笔记模板（T-008 Q4 / Q5 / T-025 tags 兜底）", () => {
   const quest: Quest = {
     id: "me-1",
     title: "帮我画一张公会徽章草图",
@@ -422,9 +383,10 @@ describe("任务墙笔记模板（T-008 Q4 / Q5）", () => {
     expect(buildNoteTitle(long).length).toBe(QUEST_TITLE_MAX);
   });
 
-  it("buildNoteContent：含模板各段、话题首行、发布者/日期与末句", () => {
+  it("buildNoteContent：话题首行带显式空格+换行，各段与末句齐全", () => {
     const text = buildNoteContent(quest, "小冒险家");
-    expect(text.split("\n")[0]).toBe("#冒险者公会任务单");
+    expect(text.split("\n")[0]).toBe("#冒险者公会任务单 ");
+    expect(text.split("\n")[1]).toBe("");
     expect(text).toContain("【任务】帮我画一张公会徽章草图");
     expect(text).toContain("【分类】美工任务");
     expect(text).toContain("【谢礼】一袋橘子");
@@ -436,31 +398,32 @@ describe("任务墙笔记模板（T-008 Q4 / Q5）", () => {
     expect(text.length).toBeLessThanOrEqual(NOTE_CONTENT_MAX);
   });
 
-  it("buildNoteContent：名称截断到 ≤1000；不含红线词与 http", () => {
+  it("buildNoteContent：accept-intent 同样话题首行+显式换行；两种模板均无红线词与 http", () => {
+    const intent = buildNoteContent(quest, "小冒险家", "accept-intent");
+    expect(intent.startsWith("#冒险者公会任务单 \n")).toBe(true);
+    expect(intent).toContain("【想接的任务】帮我画一张公会徽章草图");
+    expect(buildNoteTitle(quest, "accept-intent")).toBe("想接：帮我画一张公会徽章草图");
+
     const long: Quest = {
       ...quest,
       title: "标".repeat(20),
       description: "描".repeat(200),
       deliveryNote: "交".repeat(100),
     };
-    const text = buildNoteContent(long, "昵称".repeat(6));
-    expect(text.length).toBeLessThanOrEqual(NOTE_CONTENT_MAX);
-    for (const word of ["报酬", "接单", "其他用户", "信用评级", "http", "已发布成功", "已通过审核"]) {
-      expect(text).not.toContain(word);
+    for (const text of [buildNoteContent(long, "昵称".repeat(6)), buildNoteContent(long, "昵称")]) {
+      expect(text.length).toBeLessThanOrEqual(NOTE_CONTENT_MAX);
+      for (const word of ["报酬", "接单", "其他用户", "信用评级", "http", "已发布成功", "已通过审核"]) {
+        expect(text).not.toContain(word);
+      }
     }
-    // 超限输入被 slice 到 1000（防御，实际表单限长到不了这里）
-    const over = {
-      ...long,
-      description: "描".repeat(2000),
-    } as unknown as Quest;
+    const over = { ...long, description: "描".repeat(2000) } as unknown as Quest;
     expect(buildNoteContent(over, "小冒险家").length).toBe(NOTE_CONTENT_MAX);
   });
 });
 
-
 describe("评论区接单话术（T-009 Q5）", () => {
   it("buildCommentDraft：含昵称与标题、≤120、无红线词与 http", () => {
-    const q: Quest = { ...SEED_QUESTS[0], title: "帮我画一张像素头像" };
+    const q: Quest = { ...SEEDS[0], title: "帮我画一张像素头像" };
     const text = buildCommentDraft(q, "小冒险家");
     expect(text).toBe("嗨，我是小冒险家。这条「帮我画一张像素头像」我想接！会按交付说明来做～");
     expect(text).toContain("小冒险家");
@@ -473,9 +436,9 @@ describe("评论区接单话术（T-009 Q5）", () => {
   });
 
   it("buildCommentDraft：超长输入被 slice 到 COMMENT_DRAFT_MAX", () => {
-    const long: Quest = { ...SEED_QUESTS[0], title: "标".repeat(20) };
+    const long: Quest = { ...SEEDS[0], title: "标".repeat(20) };
     expect(buildCommentDraft(long, "昵".repeat(12)).length).toBeLessThanOrEqual(COMMENT_DRAFT_MAX);
-    const over = { ...SEED_QUESTS[0], title: "标".repeat(400) } as unknown as Quest;
+    const over = { ...SEEDS[0], title: "标".repeat(400) } as unknown as Quest;
     expect(buildCommentDraft(over, "小冒险家").length).toBe(COMMENT_DRAFT_MAX);
   });
 });

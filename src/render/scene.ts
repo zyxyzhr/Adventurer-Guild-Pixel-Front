@@ -1,7 +1,7 @@
 /**
  * 公会场景渲染（S2 / T-017 坐标 v2）：背景与四物件用已入库素材（2× 直贴），缺图 / 抛错回落代码占位。
  * 角色：有 roster sheet → 3 视角行走帧动画；只有 front → 静止；都缺 / 无名册 → drawAvatarRect 占位。
- * 叠放顺序：背景 → 地毯 → 公告板 → y-sort(椅 396 / 桌 396 / 看板娘 404 / 角色 pos.y；同 y 角色后画在上)。
+ * 叠放顺序：背景 → 地毯 → 公告板 → y-sort(椅 396 / 桌 396 / 看板娘 389 / 桌 396 / 角色 pos.y；同 y 角色后画在上)。
  */
 
 import type { CharacterProfile } from "../domain/profile";
@@ -189,7 +189,8 @@ export function drawActor(
 /**
  * 画完整一帧场景（T-017 坐标 v2）。
  * - 每帧重设 2× 变换与 imageSmoothingEnabled=false，全部绘制写 LP。
- * - 背景（缺 hall 用代码占位：墙 y<176、地板 ≥176、木纹线）→ 地毯 → 公告板 → y-sort(椅/桌/角色)。
+ * - 背景（缺 hall 用代码占位：墙 y<176、地板 ≥176、木纹线）→ 地毯 → 公告板 → y-sort(椅/桌/看板娘/角色)。
+ * - T-025：看板娘脚底 389 在桌脚 396 之前，桌子后画压住看板娘下半身（柜台接待）。
  */
 export function drawScene(
   ctx: CanvasRenderingContext2D,
@@ -227,6 +228,7 @@ export function drawScene(
   const layer = [
     { foot: PROP_RECTS.chair.y + PROP_RECTS.chair.h, order: 0, key: "chair" as const },
     { foot: PROP_RECTS.table.y + PROP_RECTS.table.h, order: 0, key: "table" as const },
+    // NPC_FOOT.y = 389 < 桌脚 396：桌子后画，桌面遮住看板娘下半身。
     { foot: NPC_FOOT.y, order: 0, key: "npc" as const },
     { foot: Math.round(pos.y), order: 1, key: "avatar" as const },
   ];

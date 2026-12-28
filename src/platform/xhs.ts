@@ -10,6 +10,8 @@ export interface PostNoteImageResource {
 export interface PostNoteOptions {
   title: string;
   content: string;
+  /** T-025：话题/标签（空格分隔、带 # 前缀）；与 content 首行话题一起传，兼容 tags 回填不稳定。 */
+  tags?: string;
   pageType?: string;
   mediaInfo: {
     image_resources?: PostNoteImageResource[];

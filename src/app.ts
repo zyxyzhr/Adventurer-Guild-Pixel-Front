@@ -130,7 +130,6 @@ function renderCreate(ctx: Session): void {
   const head = el("header", "screen__head");
   head.appendChild(el("p", "eyebrow", "冒险者公会"));
   head.appendChild(el("h1", "screen__title", "创建你的冒险者"));
-  head.appendChild(el("p", "screen__sub", "选一个喜欢的角色，起个昵称，就能进公会大厅。"));
   main.appendChild(head);
 
   if (list.length === 0) {
@@ -206,6 +205,11 @@ function renderCreate(ctx: Session): void {
   nickField.appendChild(input);
   form.appendChild(nickField);
   form.appendChild(errorSlot("nickname"));
+  input.addEventListener("input", () => {
+    input.removeAttribute("aria-invalid");
+    const slot = form.querySelector('[data-err="nickname"]');
+    if (slot) slot.textContent = "";
+  });
 
   const rosterField = el("div", "field");
   rosterField.appendChild(el("span", "field__label", "选择角色"));
@@ -266,6 +270,24 @@ function renderCreate(ctx: Session): void {
     };
     const errors: FormErrors = validateProfileInput(payload);
     paintErrors(form, errors);
+    if (errors.nickname) {
+      // T-025：未填姓名时把用户带回昵称栏并弹起键盘（不 preventScroll），高对比标错。
+      input.setAttribute("aria-invalid", "true");
+      try {
+        input.focus();
+      } catch {
+        // 极简环境不支持 focus 时忽略
+      }
+      if (typeof input.scrollIntoView === "function") {
+        try {
+          input.scrollIntoView({ block: "center", behavior: "smooth" });
+        } catch {
+          // 极简环境不支持 scrollIntoView 时忽略
+        }
+      }
+    } else if (input.getAttribute("aria-invalid") !== null) {
+      input.removeAttribute("aria-invalid");
+    }
     if (hasErrors(errors)) return;
     const profile = createProfile(payload);
     if (!profile) return;

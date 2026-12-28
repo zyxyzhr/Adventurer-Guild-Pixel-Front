@@ -92,6 +92,10 @@ describe("待机/入场界面（T-028 / FR-013）", () => {
     expect(art.getAttribute("src")).toContain("./assets/ui/waiting/loading-bg.png");
     expect(root.textContent).toContain("正在连接公会…");
     expect(root.textContent).toContain("点击任意位置继续");
+    const status = root.querySelector(".waiting__status") as HTMLElement;
+    const hint = root.querySelector(".waiting__hint") as HTMLElement;
+    expect(status.textContent).toBe("正在连接公会…");
+    expect(hint.getAttribute("aria-hidden")).toBe("true");
     const btn = root.querySelector('[data-action="enter-guild"]') as HTMLButtonElement;
     expect(btn.textContent).toBe("进入公会");
     expect(btn.disabled).toBe(true);
@@ -117,6 +121,9 @@ describe("待机/入场界面（T-028 / FR-013）", () => {
     expect(main.dataset.progress).toBe("100");
     expect(bar.getAttribute("aria-valuenow")).toBe("100");
     expect(btn.disabled).toBe(false);
+    expect(status.textContent).toBe("");
+    expect(status.getAttribute("aria-label")).toBe("公会已就绪");
+    expect(hint.getAttribute("aria-hidden")).toBe("false");
 
     (root.querySelector(".waiting__hint") as HTMLElement).click();
     expect(onEnter).toHaveBeenCalledTimes(1);

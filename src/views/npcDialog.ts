@@ -1,6 +1,6 @@
 /**
- * 看板娘离线对话（T-023 / D-034；T-024 按参考图改版）：全屏 RPG 视觉小说式浮层。
- * 版式：左上人物卡、右上返回/关闭、左侧全身立绘压住场景、右侧金边像素图标选项、底部金边雕花深蓝对话框 + 名字牌 + 继续箭头。
+ * 看板娘离线对话（T-023 / D-034；T-024 改版；T-029 按新参考图优化）：全屏 RPG 视觉小说式浮层。
+ * 版式：半透明暗幕露出大厅场景、左上人物卡特写、右上金框大 ✕、左/中全身立绘、右侧 4 主 + 2 次金边像素多色图标选项、底部金边深蓝对话框 + 名字牌 + ▼。
  * 状态机 closed → intro（首次）→ menu → reply；纯本地分支脚本，不接网络 / LLM / 自由文本输入。
  * 可访问性：role=dialog + aria-modal，打开聚焦关闭按钮，关闭归还焦点，Esc 关闭，触控目标 ≥44px。
  */
@@ -14,20 +14,22 @@ export type NpcScreen = "intro" | "menu" | "reply";
 export interface NpcTopic {
   id: NpcTopicId;
   label: string;
+  /** 主选项 4 个大按钮；次选项 2 个右下小按钮。 */
+  tier: "main" | "minor";
 }
 
 export const NPC_TOPICS: readonly NpcTopic[] = [
-  { id: "publish", label: "怎么发布悬赏？" },
-  { id: "accept", label: "怎么接任务？" },
-  { id: "mine", label: "我的委托在哪？" },
-  { id: "npc", label: "看板娘是谁 / 征集说明" },
-  { id: "board", label: "去公告板看看" },
-  { id: "bye", label: "再见" },
+  { id: "publish", label: "如何发布悬赏？", tier: "main" },
+  { id: "accept", label: "如何接取任务？", tier: "main" },
+  { id: "mine", label: "我的委托在哪里？", tier: "main" },
+  { id: "board", label: "去公告板看看", tier: "main" },
+  { id: "npc", label: "更多问题", tier: "minor" },
+  { id: "bye", label: "暂时告辞", tier: "minor" },
 ];
 
 export const NPC_CARD_SUBTITLE = "公会看板娘";
 
-export const NPC_INTRO_TEXT = "你好呀，我是公会看板娘艾琳。我可以带你看看怎么发布悬赏、怎么接任务。";
+export const NPC_INTRO_TEXT = "欢迎来到冒险者公会！想发布委托、寻找任务，还是先了解公会规则呢？";
 
 export const NPC_MENU_PROMPT = "想聊点什么？";
 
@@ -40,23 +42,131 @@ const TOPIC_REPLIES: Record<NpcTopicId, string> = {
   bye: "",
 };
 
-/** 8×8 像素小图标（1 = 点亮像素），纯 DOM 绘制，不使用素材文件 / 动态 HTML 注入。 */
+/** 16×16 多色像素图标（每图标 2–4 色），纯 SVG rect 生成，不使用素材文件 / 动态 HTML 注入。 */
 const TOPIC_ICON_PIXELS: Record<NpcTopicId, readonly string[]> = {
   publish: [
-    ".######.",
-    ".#....#.",
-    ".#.##.#.",
-    ".#....#.",
-    ".#.##.#.",
-    ".#....#.",
-    ".#.##.#.",
-    ".######.",
+    "..oooooooooooo..",
+    ".oyyyyyyyyyyyyo.",
+    ".oooooooooooooo.",
+    ".oppppppppppppo.",
+    ".opoooooooooopo.",
+    ".oppppppppppppo.",
+    ".opoooooooppppo.",
+    ".oppppppppppppo.",
+    ".opooopppoooopo.",
+    ".oppppppppppppo.",
+    ".opoooooooppppo.",
+    ".oppppppppppppo.",
+    ".oooooooooooooo.",
+    ".oyyyyyyyyyyyyo.",
+    "..oooooooooooo..",
+    "................",
   ],
-  accept: ["..#.....", "..######", "..#....#", "..#....#", "..#....#", "..#.....", "..#.....", "..#....."],
-  mine: [".##.....", "#..#....", "########", "#......#", "#..##..#", "#......#", "########", "........"],
-  npc: ["...##...", "...##...", "########", ".######.", "..####..", ".######.", ".##..##.", "#......#"],
-  board: ["########", "#......#", "#.#..#.#", "#......#", "#.####.#", "#......#", "########", "...##..."],
-  bye: [".....##.", "....####", "..######", ".#######", ".#######", "..######", "....####", ".....##."],
+  accept: [
+    "SS............SS",
+    "SSS..........SSS",
+    ".SSS........SSS.",
+    "..SSS......SSS..",
+    "...SSS....SSS...",
+    "....SSS..SSS....",
+    ".....SSSSSS.....",
+    "......SSSS......",
+    "....GGSSSSGG....",
+    "...GGGSSSSGGG...",
+    "..WWGGSSSSGGWW..",
+    "..WW...SS...WW..",
+    ".WW....SS....WW.",
+    "WW.....SS.....WW",
+    "W......WW......W",
+    ".......WW.......",
+  ],
+  mine: [
+    "....GGGGGGGG....",
+    "..GGbbbbbbbbGG..",
+    ".GbbbbbbbbbbbbG.",
+    ".GbbbCCCCbbbbbG.",
+    ".GbbCCCCCCbbbbG.",
+    ".GbbCCCCCCbbbbG.",
+    ".GbbbbCCCCbbbbG.",
+    ".GbbbbbbbbbbbbG.",
+    ".GbbbbbbbbbbbbG.",
+    "..GGbbbbbbbbGG..",
+    "....GGGGGGGG....",
+    "........WWGG....",
+    ".........WWGG...",
+    "..........WWGG..",
+    "...........WWGG.",
+    "............WWW.",
+  ],
+  board: [
+    "WWWWWWWWWWWWWWWW",
+    "WddddddddddddddW",
+    "WdPPPPPPPPPPPPdW",
+    "WdPPPPPPPPPPPPdW",
+    "WdPoooooooooPPdW",
+    "WdPPPPPPPPPPPPdW",
+    "WdPooooooooPPPdW",
+    "WdPPPPPPPPPPPPdW",
+    "WdPooooooooPPPdW",
+    "WdPPPPPPPPPPPPdW",
+    "WdPooooooPPPPPdW",
+    "WdPPPPPPPPPPPPdW",
+    "WdPPPPPPPPPPPPdW",
+    "WddddddddddddddW",
+    "WWWWWWWWWWWWWWWW",
+    "..dd........dd..",
+  ],
+  npc: [
+    ".....YYYYYY.....",
+    "...YYYYYYYYYY...",
+    "..YYYY....YYYY..",
+    "..YYY......YYG..",
+    "...........YYG..",
+    "..........YYYY..",
+    ".........YYYY...",
+    "........YYYY....",
+    ".......YYYY.....",
+    "......YYYY......",
+    "......YYY.......",
+    "......YYY.......",
+    "................",
+    "......YYG.......",
+    "......YYG.......",
+    "................",
+  ],
+  bye: [
+    "GGGGGGGGGG......",
+    "GddddddddG......",
+    "GdWWWWWWdG......",
+    "GdWWWWWWdG......",
+    "GdWWWWWWdG..YY..",
+    "GdWWWWWWdG...YY.",
+    "GdWWWWWWdG....YY",
+    "GdWWWWWWdG.YYYYY",
+    "GdWWYWWWdG.YYYYY",
+    "GdWWWWWWdG....YY",
+    "GdWWWWWWdG...YY.",
+    "GdWWWWWWdG..YY..",
+    "GdWWWWWWdG......",
+    "GdWWWWWWdG......",
+    "GddddddddG......",
+    "GGGGGGGGGG......",
+  ],
+};
+
+/** 图标像素字 → CSS 类（颜色全在样式层用 hsl 定义，不内联 hex）。 */
+const ICON_PX_CLASS: Record<string, string> = {
+  o: "ink",
+  y: "bright",
+  Y: "bright",
+  G: "gold",
+  p: "paper",
+  P: "paper",
+  S: "steel",
+  b: "blue",
+  C: "cyan",
+  W: "wood",
+  d: "woodDark",
 };
 
 /** 运行时拼装 SVG 命名空间，避免构建产物出现外链字面。 */
@@ -65,31 +175,42 @@ const SVG_NS = atob("aHR0cDovLw==") + "www.w3.org/2000/svg";
 function buildTopicIcon(id: NpcTopicId): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg") as SVGSVGElement;
   svg.setAttribute("class", "npc-dialog__icon");
-  svg.setAttribute("viewBox", "0 0 8 8");
+  svg.setAttribute("viewBox", "0 0 16 16");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
   const rows = TOPIC_ICON_PIXELS[id];
   for (let y = 0; y < rows.length; y += 1) {
     const row = rows[y];
     for (let x = 0; x < row.length; x += 1) {
-      if (row.charAt(x) !== "#") continue;
+      const ch = row.charAt(x);
+      if (ch === ".") continue;
       const px = document.createElementNS(SVG_NS, "rect");
       px.setAttribute("x", String(x));
       px.setAttribute("y", String(y));
       px.setAttribute("width", "1");
       px.setAttribute("height", "1");
+      px.setAttribute("class", "npc-dialog__px npc-dialog__px--" + (ICON_PX_CLASS[ch] || "gold"));
       svg.appendChild(px);
     }
   }
   return svg;
 }
 
-/** 人物卡短名：从「看板娘·艾琳」取「艾琳」，无前缀则原样返回。 */
+/** 显示名规范化：数据里的「看板娘·艾琳」在对话中显示为「看板娘 · 艾琳」。 */
+export function formatNpcName(raw: string): string {
+  return raw.replace(/\s*·\s*/g, " · ").trim();
+}
+
+/** 从规范化显示名取短名。 */
+export function cardNameOf(displayName: string): string {
+  const parts = displayName.split("·");
+  return (parts.length > 1 ? parts[parts.length - 1] : displayName).trim();
+}
+
+/** 人物卡短名：从「看板娘 · 艾琳」取「艾琳」，无前缀则原样返回。 */
 export function cardName(fullName: string): string {
-  const trimmed = (fullName || "").trim();
-  if (!trimmed) return "艾琳";
-  const short = trimmed.replace(/^看板娘[\s·•・.-]*/, "").trim();
-  return short || trimmed;
+  const short = cardNameOf(formatNpcName(fullName || ""));
+  return short || "艾琳";
 }
 
 export function greetingText(firstTime: boolean, hasPublished: boolean): string {
@@ -134,7 +255,7 @@ export interface NpcDialogHandle {
 }
 
 export function openNpcDialog(options: NpcDialogOptions): NpcDialogHandle {
-  const name = options.npcName || "看板娘·艾琳";
+  const name = formatNpcName(options.npcName || "看板娘 · 艾琳");
   const opener = options.opener || (document.activeElement as HTMLElement | null);
   let screen: NpcScreen = options.firstTime ? "intro" : "menu";
   let currentTopic: NpcTopicId | null = null;
@@ -192,9 +313,12 @@ export function openNpcDialog(options: NpcDialogOptions): NpcDialogHandle {
   scroll.dataset.role = "npc-dialog-body";
   const actions = el("div", "npc-dialog__actions");
   actions.hidden = true;
+  const more = el("span", "npc-dialog__more", "▼");
+  more.setAttribute("aria-hidden", "true");
   dialogue.appendChild(nameplate);
   dialogue.appendChild(scroll);
   dialogue.appendChild(actions);
+  dialogue.appendChild(more);
   sheet.appendChild(dialogue);
 
   overlay.appendChild(sheet);
@@ -284,7 +408,8 @@ export function openNpcDialog(options: NpcDialogOptions): NpcDialogHandle {
       const btn = el("button", "npc-dialog__option");
       btn.type = "button";
       btn.dataset.npcOption = topic.id;
-      if (topic.id === "bye" || topic.id === "board") btn.classList.add("npc-dialog__option--minor");
+      btn.dataset.tier = topic.tier;
+      btn.classList.add(topic.tier === "minor" ? "npc-dialog__option--minor" : "npc-dialog__option--main");
       btn.appendChild(buildTopicIcon(topic.id));
       btn.appendChild(el("span", "npc-dialog__option-label", topic.label));
       btn.addEventListener("click", () => choose(topic.id));

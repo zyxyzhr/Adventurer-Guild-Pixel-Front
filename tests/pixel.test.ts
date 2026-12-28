@@ -90,4 +90,21 @@ describe("T-026 全站像素 8bit 视觉统一（D-036）", () => {
     expect(CSS).toContain(".has-ui-skin .board__close");
     expect(CSS).toContain(".has-ui-skin .board__crest::before");
   });
+
+  it("T-029：待机 UI 正常流纵向排布且状态/提示无边框；对话暗幕半透明、主次选项分层、▼ 指示与多色图标", () => {
+    const css = readFileSync(resolve(__dirname, "../src/style.css"), "utf8");
+    const T029 = css.slice(css.indexOf("T-029 / D-039"));
+    expect(T029).toContain(".waiting__ui");
+    expect(T029).toMatch(/\.waiting__ui\s*\{[^}]*display:\s*flex/);
+    expect(T029).toMatch(/\.waiting__ui\s*\{[^}]*flex-direction:\s*column/);
+    expect(T029).toMatch(/\.waiting__status\s*\{[^}]*border:\s*0/);
+    expect(T029).toMatch(/\.waiting__hint\s*\{[^}]*border:\s*0/);
+    expect(T029).toContain("@keyframes waiting-blink");
+    expect(T029).toContain("prefers-reduced-motion: reduce");
+    expect(T029).toMatch(/\.npc-dialog\s*\{[^}]*background-color:\s*rgba\(/);
+    expect(T029).toContain(".npc-dialog__option--main");
+    expect(T029).toContain(".npc-dialog__option--minor");
+    expect(T029).toContain(".npc-dialog__more");
+    expect(T029).toContain(".npc-dialog__px--gold");
+  });
 });

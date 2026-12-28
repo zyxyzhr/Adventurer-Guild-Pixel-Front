@@ -91,7 +91,7 @@ describe("T-026 全站像素 8bit 视觉统一（D-036）", () => {
     expect(CSS).toContain(".has-ui-skin .board__crest::before");
   });
 
-  it("T-029：待机 UI 正常流纵向排布且状态/提示无边框；对话暗幕半透明、主次选项分层、▼ 指示与多色图标", () => {
+  it("T-029：待机 UI 正常流纵向排布且状态/提示无边框；对话暗幕半透明、头像头肩裁切、主次选项分层、▼ 指示与多色图标", () => {
     const css = readFileSync(resolve(__dirname, "../src/style.css"), "utf8");
     const T029 = css.slice(css.indexOf("T-029 / D-039"));
     expect(T029).toContain(".waiting__ui");
@@ -106,5 +106,9 @@ describe("T-026 全站像素 8bit 视觉统一（D-036）", () => {
     expect(T029).toContain(".npc-dialog__option--minor");
     expect(T029).toContain(".npc-dialog__more");
     expect(T029).toContain(".npc-dialog__px--gold");
+    expect(T029).toMatch(/\.npc-dialog__avatar-img\s*\{[^}]*width:\s*218%/);
+    expect(T029).toMatch(/\.npc-dialog__avatar-img\s*\{[^}]*left:\s*-59%/);
+    expect(T029).toMatch(/\.npc-dialog__avatar-img\s*\{[^}]*top:\s*-8%/);
+    expect(T029).toMatch(/\.npc-dialog__avatar-img\s*\{[^}]*max-width:\s*none/);
   });
 });

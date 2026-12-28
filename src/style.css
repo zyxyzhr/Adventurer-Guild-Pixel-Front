@@ -4344,13 +4344,14 @@ html.has-p12 .profile__back {
 
 .npc-dialog__avatar-img {
   position: absolute;
-  left: 0;
-  top: 0;
+  left: -59%;
+  top: -8%;
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 4%;
+  width: 218%;
+  height: auto;
+  max-width: none;
+  object-fit: fill;
+  object-position: 50% 0%;
 }
 
 .npc-dialog__card-name {

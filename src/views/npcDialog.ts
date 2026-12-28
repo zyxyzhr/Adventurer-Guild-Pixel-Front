@@ -27,18 +27,15 @@ export const NPC_TOPICS: readonly NpcTopic[] = [
 
 export const NPC_CARD_SUBTITLE = "公会看板娘";
 
-export const NPC_INTRO_TEXT =
-  "你好呀，我是公会看板娘艾琳。第一次来吗？我可以带你看看怎么发布悬赏、怎么接任务。";
+export const NPC_INTRO_TEXT = "你好呀，我是公会看板娘艾琳。我可以带你看看怎么发布悬赏、怎么接任务。";
 
 export const NPC_MENU_PROMPT = "想聊点什么？";
 
 const TOPIC_REPLIES: Record<NpcTopicId, string> = {
-  publish:
-    "点公告板里的「发布悬赏」，填好任务标题、分类和交付说明。提交后会自动跳到小红书发布页，带上这张任务卡片；等其他人看到笔记，就会在评论区联系你，和你商量接取。",
-  accept:
-    "在「悬赏任务」里点开想接的委托，点「接取任务」，会跳到小红书发布求接帖。想接请在小红书笔记的评论区和悬赏人联系、商量细节；站内不做接取。",
-  mine: "点开公告板，切到「我的委托」Tab，就能看到你发布的任务。点进详情，还可以「再发一次到小红书」。",
-  npc: "我是公会看板娘艾琳。公告板最上面那条「征集悬赏人和冒险者」正在征集悬赏人和冒险者，发布悬赏或发布求接帖都算参与哦。",
+  publish: "点公告板里的「发布悬赏」，填好标题、分类和交付说明。提交后会唤起小红书发布页，并带上任务卡片。",
+  accept: "在「悬赏任务」里点开委托，点「接取任务」发布求接帖。之后在笔记评论区联系悬赏人商量细节。",
+  mine: "点开公告板，切到「我的委托」就能看到你发布的任务。点进详情可以「再发一次到小红书」。",
+  npc: "我是公会看板娘艾琳。最上面的「征集」置顶任务正在征集悬赏人和冒险者，发布悬赏或求接帖都算参与。",
   board: "",
   bye: "",
 };
@@ -97,12 +94,10 @@ export function cardName(fullName: string): string {
 
 export function greetingText(firstTime: boolean, hasPublished: boolean): string {
   if (firstTime) {
-    return hasPublished
-      ? NPC_INTRO_TEXT + "你的委托在公告板「我的委托」，随时可以回去看看。"
-      : NPC_INTRO_TEXT;
+    return hasPublished ? "你好呀，我是看板娘艾琳。你的委托在公告板「我的委托」，随时可以回去看看。" : NPC_INTRO_TEXT;
   }
-  if (hasPublished) return "欢迎回来！你的委托在公告板「我的委托」，想再发一次到小红书也可以点开看看。";
-  return "你好呀，我是看板娘艾琳。要发布悬赏，还是先看看公告板？我也可以给你讲讲怎么接任务。";
+  if (hasPublished) return "欢迎回来！你的委托在公告板「我的委托」。";
+  return "你好呀，我是看板娘艾琳。要发布悬赏，还是先看看公告板？";
 }
 
 export function topicLabel(id: NpcTopicId): string {

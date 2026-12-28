@@ -7,6 +7,8 @@
   --line: #3b3452;
   --panel: #1F1A24;
   --danger: #ff7a7a;
+  /* T-025：小红书小工具顶栏（原生返回/关闭/分享悬浮栏）预留；env 只处理刘海，不处理该栏。 */
+  --xhs-top-safe: calc(env(safe-area-inset-top, 0px) + 56px);
 }
 
 *,
@@ -67,7 +69,7 @@ body {
   width: 100%;
   max-width: 430px;
   margin: 0 auto;
-  padding: 16px 18px 20px;
+  padding: calc(16px + var(--xhs-top-safe)) 18px 20px;
 }
 
 .screen__head {
@@ -404,7 +406,8 @@ body {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  padding: 0;
+  /* T-025：顶部为小红书悬浮栏留白，背景仍延伸到栏下；舞台 fit() 按扣除 padding 后计算。 */
+  padding: var(--xhs-top-safe) 0 0;
   overflow: hidden;
   background-color: hsl(15 25% 12%);
   background-image: linear-gradient(180deg, hsl(16 26% 15%) 0%, hsl(15 25% 12%) 46%, hsl(15 24% 9%) 100%);
@@ -435,14 +438,14 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
+  /* T-025：HUD 定位到顶栏之下；safe 已由 --xhs-top-safe 统一预留，不再重复叠加。 */
+  top: var(--xhs-top-safe);
   z-index: 5;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   padding: 10px 12px;
-  padding-top: calc(10px + env(safe-area-inset-top, 0px));
   pointer-events: none;
 }
 
@@ -1035,7 +1038,8 @@ body.board-open {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 0;
+  /* T-025：木框让开顶栏与底部安全区；全屏暗底仍延伸到顶栏之下。 */
+  padding: var(--xhs-top-safe) 0 env(safe-area-inset-bottom, 0px);
   display: flex;
   flex-direction: column;
   background: rgba(8, 6, 12, 0.74);
@@ -2183,7 +2187,7 @@ body.board-open {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  background: linear-gradient(180deg, rgba(8, 6, 12, 0.97) 0px, rgba(8, 6, 12, 0.9) 68px, rgba(8, 6, 12, 0.34) 42%, rgba(8, 6, 12, 0.82) 100%);
+  background: linear-gradient(180deg, rgba(8, 6, 12, 0.97) 0px, rgba(8, 6, 12, 0.9) calc(var(--xhs-top-safe) + 12px), rgba(8, 6, 12, 0.34) 42%, rgba(8, 6, 12, 0.82) 100%);
 }
 
 .npc-dialog__veil {
@@ -2191,8 +2195,9 @@ body.board-open {
   left: 0;
   right: 0;
   top: 0;
-  height: 96px;
-  background: linear-gradient(180deg, var(--npc-blue-deep) 0px, var(--npc-blue-deep) 68px, rgba(8, 6, 12, 0) 96px);
+  /* T-025：深蓝渐隐覆盖到顶栏之后（原 96px 不够），避免底层 HUD 鬼影。 */
+  height: calc(var(--xhs-top-safe) + 72px);
+  background: linear-gradient(180deg, var(--npc-blue-deep) 0px, var(--npc-blue-deep) calc(var(--xhs-top-safe) + 64px), rgba(8, 6, 12, 0) 100%);
   pointer-events: none;
 }
 
@@ -2206,7 +2211,7 @@ body.board-open {
   height: 100%;
   height: 100dvh;
   max-height: 100dvh;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: calc(10px + var(--xhs-top-safe)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
   color: var(--npc-ivory);
   background: transparent;
@@ -2715,4 +2720,10 @@ body.board-open {
     max-height: 21vh;
     max-height: 21dvh;
   }
+}
+/* T-025：创建页昵称校验失败高对比（不新增 hex，复用 --danger）。 */
+.field__input[aria-invalid="true"],
+.field__area[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
 }

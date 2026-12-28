@@ -1,8 +1,8 @@
 /**
- * 任务领域模型（S3 / T-005）：Quest 类型、8 条预置种子任务、校验、筛选与合并。
+ * 任务领域模型（S3 / T-005）：Quest 类型、校验、筛选与合并（T-025 起不含 demo 种子）。
  *
  * 边界（docs/ARCHITECTURE.md「数据模型」）：
- * - 种子任务（publisher: "seed"）是代码常量，不落存储；guild:v1:quests 只放用户自己发布的任务（publisher: "me"，T-006 写入）。
+ * - 种子任务已按 T-025 移除（SEED_QUESTS 为空）；guild:v1:quests 只放用户自己发布的任务（publisher: "me"，T-006 写入）。
  * - 字段与 docs/ARCHITECTURE.md 已登记的形状一致，不新增字段（新增须先改架构与决策）。
  * - 文案口径（T-005 Q8）：界面用「谢礼」「待接取 / 已接取」，不用「报酬 / 接单 / 其他用户」类措辞。
  * - 本文件对 T-005 的范围只做「读 + 展示」；发布（T-006）、接取状态机（T-007）、任务单卡片（T-008）不在这里。
@@ -57,114 +57,9 @@ export const QUEST_FILTERS = [
 
 /** 种子任务的固定时间基准：2026-12-24 12:00（UTC+08:00）——不取 Date.now()，保证测试与截图稳定（T-005 Q7 / Q11）。 */
 export const SEED_TIME_BASE = 1798084800000;
-const HOUR = 3600000;
 
-export const SEED_QUESTS: readonly Quest[] = [
-  {
-    id: "seed-01",
-    title: "公告板列表加分类筛选",
-    category: "code",
-    description:
-      "任务多起来后翻起来费劲。想在公告板列表上方加一行分类筛选：全部 / 代码 / 美工，点一下只看这一类，选中态要看得出当前选的是哪一项。",
-    rewardLabel: "一杯热可可",
-    deliveryNote: "改好的页面截图 + 一段改动说明，告诉我在哪里改的。",
-    publisher: "seed",
-    status: "open",
-    acceptedBy: null,
-    createdAt: SEED_TIME_BASE - HOUR * 1,
-  },
-  {
-    id: "seed-02",
-    title: "整理场景里的尺寸常量",
-    category: "code",
-    description:
-      "场景的逻辑宽高、可走范围和出生点现在散在各个文件里。想收拢到一处集中写清楚，并补注释说明每个数字的来历，方便以后调场景布局。",
-    rewardLabel: "两份手写便签",
-    deliveryNote: "改动清单 + 关键常量的取值说明。",
-    publisher: "seed",
-    status: "open",
-    acceptedBy: null,
-    createdAt: SEED_TIME_BASE - HOUR * 2,
-  },
-  {
-    id: "seed-03",
-    title: "窄屏下按钮被挤成一排",
-    category: "code",
-    description:
-      "在小屏手机上，创建页的五个选项组横向排列会溢出屏幕右边。希望改成窄屏自动换行，且不会出现横向滚动条。",
-    rewardLabel: "一张公会感谢签",
-    deliveryNote: "说明在哪些宽度下换行，并给出窄屏截图。",
-    publisher: "seed",
-    status: "open",
-    acceptedBy: null,
-    createdAt: SEED_TIME_BASE - HOUR * 3,
-  },
-  {
-    id: "seed-04",
-    title: "公告板点击区域对齐背景",
-    category: "code",
-    description:
-      "换上新的公告板背景图之后，可点区域和画面对不上。想把点击矩形对齐到画面里的木框上，并补一条测试固定住这组坐标。",
-    rewardLabel: "一套便签本",
-    deliveryNote: "改后的坐标 + 测试结果截图。",
-    publisher: "seed",
-    status: "accepted",
-    acceptedBy: "seed",
-    createdAt: SEED_TIME_BASE - HOUR * 4,
-  },
-  {
-    id: "seed-05",
-    title: "画一枚公会徽章 16 色像素",
-    category: "art",
-    description:
-      "想给公告板顶部配一枚能一眼认出的公会徽章：盾形或卷轴形都行，轮廓要硬边，颜色只用 16 色色板，别用渐变色和半透明。",
-    rewardLabel: "公会纪念贴纸一套",
-    deliveryNote: "32×32 透明底 PNG，附一份配色说明。",
-    publisher: "seed",
-    status: "open",
-    acceptedBy: null,
-    createdAt: SEED_TIME_BASE - HOUR * 5,
-  },
-  {
-    id: "seed-06",
-    title: "大厅墙角想加一盆绿植",
-    category: "art",
-    description:
-      "大厅右上角空了一块，想放一盆像素绿植（花盆 + 三四片叶子），大小别超过桌子，颜色从色板里的绿色系里挑。",
-    rewardLabel: "一袋手作饼干",
-    deliveryNote: "透明底 PNG，标注计划摆放的位置与像素尺寸。",
-    publisher: "seed",
-    status: "open",
-    acceptedBy: null,
-    createdAt: SEED_TIME_BASE - HOUR * 6,
-  },
-  {
-    id: "seed-07",
-    title: "重画公告板上的三张贴纸",
-    category: "art",
-    description:
-      "公告板上的三张纸现在只是三个方块。想重画成三张有卷边、图钉和笔迹线条的小贴纸，仍然要在 16 色以内，边缘不要模糊。",
-    rewardLabel: "三张手绘小卡片",
-    deliveryNote: "三张合计一张 PNG 或三张单独 PNG，附色板自检。",
-    publisher: "seed",
-    status: "open",
-    acceptedBy: null,
-    createdAt: SEED_TIME_BASE - HOUR * 7,
-  },
-  {
-    id: "seed-08",
-    title: "做一套像素风状态图标",
-    category: "art",
-    description:
-      "想给任务卡片配四个小状态图标：待接取、已接取、我发布的、已发出。统一 16×16，颜色取色板，轮廓要统一，不要混用不同粗细的边。",
-    rewardLabel: "公会感谢信一封",
-    deliveryNote: "四个图标放一张 PNG 里并标清顺序。",
-    publisher: "seed",
-    status: "open",
-    acceptedBy: null,
-    createdAt: SEED_TIME_BASE - HOUR * 8,
-  },
-];
+/** T-025：demo 种子任务已移除（用户反馈公告栏只保留置顶征集 + 本机发布）；保留空数组导出兼容既有合并管线。 */
+export const SEED_QUESTS: readonly Quest[] = [];
 
 export function isQuestCategory(v: string): v is QuestCategory {
   return v === "code" || v === "art";
@@ -370,7 +265,7 @@ export function validateQuestInput(input: QuestFormInput): QuestFormErrors {
   else if (input.description.length > QUEST_DESC_MAX)
     errors.description = "描述最多 " + QUEST_DESC_MAX + " 个字";
 
-  if (!input.rewardLabel) errors.rewardLabel = "请写一句谢礼（展示用，不用写真实金额）";
+  if (!input.rewardLabel) errors.rewardLabel = "请写一句谢礼";
   else if (input.rewardLabel.length > QUEST_REWARD_MAX)
     errors.rewardLabel = "谢礼最多 " + QUEST_REWARD_MAX + " 个字";
 
@@ -524,7 +419,7 @@ export function buildNoteTitle(quest: Quest, variant: NoteVariant = "quest"): st
 export function buildNoteContent(quest: Quest, nickname: string, variant: NoteVariant = "quest"): string {
   if (variant === "accept-intent") {
     const intentLines = [
-      NOTE_TOPIC,
+      NOTE_TOPIC + " ",
       "",
       "【想接的任务】" + quest.title,
       "【分类】" + categoryLabel(quest.category),
@@ -537,7 +432,7 @@ export function buildNoteContent(quest: Quest, nickname: string, variant: NoteVa
     return intentLines.join("\n").slice(0, NOTE_CONTENT_MAX);
   }
   const lines = [
-    NOTE_TOPIC,
+    NOTE_TOPIC + " ",
     "",
     "【任务】" + quest.title,
     "【分类】" + categoryLabel(quest.category),

@@ -51,7 +51,7 @@ describe("看板娘素材加载（T-023）", () => {
     expect(NPC_ASSET_PATHS.portrait).toBe("./assets/npc/receptionist/portrait.png");
     expect(NPC_FRAME_MS).toBe(300);
     expect(NPC_IDLE_CYCLE_MS).toBe(600);
-    expect(NPC_FOOT).toEqual({ x: 56, y: 404 });
+    expect(NPC_FOOT).toEqual({ x: 56, y: 389 });
   });
 
   it("meta 解析：displayName 优先，坏 JSON / 空名 / 非对象返回 null", () => {
@@ -168,7 +168,7 @@ describe("看板娘素材加载（T-023）", () => {
     expect(drawNpc(throwing, onlyFront, 0)).toBe(false);
   });
 
-  it("drawScene y-sort：看板娘脚底 404 在桌脚底 396 之后、角色之前绘制", () => {
+  it("drawScene y-sort：看板娘脚底 389 在桌脚底 396 之前绘制（桌子后画遮下半身）", () => {
     const profile = createProfile({
       nickname: "小冒险家",
       charId: "standard-r1c1",
@@ -209,6 +209,6 @@ describe("看板娘素材加载（T-023）", () => {
       assets,
       { npc: npcStore, npcFrame: 0 },
     );
-    expect(events).toEqual(["table", "npc"]);
+    expect(events).toEqual(["npc", "table"]);
   });
 });

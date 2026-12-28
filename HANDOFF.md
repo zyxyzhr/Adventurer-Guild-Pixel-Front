@@ -1,3 +1,11 @@
+## 2026-12-28 · 总调度收口（main 136ec6e，第三轮反馈落地）
+
+- **合并**：PR #74 T-029（`136ec6e`，修正 `cb8d5bb` 头像裁切）。
+- **独立实跑**：verify 24 文件 244 用例 PASS；pack_zip 1,527,717 B / 120 files / unzipped 1,840,291 B；audit_zip PASS 120 files 0 warning；e2e 42 张截图（含 320×568）目检通过。
+- **用户三条对应**：① 进度条与按钮重叠 → flex 纵排固定间距，三档视口不重叠；② 两行文字去边框、ready 后“正在连接公会…”消失、提示硬切闪烁（reduced-motion 关闭）；③ 看板娘对话按新参考图：暗幕透出大厅、头肩特写人物卡、大金框关闭、大立绘、4 主+2 次选项与多色像素图标、金框对话框+▼；参考图存 `ref/看板娘立绘对话参考.jpg`。
+- **预览/发布**：待从 main `136ec6e` 重打包、upload、生成 QR v8 并微信通知；`submit` 等用户明确“预览通过”。
+- **恢复**：`pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip` → redapp CLI（`D:/ai-tools/redapp-cli/prefix`）；真机重点看暗幕对比、待机三档排版、头像裁切、既有授权流程。
+
 ## 2026-12-28 · 总调度收口（main 7038599，第二轮反馈落地）
 
 - **合并**：PR #70 T-027（`0916be3`）、PR #71 P-12（`7b7a549`）、PR #72 T-028（`7038599`）。

@@ -189,3 +189,10 @@
 - **严格对位**：参考 1536×1024=96×64 个 16px 块 → 块内中位色去棋盘 → 原生 29×54/28×54 → 面积占优采样 27×50/26×50（不整图缩放）；金扣钉回 `#D9A94E`，外轮廓 `#080606`；参考图只读未入库/未打包。
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11c/{build_p11c.py,make_board_p11c.py,update_ledgers_r2.py,stats.json}`（不入库）；参考图主仓库 `ref/` 只读。
 - **下一步**：PR #66 复核通过合并后 P-11c 结项；P-11b 旧稿保留；P-05 量产仍冻结。
+
+## 2026-12-28 · P-12 · 待机/入场界面 + 个人面板像素素材套件（待评审；分支 `art/p-12-guild-waiting-profile`，基准 main `ae41293`，PR #71：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/71）
+- **状态**：按 handoff `msg_2ad27a3d0783` 完成并自检通过；参考图已按产品负责人授权抠图清理（参考原图只读、未入库/未打包）；独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-art12`，主 checkout/其它 worktree 未动；P-11c PR #66 已合并（未动）。
+- **交付**：`src/assets/ui/waiting/{loading-bg.png,bar-frame.png,bar-frame@2x.png,bar-fill.png,bar-fill@2x.png,btn-blue-gold.png,btn-blue-gold@2x.png,guild-crest.png,guild-crest@2x.png,kit.json}`；`src/assets/ui/profile/{panel-frame.png,panel-frame@2x.png,avatar-frame.png,avatar-frame@2x.png,divider.png,divider@2x.png,icon-scroll.png,icon-scroll@2x.png,icon-shield.png,icon-shield@2x.png}`；`docs/art/p12/{loading-profile-compare.png,spec.md,palette-p12.json,verify_assets.py,*.pxo×10}`；`docs/art/LICENSES.md` 与台账已登记。
+- **数字 / 自检**：`loading-bg.png` 540×980 540,628 B `df864723…`（裁切 `(810,18)–(1350,998)`；y≥705 清烘焙 UI 并重绘木地板；新绘 16px 金框/角花）；矢量 UI 23 色 ⊆ `palette-p12`、alpha 0/255、`@2x` 严格 2× 最近邻；切片 bar 8/16、btn 16/32、panel 32/64、avatar 24/48；divider x=0↔191 无缝；`kit.json` 7,343 B `556d0518…`；对照板 2000×1540 1,212,785 B `5e8ee66e…`；10 `.pxo` 948,998 B；spec 15,396 B `6623cf30…`；`verify_assets.py` PASS；Pixelorama CLI 20/20 逐像素一致；`pnpm verify` 21/230 PASS；`pack_zip` 120 文件 1,520,570 B（sha256 `3e73618a…`）+ `audit_zip` PASS 0 warning。
+- **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p12/{build_p12.py,parts_p12.py,parts2_p12.py,export_p12.py,make_p12_board.py,stats.json}`（不入库）；参考只读；`.pxo` 可重开。
+- **下一步**：复核通过合并后 P-12 结项，由 T-028 前端按 `src/assets/ui/waiting/kit.json` 接待机界面/个人面板（T-027 并行不依赖）；P-05 量产仍冻结。

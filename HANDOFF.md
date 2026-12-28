@@ -1,3 +1,11 @@
+## 2026-12-28 · 总调度收口（main 5aad36c，用户六条反馈已落地）
+
+- **合并**：PR #66 P-11c（`1292635`）、PR #67 T-025（`16db23e`）、PR #68 T-026（`5aad36c`）；当前无未提交代码。
+- **独立实跑**：T-026 `pnpm verify` 21 文件 230 用例 PASS；`pack_zip` 959,574 B / 100 files / unzipped 1,245,861 B；`audit_zip` PASS 100 files 0 warning；e2e 20 张截图目检通过（scratch 位于 t026 worktree，未入库）。
+- **用户六条对应**：①看板娘桌后 → T-025；②顶部 56px 避让 → T-025；③全站 8bit 像素统一 → T-026；④公告栏去 demo/说明仅留置顶 → T-025，单卡木纹收尾 → T-026；⑤`postNote.tags` 写 `#冒险者公会任务单` → T-025（真机待确认）；⑥未填姓名聚焦姓名栏 → T-025。
+- **预览/发布**：待用 main `5aad36c` 重新打包、redapp upload、生成 preview QR v5 并微信通知；`submit` 等用户明确“预览通过”。
+- **恢复**：`pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip` → redapp CLI（`D:/ai-tools/redapp-cli/prefix`）；真机待确认 tags 话题点击、顶栏高度、软键盘聚焦滚动。
+
 ## 2026-12-28 · T-026 · 前端工程师（Orca bot）实现，待验收（feat/t-026-pixel8-unify，基准 main 16db23e，D-036）
 
 - **状态**：实现/测试/文档完成，TASKS 置 REVIEW，待 PR 合并与验收；未部署、未送审。

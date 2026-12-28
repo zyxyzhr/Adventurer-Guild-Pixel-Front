@@ -1,3 +1,10 @@
+## 2026-12-28 · 总调度收口 · 用户六条反馈修订完成（main 5aad36c）
+
+- **合并**：P-11c PR #66 → `1292635`；T-025 PR #67 → `16db23e`；T-026 PR #68 → `5aad36c`。
+- **独立验证**：T-025 `pnpm verify` 20 文件 222 用例 PASS、zip 956,934 B、audit 双 PASS、14 张 e2e 截图目检；T-026 `pnpm verify` 21 文件 230 用例 PASS、zip 959,574 B、audit 双 PASS、20 张 e2e 截图目检（全站直角像素框、单卡木纹收尾、发布页头清晰、个人面板/对话统一）。
+- **状态**：T-025、T-026、P-11b、P-11c DONE；用户六条反馈均已实现。真机待确认：`postNote.tags` 话题可点击性、顶栏实际高度、软键盘聚焦滚动。
+- **下一步**：从 main `5aad36c` 重新 pack_zip → redapp upload → preview 生成二维码 v5 → 更新预览卡/session → 微信通知用户扫码；submit 等用户“预览通过”。
+
 ## 2026-12-28 · T-026 · 前端工程师（Orca bot）实现，待验收
 
 - **分支与基准**：`feat/t-026-pixel8-unify` / origin/main `16db23e`（T-025 PR #67 已合并）；认领 `93f08c2`；D-036。

@@ -157,10 +157,11 @@
 - **下一步**：PR #65 复核通过合并后 P-11b 结项；旧 P-11 保留；P-05 量产仍冻结。
 
 
-## 2026-12-28 · P-11c · 看板娘像素稿严格对位版（待评审；分支 `art/p-11c-receptionist-trace`，基准 main `f00a32d`，PR #66：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/66）
-- **状态**：按产品负责人 2026-12-28「需要严格对位版，授权操作」从参考 v2 16px 原生块逐格对位重做完成并自检通过；PR #66 待复核。P-11b 已合并 main（PR #65 → `7b9db89`）；P-11/P-11b 保留历史；独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-art11c`，主 checkout/其它 worktree 未动。
+## 2026-12-28 · P-11c · 看板娘像素稿严格对位版 + r2 面部轮廓圆化（待评审；分支 `art/p-11c-receptionist-trace`，基准 main `f00a32d`，PR #66：https://github.com/zyxyzhr/Adventurer-Guild-Pixel-Front/pull/66）
+- **状态**：按产品负责人 2026-12-28「需要严格对位版，授权操作」从参考 v2 16px 原生块逐格对位重做完成并自检通过；同日按反馈完成 r2 面部轮廓圆化（front/side 各 8 px）并重检；PR #66 待复核。P-11b 已合并 main（PR #65 → `7b9db89`）；P-11/P-11b 保留历史；独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-art11c`，主 checkout/其它 worktree 未动。
 - **交付**：`src/assets/npc/receptionist/{front.png,side.png,idle.png,meta.json}` + `docs/art/p11/{front-1x.png,side-1x.png,idle-1x.png,receptionist.pxo,receptionist-compare.png,meta.json,spec.md}`；`portrait.png`/`portrait-check.png` 未改；台账已登记。
-- **数字 / 自检**：front/side/idle 2× 2,294/1,945/2,753 B（sha1 `e6f9f686…`/`5f109000…`/`683b48c3…`）；1× 2,160/1,785/2,408 B；`.pxo` 5 层×2 帧 10,373 B `a476f7c5…`；对比板 1520×1170 366,528 B `8ca382a3…`（参考 v2 正/侧裁切 + 新 P-11c 2×/4× + 旧 P-11b 2×/4× 同框）；meta 8,441 B/`f26f86f1…`；spec 13,164 B/`c1be01bf…`；bbox front (6,5)-(32,54)/side (6,5)-(31,54)；18 色 ⊆ 32 色板未新增；idle diff 19 px 仅眼部；Pixelorama CLI 重开导出逐像素一致；`pnpm verify` 20/276 PASS。
+- **数字 / 自检**：front/side/idle 2× 2,297/1,950/2,762 B（sha1 `17c76d02…`/`7798e6e5…`/`3685bf64…`）；1× 2,171/1,820/2,429 B；`.pxo` 5 层×2 帧 10,387 B `0c68a0b0…`；对比板 1520×1170 368,940 B `94725a20…`（参考 v2 正/侧裁切 + 新 P-11c 2×/4× + 旧 P-11b 2×/4× 同框）；meta 9,574 B/`7a1a633b…`；spec 15,207 B/`01f5534a…`；bbox front (6,5)-(32,54)/side (6,5)-(31,54)；18 色 ⊆ 32 色板未新增；idle diff 19 px 仅眼部；Pixelorama CLI 重开导出逐像素一致；`pnpm verify` 20/276 PASS。
+- **r2 面部轮廓圆化**：正面 8 px（额头两角/下颌两角压暗、右下颌角 `#412923`、下巴墨线 9→7 px）；侧面 8 px（下颌两端压暗、补一层下巴肤色、`row20 x17..20` 墨线包圆下巴；x19/x20 新增像素纳入 mask）；bbox/18 色/idle diff/眼睛框不变；PR #66 已追加。
 - **严格对位**：参考 1536×1024=96×64 个 16px 块 → 块内中位色去棋盘 → 原生 29×54/28×54 → 面积占优采样 27×50/26×50（不整图缩放）；金扣钉回 `#D9A94E`，外轮廓 `#080606`；参考图只读未入库/未打包。
-- **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11c/{build_p11c.py,make_board_p11c.py,stats.json}`（不入库）；参考图主仓库 `ref/` 只读。
+- **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11c/{build_p11c.py,make_board_p11c.py,update_ledgers_r2.py,stats.json}`（不入库）；参考图主仓库 `ref/` 只读。
 - **下一步**：PR #66 复核通过合并后 P-11c 结项；P-11b 旧稿保留；P-05 量产仍冻结。

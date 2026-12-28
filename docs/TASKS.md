@@ -45,6 +45,7 @@
 | P-11 | 公会看板娘素材（立绘抠图透明 PNG + 40×56 正/侧/2 帧待机像素） | P-01 | REVIEW | 像素美术师（Orca bot） | art/p-11-receptionist | 8f50b66 | 2026-12-25 完成待复核：立绘 portrait.png 1024×1536 RGBA 407,751 B（138 色，alpha 0/255，边缘亮中性灰白 0）；像素 front/side/idle 2×（80×112/80×112/160×112 两帧）+ 1× docs + 5 层×2 帧 `.pxo`；18 色 ⊆ palette-p02v2 无新增；待机 A/B 差异 22 px 限眼部；`pnpm verify` 18/248 PASS；PR #62；参考 ref/ 仅本地只读未入库 |
 | P-11b | 看板娘像素稿严格重绘（按参考 v2；新 front/side/idle + 1× + .pxo + 对比板；旧 P-11 保留） | P-01 | DONE | 像素美术师（Orca bot） | art/p-11b-receptionist-redraw | 90f0253 | 2026-12-25 完成待复核：按 ref/看板娘像素参考-v2.jpg 严格重绘 40×56 正/侧/idle 2 帧（4×5 深棕大眼+1px 高光、2px 发带+蝴蝶结、中分长发、白立领衬衫+棕领结、白泡袖→奶油袖口→棕腕带→手、束腰金方扣、正面左胯金扣小包、围裙十字+U 纹、双层裙+浅米滚边+荷叶边、短靴翻边/窄管/外扩鞋头/深鞋底）；front/side/idle 2× 1,694/1,608/2,071 B，1× 1,531/1,512/1,774 B，.pxo 5层×2帧 8,935 B；18 色 ⊆ palette-p02v2 无新增；idle A/B 差异 32 px 仅眼部；pnpm verify 20/276 PASS；对比板 1520×1170 同框含参考 v2 正/侧裁切 + 新稿 2×/4× + 旧 P-11 2×/4×；portrait/ref/src 未动；PR #65 |
 | P-11c | 看板娘像素稿严格对位版（按参考 v2 原生 16px 块逐格抽取；新 front/side/idle + 1× + .pxo + 对比板；P-11/P-11b 保留） | P-01 | DONE | 像素美术师（Orca bot） | art/p-11c-receptionist-trace | f00a32d | 2026-12-28 完成待复核：产品负责人「需要严格对位版，授权操作」；参考 v2 1536×1024=96×64 个 16px 块 → 原生 front 29×54 / side 28×54 → 面积占优采样 front 27×50 / side 26×50（不整图缩放）；18 色 ⊆ palette-p02v2 未新增；bbox front (6,5)-(32,54) / side (6,5)-(31,54)；2× front/side/idle 2,297/1,950/2,762 B，1× 2,171/1,820/2,429 B，5 层×2 帧 .pxo 10,387 B；idle diff 19 px 仅眼部；Pixelorama CLI 重开导出逐像素一致；pnpm verify 20/276 PASS；对比板 1520×1170 同框参考 v2 裁切 + 新 P-11c + 旧 P-11b；portrait/ref/src 未动；PR #66 |
+| P-12 | 待机/入场界面 + 个人面板像素素材套件（loading-bg 净版、条形件、按钮、盾徽、面板框、头像框、分隔线、卷轴/盾图标、kit.json） | P-01 | IN_PROGRESS | 像素美术师（Orca bot） | art/p-12-guild-waiting-profile | ae41293 | 2026-12-28 总调度派单 msg_2ad27a3d0783，开工认领；参考 `ref/冒险者公会待机与个人面板参考.jpg` 用户授权直接抠图/清理/重绘；待交付 |
 
 ## 状态说明
 
@@ -623,3 +624,12 @@
 - **自检**：像素 PIL/numpy 断言全 PASS（尺寸/alpha 0,255/row55/bbox/18 色/2× 严格最近邻/idle diff 19px 仅眼部/5 层合成=1×/r2 面部各 8 px 改动且 bbox、色数、idle diff 不变）；Pixelorama v1.2.5-stable CLI 重开 `.pxo`（绝对路径）：`--spritesheet --frames 1-2 --scale 1|2` 与 `idle-1x.png`/`idle.png` 逐像素一致（0 差异）；`--frames 1 --scale 1|2` = `front-1x.png`/`front.png`；`--frames 2 --scale 1|2` = idle 帧 B 1×/2×（均 0 差异）；`pnpm verify` 20 文件 276 用例 PASS；`check_roster_sheets.py` 不适用（未改 `src/assets/characters/`）。
 - **未做**：未改 `src/` 业务代码/测试/文案/`src/style.css`/`portrait.png`/`portrait-check.png`/其它 P-0x 素材/`ref/`；未动主 checkout 与其它 worktree；未部署；P-05 量产仍冻结。
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11c/{build_p11c.py,make_board_p11c.py,update_ledgers_r2.py,stats.json}`（均不入库；参考绝对路径只读，不入库）；r2 在 build_p11c.py 的 `refine_face()` 固化，可复现；独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-art11c`，已 `pnpm install --frozen-lockfile`。
+
+
+### P-12 · 待机/入场界面 + 个人面板像素素材套件（参考图授权抠图清理）
+
+- **派单 / 基准**：总调度 handoff `msg_2ad27a3d0783`（2026-12-28），基准 `origin/main` `ae41293`；分支 `art/p-12-guild-waiting-profile`；负责人像素美术师（Orca bot）。
+- **来源 / 授权**：产品负责人提供 `ref/冒险者公会待机与个人面板参考.jpg`（1536×1024，只读、不入库、不打包），明确「允许直接抠图使用」；可直裁参考图区域、去掉烘焙文字后用同风格像素重绘补全；不引入其他版权素材。参考原图不整张入库/打包为最终 UI（清理净版与部件可入库）。
+- **范围**：只改 `src/assets/ui/waiting/`、`src/assets/ui/profile/`、`docs/art/p12/`、`docs/art/LICENSES.md` 及 docs 台账；不改 `src/` 业务代码/`src/style.css`/测试；不部署。
+- **交付**：A 待机：`loading-bg.png`（净版，去底部 UI）、`bar-frame.png`+`bar-fill.png`（1× 96×24 slice 8 / @2x 192×48）、`btn-blue-gold.png`（1× 128×44 slice 16 / @2x 256×88）、`guild-crest.png`（透明盾徽）、`kit.json`；B 个人面板：`panel-frame.png`（1× 96×96 slice 32）、`avatar-frame.png`（1× 96×96 slice 24）、`divider.png`（1× 192×16）、`icon-scroll.png`（1× 32×32）、`icon-shield.png`（1× 48×48）及 @2x；C `docs/art/p12/{loading-profile-compare.png,spec.md,*.pxo}`、LICENSES 登记；自检像素断言 + `pnpm verify`/`pack_zip`/`audit_zip` + 对照板/mock 目检；状态 REVIEW。
+- **进展**：2026-12-28 认领（IN_PROGRESS），待素材生成与自检。

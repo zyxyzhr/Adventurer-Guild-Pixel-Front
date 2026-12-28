@@ -410,7 +410,8 @@ body {
   padding: var(--xhs-top-safe) 0 0;
   overflow: hidden;
   background-color: hsl(15 25% 12%);
-  background-image: linear-gradient(180deg, hsl(16 26% 15%) 0%, hsl(15 25% 12%) 46%, hsl(15 24% 9%) 100%);
+  /* T-026：硬边像素色带代替平滑渐变（8bit 像素语言）。 */
+  background-image: repeating-linear-gradient(0deg, hsl(16 26% 15%) 0 8px, hsl(15 25% 12%) 8px 16px);
   touch-action: none;
   overscroll-behavior: none;
   user-select: none;
@@ -2726,4 +2727,918 @@ body.board-open {
 .field__area[aria-invalid="true"] {
   border-color: var(--danger);
   box-shadow: 0 0 0 1px var(--danger);
+}
+
+
+/* ---------- T-026 / D-036 全站像素 8bit 视觉统一（直角 + 硬边描边 + 硬 offset 阴影；无圆角/渐变/柔光） ----------
+   只改样式层：保留 T-025 文案与布局、T-024 对话版式、P-10 13 槽位贴图与缺图回落。
+   颜色只用现有变量与 hsl/rgba，不新增 hex。 */
+
+:root {
+  --font-pixel: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  --pixel-ink: hsl(260 20% 14%);
+  --pixel-wood: hsl(24 42% 20%);
+  --pixel-wood-dark: hsl(22 40% 14%);
+  --pixel-gold: hsl(42 58% 50%);
+  --pixel-gold-bright: hsl(45 80% 68%);
+  --pixel-blue: hsl(220 49% 36%);
+  --pixel-blue-dark: hsl(220 51% 22%);
+}
+
+/* 1. 全局直角硬边基线：所有 UI 一律 border-radius 0，去掉原生外观。 */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+button,
+input,
+textarea,
+select {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+button {
+  min-height: 44px;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+.chip:focus-visible,
+.roster__card:focus-visible,
+.quest-card:focus-visible,
+.scene__chip:focus-visible,
+.scene__profile:focus-visible,
+.scene__action:focus-visible,
+.scene__hotspot:focus-visible,
+.board__tab:focus-visible,
+.board__close:focus-visible,
+.board__back:focus-visible,
+.board__leave:focus-visible,
+.quest-card__act:focus-visible {
+  outline: 2px solid var(--pixel-gold-bright);
+  outline-offset: 2px;
+}
+
+.counter {
+  font-family: var(--font-pixel);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. 通用屏幕 / 创建角色 / 个人面板：像素页头、像素框、纸卡名册 */
+.screen__head {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--pixel-gold);
+}
+
+.screen__title {
+  letter-spacing: 0.06em;
+  text-shadow: 2px 2px 0 rgba(8, 6, 12, 0.55);
+}
+
+.eyebrow {
+  color: var(--pixel-gold-bright);
+  font-weight: 700;
+}
+
+.avatar__canvas {
+  border: 3px solid var(--pixel-gold);
+  background: hsl(228 42% 12%);
+  box-shadow: inset 0 0 0 2px hsl(228 46% 9%), 4px 4px 0 rgba(8, 6, 12, 0.5);
+}
+
+.field__input,
+.field__area {
+  min-height: 44px;
+  border: 2px solid var(--pixel-wood-dark);
+  background-color: var(--panel);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35);
+  font-size: 16px;
+}
+
+.field__input:focus,
+.field__area:focus {
+  border-color: var(--pixel-gold-bright);
+  box-shadow: inset 0 0 0 2px var(--pixel-gold);
+  outline: none;
+}
+
+.field__input[aria-invalid="true"],
+.field__area[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+
+.chip {
+  min-height: 44px;
+  color: var(--ink);
+  background-color: var(--panel);
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.28);
+  font-weight: 600;
+}
+
+.chip.is-on {
+  color: hsl(42 60% 94%);
+  background-color: hsl(42 45% 24%);
+  border-color: var(--pixel-gold-bright);
+  box-shadow: inset 0 0 0 2px var(--pixel-gold);
+}
+
+.primary {
+  min-height: 48px;
+  color: var(--pixel-ink);
+  background-color: var(--accent);
+  border: 2px solid hsl(28 52% 24%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+    0 3px 0 hsl(28 52% 24%);
+  font-weight: 700;
+}
+
+.primary:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 1px 0 hsl(28 52% 24%);
+  opacity: 1;
+}
+
+.secondary {
+  min-height: 44px;
+  color: hsl(34 45% 88%);
+  background-color: var(--pixel-wood);
+  border: 2px solid var(--pixel-wood-dark);
+  box-shadow: inset 0 2px 0 hsl(28 42% 30%), 0 3px 0 var(--pixel-wood-dark);
+  font-weight: 700;
+}
+
+.secondary:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 hsl(28 42% 26%), 0 1px 0 var(--pixel-wood-dark);
+  opacity: 1;
+}
+
+.stub {
+  background-color: rgba(31, 26, 36, 0.66);
+  border: 2px dashed hsl(42 40% 44%);
+  box-shadow: 3px 3px 0 rgba(8, 6, 12, 0.35);
+}
+
+.roster__card {
+  min-height: 44px;
+  padding: 6px 4px 7px;
+  gap: 3px;
+  color: var(--pixel-ink);
+  background-color: hsl(40 45% 84%);
+  border: 2px solid var(--pixel-wood-dark);
+  box-shadow: inset 0 0 0 2px hsl(38 52% 72%), 0 3px 0 var(--pixel-wood-dark);
+}
+
+.roster__card.is-on {
+  border-color: var(--pixel-blue-dark);
+  background-color: hsl(44 72% 80%);
+  box-shadow: inset 0 0 0 3px hsl(44 74% 52%), inset 0 0 0 5px hsl(28 52% 28%),
+    0 3px 0 var(--pixel-wood-dark);
+}
+
+.roster__thumb {
+  background-color: hsl(228 38% 15%);
+  border: 1px solid var(--pixel-wood-dark);
+}
+
+.roster__name {
+  color: hsl(260 22% 14%);
+  font-weight: 700;
+}
+
+.roster__tags {
+  color: hsl(28 26% 32%);
+}
+
+.roster-empty {
+  background-color: rgba(31, 26, 36, 0.75);
+  border: 2px dashed hsl(42 40% 44%);
+  box-shadow: 3px 3px 0 rgba(8, 6, 12, 0.35);
+}
+
+/* 3. 大厅 HUD / 提示 / 交互键 / 摇杆：硬边像素框与像素台阶阴影 */
+.scene {
+  background-color: hsl(15 25% 12%);
+  background-image: repeating-linear-gradient(
+    0deg,
+    hsl(16 26% 15%) 0 8px,
+    hsl(15 25% 12%) 8px 16px
+  );
+}
+
+.scene__frame {
+  box-shadow: 0 4px 0 hsl(15 30% 20%), 0 8px 0 hsl(15 28% 14%);
+}
+
+.scene__chip,
+.scene__profile {
+  color: var(--ink);
+  background-color: rgba(31, 26, 36, 0.94);
+  border: 2px solid var(--pixel-gold);
+  box-shadow: inset 0 0 0 2px hsl(228 46% 9%), 2px 2px 0 rgba(8, 6, 12, 0.72);
+  font-weight: 600;
+}
+
+.scene__chip:active,
+.scene__profile:active {
+  border-color: var(--pixel-gold-bright);
+  background-color: hsl(228 38% 20%);
+  transform: translate(1px, 1px);
+  box-shadow: inset 0 0 0 2px hsl(228 46% 9%), 1px 1px 0 rgba(8, 6, 12, 0.72);
+}
+
+.scene__chipavatar {
+  background-color: hsl(228 42% 12%);
+  border: 1px solid var(--pixel-gold);
+}
+
+.scene__chiprank {
+  color: hsl(40 28% 76%);
+}
+
+.scene__hint {
+  color: var(--pixel-gold-bright);
+  background-color: hsl(228 44% 12%);
+  border: 2px solid var(--pixel-gold);
+  box-shadow: inset 0 0 0 2px hsl(228 46% 9%), 2px 2px 0 rgba(8, 6, 12, 0.7);
+  font-weight: 700;
+}
+
+.scene__action {
+  color: hsl(42 60% 96%);
+  background-color: hsl(42 55% 38%);
+  border: 3px solid var(--pixel-gold-bright);
+  box-shadow: inset 0 0 0 2px hsl(28 50% 22%), 0 4px 0 hsl(28 50% 22%);
+  font-weight: 700;
+}
+
+.scene__action:active,
+.scene__action.is-near {
+  color: var(--pixel-ink);
+  background-color: hsl(44 72% 52%);
+  border-color: hsl(45 80% 72%);
+  box-shadow: inset 0 0 0 2px hsl(28 50% 22%), 0 2px 0 hsl(28 50% 22%);
+}
+
+.scene__hotspot {
+  border-style: solid;
+  background: rgba(224, 192, 74, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(8, 6, 12, 0.7);
+}
+
+.scene__hotspot--npc {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.scene__npc-figure::before,
+.scene__npc-figure::after {
+  box-shadow: inset 0 0 0 2px rgba(8, 6, 12, 0.35);
+}
+
+.scene__npc-label {
+  color: hsl(42 60% 90%);
+  background-color: hsl(228 44% 12%);
+  border: 1px solid var(--pixel-gold);
+  box-shadow: 1px 1px 0 rgba(8, 6, 12, 0.8);
+  font-weight: 700;
+}
+
+.joystick {
+  transition: opacity 0.08s steps(2, end);
+}
+
+.joystick__base {
+  background-color: rgba(31, 26, 36, 0.72);
+  border: 2px solid hsl(38 55% 74%);
+  box-shadow: inset 0 0 0 2px rgba(224, 192, 74, 0.22), 2px 2px 0 rgba(8, 6, 12, 0.55);
+}
+
+.joystick__thumb {
+  background-color: rgba(224, 192, 74, 0.62);
+  border: 2px solid var(--pixel-gold-bright);
+  box-shadow: inset 0 0 0 2px rgba(28, 20, 0, 0.35);
+}
+
+.joystick.is-idle .joystick__thumb {
+  background-color: rgba(224, 192, 74, 0.38);
+}
+
+/* 4. 公告栏：木框像素纹、单卡空区像素木纹收尾、直角页签/按钮/纸卡、像素页头 */
+.board {
+  background: rgba(8, 6, 12, 0.92);
+}
+
+.board__frame {
+  background-color: hsl(24 46% 21%);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.16) 0 2px,
+    rgba(255, 255, 255, 0.03) 2px 12px
+  );
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.32);
+}
+
+.board__bar {
+  min-height: 44px;
+  margin: 6px 8px 2px;
+  padding: 8px 52px;
+  background: hsl(24 50% 25%);
+  border: 2px solid var(--pixel-wood-dark);
+  box-shadow: inset 0 0 0 2px hsl(28 48% 33%), 0 3px 0 var(--pixel-wood-dark);
+}
+
+.board__title {
+  letter-spacing: 0.08em;
+  color: hsl(38 60% 88%);
+  text-shadow: 2px 2px 0 rgba(8, 6, 12, 0.65);
+}
+
+.board__crest::before {
+  background: hsl(42 62% 52%);
+}
+
+.board__close {
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  color: hsl(42 72% 78%);
+  background-color: hsl(24 45% 20%);
+  border: 2px solid var(--pixel-gold);
+  box-shadow: inset 0 0 0 1px var(--pixel-wood-dark), 2px 2px 0 var(--pixel-wood-dark);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.board__close:active {
+  transform: translateY(-50%) translate(1px, 1px);
+  box-shadow: inset 0 0 0 1px var(--pixel-wood-dark), 1px 1px 0 var(--pixel-wood-dark);
+}
+
+.board__tabs {
+  gap: 4px;
+}
+
+.board__tab {
+  min-height: 44px;
+  padding: 8px 4px;
+  color: hsl(34 45% 86%);
+  background-color: hsl(24 42% 20%);
+  border: 2px solid var(--pixel-wood-dark);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.28), 0 2px 0 var(--pixel-wood-dark);
+  font-weight: 700;
+}
+
+.board__tab.is-on {
+  color: hsl(28 34% 13%);
+  background-color: var(--accent);
+  border-color: hsl(28 48% 25%);
+  box-shadow: inset 0 0 0 2px hsl(44 78% 70%), 0 2px 0 hsl(28 48% 25%);
+}
+
+.board__scroll {
+  background-color: hsl(24 42% 18%);
+  background-image: repeating-linear-gradient(
+      0deg,
+      hsl(24 42% 18%) 0 46px,
+      hsl(24 42% 16%) 46px 48px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.24) 0 2px,
+      rgba(0, 0, 0, 0) 2px 16px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.04) 0 2px,
+      rgba(255, 255, 255, 0) 2px 24px
+    );
+  image-rendering: pixelated;
+}
+
+/* 单卡/少卡时列表底部用像素纹章横条收尾，避免整块木框显得空。 */
+.board__list::after {
+  content: "";
+  display: block;
+  flex: 0 0 auto;
+  align-self: center;
+  width: 72px;
+  height: 6px;
+  margin: 10px auto 2px;
+  background-color: hsl(42 55% 46%);
+  box-shadow: -16px 0 0 hsl(22 40% 14%), 16px 0 0 hsl(22 40% 14%), 0 4px 0 hsl(22 40% 14%),
+    -32px 0 0 hsl(42 55% 46%), 32px 0 0 hsl(42 55% 46%);
+  opacity: 0.65;
+}
+
+.board .quest-card {
+  border: 2px solid var(--pixel-wood-dark);
+  background-color: hsl(40 52% 86%);
+  box-shadow: 0 3px 0 var(--pixel-wood-dark);
+}
+
+.board .quest-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--pixel-wood-dark);
+}
+
+.board .quest-card--pinned {
+  box-shadow: inset 0 0 0 2px hsl(44 72% 56%), inset 0 0 0 4px hsl(28 55% 30%),
+    3px 3px 0 var(--pixel-wood-dark);
+}
+
+.quest-card__icon {
+  border: 2px solid var(--pixel-wood-dark);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.board .quest-badge {
+  border-radius: 0;
+  padding: 2px 6px;
+  border: 1px solid hsl(28 32% 48%);
+}
+
+.board .quest-card__reward-k {
+  color: hsl(28 30% 38%);
+}
+
+.board .quest-card__meta {
+  color: hsl(28 34% 24%);
+}
+
+.board .quest-card__tags {
+  color: hsl(28 34% 24%);
+}
+
+.quest-card__act {
+  min-height: 44px;
+  border: 2px solid var(--pixel-wood-dark);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.24), 0 2px 0 var(--pixel-wood-dark);
+  font-weight: 700;
+}
+
+.board .quest-card__act--gold {
+  color: hsl(28 30% 16%);
+  background-color: var(--accent);
+  border-color: hsl(28 52% 24%);
+}
+
+.board .quest-card__act--blue {
+  color: hsl(0 0% 100%);
+  background-color: hsl(220 49% 40%);
+  border-color: var(--pixel-blue-dark);
+}
+
+.quest-card--pinned .quest-card__act {
+  min-height: 44px;
+  padding: 4px 4px;
+}
+
+.board .quest-card__act:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 1px 0 var(--pixel-wood-dark);
+}
+
+.board__foot {
+  background: hsl(24 46% 16%);
+  border-top: 3px solid var(--pixel-wood-dark);
+  box-shadow: inset 0 2px 0 hsl(28 46% 26%);
+}
+
+.board__publish {
+  min-height: 48px;
+  border: 2px solid hsl(28 52% 24%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 3px 0 hsl(28 52% 24%);
+  font-weight: 700;
+}
+
+.board__publish:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.26), 0 1px 0 hsl(28 52% 24%);
+}
+
+.board__empty {
+  border: 2px solid var(--pixel-wood-dark);
+  box-shadow: 3px 3px 0 var(--pixel-wood-dark);
+}
+
+.board__empty-art {
+  background-color: hsl(35 35% 78%);
+  border: 2px solid hsl(28 45% 38%);
+  box-shadow: inset 0 0 0 2px hsl(44 72% 84%);
+}
+
+/* 详情/发布页像素页头：独立深蓝牌匾，不再贴边挤压返回条 */
+.board__head {
+  margin: 6px 0 12px;
+  padding: 10px 12px;
+  background-color: hsl(228 42% 16%);
+  border: 2px solid var(--pixel-gold);
+  box-shadow: inset 0 0 0 2px hsl(228 46% 9%), 3px 3px 0 rgba(8, 6, 12, 0.55);
+}
+
+.board__head .eyebrow {
+  margin: 0 0 4px;
+  color: var(--pixel-gold-bright);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.board__head-title {
+  margin: 0 0 4px;
+  color: hsl(42 60% 92%);
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px 0 hsl(228 46% 9%);
+}
+
+.board__head-sub {
+  margin: 0;
+  color: hsl(40 30% 78%);
+}
+
+.board__back {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  color: hsl(0 0% 100%);
+  background-color: var(--pixel-blue);
+  border: 2px solid var(--pixel-blue-dark);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 3px 0 var(--pixel-blue-dark);
+  font-weight: 700;
+}
+
+.board__back:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 1px 0 var(--pixel-blue-dark);
+}
+
+.board .board__leave {
+  display: block;
+  width: auto;
+  min-height: 44px;
+  margin: 10px auto 4px;
+  padding: 8px 16px;
+  color: hsl(38 60% 88%);
+  background-color: hsl(24 44% 20%);
+  border: 2px solid var(--pixel-wood-dark);
+  border-image-source: none;
+  box-shadow: inset 0 0 0 1px hsl(28 42% 32%), 2px 2px 0 var(--pixel-wood-dark);
+  font-weight: 700;
+}
+
+.board .quest-detail,
+.board__sheet {
+  border: 2px solid var(--pixel-wood-dark);
+  box-shadow: 3px 3px 0 var(--pixel-wood-dark);
+}
+
+.board .quest-detail__row {
+  border-bottom: 1px dashed hsl(28 28% 62%);
+}
+
+.board .publish__notice {
+  margin-top: 8px;
+  background-color: hsl(40 52% 86%);
+  border: 2px solid hsl(28 48% 29%);
+  box-shadow: 2px 2px 0 hsl(28 48% 29%);
+}
+
+.board__sheet {
+  padding: 12px;
+}
+
+.board__sheet .field__input,
+.board__sheet .field__area {
+  min-height: 44px;
+  color: hsl(260 20% 13%);
+  background-color: hsl(36 58% 88%);
+  border: 2px solid hsl(25 40% 28%);
+  box-shadow: inset 2px 2px 0 rgba(70, 45, 30, 0.2);
+}
+
+.board__sheet .field__input:focus,
+.board__sheet .field__area:focus {
+  border-color: hsl(38 62% 36%);
+  box-shadow: inset 0 0 0 2px hsl(38 62% 42%);
+  outline: none;
+}
+
+.board__sheet .chip {
+  min-height: 44px;
+  color: hsl(260 20% 16%);
+  background: hsl(36 46% 82%);
+  border: 2px solid hsl(25 38% 32%);
+  box-shadow: inset 0 0 0 2px rgba(70, 45, 30, 0.14);
+}
+
+.board__sheet .chip.is-on {
+  color: hsl(28 34% 13%);
+  background: hsl(44 62% 60%);
+  border-color: hsl(28 52% 30%);
+  box-shadow: inset 0 0 0 2px hsl(28 52% 30%);
+}
+
+.board__sheet .notice {
+  border: 2px solid hsl(28 30% 56%);
+  box-shadow: 2px 2px 0 hsl(28 30% 56%);
+}
+
+/* 详情里的评论话术/提示块：纸面/深底统一为方角像素框 */
+.comment-draft {
+  color: var(--ink);
+  background-color: var(--panel);
+  border: 2px solid var(--line);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.28);
+}
+
+.comment-guide [data-action="comment-guide"] {
+  min-height: 44px;
+  background-color: var(--pixel-blue);
+  color: hsl(0 0% 100%);
+  border: 2px solid var(--pixel-blue-dark);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 3px 0 var(--pixel-blue-dark);
+  font-weight: 700;
+}
+
+.quest-actions__hint {
+  border-style: solid;
+  border-color: hsl(42 40% 44%);
+  box-shadow: 2px 2px 0 rgba(8, 6, 12, 0.35);
+}
+
+/* 5. 个人面板：深蓝金边像素资料卡 + 木牌列表行 + 像素空态 */
+.profile-card {
+  background-color: hsl(228 42% 14%);
+  border: 3px solid var(--pixel-gold);
+  box-shadow: inset 0 0 0 2px hsl(228 46% 9%), 4px 4px 0 rgba(8, 6, 12, 0.55);
+}
+
+.profile-card .avatar__canvas {
+  border: 2px solid var(--pixel-gold-bright);
+  box-shadow: inset 0 0 0 2px hsl(228 46% 9%);
+}
+
+.profile-card__name {
+  color: hsl(42 60% 92%);
+  letter-spacing: 0.06em;
+  text-shadow: 2px 2px 0 rgba(8, 6, 12, 0.6);
+}
+
+.profile-card__meta {
+  color: hsl(40 28% 76%);
+}
+
+.profile-rank {
+  background-color: hsl(228 38% 17%);
+  border: 2px solid var(--pixel-gold);
+  box-shadow: inset 0 0 0 2px hsl(228 46% 9%), 3px 3px 0 rgba(8, 6, 12, 0.5);
+}
+
+.profile-rank__level {
+  color: var(--pixel-gold-bright);
+}
+
+.profile-rank__counts {
+  color: hsl(42 60% 92%);
+}
+
+.profile-section__title {
+  padding-left: 8px;
+  color: var(--pixel-gold-bright);
+  border-left: 4px solid var(--pixel-gold);
+  letter-spacing: 0.06em;
+}
+
+.profile-row {
+  gap: 3px;
+  padding: 10px 12px;
+  background-color: var(--pixel-wood);
+  border: 2px solid var(--pixel-wood-dark);
+  border-left: 4px solid var(--pixel-gold);
+  box-shadow: 2px 2px 0 rgba(8, 6, 12, 0.45);
+}
+
+.profile-row__title {
+  color: hsl(42 60% 92%);
+  font-weight: 600;
+}
+
+.profile-row__meta {
+  color: hsl(40 28% 76%);
+}
+
+.profile-empty {
+  padding: 14px 12px;
+  color: hsl(40 28% 78%);
+  background-color: rgba(31, 26, 36, 0.78);
+  border: 2px dashed hsl(42 40% 44%);
+  box-shadow: 2px 2px 0 rgba(8, 6, 12, 0.3);
+}
+
+.profile .secondary {
+  color: hsl(0 0% 100%);
+  background-color: var(--pixel-blue);
+  border: 2px solid var(--pixel-blue-dark);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 3px 0 var(--pixel-blue-dark);
+}
+
+/* 6. 看板娘立绘对话：保留 T-024 版式/8×8 像素图标/原图，只把金边深蓝改硬边像素框 */
+.npc-dialog {
+  background-color: rgba(8, 6, 12, 0.94);
+  background-image: repeating-linear-gradient(
+      0deg,
+      rgba(8, 6, 12, 0.96) 0 8px,
+      rgba(12, 10, 24, 0.9) 8px 16px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(8, 6, 12, 0.5) 0 2px,
+      rgba(8, 6, 12, 0) 2px 16px
+    );
+  image-rendering: pixelated;
+}
+
+.npc-dialog__veil {
+  height: calc(var(--xhs-top-safe) + 56px);
+  background: var(--npc-blue-deep);
+  border-bottom: 4px solid var(--npc-blue);
+  box-shadow: 0 4px 0 var(--npc-blue-deep), 0 8px 0 rgba(4, 3, 10, 0.72);
+}
+
+.npc-dialog__card {
+  background-color: var(--npc-blue);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 3px 3px 0 var(--npc-shadow);
+}
+
+.npc-dialog__avatar {
+  background-color: var(--npc-blue-mid);
+  background-image: none;
+  border: 2px solid var(--npc-gold-bright);
+  box-shadow: inset 0 0 0 2px var(--npc-blue-deep);
+}
+
+.npc-dialog__card-sub {
+  color: var(--npc-gold-bright);
+}
+
+.npc-dialog__close {
+  color: var(--npc-gold-bright);
+  background-color: var(--npc-blue-mid);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 3px 3px 0 var(--npc-shadow);
+  font-weight: 700;
+}
+
+.npc-dialog__close:active {
+  background-color: var(--npc-blue);
+  border-color: var(--npc-gold-bright);
+  transform: translate(2px, 2px);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 1px 1px 0 var(--npc-shadow);
+}
+
+.npc-dialog__art {
+  filter: drop-shadow(3px 3px 0 var(--npc-shadow));
+}
+
+.npc-dialog__silhouette {
+  filter: drop-shadow(3px 3px 0 var(--npc-shadow));
+}
+
+.npc-dialog__silhouette::before,
+.npc-dialog__silhouette::after {
+  background-image: none;
+  box-shadow: inset 0 0 0 2px var(--npc-blue-deep);
+}
+
+.npc-dialog__fallback-name {
+  color: var(--npc-gold-bright);
+  background: var(--npc-blue-deep);
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 2px 2px 0 var(--npc-shadow);
+}
+
+.npc-dialog__option {
+  color: var(--npc-ivory);
+  background-color: var(--npc-blue-mid);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 3px 3px 0 var(--npc-gold-soft);
+  font-weight: 700;
+}
+
+.npc-dialog__option:active {
+  background-color: var(--npc-blue);
+  border-color: var(--npc-gold-bright);
+  transform: translate(2px, 2px);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 1px 1px 0 var(--npc-gold-soft);
+}
+
+.npc-dialog__option--minor {
+  border-color: var(--npc-gold-soft);
+}
+
+.npc-dialog__icon {
+  filter: drop-shadow(1px 1px 0 var(--npc-blue-deep));
+}
+
+.npc-dialog__dialogue {
+  background-color: var(--npc-blue);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 4px 4px 0 var(--npc-shadow);
+}
+
+.npc-dialog__dialogue::before,
+.npc-dialog__dialogue::after {
+  width: 8px;
+  height: 8px;
+  transform: none;
+  background: var(--npc-gold);
+  box-shadow: inset 0 0 0 2px var(--npc-blue-deep);
+}
+
+.npc-dialog__dialogue::before {
+  right: -5px;
+  top: -5px;
+}
+
+.npc-dialog__dialogue::after {
+  left: -5px;
+  bottom: -5px;
+}
+
+.npc-dialog__nameplate {
+  background-color: var(--npc-blue-mid);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 0 3px 0 var(--npc-gold-soft);
+  min-height: 32px;
+}
+
+.npc-dialog__nameplate::before,
+.npc-dialog__nameplate::after {
+  width: 6px;
+  height: 6px;
+  transform: none;
+  background: var(--npc-gold-bright);
+  box-shadow: 0 0 0 1px var(--npc-blue-deep);
+}
+
+.npc-dialog__btn {
+  color: var(--npc-gold-bright);
+  background-color: var(--npc-blue-mid);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 0 3px 0 var(--npc-gold-soft);
+  font-weight: 700;
+}
+
+.npc-dialog__btn--primary {
+  color: var(--npc-ivory);
+  border-color: var(--npc-gold-bright);
+}
+
+.npc-dialog__btn:active {
+  background-color: var(--npc-blue);
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 0 1px 0 var(--npc-gold-soft);
+}
+
+.npc-dialog__close:focus-visible,
+.npc-dialog__option:focus-visible,
+.npc-dialog__btn:focus-visible,
+.npc-dialog__sheet:focus-visible {
+  outline: 2px solid var(--npc-gold-bright);
+  outline-offset: 2px;
+}
+
+/* 7. 动效降级：尊重 prefers-reduced-motion，保留瞬间状态切换而非平滑/发光动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

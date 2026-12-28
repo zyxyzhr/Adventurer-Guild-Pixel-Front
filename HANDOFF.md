@@ -1,3 +1,11 @@
+## 2026-12-28 · T-026 · 前端工程师（Orca bot）实现，待验收（feat/t-026-pixel8-unify，基准 main 16db23e，D-036）
+
+- **状态**：实现/测试/文档完成，TASKS 置 REVIEW，待 PR 合并与验收；未部署、未送审。
+- **改动**：`src/style.css`（T-026 段：全局直角/硬边像素框/硬 offset 阴影/focus-visible/44px/16px/reduced-motion；场景硬边色带；单卡木纹纹章；发布清晰像素页头；个人面板/对话像素化）、`tests/app.test.ts`（场景 CSS 断言同步）、`tests/pixel.test.ts`（新建 8 例）、`docs/{TASKS,DECISIONS,PRD,ARCHITECTURE,RELEASE-CHECKLIST}.md`、`README.md`、`PROGRESS.md`、`HANDOFF.md`；e2e 脚本不入库（`scratch/t026-e2e/e2e_t026.py`）。
+- **实跑**：`pnpm verify` 21 文件 230 用例；`dist/app.js` 429,827 B / `dist/style.css` 58,036 B；zip 959,574 B / 100 files / unzipped 1,245,861 B / sha256 `49b1baab719e43da418fabe9f19c680c2299b60de8677f096c9b6083298a8894`；audit_zip 与官方 audit_artifact 双 PASS 100 files 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`=0、`http`=0、src hex 8/7 distinct；e2e 390×844 + 360×640 共 20 张截图目检通过（`scratch/t026-e2e/out/`），样式扫描/对比度/触控/16px/顶栏避让全通、`errs=[]`。
+- **恢复/复跑**：`pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/...` → 官方 `audit_artifact.py` → `python scratch/t026-e2e/e2e_t026.py`。
+- **未做/下一步**：等总调度验收/PR；真机待确认新像素描边观感/性能、P-10 贴图加载态、软键盘与顶栏避让（沿用 T-025 口径）；不改素材/业务存储。
+
 ## 2026-12-25 · T-023 实现完成待验收（feat/t-023-receptionist-dialog，原基准 main d41465e，rebase e163a7c 含 P-11，D-034）
 
 - **状态**：代码/测试/文档完成，置 REVIEW 并回信 `msg_2efc008c3483`；P-11 已随 PR #62 合并 `e163a7c` 落盘并接入，真素材 e2e 已跑（real + fallback 两态 14 张截图目检）。

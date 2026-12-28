@@ -1,3 +1,11 @@
+## 2026-12-28 · T-026 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-026-pixel8-unify` / origin/main `16db23e`（T-025 PR #67 已合并）；认领 `93f08c2`；D-036。
+- **实现**：`src/style.css` 追加 T-026 段：全局直角（`border-radius:0 !important`）、2px 金色 focus-visible、按钮 ≥44px、输入 16px、系统等宽仅用于计数；场景背景改硬边像素色带；`.scene__frame` 去模糊投影；创建页/大厅 HUD/提示/交互键/摇杆/公告栏列表详情发布/个人面板/看板娘对话逐页硬边像素化；公告栏列表区木纹像素格 + `.board__list::after` 纹章收尾（单卡不显空），返回按钮降为木牌；发布/详情页 `.board__head` 独立深蓝金边像素页头（6px 间距、不裁字）；对话改纯色/硬阶深蓝底 + 2px 金边 + 内 1px 深色间隔 + 方形硬边选项（无渐变/无模糊阴影/按压位移）；`prefers-reduced-motion` 降级；P-10 13 槽位与九宫格未改；未改素材/业务/存储。
+- **数字**：`pnpm verify` 21 文件 230 用例 PASS（新增 `tests/pixel.test.ts` 8 例；`tests/app.test.ts` 场景色带断言同步）；`dist/app.js` 429,827 B（gzip 257.88 kB）/ `dist/style.css` 58,036 B（gzip 10.60 kB）；zip 959,574 B / 100 files / unzipped 1,245,861 B / sha256 `49b1baab719e43da418fabe9f19c680c2299b60de8677f096c9b6083298a8894`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 100 files 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`/`clipboard`/`execCommand`/`http`/`innerHTML`=0；src/style.css hex 8 处/7 distinct 未新增。
+- **e2e**：`scratch/t026-e2e/e2e_t026.py`（headless Edge + HTTP dist，390×844/360×640，mock xhs）：逐页创建/大厅/公告栏列表/发布/已发布列表/置顶详情/个人面板 + 对话 intro/menu/reply，共 20 张截图目检通过（`scratch/t026-e2e/out/t026-*.png`）；保留 T-025 顶栏避让、P-11c 素材、空昵称聚焦、tags 入参等断言；新增全元素样式扫描（radius 0、无平滑渐变/模糊阴影、按钮/输入 ≥44px、输入 16px）与逐页对比度 ≥4.5、发布页页头不重叠不裁字、公告栏单卡纹章、对话 6 选项，`errs=[]`。
+- **未做/下一步**：等总调度验收/PR；不部署、不送审；真机待确认新像素描边观感/性能与 P-10 贴图加载态。
+
 ## 2026-12-25 · T-023 · 前端工程师（Orca bot）实现，待验收
 
 - **分支与基准**：`feat/t-023-receptionist-dialog` / 原 origin/main `d41465e`（认领 `08dceeb`），P-11 合并后 rebase `e163a7c`（含 PR #62）；D-034。

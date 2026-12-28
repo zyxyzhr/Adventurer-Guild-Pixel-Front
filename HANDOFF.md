@@ -1,3 +1,11 @@
+## 2026-12-28 · T-027 · 前端工程师（Orca bot）实现，待验收（feat/t-027-hall-fixes，基准 main ae41293，D-037）
+
+- **状态**：实现/测试/文档完成，TASKS 置 REVIEW，待 PR 合并与验收；未部署、未送审。
+- **改动**：`src/views/hall.ts`（HUD `drawChip()` + store `onReady` 重绘、`chip.dataset.charId`；摇杆 base 跟随超出半径位移并复位；hint 移入 `.scene__frame` + `placeHint` 目标锚定 NPC/公告板；导入 `NPC_RECT`/`PROP_RECTS`）、`src/style.css`（`.scene__hint` 改 `top:10%; transform:translate(-50%,-100%)`、nowrap；去 `bottom:24%`；`.scene` `touch-action:none` 保持）、`tests/app.test.ts`（摇杆/提示/样式断言扩展）、`tests/hall.test.ts`（新增 2 例）、`docs/{TASKS,DECISIONS,PRD,ARCHITECTURE,RELEASE-CHECKLIST}.md`、`README.md`、`PROGRESS.md`、`HANDOFF.md`；e2e 脚本不入库（`scratch/t027-e2e/e2e_t027.py`）。
+- **实跑**：`pnpm verify` 22 文件 232 用例；`dist/app.js` 430,520 B / `dist/style.css` 58,058 B；zip 959,794 B / 100 files / unzipped 1,246,576 B / sha256 `618f247341933fb074d8bbba33e9f5cee78f490c7b898f46b36bb39ae6aae5d4`；`audit_zip` 与官方 `audit_artifact` 双 PASS 100 files 0 warning；`saveImageToPhotosAlbum`=1、`onclick==2`、`localStorage`/`http`/`clipboard`/`execCommand`/`innerHTML`=0、`src/style.css` hex 8/7 distinct；e2e 390×844 + 360×640 每视口 15 张截图 `scratch/t027-e2e/out/t027-*.png`，`errs=[]`，HUD 像素 diff=0、摇杆/提示断言全通，目检通过。
+- **恢复/复跑**：`pnpm verify` → `python scratch/t027-e2e/e2e_t027.py` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/...` → 官方 `audit_artifact.py`。
+- **未做/下一步**：等总调度验收/PR；真机待确认摇杆手感、软键盘与提示位置；P-12 待机/个人面板素材由像素美术师并行制作，合并后另发 T-028 集成单。
+
 ## 2026-12-28 · 总调度收口（main 5aad36c，用户六条反馈已落地）
 
 - **合并**：PR #66 P-11c（`1292635`）、PR #67 T-025（`16db23e`）、PR #68 T-026（`5aad36c`）；当前无未提交代码。

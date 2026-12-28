@@ -2,7 +2,7 @@
 
 > 用途：每次改版从「源码 → 打包 → 本地审计 → 官方审计 → 真机预览 → 送审」逐条复跑，把真实输出抄回本文件。
 > 本文件只记录**已实跑**的结果；未执行项写「待办」并注明依赖。`docs/release/` 是载荷模板目录，不是仓库根被 `.gitignore` 忽略的 `release/`（zip 产物）。
-> 最近一次更新：2026-12-28（T-026，基准 origin/main `16db23e`，分支 `feat/t-026-pixel8-unify`；D-036）。
+> 最近一次更新：2026-12-28（T-027，基准 origin/main `ae41293`，分支 `feat/t-027-hall-fixes`；D-037）。
 
 图例：`[x]` 已过（附证据）；`[ ]` 待办（附依赖）。
 
@@ -218,3 +218,12 @@
 - [x] 实跑数字：`pnpm verify` 21 文件 230 用例 PASS（新增 `tests/pixel.test.ts` 8 例；`tests/app.test.ts` 场景色带断言同步）；`dist/app.js` 429,827 B / `dist/style.css` 58,036 B；zip 959,574 B / 100 files / unzipped 1,245,861 B / sha256 `49b1baab719e43da418fabe9f19c680c2299b60de8677f096c9b6083298a8894`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 100 files 0 warning；`saveImageToPhotosAlbum`=1、`onclick=`=2、`localStorage`/`clipboard`/`execCommand`/`http`/`innerHTML`=0；`src/style.css` hex 8 处/7 distinct 未新增。
 - [x] e2e `scratch/t026-e2e/e2e_t026.py`（390×844 + 360×640，headless Edge + HTTP dist + xhs mock）：创建/大厅/公告栏列表/发布/已发布列表/置顶详情/个人面板 + 对话 intro/menu/reply，20 张截图 `scratch/t026-e2e/out/t026-*.png` 目检通过；`errs=[]`、无横向溢出/顶栏遮挡。
 - [ ] 真机预览与送审（待用户本人扫码；见 §12）；真机待确认新像素描边/性能、P-10 贴图实际加载态、软键盘与顶栏避让。
+
+## 21. T-027 大厅小修自检（2026-12-28，D-037）
+
+- [x] HUD 缩略图：`drawChip()` 初始 + sprite store `onReady` 重绘；entry 由 `findRosterEntry(list, profile.charId)` 选中（`chip.dataset.charId`）；80×112 canvas；新增 `tests/hall.test.ts` 2 例（FakeImage 延迟 onReady + fake ctx 断言 drawImage 所选 entry/sheet，切角色仅 front 且不含旧 sheet）与 e2e 像素比对（`r2a-r3c3-purple-robe-mage` sheet 帧 0 `diff=0, alpha=3872`）。
+- [x] 摇杆跟随：`moveThumb` 拇指夹 32px + base `translate(dx-clamped.x, dy-clamped.y)` 跟随手指；dx=60 thumb 32/base 28、dx=20 base 空、松手 base/thumb 复位；`.scene` `touch-action:none` 保留并断言；保留左半屏落点/键盘/按钮不误触/pointerId capture/idle 常驻。
+- [x] 提示胶囊：hint 移入 `.scene__frame`，CSS `top:10%; translate(-50%,-100%)`；NPC 锚头顶 4px（15.556%/51.563%）、公告板锚本体上方 4px（50.000%/14.063%），两目标不再共用底部中央；保留 NPC 立绘/`NPC_RECT`/交互区/文案。
+- [x] 实跑：`pnpm verify` 22 文件 232 用例 PASS（`dist/app.js` 430,520 B / `dist/style.css` 58,058 B）；zip 959,794 B / 100 files / unzipped 1,246,576 B / sha256 `618f247341933fb074d8bbba33e9f5cee78f490c7b898f46b36bb39ae6aae5d4`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 100 files 0 warning；字面守卫 `saveImageToPhotosAlbum=1`、`onclick==2`、`localStorage`/`clipboard`/`execCommand`/`http`/`innerHTML`=0；`src/style.css` hex 8 处/7 distinct 未新增。
+- [x] e2e `scratch/t027-e2e/e2e_t027.py`（390×844 + 360×640，headless Edge + HTTP dist + mock xhs）：每视口 15 张截图 `scratch/t027-e2e/out/t027-*.png`（新增 HUD 主图/裁切/chipcanvas、摇杆拖动、near-npc/near-board；对话/公告栏/发布/详情/个人面板回归），`errs=[]`；触控 (70,600)→(130,600) 拖动 thumb 中心 (132,602)、base 中心 98、松手复位；提示居中目标且底边不压目标、top 不同；T-025/T-026 顶栏 top≥56、P-11c 素材、样式扫描/对比度/44px/16px 等断言全通过；30 张截图目检通过。
+- [ ] 真机预览与送审（待用户本人扫码；见 §12）；真机待确认摇杆手感、软键盘与提示位置；P-12 素材合并后另发 T-028。

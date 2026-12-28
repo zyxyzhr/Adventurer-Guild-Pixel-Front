@@ -294,12 +294,29 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
       expect(frame.dataset.facing).toBe("side");
       expect(frame.dataset.flip).toBe("0");
 
-      main.dispatchEvent(new MouseEvent("pointerup", { clientX: 110, clientY: 600, bubbles: true }));
+      // T-027：半径内（dx=30）底盘不动；超出半径（dx=60）拇指夹紧 32、底盘跟随 28，拇指绝对位置在手指下。
+      const base = root.querySelector(".joystick__base") as HTMLElement;
+      const thumb = root.querySelector(".joystick__thumb") as HTMLElement;
+      expect(base.style.transform).toBe("");
+      main.dispatchEvent(new MouseEvent("pointermove", { clientX: 140, clientY: 600, bubbles: true }));
+      expect(thumb.style.transform).toMatch(/^translate\(32px(, ?0px)?\)$/);
+      expect(base.style.transform).toMatch(/^translate\(28px(, ?0px)?\)$/);
+      vi.advanceTimersByTime(200);
+      expect((frame.dataset.pos || "").split(",").map(Number)[0]).toBeGreaterThan(moved[0]);
+
+      // 回到半径内 dx=20：底盘回到原位。
+      main.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 600, bubbles: true }));
+      expect(thumb.style.transform).toMatch(/^translate\(20px(, ?0px)?\)$/);
+      expect(base.style.transform).toBe("");
+
+      main.dispatchEvent(new MouseEvent("pointerup", { clientX: 100, clientY: 600, bubbles: true }));
       expect(joy.classList.contains("is-active")).toBe(false);
       expect(joy.classList.contains("is-idle")).toBe(true);
       expect(joy.style.left).toBe("");
       expect(joy.style.top).toBe("");
       expect(joy.getAttribute("aria-hidden")).toBe("true");
+      expect(base.style.transform).toBe("");
+      expect(thumb.style.transform).toMatch(/^translate\(0px(, ?0px)?\)$/);
       const posAfter = frame.dataset.pos;
       vi.advanceTimersByTime(400);
       expect(frame.dataset.pos).toBe(posAfter);
@@ -323,7 +340,13 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
       expect(action.disabled).toBe(false);
       expect(action.dataset.near).toBe("1");
       expect(action.getAttribute("aria-hidden")).toBe("false");
-      expect((root.querySelector(".scene__hint") as HTMLElement).hidden).toBe(false);
+      const boardHint = root.querySelector(".scene__hint") as HTMLElement;
+      expect(boardHint.hidden).toBe(false);
+      expect(boardHint.dataset.target).toBe("board");
+      expect(boardHint.classList.contains("scene__hint--board")).toBe(true);
+      expect(boardHint.parentElement?.classList.contains("scene__frame")).toBe(true);
+      expect(parseFloat(boardHint.style.left)).toBeCloseTo(50, 2);
+      expect(parseFloat(boardHint.style.top)).toBeCloseTo(14.063, 2);
     } finally {
       vi.useRealTimers();
     }
@@ -498,6 +521,12 @@ describe("大厅舞台底座与摇杆常驻样式（T-020 / D-030）", () => {
     const actionBlock = css.slice(css.indexOf("\n.scene__action {"), css.indexOf("\n.scene__action[aria-hidden"));
     expect(actionBlock).toContain("right: 22px");
     expect(actionBlock).toContain("env(safe-area-inset-bottom, 0px)");
+    // T-027：提示胶囊锚定目标上方（默认 top/translate，JS 写 left/top），不再固定在底部中央。
+    const hintBlock = css.slice(css.indexOf("\n.scene__hint {"), css.indexOf("\n.scene__hint[hidden]"));
+    expect(hintBlock).toContain("transform: translate(-50%, -100%)");
+    expect(hintBlock).toContain("top: 10%");
+    expect(hintBlock).not.toContain("bottom: 24%");
+    expect(sceneBlock).toContain("touch-action: none");
   });
 });
 
@@ -585,6 +614,11 @@ describe("看板娘与离线对话（T-023）", () => {
       expect(action().dataset.action).toBe("talk-npc");
       expect(hint().hidden).toBe(false);
       expect(hint().textContent).toBe("看板娘");
+      expect(hint().dataset.target).toBe("npc");
+      expect(hint().classList.contains("scene__hint--npc")).toBe(true);
+      expect(hint().parentElement?.classList.contains("scene__frame")).toBe(true);
+      expect(parseFloat(hint().style.left)).toBeCloseTo(15.556, 2);
+      expect(parseFloat(hint().style.top)).toBeCloseTo(51.563, 2);
 
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "e" }));
       expect(root.querySelector('[role="dialog"]')).toBeTruthy();

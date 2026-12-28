@@ -12,6 +12,7 @@ import { loadProfile, saveProfile } from "./state/profileStore";
 import { loadStoredQuests } from "./state/questStore";
 import type { KeyValueStore, StoreKind } from "./platform/storage";
 import type { NpcStore } from "./render/npc";
+import { applyP12Skin } from "./render/p12";
 import {
   createSpriteStore,
   DEFAULT_CHAR_ID,
@@ -25,6 +26,7 @@ import { drawRosterPortrait } from "./render/scene";
 import { renderBoard } from "./views/board";
 import { renderHallScene } from "./views/hall";
 import { renderProfilePanel } from "./views/profile";
+import { renderWaiting } from "./views/waiting";
 
 export interface AppContext {
   root: HTMLElement;
@@ -38,6 +40,10 @@ export interface AppOptions {
   sprites?: SpriteStore;
   /** 测试注入：看板娘素材加载器。 */
   npcStore?: NpcStore;
+  /** 测试开关：跳过待机/入场界面（生产默认必须展示）。 */
+  skipWaiting?: boolean;
+  /** 测试可调：待机进度时长（ms）；生产默认使用 renderWaiting 的 950ms。 */
+  waitingDurationMs?: number;
 }
 
 /** 一次运行内的会话：记录当前视图的清理函数（场景视图要清定时器/监听）。 */
@@ -48,6 +54,8 @@ interface Session extends AppContext {
   npcTalked: boolean;
   /** 本机是否已有发布（events quest_published 或 guild:v1:quests）。 */
   hasPublished: boolean;
+  /** 本次会话是否已出现过待机/入场界面（同一会话只出现一次）。 */
+  waitingShown: boolean;
 }
 
 type FormErrors = ProfileErrors & { form?: string };
@@ -86,7 +94,9 @@ export async function startApp(root: HTMLElement, store: KeyValueStore, options:
     options,
     npcTalked: false,
     hasPublished: false,
+    waitingShown: false,
   };
+  applyP12Skin();
   // T-017：旧存档无 charId 时由 upgradeProfile 运行时映射默认角色。
   // T-023：同时读取本机 events / quests 作为看板娘开场状态（只读）。
   const [profile, events, quests] = await Promise.all([
@@ -98,7 +108,7 @@ export async function startApp(root: HTMLElement, store: KeyValueStore, options:
   session.hasPublished =
     events.some((e) => e.name === "quest_published") ||
     (Array.isArray(quests) && quests.filter(isQuest).some((q) => q.publisher === "me"));
-  if (profile) showHall(session, profile);
+  if (profile) enterGuild(session, profile);
   else renderCreate(session);
 }
 
@@ -315,7 +325,7 @@ async function persistAndEnter(
   const saved = await saveProfile(ctx.store, profile);
   if (saved) {
     await appendEvent(ctx.store, "character_created");
-    showHall(ctx, profile);
+    enterGuild(ctx, profile);
     return;
   }
   const errors: FormErrors = { form: "保存失败，请重试（若一直失败，可能是当前容器版本不支持本地存储）。" };
@@ -333,6 +343,25 @@ function clearView(session: Session): void {
       // 清理失败不影响后续视图挂载。
     }
   }
+}
+
+/** T-028：首次进入公会前先展示待机/入场界面；同一会话只出现一次，测试可用 skipWaiting 跳过。 */
+function enterGuild(session: Session, profile: CharacterProfile): void {
+  if (session.waitingShown || session.options.skipWaiting) {
+    showHall(session, profile);
+    return;
+  }
+  showWaiting(session, profile);
+}
+
+function showWaiting(session: Session, profile: CharacterProfile): void {
+  clearView(session);
+  session.waitingShown = true;
+  session.leave = renderWaiting({
+    root: session.root,
+    durationMs: session.options.waitingDurationMs,
+    onEnter: () => showHall(session, profile),
+  });
 }
 
 /** S2 公会场景 v2。 */

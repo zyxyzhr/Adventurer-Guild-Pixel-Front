@@ -32,7 +32,7 @@ const ROSTER: RosterEntry[] = [
   },
 ];
 
-const OPTS: AppOptions = { rosterList: ROSTER };
+const OPTS: AppOptions = { rosterList: ROSTER, skipWaiting: true };
 
 function fillForm(root: HTMLElement, nickname: string, charId?: string): void {
   const input = root.querySelector<HTMLInputElement>("#nickname");
@@ -166,7 +166,7 @@ describe("角色创建流程（T-017 名册选择）", () => {
 
   it("名册为空（素材未到位）：明确占位错误态，不白屏", async () => {
     const root = newRoot();
-    await startApp(root, await createStore(), { rosterList: [] });
+    await startApp(root, await createStore(), { rosterList: [], skipWaiting: true });
     expect(root.textContent).toContain("创建你的冒险者");
     expect(root.textContent).toContain("角色名册还没准备好");
     expect(root.querySelector('[data-role="roster-empty"]')).toBeTruthy();
@@ -445,7 +445,8 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     expect(root.textContent).toContain("小冒险家");
     expect(root.textContent).toContain("人类 · 男 · 短发 · 布衣 · 剑士");
     expect(root.textContent).toContain("冒险等级 Lv.1 · 见习");
-    expect(root.textContent).toContain("已发布 0 条 · 已接取 0 条");
+    expect(root.textContent).toContain("我发布的 0 条");
+    expect(root.textContent).toContain("我接取的 0 条");
     expect(root.textContent).toContain("还没有发布过悬赏");
     expect(root.textContent).toContain("还没有接取记录");
     expect(root.querySelector('[data-role="disclosure"]')).toBeNull();
@@ -490,7 +491,8 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     await startApp(root2, await createStore(), OPTS);
     (root2.querySelector(".scene__profile") as HTMLButtonElement).click();
     await vi.waitFor(() => {
-      expect(root2.textContent).toContain("已发布 0 条 · 已接取 0 条");
+      expect(root2.textContent).toContain("我发布的 0 条");
+      expect(root2.textContent).toContain("我接取的 0 条");
     });
     expect(root2.textContent).toContain("冒险等级 Lv.1 · 见习");
     expect(root2.textContent).toContain("还没有接取记录");

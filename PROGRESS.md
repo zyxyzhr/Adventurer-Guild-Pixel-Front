@@ -259,3 +259,14 @@
 - **自检**：像素断言全 PASS；Pixelorama v1.2.5-stable CLI 重开 `.pxo` 导出 1×/2× 与 `idle-1x.png`/`idle.png` 逐像素一致（帧 1 = front、帧 2 = idle 帧 B，均 0 差异）；`pnpm verify` 20 文件 276 用例 PASS；`check_roster_sheets.py` 不适用。
 - **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11b/{pix_new.py,pix_side_new.py,build_p11b.py,make_board_p11b.py,make_meta_p11b.py,update_ledgers_p11b.py}` + `scratch/p11/p11_pxo.py`（不入库）；参考图仅在主仓库 `ref/` 只读，未复制/未打包/未入库。
 - **未做 / 下一步**：未改 `src/` 业务代码/测试/文案/`src/style.css`/其它 P-0x 素材/`ref/`；未部署；P-05 量产仍冻结；PR #65 复核通过合并后 P-11b 结项，P-11 旧稿继续保留于历史与对比板。
+
+
+## 2026-12-28 · P-11c · 看板娘像素稿严格对位版 + r2 面部轮廓圆化（参考 v2 16px 原生块逐格抽取；分支 `art/p-11c-receptionist-trace`，基准 main `f00a32d`，PR #66）
+
+- **状态**：按产品负责人 2026-12-28「需要严格对位版，授权操作」完成严格对位重做并自检通过；同日按反馈「优化面部轮廓，使更贴近参考图圆形面部轮廓」完成 r2 圆化（front/side 各 8 px）并重检；PR #66 待复核（同一分支追加）。P-11b 已合并 main（PR #65 → `7b9db89`）；P-11/P-11b 交付保留历史不删；独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-art11c`（`pnpm install --frozen-lockfile`），未动主 checkout/其它 worktree/`ref/`。
+- **方法**：参考 1536×1024 = 96×64 个 16px 块；每块内部 10×10 中位色 → 连通域去棋盘假透明 → 原生 front 29×54 / side 28×54；按主体 ≤32×50 规范面积占优采样到 front 27×50 / side 26×50（不整图缩放/不裁切）；18 色板 + 外轮廓 `#080606` + 金扣 `#D9A94E`；x0=6/y0=5，锚点 (20,55)，第 55 行透明。blink 仅双眼框填 `#EEDFCD` + 2px 闭眼线。r2 面部圆化：正面额头两角/下颌两角压暗、右下颌角 `#412923`、下巴墨线 9→7 px；侧面下颌两端压暗、补一层下巴肤色、`row20 x17..20` 墨线包圆下巴（x19/x20 纳入 mask）；face 改动 front 8 px / side 8 px，bbox/18 色/idle diff/眼睛框不变。
+- **交付**：`src/assets/npc/receptionist/{front.png,side.png,idle.png,meta.json}`（`portrait.png` 未改）；`docs/art/p11/{front-1x.png,side-1x.png,idle-1x.png,receptionist.pxo,receptionist-compare.png,meta.json,spec.md}`（`portrait-check.png` 未改）；`docs/TASKS.md`、`docs/art/LICENSES.md`、`PROGRESS.md`、`HANDOFF.md`、`README.md` 已登记。
+- **数字**：2× front 2,297 B / side 1,950 B / idle 2,762 B；1× front-1x 2,171 B / side-1x 1,820 B / idle-1x 2,429 B；`.pxo` 5 层×2 帧 10,387 B（`0c68a0b0…`）；对比板 1520×1170 368,940 B（`94725a20…`）；meta 9,574 B（`7a1a633b…`）；spec 15,207 B（`01f5534a…`）。bbox 1× front (6,5)-(32,54)、side (6,5)-(31,54)；18 色 ⊆ palette-p02v2 未新增；idle A/B 差异 19 px bbox (15,19)-(25,22) 仅眼部；fps 4/250 ms/loop。
+- **自检**：像素断言全 PASS（含 r2 面部 front/side 各 8 px 后 bbox/18 色/idle diff 19px 不变）；Pixelorama v1.2.5-stable CLI 重开 `.pxo` 导出 1×/2× 与 `idle-1x.png`/`idle.png` 逐像素一致（帧 1=`front`、帧 2=idle 帧 B，均 0 差异）；`pnpm verify` 20 文件 276 用例 PASS；`check_roster_sheets.py` 不适用。
+- **复现 / 恢复**：scratch `C:/Users/USER/AppData/Local/hermes/cache/scratch/p11c/{build_p11c.py,make_board_p11c.py,update_ledgers_r2.py,stats.json}`（不入库；r2 在 build_p11c.py `refine_face()` 固化）；参考图仅主仓库 `ref/` 只读，未复制/未打包/未入库。
+- **未做 / 下一步**：未改 `src/` 业务代码/测试/文案/`src/style.css`/其它 P-0x 素材/`ref/`；未部署；P-05 量产仍冻结；PR #66 复核合并后 P-11c 结项，P-11b 旧稿保留于 main 历史与对比板。

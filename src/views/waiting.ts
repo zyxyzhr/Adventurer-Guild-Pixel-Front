@@ -3,7 +3,7 @@
  *
  * - 全屏深海军蓝 + loading-bg.png 主视觉；顶部预留 env(safe-area-inset-top) + 56px。
  * - 本地模拟进度（默认 950ms），prefers-reduced-motion 直接 100%；不联网、不写存储、不预加载图片对象。
- * - 进度完成后启用「进入公会」按钮；点非按钮区域也可进入；完成前点击不跳过；防重复触发。
+ * - 进度完成后隐藏状态文字（保留高度）、启用「进入公会」按钮并点亮闪烁提示；点非按钮区域也可进入；完成前点击不跳过；防重复触发。
  */
 
 import { p12Url } from "../render/p12";
@@ -77,6 +77,7 @@ export function renderWaiting(options: WaitingOptions): () => void {
   enterBtn.setAttribute("aria-label", "进入公会");
 
   const hint = el("p", "waiting__hint", "点击任意位置继续");
+  hint.setAttribute("aria-hidden", "true");
 
   ui.append(status, bar, enterBtn, hint);
   frame.appendChild(ui);
@@ -102,6 +103,8 @@ export function renderWaiting(options: WaitingOptions): () => void {
     }
   }
 
+  setProgress(0);
+
   function clearTimer(): void {
     if (timer !== null) {
       clearInterval(timer);
@@ -116,6 +119,9 @@ export function renderWaiting(options: WaitingOptions): () => void {
     ready = true;
     main.dataset.ready = "true";
     main.classList.add("is-ready");
+    status.textContent = "";
+    status.setAttribute("aria-label", "公会已就绪");
+    hint.setAttribute("aria-hidden", "false");
     enterBtn.disabled = false;
   }
 

@@ -211,3 +211,13 @@
 - **数字 / 自检**：`pnpm verify` 24 文件 242 用例 PASS（新增 `tests/p12.test.ts` 3 例、`tests/waiting.test.ts` 5 例）；`dist/app.js` 444,476 B / `dist/style.css` 66,999 B；`pack_zip` zip 1,526,366 B / 120 files / unzipped 1,833,145 B / sha256 `715b25a4a4b95cfcec6900f0bbbb39f2b32cadc0547d9544ee04de3cb6c56c8f`；`audit_zip.py` + 官方 `audit_artifact.py` 双 PASS 0 warning；守卫 `saveImageToPhotosAlbum=1`、`onclick==2`、`localStorage`/`clipboard`/`execCommand`/`http`/`innerHTML`=0、`src/style.css` hex 8 处/7 distinct。
 - **e2e**：`scratch/t028-e2e/e2e_t028.py` 390×844 + 360×640 各 20 张截图 `scratch/t028-e2e/out/t028-*.png`，`errs=[]`：创建→待机 loading/ready→非按钮进大厅；刷新已有角色→待机 loading/ready→按钮进大厅；公告栏/个人面板返回无待机；个人面板空态/已发布态断言 + 目检；T-025/T-026/T-027 回归全通。
 - **下一步**：PR 待验收合并；真机确认 @2x 贴图 DPR 清晰度/性能、原生顶栏高度/安全区、950ms 动画观感、既有相册/发帖流程；不部署/不送审。
+
+
+## 2026-12-28 · T-029 · 待机界面排版/文案修正 + 看板娘立绘对话按新参考图优化（REVIEW；分支 `feat/t-029-waiting-dialog`，基准 main `7ee8ada`）
+- **状态**：按 handoff `msg_bd217a06fe61` 实现并验证完成，状态 REVIEW，待验收/PR 合并；基准 `7ee8ada`；独立 worktree `D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t029`；未改 `src/assets/**`、`docs/art/**`、`ref/`、存储/构建配置；不部署、不送审。
+- **实现**：`src/views/waiting.ts` 初始进度 0、ready 清空状态文字+`aria-label="公会已就绪"`、提示 `aria-hidden=false`；`src/style.css` T-029 段：待机 `.waiting__ui` 底部锚定 flex column（状态 20+8→bar 24→14→按钮≥44→8→提示），状态/提示无边框仅硬边 text-shadow，ready 隐藏状态保留占位、提示 `waiting-blink` 闪烁（reduced-motion 关闭）；对话半透明暗幕 `rgba(6,8,22,.74)` 露出大厅、人物卡特写（48px 头像头肩特写（width 218%/left -59%/top -8%）、卡宽 min(48vw,200px)/高 62）、关闭 48×48、原立绘 contain（390 约 62–63% 视口/中心 43%，360 等比不压名字牌）、4 主（≥48）+2 次（70%、≥44）与 16×16 多色像素图标、底部对话框金边深蓝 +「看板娘 · 艾琳」+ ▼；`src/views/npcDialog.ts` 新选项层级/文案/顺序、新欢迎语、`formatNpcName`/`cardName`、16×16 图标矩阵；无新增素材/hex/存储/依赖。
+- **数字 / 自检**：`pnpm verify` 24 文件 244 用例 PASS；`dist/app.js` 446,389 B / `dist/style.css` 72,232 B；`pack_zip` zip 1,527,717 B / 120 files / unzipped 1,840,291 B / sha256 `a52393691990263400e773651643c2cb91d46b034aa990c1dfbf34537b5b8cc0`；`audit_zip.py` + 官方 `audit_artifact.py` 双 PASS 0 warning；守卫 `saveImageToPhotosAlbum=1`、`onclick==2`、`localStorage`/`clipboard`/`execCommand`/`http`/`innerHTML`/`new Image(`=0、`src/style.css` hex 8 处/7 distinct。
+- **e2e**：`scratch/t029-e2e/e2e_t029.py` 390×844 + 360×640 各 20 张 + 320×568 待机 2 张 `scratch/t029-e2e/out/t029-*.png`，`errs=[]`；待机三档间距/无重叠/无边框/ready 行为、对话暗幕/人物卡/立绘比例/4+2 选项/多色图标/▼/对比度/无溢出、T-025/T-026/T-027/T-028 回归全通；目检通过。
+- **下一步**：PR 待验收合并；真机确认暗幕对比/safe-area/极小屏清晰度/既有相册发帖；背景更接近参考（砖墙/彩窗/火把）或头像裁切微调由像素美术师另开任务；不部署/不送审。
+
+- **复核修正（PR #74）**：头像改 `width:218%; height:auto; left:-59%; top:-8%; max-width:none` 头肩特写（原 cover/50% 4% 仍露全身）；测试/e2e 增比例偏移断言，重跑 verify 24/244、e2e 三档目检通过；zip 1,527,717 B、sha256 `a5239369…`。

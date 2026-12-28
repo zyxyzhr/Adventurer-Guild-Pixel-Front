@@ -571,7 +571,7 @@ describe("看板娘与离线对话（T-023）", () => {
     const dialog = root.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog).toBeTruthy();
     expect(dialog.getAttribute("aria-modal")).toBe("true");
-    expect(root.querySelector(".npc-dialog__text")?.textContent).toContain("我是公会看板娘艾琳");
+    expect(root.querySelector(".npc-dialog__text")?.textContent).toContain("欢迎来到冒险者公会");
     expect(root.querySelector(".npc-dialog__portrait")?.classList.contains("is-fallback")).toBe(true);
     expect(root.querySelector(".npc-dialog__fallback-name")?.textContent).toBe("看板娘");
     expect(document.activeElement).toBe(root.querySelector(".npc-dialog__close"));
@@ -692,7 +692,7 @@ describe("看板娘与离线对话（T-023）", () => {
     const npc = root.querySelector('[data-hotspot="npc"]') as HTMLButtonElement;
     expect(npc.classList.contains("has-sprite")).toBe(true);
     npc.click();
-    expect(root.querySelector(".npc-dialog__name")?.textContent).toBe("看板娘·艾琳");
+    expect(root.querySelector(".npc-dialog__name")?.textContent).toBe("看板娘 · 艾琳");
     const slot = root.querySelector(".npc-dialog__portrait") as HTMLElement;
     expect(slot.classList.contains("is-fallback")).toBe(false);
     expect(slot.contains(portrait)).toBe(true);

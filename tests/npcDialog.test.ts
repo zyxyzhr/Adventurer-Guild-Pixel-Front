@@ -80,14 +80,16 @@ describe("看板娘离线对话（T-023）", () => {
   it("纯函数：6 个选项、首次 intro、状态感知开场、回复含小红书/评论区口径且无禁词", () => {
     expect(NPC_TOPICS.length).toBe(6);
     expect(NPC_TOPICS.map((t) => t.label)).toEqual([
-      "怎么发布悬赏？",
-      "怎么接任务？",
-      "我的委托在哪？",
-      "看板娘是谁 / 征集说明",
+      "如何发布悬赏？",
+      "如何接取任务？",
+      "我的委托在哪里？",
       "去公告板看看",
-      "再见",
+      "更多问题",
+      "暂时告辞",
     ]);
-    expect(topicLabel("publish")).toBe("怎么发布悬赏？");
+    expect(NPC_TOPICS.filter((t) => t.tier === "main").length).toBe(4);
+    expect(NPC_TOPICS.filter((t) => t.tier === "minor").map((t) => t.id)).toEqual(["npc", "bye"]);
+    expect(topicLabel("publish")).toBe("如何发布悬赏？");
     expect(topicLabel("missing" as never)).toBe("");
     expect(greetingText(true, false)).toBe(NPC_INTRO_TEXT);
     expect(greetingText(true, true)).not.toContain(NPC_INTRO_TEXT);
@@ -116,7 +118,10 @@ describe("看板娘离线对话（T-023）", () => {
     const m = mount();
     expect(m.dialog.getAttribute("aria-modal")).toBe("true");
     expect(m.dialog.getAttribute("aria-labelledby")).toBe("npc-dialog-name");
-    expect(m.root.querySelector("#npc-dialog-name")?.textContent).toBe("看板娘·艾琳");
+    expect(m.root.querySelector("#npc-dialog-name")?.textContent).toBe("看板娘 · 艾琳");
+    expect(m.root.querySelector(".npc-dialog__card-name")?.textContent).toBe("艾琳");
+    expect(m.root.querySelector(".npc-dialog__card-sub")?.textContent).toBe("公会看板娘");
+    expect(m.root.querySelector(".npc-dialog__more")?.textContent).toBe("▼");
     expect(m.closeBtn.getAttribute("aria-label")).toBe("关闭对话");
     expect(document.activeElement).toBe(m.closeBtn);
     expect(m.root.querySelector(".npc-dialog__portrait")?.classList.contains("is-fallback")).toBe(true);
@@ -130,6 +135,8 @@ describe("看板娘离线对话（T-023）", () => {
     const m = mount();
     (m.root.querySelector('[data-action="npc-continue"]') as HTMLButtonElement).click();
     expect(m.root.querySelectorAll(".npc-dialog__option").length).toBe(6);
+    expect(m.root.querySelectorAll(".npc-dialog__option--main").length).toBe(4);
+    expect(m.root.querySelectorAll(".npc-dialog__option--minor").length).toBe(2);
     expect(m.root.querySelector(".npc-dialog__text")?.textContent).toContain("要发布悬赏");
     expect(document.activeElement).toBe(m.root.querySelector('[data-npc-option="publish"]'));
 
@@ -153,7 +160,7 @@ describe("看板娘离线对话（T-023）", () => {
 
   it("非首次直接进 menu；hasPublished 开场提示我的委托；meta 名字可覆盖", () => {
     const m = mount({ firstTime: false, hasPublished: true, npcName: "看板娘·小艾" });
-    expect(m.root.querySelector(".npc-dialog__name")?.textContent).toBe("看板娘·小艾");
+    expect(m.root.querySelector(".npc-dialog__name")?.textContent).toBe("看板娘 · 小艾");
     expect(m.root.querySelectorAll(".npc-dialog__option").length).toBe(6);
     expect(m.root.querySelector(".npc-dialog__text")?.textContent).toContain("你的委托在公告板「我的委托」");
     expect(m.root.querySelector('[data-action="npc-continue"]')).toBeNull();
@@ -218,6 +225,26 @@ describe("看板娘离线对话（T-023）", () => {
     m.handle.refreshPortrait();
     expect(slot.classList.contains("is-fallback")).toBe(true);
     expect(slot.contains(img)).toBe(false);
+  });
+
+  it("T-029：16×16 多色像素图标（每项 ≥40 rect、≥2 色）；主 4 次 2 层级与 data-tier", () => {
+    const m = mount({ firstTime: false });
+    const options = Array.from(m.root.querySelectorAll<HTMLButtonElement>(".npc-dialog__option"));
+    expect(options.map((b) => b.dataset.npcOption)).toEqual(["publish", "accept", "mine", "board", "npc", "bye"]);
+    expect(options.map((b) => b.dataset.tier)).toEqual(["main", "main", "main", "main", "minor", "minor"]);
+    options.forEach((btn) => {
+      const svg = btn.querySelector(".npc-dialog__icon") as SVGSVGElement;
+      expect(svg.getAttribute("viewBox")).toBe("0 0 16 16");
+      const rects = Array.from(svg.querySelectorAll("rect"));
+      expect(rects.length).toBeGreaterThanOrEqual(40);
+      const colors = new Set(
+        rects
+          .map((r) => (r.getAttribute("class") || "").replace("npc-dialog__px npc-dialog__px--", ""))
+          .filter((c) => c && c !== "npc-dialog__px"),
+      );
+      expect(colors.size).toBeGreaterThanOrEqual(2);
+      expect(colors.size).toBeLessThanOrEqual(4);
+    });
   });
 
   it("文案红线：源码不含 innerHTML / 禁用词，无网络/存储调用", () => {

@@ -4193,3 +4193,366 @@ html:not(.has-p12) .p12-divider {
 html.has-p12 .profile__back {
   padding: 0 4px;
 }
+
+
+/* ===== T-029 / D-039：待机界面排版/文案修正 + 看板娘立绘对话按新参考图优化（只用 hsl/rgba/var，不新增 hex） ===== */
+@keyframes waiting-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+.waiting__ui {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0 12px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.waiting__status {
+  position: static;
+  transform: none;
+  display: block;
+  height: 20px;
+  min-height: 20px;
+  line-height: 20px;
+  margin: 0 0 8px;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: hsl(42 84% 90%);
+  text-shadow: 0 1px 0 rgba(4, 6, 18, 0.95), 1px 0 0 rgba(4, 6, 18, 0.95), -1px 0 0 rgba(4, 6, 18, 0.95),
+    0 -1px 0 rgba(4, 6, 18, 0.95), 0 2px 0 rgba(4, 6, 18, 0.8);
+}
+
+.waiting[data-ready="true"] .waiting__status {
+  visibility: hidden;
+}
+
+.waiting__bar {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  margin: 0;
+  width: min(66%, 240px);
+  min-width: 96px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
+.waiting__enter {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  margin: 14px 0 0;
+  flex: 0 0 auto;
+}
+
+.waiting__hint {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  visibility: hidden;
+  opacity: 0;
+  margin: 8px 0 0;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: hsl(42 80% 90%);
+  text-shadow: 0 1px 0 rgba(4, 6, 18, 0.95), 1px 0 0 rgba(4, 6, 18, 0.95), -1px 0 0 rgba(4, 6, 18, 0.95),
+    0 -1px 0 rgba(4, 6, 18, 0.95), 0 2px 0 rgba(4, 6, 18, 0.8);
+}
+
+.waiting[data-ready="true"] .waiting__hint {
+  visibility: visible;
+  opacity: 1;
+  border: 0;
+  color: hsl(0 0% 100%);
+  animation: waiting-blink 1.2s steps(1, end) infinite;
+}
+
+/* 看板娘对话：半透明暗幕露出大厅场景（无模糊/无平滑渐变） */
+.npc-dialog {
+  --npc-icon-yellow: hsl(46 92% 68%);
+  --npc-icon-paper: hsl(40 62% 84%);
+  --npc-icon-ink: hsl(228 42% 14%);
+  --npc-icon-wood: hsl(26 54% 42%);
+  --npc-icon-wood-dark: hsl(24 44% 24%);
+  --npc-icon-steel: hsl(210 22% 86%);
+  --npc-icon-blue: hsl(205 60% 52%);
+  --npc-icon-cyan: hsl(195 72% 72%);
+  background-color: rgba(6, 8, 22, 0.74);
+  background-image: repeating-linear-gradient(
+      0deg,
+      rgba(6, 8, 22, 0.14) 0 8px,
+      rgba(6, 8, 22, 0) 8px 16px
+    ),
+    repeating-linear-gradient(90deg, rgba(6, 8, 22, 0.1) 0 8px, rgba(6, 8, 22, 0) 8px 16px);
+}
+
+.npc-dialog__veil {
+  height: calc(var(--xhs-top-safe) + 72px);
+  background: rgba(6, 8, 22, 0.4);
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.npc-dialog__topbar {
+  align-items: flex-start;
+}
+
+.npc-dialog__card {
+  width: min(48vw, 200px);
+  height: 62px;
+  box-sizing: border-box;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  background-color: var(--npc-blue);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 3px 3px 0 var(--npc-shadow);
+}
+
+.npc-dialog__avatar {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--npc-gold-bright);
+  background-color: var(--npc-blue-mid);
+  background-image: none;
+  overflow: hidden;
+}
+
+.npc-dialog__avatar-img {
+  position: absolute;
+  left: -59%;
+  top: -8%;
+  display: block;
+  width: 218%;
+  height: auto;
+  max-width: none;
+  object-fit: fill;
+  object-position: 50% 0%;
+}
+
+.npc-dialog__card-name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: hsl(0 0% 100%);
+}
+
+.npc-dialog__card-sub {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--npc-gold-bright);
+}
+
+.npc-dialog__close {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--npc-gold-bright);
+  background-color: var(--npc-blue-mid);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 3px 3px 0 var(--npc-shadow);
+}
+
+.npc-dialog__portrait {
+  left: -5%;
+  bottom: 0;
+  width: 96%;
+  height: 97%;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.npc-dialog__art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(3px 3px 0 var(--npc-shadow));
+}
+
+.npc-dialog__options {
+  top: 6px;
+  bottom: 6px;
+  right: 0;
+  width: 47%;
+  max-width: 190px;
+  gap: 6px;
+  padding: 2px 2px 4px;
+}
+
+.npc-dialog__option {
+  min-height: 48px;
+  gap: 7px;
+  padding: 7px 8px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--npc-ivory);
+  background-color: var(--npc-blue-mid);
+  background-image: none;
+  border: 2px solid var(--npc-gold);
+  box-shadow: inset 0 0 0 1px var(--npc-blue-deep), 3px 3px 0 var(--npc-gold-soft);
+}
+
+.npc-dialog__option--main {
+  width: 100%;
+  min-height: 48px;
+}
+
+.npc-dialog__option--minor {
+  width: 70%;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 5px 7px;
+  font-size: 12px;
+  border-color: var(--npc-gold);
+}
+
+.npc-dialog__option--main + .npc-dialog__option--minor {
+  margin-top: 6px;
+}
+
+.npc-dialog__icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+  filter: drop-shadow(1px 1px 0 var(--npc-blue-deep));
+}
+
+.npc-dialog__px--gold {
+  fill: var(--npc-icon-gold);
+}
+
+.npc-dialog__px--bright {
+  fill: var(--npc-icon-yellow);
+}
+
+.npc-dialog__px--paper {
+  fill: var(--npc-icon-paper);
+}
+
+.npc-dialog__px--ink {
+  fill: var(--npc-icon-ink);
+}
+
+.npc-dialog__px--steel {
+  fill: var(--npc-icon-steel);
+}
+
+.npc-dialog__px--blue {
+  fill: var(--npc-icon-blue);
+}
+
+.npc-dialog__px--cyan {
+  fill: var(--npc-icon-cyan);
+}
+
+.npc-dialog__px--wood {
+  fill: var(--npc-icon-wood);
+}
+
+.npc-dialog__px--woodDark {
+  fill: var(--npc-icon-wood-dark);
+}
+
+.npc-dialog__dialogue {
+  padding: 20px 14px 16px;
+}
+
+.npc-dialog__text {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--npc-ivory);
+}
+
+.npc-dialog__more {
+  position: absolute;
+  right: 9px;
+  bottom: 5px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--npc-gold-bright);
+  text-shadow: 1px 1px 0 var(--npc-blue-deep);
+  pointer-events: none;
+}
+
+@media (max-height: 700px) {
+  .npc-dialog__card {
+    height: 60px;
+  }
+
+  .npc-dialog__avatar {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+  }
+
+  .npc-dialog__portrait {
+    bottom: 6px;
+  }
+
+  .npc-dialog__options {
+    top: 4px;
+    bottom: 4px;
+    gap: 5px;
+  }
+
+  .npc-dialog__option {
+    padding: 5px 7px;
+  }
+
+  .npc-dialog__option--main {
+    min-height: 48px;
+  }
+
+  .npc-dialog__option--minor {
+    min-height: 44px;
+  }
+
+  .npc-dialog__dialogue {
+    margin-top: 12px;
+    padding: 18px 12px 14px;
+  }
+
+  .npc-dialog__scroll {
+    max-height: 21vh;
+    max-height: 21dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waiting[data-ready="true"] .waiting__hint {
+    animation: none;
+    opacity: 1;
+  }
+}

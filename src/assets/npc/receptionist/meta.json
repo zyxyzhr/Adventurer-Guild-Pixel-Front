@@ -2,14 +2,14 @@
  "id": "receptionist",
  "displayName": "看板娘·艾琳",
  "role": "公会看板娘",
- "task": "P-11b",
- "version": "1.1",
- "date": "2026-12-25",
+ "task": "P-11c",
+ "version": "1.2",
+ "date": "2026-12-28",
  "supersedes": {
-  "task": "P-11",
-  "pr": 62,
-  "mainCommit": "e163a7c",
-  "note": "P-11 交付保留于 main 历史不删；P-11b 按 ref/看板娘像素参考-v2.jpg 严格重绘，对比板新旧同框"
+  "task": "P-11b",
+  "pr": 65,
+  "mainCommit": "7b9db89",
+  "note": "P-11b 已合并 main（PR #65，7b9db89）；P-11/P-11b 交付保留 main 历史不删；P-11c 按参考 v2 的 16px 原生块严格对位抽取，对比板同框参考/P-11c/P-11b"
  },
  "canvas": {
   "logicalSize": [
@@ -29,27 +29,27 @@
  },
  "bbox1x": {
   "front": [
+   6,
    5,
-   5,
-   34,
+   32,
    54
   ],
   "side": [
+   6,
    5,
-   5,
-   33,
+   31,
    54
   ],
   "idleA": [
+   6,
    5,
-   5,
-   34,
+   32,
    54
   ],
   "idleB": [
+   6,
    5,
-   5,
-   34,
+   32,
    54
   ]
  },
@@ -83,7 +83,7 @@
    0,
    255
   ],
-  "note": "front A / side 各 18 色；idle B 眨眼帧 17 色（闭眼不使用 #1C1413）；18 色为全稿并集，全部在 32 色板内"
+  "note": "front / side / idle B 均 18 色；18 色为全稿并集，全部在 32 色板内；外轮廓墨线 #080606；金扣 #D9A94E；alpha 仅 0/255"
  },
  "layers": {
   "count": 5,
@@ -129,15 +129,15 @@
   "frameMs": 250,
   "loop": true,
   "frameA": "睁眼（与 front 逐像素相同）",
-  "frameB": "眨眼（闭眼弧线；仅眼部）",
-  "diffPixels1x": 32,
+  "frameB": "眨眼（闭眼线；仅眼部，y=21）",
+  "diffPixels1x": 19,
   "diffBBox1x": [
-   14,
-   18,
-   26,
+   15,
+   19,
+   25,
    22
   ],
-  "note": "A/B 差异 32 px 限定眼部：全部落在双眼框内（x14..17 / x23..26, y18..22），无身体抖动"
+  "note": "A/B 差异 19 px 限定眼部：全部落在双眼框内（左眼 x15..17 / 右眼 x23..25, y19..22），无身体抖动"
  },
  "files": {
   "portrait.png": {
@@ -152,8 +152,8 @@
   },
   "front.png": {
    "path": "src/assets/npc/receptionist/front.png",
-   "bytes": 1694,
-   "sha1": "3e272e94dd3bbe9f3c6233cc701007ffb39d40d1",
+   "bytes": 2294,
+   "sha1": "e6f9f68676f4cf2258369a8120024e5727908ff3",
    "size": [
     80,
     112
@@ -162,8 +162,8 @@
   },
   "side.png": {
    "path": "src/assets/npc/receptionist/side.png",
-   "bytes": 1608,
-   "sha1": "cf2ac535cbc5746069872170c5b7bbd252286904",
+   "bytes": 1945,
+   "sha1": "5f1090007dcdf0ad50160d411cea387fd44b3f04",
    "size": [
     80,
     112
@@ -172,8 +172,8 @@
   },
   "idle.png": {
    "path": "src/assets/npc/receptionist/idle.png",
-   "bytes": 2071,
-   "sha1": "af6195ad770750aa30750298b4f4afcd82d25e82",
+   "bytes": 2753,
+   "sha1": "683b48c393336a2ef3dfaf334dc73694f4f06410",
    "size": [
     160,
     112
@@ -182,8 +182,8 @@
   },
   "front-1x.png": {
    "path": "docs/art/p11/front-1x.png",
-   "bytes": 1531,
-   "sha1": "fef68e78aac298fc7a54f82c91a8c2a1407c78b8",
+   "bytes": 2160,
+   "sha1": "08ae0cf72047e74a7f4731ecb71c35d46953dab1",
    "size": [
     40,
     56
@@ -192,8 +192,8 @@
   },
   "side-1x.png": {
    "path": "docs/art/p11/side-1x.png",
-   "bytes": 1512,
-   "sha1": "b5bba48b9ede06f7386908b8555045038ecbd3e8",
+   "bytes": 1785,
+   "sha1": "ff4f58ed49aaf6f5972dd27a5d910cc364279c8d",
    "size": [
     40,
     56
@@ -202,8 +202,8 @@
   },
   "idle-1x.png": {
    "path": "docs/art/p11/idle-1x.png",
-   "bytes": 1774,
-   "sha1": "3b6b5d4afa13951a75b1465b83b0a17923632d00",
+   "bytes": 2408,
+   "sha1": "5e76be05ed90ea11e081b45c13337f9ebaafcf7c",
    "size": [
     80,
     56
@@ -212,13 +212,13 @@
   },
   "receptionist.pxo": {
    "path": "docs/art/p11/receptionist.pxo",
-   "bytes": 8935,
-   "sha1": "a2ea139c1e67d7062846c73ac4634b6220d9aff3"
+   "bytes": 10373,
+   "sha1": "a476f7c5facde5bd1fa903dae45d7f8c1afa912e"
   },
   "receptionist-compare.png": {
    "path": "docs/art/p11/receptionist-compare.png",
-   "bytes": 404711,
-   "sha1": "c4c95a82660fb62573d17a5237d780f91cb4a652",
+   "bytes": 366528,
+   "sha1": "8ca382a34ca80e2bcb12aa3589ed999096424c12",
    "size": [
     1520,
     1170
@@ -237,8 +237,8 @@
   },
   "spec.md": {
    "path": "docs/art/p11/spec.md",
-   "bytes": 10624,
-   "sha1": "ce407f6831070d022ae4957e69a97dc885ddd71e"
+   "bytes": 13164,
+   "sha1": "c1be01bf73c5380351c2e7fbd3834be0b3e15eeb"
   }
  },
  "portrait": {
@@ -262,20 +262,75 @@
   "untouchedSince": "P-11"
  },
  "spriteSource": {
-  "reference": "产品负责人提供 ref/看板娘像素参考-v2.jpg（1536×1024，左正面/右朝右侧面；权威；本地只读；未入库/未打包/未提交）",
+  "reference": "产品负责人提供 ref/看板娘像素参考-v2.jpg（1536×1024，左正面/右朝右侧面；权威；本地只读；未入库/未打包/未提交）；2026-12-28 附同一参考并授权严格对位",
   "referenceOld": "ref/看板娘像素.jpg（旧参考保留；以 v2 为准）",
-  "method": "40×56 逐像素原创重绘（非缩放/采样 AI 图）；5 层硬边像素；2× 最近邻导出",
+  "method": "16px 原生块严格对位抽取：96×64 块内中位色 → 连通域去棋盘 → 正面 29×54 / 侧面 28×54 → 面积占优采样 27×50 / 26×50（不整图缩放）→ 18 色板 + 外轮廓墨线；非目测重绘",
   "checkBoard": "docs/art/p11/receptionist-compare.png",
-  "referenceInBoard": "v2 裁切正/侧仅嵌入对比板作对照（标注「参考」）；ref/ 原图只读、未入库/未打包",
-  "redrawOf": "P-11 (PR #62 / main e163a7c)；旧稿在对比板同框保留"
+  "referenceInBoard": "v2 裁切正/侧仅嵌入对比板作对照（红框标注「参考」，与 4× 主体同高 200px）；ref/ 原图只读、未入库/未打包",
+  "redrawOf": "P-11b（PR #65 / main 7b9db89）；P-11/P-11b 交付保留历史，对比板同框参考/P-11c/P-11b"
+ },
+ "strictAlignment": {
+  "authorization": "产品负责人 2026-12-28「需要严格对位版，授权操作」",
+  "referenceGrid": "1536×1024 = 96×64 个 16px 块；每块内部 10×10 像素中位数",
+  "nativeSubjectBlocks": {
+   "front": [
+    29,
+    54
+   ],
+   "side": [
+    28,
+    54
+   ]
+  },
+  "targetBody": {
+   "front": [
+    27,
+    50
+   ],
+   "side": [
+    26,
+    50
+   ]
+  },
+  "sampling": "面积占优采样：目标格前景覆盖率 ≥0.45 判实体；颜色取重叠权重最大的前景源格颜色（不整图平均/双线性缩放）",
+  "goldCells": {
+   "front": [
+    [
+     28,
+     13
+    ],
+    [
+     29,
+     13
+    ]
+   ],
+   "side": [
+    [
+     28,
+     18
+    ],
+    [
+     29,
+     18
+    ],
+    [
+     31,
+     16
+    ]
+   ]
+  },
+  "outline": "前景外轮廓边界格强制 #080606",
+  "blink": "双眼框内填 #EEDFCD，y=21 画 2px 闭眼线 #080606；框外不改；差异 19 px",
+  "traceScript": "scratch/p11c/build_p11c.py（本地确定性脚本，参考绝对路径只读，不入库）"
  },
  "verification": {
-  "pixelAssertions": "PASS（尺寸 40×56/alpha {0,255}/row55 透明/bbox front (5,5)-(34,54) side (5,5)-(33,54)/18 色 ⊆ 32 色板/2× 严格最近邻/idle diff 32px 限眼部/5 层合成=1×）",
-  "pxoReopen": "Pixelorama v1.2.5-stable CLI --spritesheet --frames 1-2 --scale 1|2 与 idle-1x/idle.png 逐像素一致；--export 帧1 与 front-1x/front.png 一致、帧2 与 idle 帧B 一致（均 0 差异）",
-  "pxoNote": "确定性构建 pxo_version 8；未声称 GUI 手工编辑",
+  "pixelAssertions": "PASS（尺寸 40×56/alpha {0,255}/row55 透明/bbox front (6,5)-(32,54) side (6,5)-(31,54)/18 色全在 32 色板/2× 严格最近邻/idle diff 19px bbox (15,19)-(25,22) 限双眼框/5层合成=1×）",
+  "pxoReopen": "Pixelorama v1.2.5-stable CLI 重开导出：--spritesheet --frames 1-2 --scale 1|2 与 idle-1x/idle.png 逐像素一致；--frames 1 --scale 1|2 与 front-1x/front.png 一致；--frames 2 --scale 1|2 与 idle 帧 B 1×/2× 一致（均 0 差异）",
+  "pxoNote": "确定性构建 pxo_version 8（5 层 × 2 帧，帧 A 232/320/76/50/306 px，帧 B 248/313/76/50/297 px）；未声称 GUI 手工编辑",
   "pnpmVerify": "20 files / 276 tests PASS（tsc --noEmit + vitest run + vite build）",
   "checkRosterSheets": "不适用（本轮未改 src/assets/characters/）",
   "refUntouched": true,
-  "portraitUntouched": "sha1 ead8d54ee08a4b3fbada94772fa1ba65c1a38b13（未改）"
+  "portraitUntouched": "sha1 ead8d54ee08a4b3fbada94772fa1ba65c1a38b13（未改）",
+  "traceAssertions": "PASS（原生网格 96×64；前景域 front 29×54 / side 28×54；金格 front 2 / side 3；18 色并集）"
  }
 }

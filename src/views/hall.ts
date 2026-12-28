@@ -20,6 +20,8 @@ import { keysToVector, spawn, stepVector, type Dir, type Walker } from "../world
 import {
   HOTSPOTS,
   NPC_HOTSPOT_RECT,
+  NPC_RECT,
+  PROP_RECTS,
   SCENE_H,
   SCENE_SCALE,
   SCENE_W,
@@ -62,6 +64,18 @@ function arrowDir(key: string): Dir | null {
   return null;
 }
 
+const HINT_GAP = 4;
+
+/** 提示胶囊锚点（相对 360×640 舞台的百分比）：位于目标头顶上方 HINT_GAP 逻辑像素处。 */
+const NPC_HINT_POS = {
+  left: (((NPC_RECT.x + NPC_RECT.w / 2) / SCENE_W) * 100).toFixed(3) + "%",
+  top: (((NPC_RECT.y - HINT_GAP) / SCENE_H) * 100).toFixed(3) + "%",
+};
+const BOARD_HINT_POS = {
+  left: (((PROP_RECTS.board.x + PROP_RECTS.board.w / 2) / SCENE_W) * 100).toFixed(3) + "%",
+  top: (((PROP_RECTS.board.y - HINT_GAP) / SCENE_H) * 100).toFixed(3) + "%",
+};
+
 export function renderHallScene(options: HallSceneOptions): () => void {
   const { root, profile } = options;
   root.textContent = "";
@@ -69,11 +83,6 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   const list = options.rosterList || defaultRoster();
   const entry: RosterEntry | null = findRosterEntry(list, profile.charId);
   let sprites: SpriteStore | null = options.sprites || null;
-  if (!sprites) {
-    const store = createSpriteStore({ onReady: () => draw() });
-    store.preload(entry ? [entry.sheetUrl, entry.frontUrl] : []);
-    sprites = store;
-  }
 
   const main = el("main", "scene");
   main.dataset.view = "hall";
@@ -89,6 +98,7 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   chipCanvas.width = 80;
   chipCanvas.height = 112;
   chipCanvas.setAttribute("aria-label", "角色头像");
+  chip.dataset.charId = entry ? entry.id : "";
   chip.appendChild(chipCanvas);
   const chipText = el("span", "scene__chiptext");
   chipText.appendChild(el("span", "scene__chipname", profile.nickname));
@@ -126,10 +136,10 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   frame.appendChild(npcBtn);
   main.appendChild(frame);
 
-  // 靠近公告板 / 看板娘的提示胶囊（同一时刻只显示一个目标）
+  // 靠近公告板 / 看板娘的提示胶囊（同一时刻只显示一个目标；T-027 锚定到目标上方，随舞台缩放）
   const hint = el("div", "scene__hint", "公告板");
   hint.hidden = true;
-  main.appendChild(hint);
+  frame.appendChild(hint);
 
   // 情境交互键（右下圆键）：公告板优先，其次「与看板娘交谈」
   const actionBtn = el("button", "scene__action", "公告板");
@@ -205,6 +215,10 @@ export function renderHallScene(options: HallSceneOptions): () => void {
     });
   }
 
+  function drawChip(): void {
+    drawRosterPortrait(chipCanvas, profile, entry, sprites);
+  }
+
   function npcFrame(): number {
     return Math.floor(Date.now() / NPC_FRAME_MS) % 2;
   }
@@ -259,6 +273,14 @@ export function renderHallScene(options: HallSceneOptions): () => void {
     }
   }
 
+  function placeHint(target: "board" | "npc", pos: { left: string; top: string }): void {
+    hint.dataset.target = target;
+    hint.classList.toggle("scene__hint--board", target === "board");
+    hint.classList.toggle("scene__hint--npc", target === "npc");
+    hint.style.left = pos.left;
+    hint.style.top = pos.top;
+  }
+
   function syncAction(): void {
     const target = sceneActionTarget(pos);
     const near = target !== null;
@@ -271,6 +293,7 @@ export function renderHallScene(options: HallSceneOptions): () => void {
       actionBtn.textContent = "公告板";
       actionBtn.setAttribute("aria-label", "查看公告板");
       hint.textContent = "公告板";
+      placeHint("board", BOARD_HINT_POS);
     } else if (target === "npc") {
       actionBtn.dataset.near = "1";
       actionBtn.dataset.target = "npc";
@@ -278,9 +301,12 @@ export function renderHallScene(options: HallSceneOptions): () => void {
       actionBtn.textContent = "与看板娘交谈";
       actionBtn.setAttribute("aria-label", "与看板娘交谈");
       hint.textContent = "看板娘";
+      placeHint("npc", NPC_HINT_POS);
     } else {
       delete actionBtn.dataset.near;
       delete actionBtn.dataset.target;
+      delete hint.dataset.target;
+      hint.classList.remove("scene__hint--board", "scene__hint--npc");
     }
     actionBtn.classList.toggle("is-near", near);
     hint.hidden = !near;
@@ -316,6 +342,11 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   function moveThumb(dx: number, dy: number): void {
     const clamped = clampThumb(dx, dy, JOY_RADIUS);
     thumb.style.transform = "translate(" + Math.round(clamped.x) + "px," + Math.round(clamped.y) + "px)";
+    // T-027：超出半径的位移让底盘整体跟随手指，拇指绝对位置 = 手指；半径内底盘不动。
+    const excessX = Math.round(dx - clamped.x);
+    const excessY = Math.round(dy - clamped.y);
+    base.style.transform =
+      excessX !== 0 || excessY !== 0 ? "translate(" + excessX + "px," + excessY + "px)" : "";
   }
 
   function onPointerDown(ev: Event): void {
@@ -367,6 +398,7 @@ export function renderHallScene(options: HallSceneOptions): () => void {
     joystick.style.left = "";
     joystick.style.top = "";
     joystick.setAttribute("aria-hidden", "true");
+    base.style.transform = "";
     moveThumb(0, 0);
     syncLoop();
   }
@@ -432,11 +464,22 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   };
   main.addEventListener("touchmove", blockTouchMove, { passive: false });
 
+  if (!sprites) {
+    const store = createSpriteStore({
+      onReady: () => {
+        draw();
+        drawChip();
+      },
+    });
+    sprites = store;
+    store.preload(entry ? [entry.sheetUrl, entry.frontUrl] : []);
+  }
+
   root.appendChild(main);
   fit();
   draw();
   startNpcAnim();
-  drawRosterPortrait(chipCanvas, profile, entry, sprites);
+  drawChip();
 
   let raf: number | null = null;
   const scheduleFit = (): void => {

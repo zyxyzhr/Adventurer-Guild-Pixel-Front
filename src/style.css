@@ -546,9 +546,10 @@ body {
 .scene__hint {
   position: absolute;
   left: 50%;
-  bottom: 24%;
+  top: 10%;
   z-index: 4;
-  transform: translateX(-50%);
+  /* T-027：锚在交互目标（看板娘/公告板）头顶上方，JS 写入 left/top 百分比，随舞台等比缩放。 */
+  transform: translate(-50%, -100%);
   padding: 3px 10px;
   border: 1px solid var(--accent);
   border-radius: 999px;
@@ -556,6 +557,7 @@ body {
   color: var(--accent);
   font-size: 11px;
   line-height: 1.5;
+  white-space: nowrap;
   pointer-events: none;
 }
 

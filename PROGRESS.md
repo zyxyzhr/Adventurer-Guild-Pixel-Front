@@ -1,3 +1,11 @@
+## 2026-12-28 · T-027 · 前端工程师（Orca bot）实现，待验收
+
+- **分支与基准**：`feat/t-027-hall-fixes` / origin/main `ae41293`（T-025/T-026 已合并）；认领 `562d336`；D-037。
+- **实现**：1) HUD 缩略图：`src/views/hall.ts` 抽 `drawChip()` 并在初始化 + sprite store `onReady` 重绘，entry 由 `findRosterEntry(list, profile.charId)` 选中（`chip.dataset.charId`），80×112 canvas 不变。2) 摇杆：`moveThumb` 拇指夹 32px + base 额外 `translate(dx-clamped.x, dy-clamped.y)` 跟随手指，半径内 base 不动，松手复位；`.scene` `touch-action:none` 保留。3) 提示：`.scene__hint` 挪进 `.scene__frame`，CSS `top:10%; translate(-50%,-100%)`，`placeHint` 按目标写 left/top 百分比与 `scene__hint--npc/--board`：NPC 15.556%/51.563%，公告板 50.000%/14.063%；未改 NPC 立绘/交互区/文案/素材。
+- **数字**：`pnpm verify` 22 文件 232 用例 PASS（新增 `tests/hall.test.ts` 2 例；`tests/app.test.ts` 扩展摇杆/提示/样式断言）；`dist/app.js` 430,520 B（gzip 258.12 kB）/ `dist/style.css` 58,058 B（gzip 10.60 kB）；zip 959,794 B / 100 files / unzipped 1,246,576 B / sha256 `618f247341933fb074d8bbba33e9f5cee78f490c7b898f46b36bb39ae6aae5d4`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 100 files 0 warning；`saveImageToPhotosAlbum`=1、`onclick==2`、`localStorage`/`clipboard`/`execCommand`/`http`/`innerHTML`=0；`src/style.css` hex 8 处/7 distinct 未新增。
+- **e2e**：`scratch/t027-e2e/e2e_t027.py`（390×844/360×640，headless Edge + HTTP dist + mock xhs）：每视口 15 张截图（`scratch/t027-e2e/out/t027-*.png`，旧 t026 截图已清），`errs=[]`；选 `r2a-r3c3-purple-robe-mage`，HUD chip canvas 与所选 sheet 帧 0 `diff=0, alpha=3872`；触控 (70,600)→(130,600) 拖动 thumb 中心 (132,602)、base 中心 98、松手复位；near-npc/near-board hint target/位置/居中/不压目标且 top 不同；T-025/T-026 回归（顶栏 top≥56、P-11c 素材、对话 3 态、公告栏两 Tab/单卡纹章、发布 tags、置顶详情、个人面板、样式扫描/对比度/44px/16px）全通；30 张截图目检通过。
+- **未做/下一步**：等总调度验收/PR；不部署、不送审；真机待确认摇杆手感/提示位置/软键盘；P-12 素材合并后另发 T-028。
+
 ## 2026-12-28 · 总调度收口 · 用户六条反馈修订完成（main 5aad36c）
 
 - **合并**：P-11c PR #66 → `1292635`；T-025 PR #67 → `16db23e`；T-026 PR #68 → `5aad36c`。

@@ -134,12 +134,18 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   });
   const npcBtn = buildNpcHotspotButton(() => openNpcDialogFor(npcBtn));
   frame.appendChild(npcBtn);
+  const npcAlert = el("span", "scene__alert", "!");
+  npcAlert.dataset.role = "npc-alert";
+  npcBtn.appendChild(npcAlert);
   main.appendChild(frame);
 
   // 靠近公告板 / 看板娘的提示胶囊（同一时刻只显示一个目标；T-027 锚定到目标上方，随舞台缩放）
   const hint = el("div", "scene__hint", "公告板");
   hint.hidden = true;
   frame.appendChild(hint);
+  const boardTip = el("div", "scene__boardtip", "公告板：发布委托 / 发布求接帖");
+  boardTip.dataset.role = "board-tip";
+  main.appendChild(boardTip);
 
   // 情境交互键（右下圆键）：公告板优先，其次「与看板娘交谈」
   const actionBtn = el("button", "scene__action", "公告板");
@@ -246,6 +252,9 @@ export function renderHallScene(options: HallSceneOptions): () => void {
       talkedLocal = true;
       if (options.onNpcTalked) options.onNpcTalked();
     }
+    npcAlert.hidden = true;
+    boardTip.hidden = true;
+    main.classList.add("npc-open");
     dialog = openNpcDialog({
       root: main,
       npcName: npcStore ? npcStore.name() : undefined,
@@ -255,6 +264,7 @@ export function renderHallScene(options: HallSceneOptions): () => void {
       opener,
       onClose: () => {
         dialog = null;
+        main.classList.remove("npc-open");
       },
       onOpenBoard: () => {
         if (options.onOpenBoard) options.onOpenBoard();
@@ -480,6 +490,13 @@ export function renderHallScene(options: HallSceneOptions): () => void {
   draw();
   startNpcAnim();
   drawChip();
+  const initialTalked = options.getNpcStatus
+    ? options.getNpcStatus().talked
+    : options.npcTalked === true;
+  if (initialTalked) {
+    npcAlert.hidden = true;
+    boardTip.hidden = true;
+  }
 
   let raf: number | null = null;
   const scheduleFit = (): void => {

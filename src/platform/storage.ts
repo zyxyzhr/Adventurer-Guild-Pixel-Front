@@ -10,8 +10,16 @@ export type StoreKind = "xhs" | "dev-browser" | "memory";
 
 export interface KeyValueStore {
   readonly kind: StoreKind;
+  /** 缺失 / 空串返回 null；读取失败必须抛错（调用方不得当成空数据覆盖）。 */
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<boolean>;
+}
+
+export class StorageReadError extends Error {
+  constructor(message = "storage-read-failed") {
+    super(message);
+    this.name = "StorageReadError";
+  }
 }
 
 /** 容器 Storage：window.xhs.miniTool.setStorage / getStorage（客户端 9.46+） */
@@ -29,7 +37,7 @@ export function createXhsStore(mt: MiniToolLike): KeyValueStore {
         if (data === null || data === undefined || data === "") return null;
         return String(data);
       } catch {
-        return null;
+        throw new StorageReadError();
       }
     },
     async set(key: string, value: string): Promise<boolean> {
@@ -67,7 +75,7 @@ export function createDevBrowserStore(ls: Storage): KeyValueStore {
       try {
         return ls.getItem(key);
       } catch {
-        return null;
+        throw new StorageReadError();
       }
     },
     async set(key: string, value: string): Promise<boolean> {

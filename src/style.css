@@ -7,8 +7,10 @@
   --line: #3b3452;
   --panel: #1F1A24;
   --danger: #ff7a7a;
-  /* T-025：小红书小工具顶栏（原生返回/关闭/分享悬浮栏）预留；env 只处理刘海，不处理该栏。 */
-  --xhs-top-safe: calc(env(safe-area-inset-top, 0px) + 56px);
+  /* T-025：小红书小工具顶栏（原生返回/关闭/分享悬浮栏）预留；env 只处理刘海，不处理该栏。
+     WebView 61 不支持 env()：基础值走回退，现代环境在文件末尾用 @supports 升级。 */
+  --xhs-top-safe: 56px;
+  --xhs-bottom-safe: 0px;
 }
 
 *,
@@ -569,7 +571,7 @@ body {
   position: absolute;
   right: 22px;
   bottom: 26px;
-  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(26px + var(--xhs-bottom-safe));
   z-index: 6;
   width: 64px;
   height: 64px;
@@ -600,7 +602,7 @@ body {
 .joystick {
   position: absolute;
   left: 46px;
-  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(34px + var(--xhs-bottom-safe));
   z-index: 6;
   width: 0;
   height: 0;
@@ -1036,13 +1038,16 @@ body.board-open {
 
 .board {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 40;
   width: 100%;
   max-width: none;
   margin: 0;
   /* T-025：木框让开顶栏与底部安全区；全屏暗底仍延伸到顶栏之下。 */
-  padding: var(--xhs-top-safe) 0 env(safe-area-inset-bottom, 0px);
+  padding: var(--xhs-top-safe) 0 var(--xhs-bottom-safe);
   display: flex;
   flex-direction: column;
   background: rgba(8, 6, 12, 0.74);
@@ -1123,7 +1128,10 @@ body.board-open {
 .board__crest::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: linear-gradient(var(--accent), hsl(42 70% 52%));
   clip-path: polygon(50% 0, 100% 18%, 100% 62%, 50% 100%, 0 62%, 0 18%);
 }
@@ -1485,7 +1493,7 @@ body.board-open {
 /* 底部固定区 */
 .board__foot {
   flex: 0 0 auto;
-  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 10px calc(10px + var(--xhs-bottom-safe));
   text-align: center;
   background: linear-gradient(hsl(24 46% 18%), hsl(24 46% 15%));
   border-top: 2px solid hsl(22 40% 14%);
@@ -2185,7 +2193,10 @@ body.board-open {
   --npc-icon-orange: hsl(28 74% 62%);
   --npc-icon-muted: hsl(220 16% 68%);
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 40;
   display: flex;
   align-items: stretch;
@@ -2214,7 +2225,7 @@ body.board-open {
   height: 100%;
   height: 100dvh;
   max-height: 100dvh;
-  padding: calc(10px + var(--xhs-top-safe)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: calc(10px + var(--xhs-top-safe)) 10px calc(10px + var(--xhs-bottom-safe));
   box-sizing: border-box;
   color: var(--npc-ivory);
   background: transparent;
@@ -3668,7 +3679,7 @@ textarea:focus-visible,
   height: 100vh;
   height: 100dvh;
   min-height: 100vh;
-  padding: calc(env(safe-area-inset-top, 0px) + 56px) 0 env(safe-area-inset-bottom, 0px);
+  padding: var(--xhs-top-safe) 0 var(--xhs-bottom-safe);
   overflow: hidden;
   background-color: hsl(228 52% 7%);
   background-image: repeating-linear-gradient(
@@ -3682,7 +3693,7 @@ textarea:focus-visible,
   position: relative;
   width: min(
     100%,
-    calc((100vh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 0.55102)
+    calc((100vh - var(--xhs-top-safe) - var(--xhs-bottom-safe)) * 0.55102)
   );
   aspect-ratio: 540 / 980;
   max-height: 100%;
@@ -3694,7 +3705,7 @@ textarea:focus-visible,
   .waiting__frame {
     width: min(
       100%,
-      calc((100dvh - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 0.55102)
+      calc((100dvh - var(--xhs-top-safe) - var(--xhs-bottom-safe)) * 0.55102)
     );
   }
 }
@@ -3723,7 +3734,10 @@ textarea:focus-visible,
 
 .waiting__ui {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
 }
 
@@ -3898,7 +3912,7 @@ html.has-p12 .p12-btn {
   height: 100dvh;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: calc(env(safe-area-inset-top, 0px) + 56px) 0 calc(env(safe-area-inset-bottom, 0px) + 24px);
+  padding: var(--xhs-top-safe) 0 calc(var(--xhs-bottom-safe) + 24px);
   background-color: hsl(228 50% 8%);
   background-image: repeating-linear-gradient(
     0deg,
@@ -4016,7 +4030,10 @@ html.has-p12 .profile__panel {
 
 .profile-avatar__frame {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: block;
   box-sizing: border-box;
   pointer-events: none;
@@ -4212,7 +4229,7 @@ html.has-p12 .profile__back {
   left: 0;
   right: 0;
   top: auto;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(14px + var(--xhs-bottom-safe));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4554,5 +4571,288 @@ html.has-p12 .profile__back {
   .waiting[data-ready="true"] .waiting__hint {
     animation: none;
     opacity: 1;
+  }
+}
+
+/* ---------- T-030 上线前评审整改：品牌入口 / 创建页小屏 / 公告板双入口 / 求接 / WebView 61 回退 ---------- */
+.brand {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(16px + var(--xhs-top-safe)) 18px 24px;
+}
+.brand__panel {
+  border: 2px solid var(--accent);
+  background: var(--panel);
+  padding: 20px 16px;
+  text-align: center;
+}
+.brand__crest {
+  width: 64px;
+  height: 76px;
+  margin: 0 auto 12px;
+  border: 2px solid var(--accent);
+  background: hsl(248 32% 34%);
+  position: relative;
+}
+.brand__crest::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 24px;
+  width: 24px;
+  height: 6px;
+  background: hsl(45 74% 58%);
+  box-shadow: 0 12px 0 hsl(45 74% 58%);
+}
+.brand__eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 12px; letter-spacing: 2px; }
+.brand__title { margin: 0 0 8px; font-size: 26px; line-height: 1.25; }
+.brand__tagline { margin: 0 0 6px; font-size: 15px; color: var(--ink); white-space: normal; }
+.brand__text { margin: 0 0 12px; font-size: 12px; line-height: 1.6; color: var(--muted); white-space: normal; }
+.brand__erin {
+  margin: 0 0 14px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: normal;
+}
+.brand__erin b { color: var(--accent); }
+.brand__actions { display: flex; flex-direction: column; }
+.brand__actions .primary,
+.brand__actions .secondary { width: 100%; min-height: 46px; margin: 6px 0 0; }
+.brand__note { margin: 12px 0 0; font-size: 11px; color: var(--muted); white-space: normal; }
+
+.create .roster {
+  max-height: 300px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px;
+  grid-gap: 8px;
+}
+.create form { padding-bottom: 18px; }
+.create .primary {
+  position: sticky;
+  bottom: 8px;
+  bottom: calc(8px + var(--xhs-bottom-safe));
+  z-index: 3;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.field--roster { min-height: 0; }
+
+.board__foot {
+  padding-bottom: calc(10px + var(--xhs-bottom-safe));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.board__foot .board__publish { margin: 0 4px; }
+.board__publish-intent {
+  margin: 0 4px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid var(--accent);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+}
+.board__local-hint { white-space: normal; line-height: 1.6; margin: 8px 4px; }
+.board__readfail { white-space: normal; line-height: 1.5; }
+.board__readfail p { margin: 0 0 6px; }
+.intent__form { padding-bottom: 18px; }
+.intent__form .primary { width: 100%; min-height: 46px; margin-top: 8px; }
+.intent__form .field { margin-bottom: 6px; }
+.field__hint { margin: -2px 0 6px; font-size: 11px; color: var(--muted); white-space: normal; }
+.publish__rules { white-space: normal; line-height: 1.5; }
+.delete-confirm { border: 1px dashed var(--danger); padding: 8px; margin-top: 8px; white-space: normal; }
+.delete-confirm .primary, .delete-confirm .secondary { margin: 4px; }
+.profile-row--intent { align-items: flex-start; }
+.profile-disclosure { font-size: 11px; line-height: 1.5; color: var(--muted); white-space: normal; margin: 4px 0 8px; }
+
+/* 首次进入大厅：艾琳头顶感叹号 + 公告板提示（不挡点按/摇杆） */
+.scene__alert {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  width: 20px;
+  height: 22px;
+  margin-left: -10px;
+  line-height: 20px;
+  text-align: center;
+  font-weight: 700;
+  color: hsl(260 15% 12%);
+  background: hsl(45 74% 58%);
+  border: 2px solid hsl(260 15% 12%);
+  z-index: 4;
+  pointer-events: none;
+}
+.scene__boardtip {
+  position: absolute;
+  left: 8px;
+  top: calc(var(--xhs-top-safe) + 54px);
+  z-index: 5;
+  padding: 4px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: rgba(31, 26, 36, 0.9);
+  border: 1px solid var(--accent);
+  pointer-events: none;
+}
+.scene.npc-open .scene__hud,
+.scene.npc-open .scene__action,
+.scene.npc-open .joystick,
+.scene.npc-open .scene__hint,
+.scene.npc-open .scene__boardtip { visibility: hidden; }
+
+/* 看板娘对话框：底部安全区 + 小屏末项不被遮挡（WebView 61 回退） */
+.npc-dialog__sheet {
+  padding-bottom: calc(10px + var(--xhs-bottom-safe));
+}
+.npc-dialog__options { padding-bottom: 18px; gap: 0; }
+.npc-dialog__option + .npc-dialog__option { margin-top: 8px; }
+.npc-dialog__scroll { padding-bottom: 6px; }
+.npc-dialog__dialogue {
+  padding-bottom: calc(12px + var(--xhs-bottom-safe));
+}
+@media (max-height: 640px) {
+  .npc-dialog__options { bottom: 2px; padding-bottom: 22px; }
+  .npc-dialog__option { min-height: 44px; padding: 5px 6px; font-size: 11px; }
+  .npc-dialog__dialogue { margin-top: 8px !important; }
+  .npc-dialog__scroll { max-height: 17vh; }
+}
+
+/* WebView 61（Chrome 61）兼容：补 inset 定位 / gap 回退 / 网格旧前缀 / 安全区前置值 */
+.npc-dialog,
+.board,
+.scene,
+.screen,
+.waiting {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.board__foot { display: block; text-align: center; }
+.board__foot .board__publish,
+.board__foot .board__publish-intent { margin: 3px 4px; }
+.board__foot .board__publish { display: inline-flex; }
+.board__foot .board__publish-intent { display: inline-block; }
+.roster { grid-gap: 8px; }
+.scene__hud { gap: 0; }
+.scene__profile { margin-left: 8px; }
+.roster__card { gap: 0; }
+.roster__name { margin-top: 4px; }
+.scene__chip { gap: 0; }
+.scene__chiptext { margin-left: 8px; }
+.npc-dialog__option { gap: 0; }
+.npc-dialog__icon { margin-right: 7px; }
+.npc-dialog__actions { gap: 0; }
+.npc-dialog__btn + .npc-dialog__btn { margin-left: 6px; }
+.board__publish { gap: 0; }
+.board__quill { margin-right: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .create .primary { position: static; }
+}
+
+/* T-030：安全区变量升级（WebView 61 基础值已在 :root；旧 iOS constant 与现代 env 分层覆盖） */
+@supports (padding-top: constant(safe-area-inset-top)) {
+  :root {
+    --xhs-top-safe: calc(constant(safe-area-inset-top) + 56px);
+    --xhs-bottom-safe: constant(safe-area-inset-bottom);
+  }
+}
+@supports (padding-top: env(safe-area-inset-top)) {
+  :root {
+    --xhs-top-safe: calc(env(safe-area-inset-top, 0px) + 56px);
+    --xhs-bottom-safe: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* inset() 无前缀兼容（Chrome 87+ 才支持 inset 简写） */
+.waiting__ui,
+.profile-avatar__frame {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.board__crest::before {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.profile-avatar__frame {
+  width: 100%;
+  height: 100%;
+}
+
+/* Chrome 61：不支持 aspect-ratio / min()，给入场页明确尺寸回退，避免 360×640 底部裁切 */
+@supports not (aspect-ratio: 1 / 1) {
+  .waiting__frame {
+    width: calc((100vh - var(--xhs-top-safe) - var(--xhs-bottom-safe)) * 0.55102);
+    max-width: 100%;
+    height: auto;
+  }
+  .waiting__art {
+    height: auto;
+  }
+}
+@supports not (width: min(1px, 2px)) {
+  .waiting__bar {
+    width: 66%;
+    max-width: 240px;
+  }
+  .waiting__enter {
+    width: 56%;
+    max-width: 176px;
+  }
+  .profile__panel {
+    width: 92vw;
+    max-width: 360px;
+  }
+  .npc-dialog__card {
+    width: 48vw;
+    max-width: 200px;
+  }
+}
+
+/* Chrome 61：flex gap 回退（仅不支持 row-gap 的旧内核生效，避免现代内核 gap+margin 双倍间距） */
+@supports not (row-gap: 1px) {
+  .board__list > * + * { margin-top: 8px; }
+  .board__bar > * + * { margin-left: 6px; }
+  .board__tabs > * + * { margin-left: 6px; }
+  .board__filterrow > * + * { margin-left: 6px; }
+  .board__filters > * + * { margin-left: 6px; }
+  .quest-card__tags > * + * { margin-left: 4px; }
+  .quest-card__side > * + * { margin-top: 6px; }
+  .quest-card__main > * + * { margin-top: 3px; }
+  .detail-share > * + * { margin-top: 6px; }
+  .profile .profile-card > * + * { margin-top: 8px; }
+  .profile .screen__head.profile__head > * + * { margin-left: 8px; }
+  .profile .profile-card__info > * + * { margin-top: 2px; }
+  .profile-rank__head > * + * { margin-left: 6px; }
+  .profile-exp > * + * { margin-left: 8px; }
+  .profile .profile-section__title > * + * { margin-left: 6px; }
+  .profile-row > * + * { margin-top: 2px; }
+  .npc-dialog__topbar > * + * { margin-left: 8px; }
+  .npc-dialog__card > * + * { margin-left: 8px; }
+  .npc-dialog__card-meta > * + * { margin-top: 1px; }
+  .npc-dialog__scroll > * + * { margin-top: 6px; }
+  .npc-dialog__options > * + * { margin-top: 8px; }
+  .npc-dialog__option + .npc-dialog__option { margin-top: 8px; }
+  .comment-guide > * + * { margin-top: 8px; }
+  .accept-guide__steps > * + * { margin-top: 6px; }
+  .npc-dialog__placeholder > * + * { margin-top: 8px; }
+  .scene__npc-placeholder > * + * { margin-top: 2px; }
+  @media (max-height: 640px) {
+    .npc-dialog__options > * + * { margin-top: 5px; }
+    .npc-dialog__option + .npc-dialog__option { margin-top: 5px; }
   }
 }

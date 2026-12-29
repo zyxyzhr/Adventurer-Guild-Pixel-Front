@@ -76,7 +76,7 @@ export const PINNED_QUEST: Quest = {
   title: "征集悬赏人和冒险者",
   category: PINNED_CATEGORY as QuestCategory,
   description:
-    "悬赏人：把任务发布到公告板并发布到小红书；冒险者：选一条任务点接取任务，发布求接帖，在评论区联系。",
+    "悬赏人：把任务发布到公告板并发布到小红书；冒险者：选一条任务，点「发布求接帖」发布到小红书，在评论区联系。",
   rewardLabel: "一份好心意",
   deliveryNote: "在笔记评论区商量细节，按约定交付。",
   publisher: "seed",
@@ -134,9 +134,9 @@ export function categoryLabel(id: QuestCategory): string {
   return hit ? hit.label : id;
 }
 
-/** 状态文案（Q8）：待接取 / 已接取。 */
+/** 状态文案：委托可随时发布求接帖（无跨用户接取状态）。 */
 export function statusLabel(status: QuestStatus): string {
-  return status === "open" ? "待接取" : "已接取";
+  return status === "open" ? "可求接" : "已结束";
 }
 
 /** 发布者文案：种子 = 公会委托，自己的 = 昵称（我）。 */
@@ -405,9 +405,41 @@ export type NoteVariant = "quest" | "accept-intent";
 /**
  * 笔记标题（T-022 扩 variant）：任务单直接用任务标题；接取意向用「想接：」+ 任务标题，均卡 ≤ QUEST_TITLE_MAX。
  */
+/** 卡片用完整日期 YYYY-MM-DD（真实生成日期，不再用固定种子日期）。 */
+export function formatFullDate(at: number): string {
+  const d = new Date(at);
+  const pad = (n: number): string => (n < 10 ? "0" + n : "" + n);
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
 export function buildNoteTitle(quest: Quest, variant: NoteVariant = "quest"): string {
-  if (variant === "accept-intent") return ("想接：" + quest.title).slice(0, QUEST_TITLE_MAX);
+  if (variant === "accept-intent") return ("求接：" + quest.title).slice(0, QUEST_TITLE_MAX);
   return quest.title.slice(0, QUEST_TITLE_MAX);
+}
+
+export interface IntentNoteDetails {
+  skill: string;
+  availability: string;
+  reward: string;
+}
+
+/** 求接帖正文：明确申请人是当前冒险者，带技能、可投入时间与期望谢礼。 */
+export function buildIntentNoteContent(quest: Quest, nickname: string, details: IntentNoteDetails): string {
+  const lines = [
+    NOTE_TOPIC + " ",
+    "",
+    "【求接帖】" + quest.title,
+    "【任务分类】" + categoryLabel(quest.category),
+    "【悬赏人】" + (quest.publisher === "me" ? nickname + "（我）" : publisherLabel(quest, nickname)),
+    "",
+    "【申请人】" + nickname,
+    "【技能 / 能做的工作】" + details.skill,
+    "【可投入时间】" + details.availability,
+    "【期望谢礼】" + details.reward,
+    "",
+    "我想接这条委托，会按交付说明来做；具体可以在小红书笔记评论区商量。",
+  ];
+  return lines.join("\n").slice(0, NOTE_CONTENT_MAX);
 }
 
 /**

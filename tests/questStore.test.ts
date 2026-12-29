@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { KeyValueStore } from "../src/platform/storage";
 import type { Quest } from "../src/domain/quest";
-import { appendStoredQuest, loadStoredQuests, markPostedToNote } from "../src/state/questStore";
+import {
+  appendStoredQuest,
+  deleteStoredQuest,
+  loadStoredQuests,
+  loadStoredQuestsResult,
+  markPostedToNote,
+} from "../src/state/questStore";
+import { createXhsStore } from "../src/platform/storage";
 
 interface Recorder extends KeyValueStore {
   writes: string[];
@@ -144,7 +151,7 @@ describe("appendStoredQuest（T-006 Q8 / Q10 / Q11）", () => {
     expect(result).toEqual({ ok: false, reason: "write-failed" });
   });
 
-  it("set 抛错 → write-failed；get 抛错 → 视为空并尝试写入", async () => {
+  it("set 抛错 → write-failed；get 抛错 → read-failed（不覆盖原记录）", async () => {
     const store = fakeStore();
     store.set = async (): Promise<boolean> => {
       throw new Error("quota");
@@ -155,11 +162,11 @@ describe("appendStoredQuest（T-006 Q8 / Q10 / Q11）", () => {
     store2.get = async (): Promise<string | null> => {
       throw new Error("boom");
     };
-    const result = await appendStoredQuest(store2, quest("me-y"));
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.reset).toBe(false);
-    expect(result.quests.map((q) => q.id)).toEqual(["me-y"]);
+    await expect(appendStoredQuest(store2, quest("me-y"))).resolves.toEqual({
+      ok: false,
+      reason: "read-failed",
+    });
+    expect(store2.writes).toEqual([]);
   });
 });
 
@@ -242,7 +249,7 @@ describe("markPostedToNote（T-008 Q6）", () => {
     expect(JSON.parse(data["guild:v1:quests"])[0].postedToNote).toBeUndefined();
   });
 
-  it("get 抛错 → not-found 不抛", async () => {
+  it("get 抛错 → read-failed 不抛、不写", async () => {
     const store: KeyValueStore = {
       kind: "memory",
       async get(): Promise<string | null> {
@@ -252,6 +259,103 @@ describe("markPostedToNote（T-008 Q6）", () => {
         return true;
       },
     };
-    expect(await markPostedToNote(store, "me-1")).toEqual({ ok: false, reason: "not-found" });
+    expect(await markPostedToNote(store, "me-1")).toEqual({ ok: false, reason: "read-failed" });
+  });
+});
+
+describe("读取状态区分 / 读失败保护 / 删除整理（T-030 P0）", () => {
+  it("loadStoredQuestsResult 区分 empty / corrupt / ok / read-failed", async () => {
+    expect(await loadStoredQuestsResult(fakeStore())).toEqual({ state: "empty", quests: [] });
+    expect(await loadStoredQuestsResult(fakeStore({ "guild:v1:quests": "" }))).toEqual({ state: "empty", quests: [] });
+    expect(await loadStoredQuestsResult(fakeStore({ "guild:v1:quests": "{bad" }))).toEqual({ state: "corrupt", quests: [] });
+    expect(await loadStoredQuestsResult(fakeStore({ "guild:v1:quests": "{\"a\":1}" }))).toEqual({ state: "corrupt", quests: [] });
+    const ok = await loadStoredQuestsResult(fakeStore({ "guild:v1:quests": JSON.stringify([quest("me-1")]) }));
+    expect(ok.state).toBe("ok");
+    expect(ok.quests.length).toBe(1);
+    const throwing: KeyValueStore = {
+      kind: "memory",
+      async get(): Promise<string | null> {
+        throw new Error("boom");
+      },
+      async set(): Promise<boolean> {
+        return true;
+      },
+    };
+    expect(await loadStoredQuestsResult(throwing)).toEqual({ state: "read-failed", quests: [] });
+  });
+
+  it("回归：getStorage 对 guild:v1:quests 读取抛错一次时追加，不覆盖第一条；恢复后重试两条都在", async () => {
+    const bag = new Map<string, string>();
+    let failNext = false;
+    const mt = {
+      async getStorage({ key }: { key: string }) {
+        if (key === "guild:v1:quests" && failNext) {
+          failNext = false;
+          throw new Error("simulated getStorage failure");
+        }
+        return { data: bag.has(key) ? (bag.get(key) as string) : null };
+      },
+      async setStorage({ key, data }: { key: string; data: string }) {
+        bag.set(key, data);
+        return { errMsg: "setStorage:ok" };
+      },
+    };
+    const store = createXhsStore(mt);
+    const first = quest("me-1");
+    const second = quest("me-2");
+    expect((await appendStoredQuest(store, first)).ok).toBe(true);
+    failNext = true;
+    const failed = await appendStoredQuest(store, second);
+    expect(failed).toEqual({ ok: false, reason: "read-failed" });
+    // 原记录完好，没有被当成空数组覆盖
+    expect(JSON.parse(bag.get("guild:v1:quests") as string).map((q: Quest) => q.id)).toEqual(["me-1"]);
+    const retried = await appendStoredQuest(store, second);
+    expect(retried.ok).toBe(true);
+    if (retried.ok) {
+      expect(retried.quests.map((q) => q.id)).toEqual(["me-1", "me-2"]);
+      expect(retried.reset).toBe(false);
+    }
+    expect(JSON.parse(bag.get("guild:v1:quests") as string).map((q: Quest) => q.id)).toEqual(["me-1", "me-2"]);
+  });
+
+  it("deleteStoredQuest：确认删除只删一条并释放名额；读失败/写失败/损坏不写", async () => {
+    const data: Record<string, string> = {
+      "guild:v1:quests": JSON.stringify([quest("me-1"), quest("me-2")]),
+    };
+    const store = fakeStore(data);
+    const res = await deleteStoredQuest(store, "me-1");
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.quests.map((q) => q.id)).toEqual(["me-2"]);
+    expect(store.writes).toEqual(["guild:v1:quests"]);
+    const added = await appendStoredQuest(store, quest("me-3"), { max: 2 });
+    expect(added.ok).toBe(true);
+
+    const throwingStore: KeyValueStore = {
+      kind: "memory",
+      async get(): Promise<string | null> {
+        throw new Error("boom");
+      },
+      async set(): Promise<boolean> {
+        return true;
+      },
+    };
+    expect(await deleteStoredQuest(throwingStore, "me-2")).toEqual({ ok: false, reason: "read-failed" });
+
+    const failWriteData: Record<string, string> = { "guild:v1:quests": JSON.stringify([quest("me-1")]) };
+    const failWriteStore: KeyValueStore = {
+      kind: "memory",
+      async get(key: string): Promise<string | null> {
+        return failWriteData[key] ?? null;
+      },
+      async set(): Promise<boolean> {
+        return false;
+      },
+    };
+    expect(await deleteStoredQuest(failWriteStore, "me-1")).toEqual({ ok: false, reason: "write-failed" });
+    expect(JSON.parse(failWriteData["guild:v1:quests"])[0].id).toBe("me-1");
+    expect(await deleteStoredQuest(fakeStore({ "guild:v1:quests": "{bad" }), "me-1")).toEqual({
+      ok: false,
+      reason: "not-found",
+    });
   });
 });

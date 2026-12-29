@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  StorageReadError,
   createMemoryStore,
   createStore,
   createXhsStore,
@@ -59,6 +60,17 @@ describe("createXhsStore", () => {
     const empty = createXhsStore({});
     expect(await empty.set("k", "v")).toBe(false);
     expect(await empty.get("k")).toBeNull();
+  });
+
+  it("getStorage 抛错 → 抛 StorageReadError（调用方不得当空数据覆盖）；缺失方法仍返回 null", async () => {
+    const store = createXhsStore({
+      getStorage: async () => {
+        throw new Error("getStorage:fail");
+      },
+    });
+    await expect(store.get("guild:v1:quests")).rejects.toBeInstanceOf(StorageReadError);
+    const empty = createXhsStore({});
+    expect(await empty.get("guild:v1:quests")).toBeNull();
   });
 
   it("读写往返", async () => {

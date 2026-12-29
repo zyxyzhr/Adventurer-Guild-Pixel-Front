@@ -46,6 +46,8 @@ export interface PublishFormOptions {
   max?: number;
   /** createdAt 来源（测试可注入固定值）。 */
   now?: () => number;
+  /** 本机满了时去「我的委托」管理（由 board 提供）。 */
+  onManage?: () => void;
   onPublished: (payload: PublishedPayload) => void;
 }
 
@@ -200,7 +202,24 @@ export function renderPublishForm(options: PublishFormOptions): void {
 
   form.appendChild(errorNode("form"));
 
-  const submit = el("button", "primary", "发布任务");
+  const manage = el("button", "secondary", "去「我的委托」整理（删除后释放名额）");
+  manage.type = "button";
+  manage.dataset.action = "manage-mine";
+  manage.hidden = true;
+  manage.addEventListener("click", () => {
+    if (options.onManage) options.onManage();
+  });
+  form.appendChild(manage);
+
+  form.appendChild(
+    el(
+      "p",
+      "notice publish__rules",
+      "本工具只在本机生成与保存分享卡片，不提供交易、担保、支付或履约；请勿填写隐私及联系方式。",
+    ),
+  );
+
+  const submit = el("button", "primary", "保存委托并去发布");
   submit.type = "submit";
   submit.dataset.action = "publish-submit";
   form.appendChild(submit);
@@ -271,7 +290,8 @@ export function renderPublishForm(options: PublishFormOptions): void {
 
     submitting = true;
     submit.disabled = true;
-    submit.textContent = "发布中…";
+    submit.textContent = "保存中…";
+    manage.hidden = true;
     const max = typeof options.max === "number" && options.max > 0 ? options.max : undefined;
     void appendStoredQuest(store, quest, max ? { max } : {}).then(
       (result) => {
@@ -286,19 +306,23 @@ export function renderPublishForm(options: PublishFormOptions): void {
         }
         submitting = false;
         submit.disabled = false;
-        submit.textContent = "发布任务";
+        submit.textContent = "保存委托并去发布";
+        manage.hidden = result.reason !== "full";
         paint({
           form:
             result.reason === "full"
-              ? "本机最多保存 " + (max || 50) + " 条任务，先整理旧任务后再发布。"
-              : "保存失败，任务还没有发布；表单内容已保留，请再点一次。",
+              ? "本机最多保存 " + (max || 50) + " 条任务，名额已满：请点下方按钮整理，确认删除一条旧委托后即可释放名额；输入内容已保留。"
+              : result.reason === "read-failed"
+                ? "读取本机记录失败，未覆盖原记录；表单内容已保留，请稍后重试保存。"
+                : "保存失败，任务还只在本页；表单内容已保留，请再点一次。",
         });
       },
       () => {
         submitting = false;
         submit.disabled = false;
-        submit.textContent = "发布任务";
-        paint({ form: "保存失败，任务还没有发布；表单内容已保留，请再点一次。" });
+        submit.textContent = "保存委托并去发布";
+        manage.hidden = true;
+        paint({ form: "保存失败，任务还只在本页；表单内容已保留，请再点一次。" });
       },
     );
   });

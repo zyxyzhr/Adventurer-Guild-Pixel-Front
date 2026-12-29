@@ -18,7 +18,6 @@ const FORBIDDEN = [
   "接单",
   "其他用户",
   "信用评级",
-  "交易",
   "平台",
   "市场",
   "登录",
@@ -80,27 +79,28 @@ describe("看板娘离线对话（T-023）", () => {
   it("纯函数：6 个选项、首次 intro、状态感知开场、回复含小红书/评论区口径且无禁词", () => {
     expect(NPC_TOPICS.length).toBe(6);
     expect(NPC_TOPICS.map((t) => t.label)).toEqual([
-      "如何发布悬赏？",
-      "如何接取任务？",
-      "我的委托在哪里？",
+      "如何发布委托？",
+      "如何发布求接帖？",
+      "我的委托与求接？",
       "去公告板看看",
-      "更多问题",
+      "公会规则与隐私",
       "暂时告辞",
     ]);
     expect(NPC_TOPICS.filter((t) => t.tier === "main").length).toBe(4);
     expect(NPC_TOPICS.filter((t) => t.tier === "minor").map((t) => t.id)).toEqual(["npc", "bye"]);
-    expect(topicLabel("publish")).toBe("如何发布悬赏？");
+    expect(topicLabel("publish")).toBe("如何发布委托？");
     expect(topicLabel("missing" as never)).toBe("");
     expect(greetingText(true, false)).toBe(NPC_INTRO_TEXT);
     expect(greetingText(true, true)).not.toContain(NPC_INTRO_TEXT);
     expect(greetingText(true, true)).toContain("你的委托在公告板「我的委托」");
     expect(greetingText(false, true)).toContain("你的委托在公告板「我的委托」");
-    expect(greetingText(false, false)).toContain("要发布悬赏");
+    expect(greetingText(false, false)).toContain("要发布委托");
     expect(replyText("publish")).toContain("小红书发布页");
     expect(replyText("accept")).toContain("评论区");
-    expect(replyText("accept")).toContain("接取任务");
+    expect(replyText("accept")).toContain("发布求接帖");
     expect(replyText("mine")).toContain("我的委托");
-    expect(replyText("npc")).toContain("征集悬赏人和冒险者");
+    expect(replyText("npc")).toContain("看板娘艾琳");
+    expect(replyText("npc")).toContain("不提供交易");
     expect(NPC_MENU_PROMPT).toBe("想聊点什么？");
 
     const all = [
@@ -137,7 +137,7 @@ describe("看板娘离线对话（T-023）", () => {
     expect(m.root.querySelectorAll(".npc-dialog__option").length).toBe(6);
     expect(m.root.querySelectorAll(".npc-dialog__option--main").length).toBe(4);
     expect(m.root.querySelectorAll(".npc-dialog__option--minor").length).toBe(2);
-    expect(m.root.querySelector(".npc-dialog__text")?.textContent).toContain("要发布悬赏");
+    expect(m.root.querySelector(".npc-dialog__text")?.textContent).toContain("要发布委托");
     expect(document.activeElement).toBe(m.root.querySelector('[data-npc-option="publish"]'));
 
     clickOption(m.root, "publish");
@@ -148,7 +148,7 @@ describe("看板娘离线对话（T-023）", () => {
     (m.root.querySelector('[data-action="npc-back"]') as HTMLButtonElement).click();
     expect(m.root.querySelectorAll(".npc-dialog__option").length).toBe(6);
     clickOption(m.root, "npc");
-    expect(m.root.querySelector(".npc-dialog__text")?.textContent).toContain("征集悬赏人和冒险者");
+    expect(m.root.querySelector(".npc-dialog__text")?.textContent).toContain("看板娘艾琳");
     (m.root.querySelector('[data-action="npc-back"]') as HTMLButtonElement).click();
 
     clickOption(m.root, "bye");

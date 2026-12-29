@@ -60,8 +60,10 @@ export interface MiniToolLike {
   saveImageToPhotosAlbum?(
     opts: { filePath: string },
   ): Promise<{ errMsg?: string }> | { errMsg?: string };
-  /** 拉起小工具卡片分享面板（T-022；9.53+，仅全屏容器；成功回调不代表送达）。 */
-  share?(opts: { type: "card" }): Promise<unknown> | unknown;
+  /** 拉起小工具卡片 / 图片分享面板（T-022 / T-030；9.53+，仅全屏容器；成功回调不代表送达）。 */
+  share?(
+    opts: { type: "card" } | { type: "image"; image_resource: string },
+  ): Promise<unknown> | unknown;
 }
 
 export interface LaunchOptions {
@@ -130,7 +132,17 @@ function resultOk(res: unknown): boolean {
   return /:ok\s*$/.test(msg);
 }
 
-export type PostNoteResult = { ok: true } | { ok: false; reason: "unavailable" | "failed" };
+export type PostNoteResult =
+  | { ok: true }
+  | { ok: false; reason: "unavailable" | "failed" | "cancelled" };
+
+function postFailureReason(res: unknown): "failed" | "cancelled" {
+  if (!res || typeof res !== "object") return "failed";
+  const info = res as { errMsg?: unknown; errCode?: unknown; message?: unknown };
+  const msg = [info.errMsg, info.message].filter((v) => typeof v === "string").join(" ");
+  if (/cancel|取消/i.test(msg)) return "cancelled";
+  return "failed";
+}
 
 /** 唤起小红书笔记发布页（成功只代表发布页已唤起，不代表审核通过）。 */
 /** 当前容器是否提供 postNote（发布笔记 / 接取意向用）；不生成卡片即可提前降级。 */
@@ -144,9 +156,9 @@ export async function postQuestNote(opts: PostNoteOptions): Promise<PostNoteResu
   if (!mt || typeof mt.postNote !== "function") return { ok: false, reason: "unavailable" };
   try {
     const res = await mt.postNote(opts);
-    return resultOk(res) ? { ok: true } : { ok: false, reason: "failed" };
-  } catch {
-    return { ok: false, reason: "failed" };
+    return resultOk(res) ? { ok: true } : { ok: false, reason: postFailureReason(res) };
+  } catch (err) {
+    return { ok: false, reason: postFailureReason({ errMsg: err instanceof Error ? err.message : "" }) };
   }
 }
 
@@ -245,15 +257,33 @@ export async function shareMiniTool(opts: { type: "card" } = { type: "card" }): 
   if (!mt || typeof mt.share !== "function") return { ok: false, reason: "unavailable" };
   try {
     const res = await mt.share(opts);
-    if (res && typeof res === "object") {
-      const info = res as { errCode?: unknown; errMsg?: unknown };
-      const code = Number(info.errCode);
-      const msg = typeof info.errMsg === "string" ? info.errMsg : "";
-      if (code === 15503 || /rate|limit|frequency/i.test(msg)) return { ok: false, reason: "rate-limited" };
-      if (code === 15502 || /container|screen|full/i.test(msg)) return { ok: false, reason: "blocked" };
-    }
-    return resultOk(res) ? { ok: true } : { ok: false, reason: "failed" };
+    return shareResultOf(res);
   } catch {
     return { ok: false, reason: "failed" };
   }
+}
+
+/** 按平台当前能力分享实际图片；不可用 / 失败由调用方降级到分享小工具卡片或保存卡片。 */
+export async function shareCardImage(dataUrl: string): Promise<ShareResult> {
+  if (!canShare() || !dataUrl) return { ok: false, reason: "unavailable" };
+  const mt = getMiniTool();
+  if (!mt || typeof mt.share !== "function") return { ok: false, reason: "unavailable" };
+  try {
+    // 平台约定：image_resource 直接传 dataUrl 字符串（参考工程 redapp.js shareImage）。
+    const res = await mt.share({ type: "image", image_resource: dataUrl });
+    return shareResultOf(res);
+  } catch {
+    return { ok: false, reason: "failed" };
+  }
+}
+
+function shareResultOf(res: unknown): ShareResult {
+  if (res && typeof res === "object") {
+    const info = res as { errCode?: unknown; errMsg?: unknown };
+    const code = Number(info.errCode);
+    const msg = typeof info.errMsg === "string" ? info.errMsg : "";
+    if (code === 15503 || /rate|limit|frequency/i.test(msg)) return { ok: false, reason: "rate-limited" };
+    if (code === 15502 || /container|screen|full/i.test(msg)) return { ok: false, reason: "blocked" };
+  }
+  return resultOk(res) ? { ok: true } : { ok: false, reason: "failed" };
 }

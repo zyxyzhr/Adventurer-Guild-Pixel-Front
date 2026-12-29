@@ -2,7 +2,7 @@
 
 > 用途：每次改版从「源码 → 打包 → 本地审计 → 官方审计 → 真机预览 → 送审」逐条复跑，把真实输出抄回本文件。
 > 本文件只记录**已实跑**的结果；未执行项写「待办」并注明依赖。`docs/release/` 是载荷模板目录，不是仓库根被 `.gitignore` 忽略的 `release/`（zip 产物）。
-> 最近一次更新：2026-12-28（T-027，基准 origin/main `ae41293`，分支 `feat/t-027-hall-fixes`；D-037）。
+> 最近一次更新：2026-12-29（P-13 合并 + T-030 上线前整改；基准 `main=d2b42ec`，分支 `feat/t-030-launch-p0`；D-040）。
 
 图例：`[x]` 已过（附证据）；`[ ]` 待办（附依赖）。
 
@@ -133,11 +133,11 @@
 
 ## 14. 未达成项（本轮不做 / 阻塞）
 
-- [x] P-07 上传件已交付（D-022，PR #34 → `f7f891e`）：`docs/release/app-icon-512.png`（512×512，2,058 B）、`docs/release/app-cover-1080x1440.png`（1080×1440，28,238 B）、`docs/release/submission.md`（名称「冒险者公会：像素任务大厅」12 字 / 简介「像素大厅里发布与接取任务」12 字，组 1）；上传与 fileId 仍待用户扫码后执行。原缺项说明：**依赖像素美术师 P-07**。当前：`docs/release/` 无图标 / 封面图；`submit.example.json` 的 `slogan` 写「待 P-07 定稿」。
-- [ ] `redapp` CLI 未安装、未登录、未上传、未 preview、未 submit（用户扫码属里程碑前人动作）。
-- [ ] 类别 / 相册权限 code 未确认（需 `redapp config`）。
+- [x] P-07 上传件已交付并经 P-13 同步（D-022 / D-040，PR #76 → `d2b42ec`）：`docs/release/app-icon-512.png`（512×512，2,058 B，图标未改）、`docs/release/app-cover-1080x1440.png`（1080×1440，27,518 B，sha1 `1b93458d…`，14/16 色、板外色 0）、`docs/release/submission.md`（名称「冒险者公会：像素任务大厅」12 字 / 简介「创建像素角色，生成专属委托卡」14 字，组 2 简介「创建角色，发布委托与求接帖」13 字）；新封面与新 pkg 已上传。
+- [ ] `redapp` 已安装并登录、已上传 pkg/新封面并生成 v9 预览（appId `6b331a6b261c1b0015446205`，`preview-qr-v9.png`）；`submit` 未执行（用户扫码预览并明确「预览通过」后才允许）。
+- [x] 类别 / 相册权限 code 已确认：2026-12-29 `redapp config --source thirdAgent --agent` 实测 categories 含 `casual_game`，authorizations 含 `photos`（相册照片与视频，用于保存小工具生成的图片/视频）；`submit.example.json` 已填。
 - [ ] 真机 17 项复核（见 §12）。
-- [x] 名称 / 简介：`public/manifest.json` 已同步为组 1：`name`「冒险者公会：像素任务大厅」（12/14）、`description`「像素大厅里发布与接取任务」（12/14）；`docs/release/{preview,submit}.example.json` 的 `appName`/`slogan` 已填组 1（fileId / md5 / categories 占位待上传后替换）；`title` 仍为「冒险者公会 · 像素前端」（12 字）。
+- [x] 名称 / 简介：`public/manifest.json` 已同步 P-13 组 1：`name`「冒险者公会：像素任务大厅」（12/14）、`description`「创建像素角色，生成专属委托卡」（14 字）；`docs/release/submit.example.json` 的 `appName`/`slogan` 已填组 1 并回填真实 pkg / icon / cover fileId 与 md5；`preview.example.json` 保持无 `authorizations` 模板；`title` 仍为「冒险者公会 · 像素前端」（12 字）。
 
 ## 14. T-017 大厅 v2 自检（2026-12-24）
 
@@ -247,3 +247,16 @@
 - [ ] 真机预览与送审（待用户本人扫码；见 §12）；真机待确认暗幕+立绘亮度/对比度、safe-area/原生顶栏高度、320×568 极小屏字重、既有相册/发帖流程；如需背景砖墙/彩窗/火把或头像裁切更贴近参考，由像素美术师另开任务。
 
 - [x] 复核修正（PR #74）：头像由 cover/50% 4% 改为 width 218%/height auto/left -59%/top -8%/max-width none，48px 框内显示艾琳头肩特写（完整头顶/脸/头发/领结/肩部，不裁额头）；`tests/pixel.test.ts` 与 e2e 断言图像/容器宽比 1.90–2.10、dx −55%～−45%、dy −10%～−2%、高宽比 1.5±0.03；重跑 verify 24/244、e2e 390×844/360×640/320×568 全通并重截对话 intro/menu/reply 目检；`dist/style.css` 72,232 B、zip 1,527,717 B、sha256 `a5239369d10898ff45f113c7d30452692b0f3f28202d968a90b395b7a7e79f8e`。
+
+## 24. P-13 发布材料 + T-030 上线前整改自检（2026-12-29，D-040）
+
+- [x] 合并基线：P-13 PR #76 合并至 `main` `d2b42ec`；T-030 沿用 `feat/t-030-launch-p0`，原基准 `0eb8031`，已 fast-forward 到 `d2b42ec`。P-13 只改 `docs/art/**` 与 `docs/release/**`；未提交审核。
+- [x] 发布材料：`docs/release/app-cover-1080x1440.png` 27,518 B / 1080×1440 RGB / 14 色板内、板外 0 / sha1 `1b93458d…`；简介「创建像素角色，生成专属委托卡」（14 字），名称保留「冒险者公会：像素任务大厅」；封面 S2「像素风任务大厅 · 委托与求接帖」、S3「创建像素角色 · 发布委托与求接帖 · 双卡片」；图标 512×512 / 2,058 B 未改；`public/manifest.json` 描述同步。封面新 P-09 v3 场景吸附 16 色经目检无溢出/遮挡。
+- [x] 配置核对：`redapp config --source thirdAgent --agent` 实测 categories 含 `casual_game`，authorizations 含 `photos`（用于保存卡片到相册）；`docs/release/submit.example.json` 已填 `["casual_game"]` / `["photos"]` 并回填真实 `pkgFileId` / `md5` / `iconFileId` / `coverFileId`；`preview.example.json` 未改且不带 authorizations。
+- [x] 代码范围：品牌入口、双入口「发布委托 / 发布求接帖」、本机 `guild:v1:intents`（generated/submitted、读取失败不覆盖、最多 50）、quests 读失败保护与满额整理、置顶虚拟求接、求接名片模板、图片分享优先 + card 降级、发布状态区分、个人面板真实计数与换角色、首次大厅提示、待机页不在主流程强制、WebView 61 CSS 回退、状态文案「可求接 / 已结束」；无后端/支付/真实交易/跨用户同步。
+- [x] `pnpm verify`：25 文件 / 271 用例 PASS（tsc + vitest + vite build）；`dist/app.js` 465.70 kB、`dist/style.css` 78.50 kB（Vite 输出）；守卫 `saveImageToPhotosAlbum` 字面 1、`onclick=` 2、dist `localStorage` 0。
+- [x] 打包与审计：zip 1,534,539 B / 120 files / unzipped 1,865,879 B / md5 `21d447091a4fe9cac6bfc8ffdcb116b7` / sha256 `ff8c603b11eb51f9b87a6560562e8c013fd91d3aa24d557f446ce694de7ce51c`；`audit_zip.py` PASS 120 files 0 warning；官方 `audit_artifact.py` PASS 120 files 0 warning。
+- [x] 触屏 E2E：`scratch/t030-e2e/e2e_t030.py`（真实 `dist` + mock `window.xhs` + CDP 触摸），320×568 / 360×640 / 390×844 三视口 11 步全部 PASS（brand/create/hall/npc/board/intent/publish/share-album/delete/profile/reload），`errors: []`，54 张截图目检无重叠/横向溢出。
+- [x] 开发模拟器：`redapp dev --dir dist --no-open --agent` 启动 0.2.0 工作台，`http://127.0.0.1:65402/` 加载渲染品牌入口页（截图 `scratch/t030-e2e/out/sim-big.png`）；仅验证加载渲染，未完成跨源容器内交互与相册授权验证；旧 `settings is not registered in container` 异常仍列待验。
+- [x] 上传与新预览：pkg 上传 fileId `red_app/sEpUtVHrElc64tT85PTTq3dR5vfcvwhz48LxOmW7g2mkL2c.zip`（md5 与本地一致）；P-13 新封面上传 fileId `red_skill_tool_image/iA_3NWJRAEw759pwhHSQvQYFYjlsrOhfq89T6o1GurgFwPE.png`；图标沿用未变旧 fileId `red_skill_tool_image/UmO1ZklXegYIG_Tk5D3HHoPMvRlZ5VlBkk5lRI37fZrzcj0.png`；v9 预览 appId `6b331a6b261c1b0015446205`，URL `xhsdiscover://miniTool/6b331a6b261c1b0015446205_develop?xhsMpScreenMode=full`，QR `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/preview-qr-v9.png`。v8 及更早预览码作废。
+- [ ] 真机预览扫码与 17 项真机/平台验证（图片分享 API、相册授权拒绝/允许、WebView 61 与安全区、Android/iOS、`postNote` 话题、`settings is not registered in container`）；真实 `redapp submit` 未执行，必须等用户明确「预览通过」。

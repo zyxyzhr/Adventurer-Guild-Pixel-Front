@@ -19,25 +19,29 @@ export interface NpcTopic {
 }
 
 export const NPC_TOPICS: readonly NpcTopic[] = [
-  { id: "publish", label: "如何发布悬赏？", tier: "main" },
-  { id: "accept", label: "如何接取任务？", tier: "main" },
-  { id: "mine", label: "我的委托在哪里？", tier: "main" },
+  { id: "publish", label: "如何发布委托？", tier: "main" },
+  { id: "accept", label: "如何发布求接帖？", tier: "main" },
+  { id: "mine", label: "我的委托与求接？", tier: "main" },
   { id: "board", label: "去公告板看看", tier: "main" },
-  { id: "npc", label: "更多问题", tier: "minor" },
+  { id: "npc", label: "公会规则与隐私", tier: "minor" },
   { id: "bye", label: "暂时告辞", tier: "minor" },
 ];
 
 export const NPC_CARD_SUBTITLE = "公会看板娘";
 
-export const NPC_INTRO_TEXT = "欢迎来到冒险者公会！想发布委托、寻找任务，还是先了解公会规则呢？";
+export const NPC_INTRO_TEXT = "欢迎来到冒险者公会！想发布委托、发布求接帖，还是先逛逛公告板呢？";
 
 export const NPC_MENU_PROMPT = "想聊点什么？";
 
 const TOPIC_REPLIES: Record<NpcTopicId, string> = {
-  publish: "点公告板里的「发布悬赏」，填好标题、分类和交付说明。提交后会唤起小红书发布页，并带上任务卡片。",
-  accept: "在「悬赏任务」里点开委托，点「接取任务」发布求接帖。之后在笔记评论区联系悬赏人商量细节。",
-  mine: "点开公告板，切到「我的委托」就能看到你发布的任务。点进详情可以「再发一次到小红书」。",
-  npc: "我是公会看板娘艾琳。最上面的「征集」置顶任务正在征集悬赏人和冒险者，发布悬赏或求接帖都算参与。",
+  publish:
+    "点公告板底部「发布委托」，填好标题、分类、描述、谢礼和交付说明。提交后先保存到本机，再唤起小红书发布页并带上委托卡；是否提交成功要等发布页唤起。",
+  accept:
+    "在「悬赏任务」里选一条委托，点「发布求接帖」，填技能 / 能做的工作、可投入时间和期望谢礼，先生成求接名片；唤起小红书发布页才记「已提交」，取消或失败只算待提交；具体可在笔记评论区商量。",
+  mine:
+    "公告板切到「我的委托」看本机委托，满 50 条时点开一条确认删除可释放名额；求接记录在个人面板「我的求接」里。本机记录不会同步给其他人，想看别人的请到小红书搜索 #冒险者公会任务单。",
+  npc:
+    "我是公会看板娘艾琳。公告栏只显示置顶征集和本机保存的委托，没有跨用户同步；本工具只生成分享卡片，不提供交易、担保、支付或履约，请勿填写隐私及联系方式。",
   board: "",
   bye: "",
 };
@@ -218,7 +222,7 @@ export function greetingText(firstTime: boolean, hasPublished: boolean): string 
     return hasPublished ? "你好呀，我是看板娘艾琳。你的委托在公告板「我的委托」，随时可以回去看看。" : NPC_INTRO_TEXT;
   }
   if (hasPublished) return "欢迎回来！你的委托在公告板「我的委托」。";
-  return "你好呀，我是看板娘艾琳。要发布悬赏，还是先看看公告板？";
+  return "你好呀，我是看板娘艾琳。要发布委托、发布求接帖，还是先看看公告板？";
 }
 
 export function topicLabel(id: NpcTopicId): string {

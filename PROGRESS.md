@@ -1,3 +1,12 @@
+## 2026-12-29 · 总调度收口 · P-13 合并 + T-030 上线前整改与 v9 预览
+
+- **合并 / 基线**：P-13 PR #76 → `d2b42ec` 已合并；T-030 `feat/t-030-launch-p0` 从 `0eb8031` fast-forward 到 `d2b42ec` 后提交收口。
+- **验证**：`pnpm verify` 25 文件 271 用例 PASS；zip 1,534,539 B / 120 files / unzipped 1,865,879 B / md5 `21d447091a4fe9cac6bfc8ffdcb116b7` / sha256 `ff8c603b11eb51f9b87a6560562e8c013fd91d3aa24d557f446ce694de7ce51c`；本地与官方审计双 PASS；触屏 E2E 320×568 / 360×640 / 390×844 三视口 11 步 PASS、`errors: []`、截图目检无溢出；`redapp dev` 0.2.0 工作台加载品牌页渲染通过。
+- **发布材料 / 预览**：新封面 27,518 B / sha1 `1b93458d…` 目检通过；categories `casual_game`、authorizations `photos` 经 `redapp config` 实测；新 pkg fileId `red_app/sEpUtVHrElc64tT85PTTq3dR5vfcvwhz48LxOmW7g2mkL2c.zip`，新封面 fileId `red_skill_tool_image/iA_3NWJRAEw759pwhHSQvQYFYjlsrOhfq89T6o1GurgFwPE.png`；v9 预览 appId `6b331a6b261c1b0015446205`，QR `preview-qr-v9.png`；v8 及更早作废。
+- **状态**：P-13 DONE；T-030 DONE（待收口 PR 合并）；`submit` 未执行，等用户明确「预览通过」。
+- **待验**：真机扫码、图片分享 API、相册拒绝/允许、WebView 61/安全区、Android/iOS、`postNote` 话题识别，以及旧 `settings is not registered in container` 异常。
+- **下一步**：合并 T-030 收口 PR → 从最新 main 复跑打包/审计并核对数字一致 → 微信通知用户扫码；预览通过后再走 submit。
+
 ## 2026-12-28 · 总调度收口 · 第三轮反馈（待机排版/文案 + 看板娘对话）完成（main 136ec6e + 台账）
 
 - **合并**：T-029 PR #74 → `136ec6e`（首轮复核退回头像裁切，修正 commit `cb8d5bb` 后复核通过）。

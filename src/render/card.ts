@@ -13,8 +13,17 @@
  * - 拿不到 2D 上下文（如 jsdom）或 toDataURL 抛错 → ok:false, reason:"no-image"，不抛异常。
  */
 
-import { NOTE_TOPIC, categoryLabel, formatQuestDate, type Quest } from "../domain/quest";
-import { PALETTE } from "./avatar";
+import type { CharacterProfile } from "../domain/profile";
+import { jobLabel, raceLabel } from "../domain/profile";
+import {
+  NOTE_TOPIC,
+  categoryLabel,
+  formatFullDate,
+  publisherLabel,
+  type IntentNoteDetails,
+  type Quest,
+} from "../domain/quest";
+import { PALETTE, computeAvatar } from "./avatar";
 
 export const CARD_W = 1080;
 export const CARD_H = 1440;
@@ -29,6 +38,21 @@ export type CardDataResult =
   | { ok: false; reason: "no-image" };
 
 export type FrameLoader = () => Promise<HTMLImageElement | null>;
+
+/** 卡片上的冒险者身份（像素角色 / 昵称 / 职业等级 / 公会徽章）。 */
+export interface CardOwner {
+  profile: CharacterProfile;
+  level: number;
+  title?: string;
+}
+
+export interface IntentCardInput {
+  quest: Quest;
+  owner: CardOwner;
+  details: IntentNoteDetails;
+  /** 求接名片生成时间（真实日期）。 */
+  createdAt: number;
+}
 
 // p06-spec §4.2 字体栈（双引号写法照规范）
 const FONT_STACK = '"PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
@@ -134,6 +158,39 @@ function fillText(
 ): void {
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
+}
+
+/** 在卡片上画所选像素角色（19×31 逻辑像素 × scale，纯色板）。 */
+function drawCardAvatar(ctx: CanvasRenderingContext2D, owner: CardOwner, x: number, y: number, scale: number): void {
+  const pixels = computeAvatar(owner.profile);
+  pixels.forEach((p) => {
+    ctx.fillStyle = p.color;
+    ctx.fillRect(x + p.x * scale, y + p.y * scale, p.w * scale, p.h * scale);
+  });
+}
+
+/** 公会徽章（盾形 + 麦金边 + 中心星）。 */
+function drawGuildBadge(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  ctx.fillStyle = C.gold;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = C.robeDark;
+  ctx.fillRect(x + w * 0.1, y + h * 0.08, w * 0.8, h * 0.84);
+  ctx.fillStyle = C.gold;
+  const s = Math.max(2, Math.round(w * 0.12));
+  ctx.fillRect(x + w / 2 - s / 2, y + h * 0.3, s, h * 0.4);
+  ctx.fillRect(x + w * 0.3, y + h / 2 - s / 2, w * 0.4, s);
+}
+
+function ownerLine(owner: CardOwner | undefined, nickname: string): string {
+  if (!owner) return nickname;
+  const title = owner.title ? " · " + owner.title : "";
+  return nickname + " · Lv." + owner.level + " " + jobLabel(owner.profile.job) + title;
+}
+
+/** 委托单上的发布者：本机委托用当前冒险者身份；置顶/公会征集不能误写成当前用户。 */
+function publisherLine(quest: Quest, nickname: string, owner?: CardOwner): string {
+  if (quest.publisher !== "me") return publisherLabel(quest, nickname);
+  return ownerLine(owner, nickname);
 }
 
 /* ---------- 模板加载（D-021 方案 A） ---------- */
@@ -293,24 +350,34 @@ function drawTemplate(
   quest: Quest,
   nickname: string,
   frame: HTMLImageElement,
+  owner?: CardOwner,
 ): void {
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.drawImage(frame, 0, 0, CARD_W, CARD_H);
 
   drawTitle(ctx, quest.title);
+  if (owner) {
+    drawCardAvatar(ctx, owner, 228, 130, 2);
+    drawGuildBadge(ctx, 272, 152, 16, 19);
+  }
   drawSingleZone(ctx, categoryLabel(quest.category), ZONES.category, 700, 36, 26, "center", T.ivory);
   drawSingleZone(ctx, quest.rewardLabel, ZONES.reward, 700, 32, 22, "left", T.ink);
   drawBlockZone(ctx, quest.description, ZONES.description, 8);
   drawBlockZone(ctx, quest.deliveryNote, ZONES.deliveryNote, 4);
-  drawSingleZone(ctx, nickname, ZONES.publisher, 700, 30, 22, "left", T.ink);
-  drawSingleZone(ctx, formatQuestDate(quest.createdAt), ZONES.date, 700, 30, 22, "right", T.ink);
+  drawSingleZone(ctx, publisherLine(quest, nickname, owner), ZONES.publisher, 700, 30, 20, "left", T.ink);
+  drawSingleZone(ctx, formatFullDate(quest.createdAt), ZONES.date, 700, 30, 20, "right", T.ink);
   drawSingleZone(ctx, NOTE_TOPIC, ZONES.topic, 700, 30, 22, "left", T.robeDark);
 }
 
 /* ---------- 占位通道（降级版式，T-008 保留） ---------- */
 
-function drawPlaceholderCard(ctx: CanvasRenderingContext2D, quest: Quest, nickname: string): void {
+function drawPlaceholderCard(
+  ctx: CanvasRenderingContext2D,
+  quest: Quest,
+  nickname: string,
+  owner?: CardOwner,
+): void {
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
 
@@ -334,6 +401,10 @@ function drawPlaceholderCard(ctx: CanvasRenderingContext2D, quest: Quest, nickna
   ctx.fillStyle = C.spark;
   ctx.fillRect(906, 128, 26, 6);
   ctx.fillRect(916, 118, 6, 26);
+  if (owner) {
+    drawCardAvatar(ctx, owner, 130, 132, 2);
+    drawGuildBadge(ctx, 174, 134, 18, 22);
+  }
 
   // 标题（≤2 行；64 → 56 → 48 缩字号，仍超则截断加 …；不得溢出纸面）
   let titleSize = 64;
@@ -365,9 +436,9 @@ function drawPlaceholderCard(ctx: CanvasRenderingContext2D, quest: Quest, nickna
   ctx.fillStyle = C.ivory;
   ctx.fillText(catText, 120 + badgeW / 2, 371);
   ctx.textAlign = "right";
-  setFont(ctx, 400, 30);
+  setFont(ctx, 400, 28);
   ctx.fillStyle = C.silver;
-  ctx.fillText(formatQuestDate(quest.createdAt), 960, 370);
+  ctx.fillText(formatFullDate(quest.createdAt), 960, 370);
   ctx.textAlign = "left";
 
   // 谢礼（08 麦金，≤2 行）
@@ -403,8 +474,8 @@ function drawPlaceholderCard(ctx: CanvasRenderingContext2D, quest: Quest, nickna
   });
 
   // 底部：发布者 / 话题 / 小字（固定贴底，不随正文浮动）
-  setFont(ctx, 700, 34);
-  fillText(ctx, "发布者：" + nickname, 120, 1262, C.ink);
+  setFont(ctx, 700, 32);
+  fillText(ctx, "发布者：" + publisherLine(quest, nickname, owner), 120, 1262, C.ink);
   setFont(ctx, 700, 34);
   fillText(ctx, "#冒险者公会任务单", 120, 1306, C.tunicDark);
   ctx.textAlign = "center";
@@ -423,16 +494,17 @@ export function drawQuestCard(
   quest: Quest,
   nickname: string,
   frame?: HTMLImageElement | null,
+  owner?: CardOwner,
 ): void {
   if (frame) {
     try {
-      drawTemplate(ctx, quest, nickname, frame);
+      drawTemplate(ctx, quest, nickname, frame, owner);
       return;
     } catch {
       // 模板绘制抛错（异常图片等）→ 回落占位版式
     }
   }
-  drawPlaceholderCard(ctx, quest, nickname);
+  drawPlaceholderCard(ctx, quest, nickname, owner);
 }
 
 /** 生成任务单卡片 canvas；无 2D 上下文（jsdom / 不支持）→ null。frame 未传走占位版式。 */
@@ -440,6 +512,7 @@ export function renderQuestCard(
   quest: Quest,
   nickname: string,
   frame?: HTMLImageElement | null,
+  owner?: CardOwner,
 ): HTMLCanvasElement | null {
   const canvas = document.createElement("canvas");
   canvas.width = CARD_W;
@@ -452,7 +525,7 @@ export function renderQuestCard(
   }
   if (!ctx) return null;
   try {
-    drawQuestCard(ctx, quest, nickname, frame);
+    drawQuestCard(ctx, quest, nickname, frame, owner);
   } catch {
     return null;
   }
@@ -468,6 +541,7 @@ export async function buildQuestCardDataUrl(
   quest: Quest,
   nickname: string,
   loadFrame: FrameLoader = loadCardFrame,
+  owner?: CardOwner,
 ): Promise<CardDataResult> {
   let frame: HTMLImageElement | null = null;
   try {
@@ -475,7 +549,130 @@ export async function buildQuestCardDataUrl(
   } catch {
     frame = null;
   }
-  const canvas = renderQuestCard(quest, nickname, frame);
+  const canvas = renderQuestCard(quest, nickname, frame, owner);
+  if (!canvas || typeof canvas.toDataURL !== "function") return { ok: false, reason: "no-image" };
+  try {
+    const dataUrl = canvas.toDataURL("image/png");
+    if (typeof dataUrl !== "string" || dataUrl.indexOf("data:image/png") !== 0) {
+      return { ok: false, reason: "no-image" };
+    }
+    return { ok: true, dataUrl, width: CARD_W, height: CARD_H };
+  } catch {
+    return { ok: false, reason: "no-image" };
+  }
+}
+
+/* ---------- 求接名片（T-030：与委托单分离的独立模板） ---------- */
+
+function drawIntentSection(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  value: string,
+  y: number,
+  maxLines: number,
+): number {
+  setFont(ctx, 700, 28);
+  fillText(ctx, label, 120, y, C.chestnut);
+  setFont(ctx, 400, 29);
+  const wrap = wrapText(ctx, value, 840, maxLines);
+  wrap.lines.forEach((line, i) => {
+    fillText(ctx, line, 140, y + 39 + i * 36, C.ink);
+  });
+  return y + 39 + Math.max(1, wrap.lines.length) * 36 + 12;
+}
+
+/** 求接名片：突出技能 / 可投入时间 / 期望谢礼，身份为申请人（不是委托发布者）。 */
+export function drawIntentCard(ctx: CanvasRenderingContext2D, input: IntentCardInput): void {
+  const { quest, owner, details, createdAt } = input;
+  const profile = owner.profile;
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  ctx.fillStyle = C.ivory;
+  ctx.fillRect(48, 48, 984, 1344);
+  ctx.fillStyle = C.gold;
+  ctx.fillRect(70, 70, 940, 8);
+  ctx.fillRect(70, 1362, 940, 8);
+  ctx.fillRect(70, 70, 8, 1300);
+  ctx.fillRect(1002, 70, 8, 1300);
+
+  ctx.fillStyle = C.robeDark;
+  ctx.fillRect(96, 92, 888, 156);
+  drawGuildBadge(ctx, 120, 118, 54, 68);
+  setFont(ctx, 700, 52);
+  ctx.textAlign = "center";
+  fillText(ctx, "冒险者公会 · 求接名片", 580, 176, C.gold);
+  setFont(ctx, 400, 24);
+  fillText(ctx, "申请人声明 · 由本机生成，不代表公会或悬赏人确认", 580, 224, C.ivory);
+  ctx.textAlign = "left";
+
+  // 所选像素角色 + 申请人身份
+  ctx.fillStyle = C.robe;
+  ctx.fillRect(110, 286, 232, 382);
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(122, 298, 208, 358);
+  drawCardAvatar(ctx, owner, 132, 330, 10);
+  ctx.fillStyle = C.gold;
+  ctx.fillRect(122, 656, 208, 8);
+
+  setFont(ctx, 700, 44);
+  fillText(ctx, "申请人：" + profile.nickname, 374, 344, C.ink);
+  setFont(ctx, 700, 34);
+  fillText(ctx, "职业等级：" + jobLabel(profile.job) + " Lv." + owner.level + (owner.title ? " · " + owner.title : ""), 374, 402, C.chestnut);
+  setFont(ctx, 400, 30);
+  fillText(ctx, "种族：" + raceLabel(profile.race) + " · 公会的冒险者", 374, 452, C.ink);
+  fillText(ctx, "公会徽章：冒险者公会认证", 374, 502, C.ink);
+  setFont(ctx, 400, 26);
+  const tipWrap = wrapText(ctx, "这是我的求接名片：说明我能做什么、何时有空和期望谢礼，不是悬赏人发布的委托单。", 640, 2);
+  tipWrap.lines.forEach((line, i) => {
+    fillText(ctx, line, 374, 556 + i * 36, C.chestnut);
+  });
+
+  let y = 700;
+  y = drawIntentSection(ctx, "技能 / 能做的工作", details.skill, y, 2);
+  y = drawIntentSection(ctx, "可投入时间", details.availability, y, 2);
+  y = drawIntentSection(ctx, "期望谢礼", details.reward, y, 2);
+  y = drawIntentSection(
+    ctx,
+    "想接的委托",
+    quest.title + "\n悬赏人：" + (quest.publisher === "me" ? profile.nickname + "（我）" : "公会征集 / 悬赏人"),
+    y,
+    2,
+  );
+
+  ctx.fillStyle = C.gold;
+  ctx.fillRect(112, 1250, 856, 4);
+  setFont(ctx, 700, 28);
+  fillText(ctx, "生成日期：" + formatFullDate(createdAt), 120, 1294, C.ink);
+  fillText(ctx, NOTE_TOPIC, 560, 1294, C.tunicDark);
+  setFont(ctx, 400, 22);
+  ctx.textAlign = "center";
+  fillText(ctx, "仅作分享，不提供交易、担保、支付或履约 · 请勿填写隐私及联系方式", 540, 1340, C.chestnut);
+  ctx.textAlign = "left";
+}
+
+export function renderIntentCard(input: IntentCardInput): HTMLCanvasElement | null {
+  const canvas = document.createElement("canvas");
+  canvas.width = CARD_W;
+  canvas.height = CARD_H;
+  let ctx: CanvasRenderingContext2D | null = null;
+  try {
+    ctx = canvas.getContext("2d");
+  } catch {
+    ctx = null;
+  }
+  if (!ctx) return null;
+  try {
+    drawIntentCard(ctx, input);
+  } catch {
+    return null;
+  }
+  return canvas;
+}
+
+export async function buildIntentCardDataUrl(input: IntentCardInput): Promise<CardDataResult> {
+  const canvas = renderIntentCard(input);
   if (!canvas || typeof canvas.toDataURL !== "function") return { ok: false, reason: "no-image" };
   try {
     const dataUrl = canvas.toDataURL("image/png");

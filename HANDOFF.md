@@ -2,7 +2,8 @@
 
 - **改动**：`src/app.ts` 移除品牌入口、启动先走旧版加载页，加载完成后有存档进大厅/无存档进创建页；`src/style.css` `.avatar__canvas` 95×133、T-029 NPC 立绘 left -13%、移除 `.brand*`、修复 `.waiting__ui` 被 inset 兼容块复位；`tests/waiting.test.ts` / `tests/pixel.test.ts` 同步（25 文件 272 用例）。
 - **实跑**：`pnpm verify` PASS；E2E `scratch/t031-e2e/e2e_t031.py` 三视口 11 步 PASS、`errors: []`；截图目检加载页 390/320、创建页、NPC 菜单 360/390。
-- **合并**：PR #79 已合并 `53a85da`；D-041 / FR-016，TASKS/PROGRESS/README/PRD/phase-01 PRD/ARCH 已同步；待最终重打包与 v11 预览记录。
+- **合并**：PR #79 已合并 `53a85da`；台账 PR #80 合并 `634f554`；D-041 / FR-016，TASKS/PROGRESS/README/PRD/phase-01 PRD/ARCH 已同步。
+- **最终产物**：`pnpm verify` 25/272 PASS；zip 1,534,665 B / 120 files / unzipped 1,865,650 B / md5 `03c248bf441f41f51bcb943e5600ca89` / sha256 `e4d6fda01946468b234dfe1fe37249189d4780d894264651181709347c269557`；双 audit PASS；pkg fileId `red_app/vvMyNI7pVpcKZjZiVLyxi-uqJmeyM4ipenItDmMq0YgkYhc.zip`；v11 appId `6b3321e8bb4689001553c135`，QR `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/preview-qr-v11.png`；v10 及更早作废，`submit` 未执行。
 - **恢复**：`pnpm verify` → `python scratch/t031-e2e/e2e_t031.py D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t030/dist`（需先 build）→ `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip` → 官方 `audit_artifact.py` → redapp upload / preview（`D:/ai-tools/redapp-cli/prefix`）。
 - **待验 / 注意**：真机扫码；图片分享 API、相册授权、WebView 61/安全区、Android/iOS、`postNote` 话题识别；旧 `settings is not registered in container` 仍待验；`submit` 未执行，等用户明确「预览通过」。
 

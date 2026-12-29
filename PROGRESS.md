@@ -4,7 +4,8 @@
 - **合并**：PR #79 `feat/t-031-startup-loading-fixes` 已合并 `53a85da`（基准 `fa16bd8`）；D-041 / FR-016。
 - **实现**：移除品牌入口，启动先展示 T-028/T-029 旧版加载页（完成后有存档进大厅、无存档进创建页；创建保存后直接进大厅）；创建预览画布 95×133 恢复 80:112；NPC 立绘容器 left -5% → -13%；修复 T-030 inset 兼容块误覆盖 `.waiting__ui` 导致加载页控件跑顶。
 - **验证**：`pnpm verify` 25 文件 272 用例 PASS；触屏 E2E 三视口 11 步 PASS、`errors: []`；加载页/创建页/对话菜单截图目检通过。
-- **状态 / 下一步**：T-031 DONE；从最新 main 重打包 → 双审计 → upload → 生成 v11 预览 → 微信通知用户扫码；`submit` 仍未执行。
+- **最终打包 / 预览**：main `634f554` 重跑 `pnpm verify` 25/272 PASS；zip 1,534,665 B / 120 files / unzipped 1,865,650 B / md5 `03c248bf…` / sha256 `e4d6fda0…`；双 audit PASS；pkg fileId `red_app/vvMyNI7pVpcKZjZiVLyxi-uqJmeyM4ipenItDmMq0YgkYhc.zip`；v11 预览 appId `6b3321e8bb4689001553c135`，QR `preview-qr-v11.png`；v10 及更早作废。
+- **状态 / 下一步**：T-031 DONE；微信通知用户扫码 v11，`submit` 仍未执行，等用户明确「预览通过」。
 - **待验**：真机扫码、图片分享 API、相册授权、WebView 61/安全区、Android/iOS、`postNote` 话题识别与旧 `settings is not registered in container` 异常。
 
 ## 2026-12-29 · 总调度收口 · P-13 合并 + T-030 上线前整改与 v10 预览

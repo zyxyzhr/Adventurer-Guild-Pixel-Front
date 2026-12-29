@@ -112,3 +112,21 @@ describe("T-026 全站像素 8bit 视觉统一（D-036）", () => {
     expect(T029).toMatch(/\.npc-dialog__avatar-img\s*\{[^}]*max-width:\s*none/);
   });
 });
+describe("T-031 启动加载页 / 创建预览比例 / 看板娘左移", () => {
+  it("创建页大头像画布保持 80:112 比例，不再纵向拉长", () => {
+    const m = CSS.match(/\.avatar__canvas\s*\{[^}]*width:\s*95px;[^}]*height:\s*(\d+)px;/);
+    expect(m).toBeTruthy();
+    const h = Number(m?.[1]);
+    expect(h).toBe(133);
+    expect(Math.abs(95 / h - 80 / 112)).toBeLessThan(0.001);
+  });
+
+  it("T-029 看板娘立绘左移到 -13%，给右侧选项按钮让位；旧品牌入口样式已移除", () => {
+    const css = readFileSync(resolve(__dirname, "../src/style.css"), "utf8");
+    const T029 = css.slice(css.indexOf("T-029 / D-039"));
+    expect(T029).toMatch(/\.npc-dialog__portrait\s*\{[^}]*left:\s*-13%;/);
+    expect(css).not.toContain(".brand__panel");
+    // T-030 的 inset 兼容块不得再把 T-029 底部锚定的 .waiting__ui 复位成四边 0
+    expect(css).not.toMatch(/\.waiting__ui,\s*\.profile-avatar__frame/);
+  });
+});

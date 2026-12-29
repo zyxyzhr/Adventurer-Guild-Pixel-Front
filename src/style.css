@@ -110,7 +110,7 @@ body {
 
 .avatar__canvas {
   width: 95px;
-  height: 155px;
+  height: 133px;
   image-rendering: pixelated;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -4399,7 +4399,7 @@ html.has-p12 .profile__back {
 }
 
 .npc-dialog__portrait {
-  left: -5%;
+  left: -13%;
   bottom: 0;
   width: 96%;
   height: 97%;
@@ -4574,57 +4574,7 @@ html.has-p12 .profile__back {
   }
 }
 
-/* ---------- T-030 上线前评审整改：品牌入口 / 创建页小屏 / 公告板双入口 / 求接 / WebView 61 回退 ---------- */
-.brand {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: calc(16px + var(--xhs-top-safe)) 18px 24px;
-}
-.brand__panel {
-  border: 2px solid var(--accent);
-  background: var(--panel);
-  padding: 20px 16px;
-  text-align: center;
-}
-.brand__crest {
-  width: 64px;
-  height: 76px;
-  margin: 0 auto 12px;
-  border: 2px solid var(--accent);
-  background: hsl(248 32% 34%);
-  position: relative;
-}
-.brand__crest::before {
-  content: "";
-  position: absolute;
-  left: 18px;
-  top: 24px;
-  width: 24px;
-  height: 6px;
-  background: hsl(45 74% 58%);
-  box-shadow: 0 12px 0 hsl(45 74% 58%);
-}
-.brand__eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 12px; letter-spacing: 2px; }
-.brand__title { margin: 0 0 8px; font-size: 26px; line-height: 1.25; }
-.brand__tagline { margin: 0 0 6px; font-size: 15px; color: var(--ink); white-space: normal; }
-.brand__text { margin: 0 0 12px; font-size: 12px; line-height: 1.6; color: var(--muted); white-space: normal; }
-.brand__erin {
-  margin: 0 0 14px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  text-align: left;
-  font-size: 13px;
-  line-height: 1.6;
-  white-space: normal;
-}
-.brand__erin b { color: var(--accent); }
-.brand__actions { display: flex; flex-direction: column; }
-.brand__actions .primary,
-.brand__actions .secondary { width: 100%; min-height: 46px; margin: 6px 0 0; }
-.brand__note { margin: 12px 0 0; font-size: 11px; color: var(--muted); white-space: normal; }
-
+/* ---------- T-030 上线前评审整改：创建页小屏 / 公告板双入口 / 求接 / WebView 61 回退 ---------- */
 .create .roster {
   max-height: 300px;
   overflow-y: auto;
@@ -4774,8 +4724,7 @@ html.has-p12 .profile__back {
   }
 }
 
-/* inset() 无前缀兼容（Chrome 87+ 才支持 inset 简写） */
-.waiting__ui,
+/* inset() 无前缀兼容（Chrome 87+ 才支持 inset 简写）；T-031：不要把 T-029 底部锚定的 .waiting__ui 复位成四边 0 */
 .profile-avatar__frame {
   top: 0;
   right: 0;

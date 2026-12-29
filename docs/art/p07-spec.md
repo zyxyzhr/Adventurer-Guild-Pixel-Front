@@ -1,12 +1,12 @@
 # P-07 · 上传件规格（图标 512×512 / 封面 1080×1440 / 名称·简介）
 
-- **状态**：已审核通过 v1.0（2026-12-24，总调度受权裁决 · Q1–Q7 → **D-022**）
-- **任务**：P-07（`docs/TASKS.md` P-07 行 REVIEW；供给节点 T-010 送审）
-- **分支 / 基准**：`art/p-07-uploads` / `origin/main` `4769a3a`（rebase 后；派单基准 `d581a7d`）
+- **状态**：已审核通过 v1.0（2026-12-24，总调度受权裁决 · Q1–Q7 → **D-022**）；**P-13 上线前发布材料与实装同步 v1.1**（2026-12-29：简介 / 封面文案 / 类别与权限配置，待总调度复核）
+- **任务**：P-07（`docs/TASKS.md` P-07 行 REVIEW；供给节点 T-010 送审）；P-13（上线前发布材料与实装同步）
+- **分支 / 基准**：P-07 `art/p-07-uploads` / `origin/main` `4769a3a`（rebase 后；派单基准 `d581a7d`）；P-13 `art/p-13-launch-materials` / `origin/main` `0eb8031`
 - **负责人**：像素美术师（Orca bot）
-- **量产路径**（已由 `--assets` 写出，入库；不入 zip、不影响 `audit_zip`）：`docs/release/app-icon-512.png`、`docs/release/app-cover-1080x1440.png`、`docs/release/submission.md`
-- **概念 / 定稿产物**：`docs/art/p07-concept-sheet.png`（v1.0）、`docs/art/p07-spec.md`（本文件 v1.0）、`docs/art/p07-drafts/`、`docs/art/tools/build_p07_concept.py`
-- **口径依据**：`docs/DECISIONS.md` D-022（P-07 裁决）；`docs/art/style-guide.md` §1 色板 / §1.4 / §2.4 / §6（扩展登记表空）/ §7 Q7 = A；P-06 定稿 `docs/art/p06-spec.md` v1.0（D-018）；`public/manifest.json`（现无 `authorizations`；`name` / `description` 由总调度在 P-07 台账 PR 同步为定稿串）
+- **量产路径**（`--assets` 写出，入库；不入 zip、不影响 `audit_zip`）：`docs/release/app-icon-512.png`、`docs/release/app-cover-1080x1440.png`、`docs/release/submission.md`；送审样例 `docs/release/submit.example.json`（P-13 同步）
+- **概念 / 定稿产物**：`docs/art/p07-concept-sheet.png`（v1.0 → P-13 同步 v1.1）、`docs/art/p07-spec.md`（本文件 v1.1）、`docs/art/p07-drafts/`、`docs/art/tools/build_p07_concept.py`
+- **口径依据**：`docs/DECISIONS.md` D-022（P-07 裁决）/ D-019（authorizations 属送审载荷）；T-022/D-033、T-023/D-034（看板娘小红书发布 / 接取指引流程，P-13 文案依据）；`docs/art/style-guide.md` §1 色板 / §1.4 / §2.4 / §6（扩展登记表空）/ §7 Q7 = A；P-06 定稿 `docs/art/p06-spec.md` v1.0（D-018）；`public/manifest.json`（无 `authorizations`；`name` / `description` 仍待总调度同步）
 
 ---
 
@@ -16,11 +16,13 @@
 | --- | --- | --- | --- |
 | Q1 | 图标取哪案 | **A**：深绿底 10 + 08 金边 24 + 盾徽 16px 格 | `docs/release/app-icon-512.png`；B 木牌留档 `docs/art/p07-drafts/icon-b.png`，不进 `docs/release/` |
 | Q2 | 封面取哪案 | **A**：大厅场景海报 | `docs/release/app-cover-1080x1440.png`；B 羊皮纸留档 `cover-b.png` |
-| Q3 | 名称 / 简介组 | **组 1**：名称「冒险者公会：像素任务大厅」（12 字）/ 简介「像素大厅里发布与接取任务」（12 字） | `submission.md` 定稿取值 + 组 2 / 组 3 备选；`manifest.json` 两字段由总调度在台账 PR 同步（美术师不改代码） |
+| Q3 | 名称 / 简介组 | **组 1**：名称「冒险者公会：像素任务大厅」（12 字）/ 简介「创建像素角色，生成专属委托卡」（14 字，P-13 同步；D-022 原 12 字简介「像素大厅里发布与接取任务」废止） | `submission.md` 定稿取值 + 组 2 / 组 3 备选；`manifest.json` 两字段待总调度同步（美术师不改代码） |
 | Q4 | 扩展色 | **不申请（0 个）**，16 色内完成 | 板外色 0；不改 `style-guide.md` §1.4 / §6 |
-| Q5 | 封面文案定稿 | **S1–S4 照 A 四句**；无 S5 | 见 §8.2；B 的底行 3 不启用 |
+| Q5 | 封面文案定稿 | **S1–S4**（P-13 同步 S2/S3：委托 / 求接帖 / 双卡片）；无 S5 | 见 §8.2；B 的底行 3 不启用 |
 | Q6 | 字体烘焙 | **零抗锯齿像素字**（16 色内），不另做 AA 版 | `fontmode="1"` + 最近邻 ×2 / ×3 |
 | Q7 | 1024 高清版 | **只交 512 图标 + 1080×1440 封面，不产 1024 版** | 脚本无 1024 产物 |
+
+P-13 同步（2026-12-29）：D-022 的 Q1 / Q2 / Q4 / Q6 / Q7 不变；Q3 简介与 Q5 的 S2/S3 文案按上线前评审更新为下述新串（仍 16 色内、S1–S4、无 S5）。
 
 ---
 
@@ -29,8 +31,10 @@
 | 项 | 主方案 A（定稿） | 备选 B（留档） |
 | --- | --- | --- |
 | 应用图标 512×512 | `docs/release/app-icon-512.png`（= `docs/art/p07-drafts/icon-a.png` 同字节）：墨黑 01 底 + 08 金边 24 + 01 墨槽 16 + 深林绿 10 场 + 公会盾徽 20×22 格 × 16 px（320×352），四角金钉；无文字 | `docs/art/p07-drafts/icon-b.png`：墨黑底 + 木牌（12 边 / 06 面 / 11 高光 / 12 阴影）+ 08 金钉 + 盾徽 20×22 格 × 14 px（280×308）；无文字 |
-| 封面 1080×1440（3:4） | `docs/release/app-cover-1080x1440.png`（= `cover-a.png` 同字节）：大厅场景海报——P-06 风外框（08 金边 8 / 01 墨槽 8 / 06 木框 40 / 11 高光 / 12 暗边 / 木纹 / 15 角板 / 08 钉）+ 顶部 08 金边 10 / 10 深林绿横幅（标题 ×3）+ 标语条（×2）+ 场景窗（08 金框 8；P-03 墙面 720×390 与地面 720×390 原像素 1:1；P-04 公告板 / 地毯 / 桌 / 椅原像素叠放）+ 底部两行文案（×2） | `docs/art/p07-drafts/cover-b.png`：羊皮纸公告单——木框（12 / 06）+ 03 纸面（04 做旧边 8 + LCG 纸纹）+ 横幅（01 描边 4 + 08 金边 12 + 10 底，标题 ×3）+ 标语 ×2 + P-06 卡片模板 `quest-card-frame.png` 0.5× 最近邻（540×720，08 金边 4）为主体 + 动态区墨线示意（T1 标题 12 两行 / T4 正文 15 六行 / T5 15 三行）+ 底部三行（含 S5「数据仅存本机 · 无网络请求」，未启用） |
+| 封面 1080×1440（3:4） | `docs/release/app-cover-1080x1440.png`（= `cover-a.png` 同字节）：大厅场景海报——P-06 风外框（08 金边 8 / 01 墨槽 8 / 06 木框 40 / 11 高光 / 12 暗边 / 木纹 / 15 角板 / 08 钉）+ 顶部 08 金边 10 / 10 深林绿横幅（标题 ×3）+ 标语条（×2）+ 场景窗（08 金框 8；P-03 / P-09 墙面 720×390 与地面 720×390 原坐标 1:1 采样后逐像素吸附 16 色；P-04 公告板 / 地毯 / 桌 / 椅原坐标叠放、吸附 16 色）+ 底部两行文案（×2） | `docs/art/p07-drafts/cover-b.png`：羊皮纸公告单——木框（12 / 06）+ 03 纸面（04 做旧边 8 + LCG 纸纹）+ 横幅（01 描边 4 + 08 金边 12 + 10 底，标题 ×3）+ 标语 ×2 + P-06 卡片模板 `quest-card-frame.png` 0.5× 最近邻（540×720，08 金边 4）为主体 + 动态区墨线示意（T1 标题 12 两行 / T4 正文 15 六行 / T5 15 三行）+ 底部三行（含 S5「数据仅存本机 · 无网络请求」，未启用） |
 | 缩略检查 | `docs/art/p07-drafts/thumb-390-a.png`（封面 A 缩 390 宽 390×520）；评审板含图标 A/B 128×128、64×64 深（01 底）/ 浅（02 底）缩略 | — |
+
+> P-13 同步（2026-12-29）：仍为主方案 A 量产、B 留档；封面 A / B、`thumb-390-a`、`crop-scene` / `crop-foot`、评审板与 `submission.md` 的字节 / sha1 见 §9。
 
 ---
 
@@ -39,8 +43,8 @@
 | 资产 | 尺寸 | 比例 | 模式 | 平台上限 | 目标 | 实测 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 图标 A / B | 512×512 | 1:1 | PNG RGB（不透明，全图无 alpha） | ≤5 MiB | ≤80 KB | 2,058 B / 2,248 B |
-| 封面 A / B | 1080×1440 | 3:4 精确 | PNG RGB（不透明，无透明边） | ≤10 MiB | ≤300 KB | 28,238 B / 29,426 B |
-| 评审板 v1.0 | 1680×2790 | — | PNG P（固定色表量化） | ≤300 KB | — | 261,439 B（≈255 KB） |
+| 封面 A / B | 1080×1440 | 3:4 精确 | PNG RGB（不透明，无透明边） | ≤10 MiB | ≤300 KB | 27,518 B / 29,438 B |
+| 评审板 v1.1 | 1680×2790 | — | PNG P（固定色表量化） | ≤300 KB | — | 264,041 B（≈258 KB） |
 
 - 封面无二维码、无 URL、无 logo、无透明像素；图标内无文字。
 - 文字不引外部字体文件：生成期用系统 `C:\Windows\Fonts\msyhbd.ttc` / `msyh.ttc` / `consola.ttf` 渲染位图 mask 后最近邻放大（PIL `fontmode="1"` 零抗锯齿），字体不随仓库分发。
@@ -77,7 +81,7 @@
 
 ---
 
-## 5. 封面 A（定稿）绘制几何 — `paint_cover_a()`，12/16 色
+## 5. 封面 A（定稿）绘制几何 — `paint_cover_a()`，14/16 色
 
 | 区域 | 位置（px） | 颜色 |
 | --- | --- | --- |
@@ -88,23 +92,25 @@
 | 标题横幅 | 64,80 – 1016,320（octagon c=10） | 08 边 8 + 10 底（72,88 – 1008,312 c=8）+ 09 高光 8 + 12 阴影 8 + 两侧 08 菱形 r=7 @ (96,200)/(984,200) |
 | 标语条 | 140,344 – 940,416（octagon c=8） | 08 边 6 + 10 底（146,350 – 934,410 c=6） |
 | 场景窗 | 172,438 – 908,1234 金框 8（顶边 02 4 px 高光） | 08；窗内 180,446 – 900,1226 |
-| 墙面 / 地面 | 180,446（720×390）/ 180,836（720×390），各 01 内框 4 | `src/assets/scenes/guild-hall.png` 原像素 1:1：crop (0,0,720,390) / (0,390,720,780) |
-| 公告板 | (400,486)，280×236 RGBA 原像素 | `board.png`（P-04） |
-| 地毯 / 桌 / 椅 | 地毯 (340,940) 336×216；桌 (400,960) 224×116；椅 (648,1000) 88×124 | `rug.png` / `table.png` / `chair.png`（P-04，RGBA alpha 合成） |
+| 墙面 / 地面 | 180,446（720×390）/ 180,836（720×390），各 01 内框 4 | `src/assets/scenes/guild-hall.png` 原坐标采样：crop (0,0,720,390) / (0,390,720,780)，逐像素吸附到最近 16 色 token（P-09 v3 为 23 色，P-13） |
+| 公告板 | (400,486)，280×236 RGBA | `board.png`（P-04）；逐像素吸附 16 色后按 alpha 合成 |
+| 地毯 / 桌 / 椅 | 地毯 (340,940) 336×216；桌 (400,960) 224×116；椅 (648,1000) 88×124 | `rug.png` / `table.png` / `chair.png`（P-04，逐像素吸附 16 色后 RGBA alpha 合成） |
 | 底部菱形 | (76,1282) / (1004,1282) r=6 | 08 |
 
 叠放顺序：外框 → 横幅 / 标语 → 场景窗金框 → 墙面 → 地面 → 公告板 → 地毯 → 桌 → 椅 → 底部文案。
+
+> P-13 注：当前主线 `src/assets/scenes/` 为 P-09 v3 的 23 色素材（guild-hall 23 色 / board 15 色 / rug 5 色 / table 13 色 / chair 7 色），而 D-022 Q4 要求 P-07 封面保持 16 色内；脚本 `snap_palette()` 在贴图前把每个源像素吸附到最近 16 色 token（保留 alpha），贴后仍板外色 0（封面 A 14/16 色）。`src/assets/scenes/` 原文件未改。
 
 ### 5.1 封面 A 烘焙文字坐标（像素字，定稿 S1–S4，全部烘焙、零抗锯齿）
 
 | 句 | 文案 | 源字号 | 放大 | 位图尺寸 | 居中点 | 左上 → 右下（px） | 颜色 | 硬阴影 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S1 | 冒险者公会 | 56 bold | ×3 | 825×165 | (540,200) | 128,118 → 952,282 | 08 gold | 01，偏移 (8,10) |
-| S2 | 像素风任务大厅 · 本地发布与接取 | 22 bold | ×2 | 662×44 | (540,380) | 209,358 → 870,401 | 02 ivory | 01，偏移 (4,4) |
-| S3 | 创建像素角色 · 发布与接取任务 · 任务单卡片 | 22 bold | ×2 | 886×44 | (540,1282) | 97,1260 → 982,1303 | 08 gold | 01，偏移 (4,4) |
+| S2 | 像素风任务大厅 · 委托与求接帖 | 22 bold | ×2 | 620×44 | (540,380) | 230,358 → 849,401 | 02 ivory | 01，偏移 (4,4) |
+| S3 | 创建像素角色 · 发布委托与求接帖 · 双卡片 | 22 bold | ×2 | 842×44 | (540,1282) | 119,1260 → 960,1303 | 08 gold | 01，偏移 (4,4) |
 | S4 | 本地存储 · 无需账号 · 离线可用 | 18 bold | ×2 | 502×36 | (540,1340) | 289,1322 → 790,1357 | 02 ivory | 01，偏移 (4,4) |
 
-注：S3 实测宽 886 ≤ 窗宽 1080−2×8=1064，左右留 97 / 98；S1 825 落在横幅内宽 936（72..1008）居中，左右各 55。文字均为烘焙静态，代码不重绘（封面为静态上传图）。
+注（P-13 同步后）：S2 宽 620 ≤ 标语条内宽 788（146..934），左右各留 84 / 85；S3 宽 842 ≤ 窗宽 1080−2×8=1064，左右各留 119；S1 825 落在横幅内宽 936（72..1008）居中，左右各 55。文字均为烘焙静态，代码不重绘（封面为静态上传图）；`paint_cover_a()` 对标题 / 标语 / 底两行的 `stamp_text()` 返回框做宽度硬断言（不溢出内框 / 画布）。
 
 ---
 
@@ -129,8 +135,8 @@
 | # | 文案 | 源字号 | 放大 | 位图尺寸 | 居中点 | 左上 → 右下（px） | 颜色 | 硬阴影 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1 | 冒险者公会 | 52 bold | ×3 | 765×153 | (540,182) | 158,106 → 922,258 | 08 gold | 01，(8,10) |
-| B2 | 像素风任务大厅 · 本地发布与接取 | 22 bold | ×2 | 662×44 | (540,318) | 209,296 → 870,339 | 12 leatherDark | 无 |
-| B3 | 创建像素角色 · 发布与接取任务 · 任务单卡片 | 22 bold | ×2 | 886×44 | (540,1150) | 97,1128 → 982,1171 | 10 tunicDark | 无 |
+| B2 | 像素风任务大厅 · 委托与求接帖 | 22 bold | ×2 | 620×44 | (540,318) | 230,296 → 849,339 | 12 leatherDark | 无 |
+| B3 | 创建像素角色 · 发布委托与求接帖 · 双卡片 | 22 bold | ×2 | 842×44 | (540,1150) | 119,1128 → 960,1171 | 10 tunicDark | 无 |
 | B4 | 本地存储 · 无需账号 · 离线可用 | 18 bold | ×2 | 502×36 | (540,1210) | 289,1192 → 790,1227 | 12 leatherDark | 无 |
 | B5 | 数据仅存本机 · 无网络请求（未启用） | 20 bold | ×1 | 240×20 | (540,1316) | 420,1306 → 659,1325 | 12 leatherDark | 无 |
 
@@ -140,55 +146,56 @@
 
 - 全部逐像素落在 `docs/art/style-guide.md` §1 的 16 色板内：**板外色 0**（脚本 `check_palette()` 硬断言 + 逐像素统计），**不申请扩展色**（D-022 Q4），不改 `style-guide.md` §1.4 / §6，不改 16 色本体。
 - 按 §2.4 平面物料条款允许文字抗锯齿；本轮实际用零抗锯齿位图字（`fontmode="1"` + 最近邻放大），无中间色（D-022 Q6）。
-- 用色统计（px 计数；图标 A/B = 262,144 px，封面 A/B = 1,555,200 px）：
+- P-13：主线 P-09 v3 场景素材为 23 色，封面 A 贴图前由 `snap_palette()` 逐像素吸附到最近 16 色 token（保留 alpha）；封面 A 仍 14/16 色、板外色 0，`src/assets/scenes/` 原文件未改（仍 23 色）。
+- 用色统计（px 计数；图标 A/B = 262,144 px，封面 A/B = 1,555,200 px；P-13 同步后重算）：
 
 | # | token | hex | 图标 A | 图标 B | 封面 A | 封面 B |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| 01 | ink | #1F1A24 | 28,672 | 104,192 | 141,401 | 156,069 |
-| 02 | ivory | #F4E0C8 | 8,400 | 340 | 61,492 | 219,193 |
-| 03 | sand | #F0C08A | 0 | 0 | 66,852 | 571,477 |
-| 04 | tan | #E2A675 | 0 | 0 | 33,172 | 36,370 |
-| 05 | moss | #9CBB72 | 0 | 0 | 0 | 0 |
-| 06 | chestnut | #7A4A24 | 0 | 62,192 | 565,318 | 80,184 |
-| 07 | silver | #CFD3DC | 15,872 | 12,152 | 6,224 | 2,200 |
-| 08 | gold | #E0C04A | 44,912 | 11,312 | 187,120 | 168,279 |
-| 09 | tunic | #5B7F4A | 6,720 | 0 | 19,508 | 6,758 |
-| 10 | tunicDark | #3F5C34 | 77,824 | 588 | 142,433 | 101,495 |
-| 11 | leather | #96603A | 0 | 3,656 | 182,988 | 2,200 |
-| 12 | leatherDark | #6D4426 | 15,232 | 18,320 | 134,080 | 163,986 |
-| 13 | robe | #6A58A0 | 0 | 0 | 0 | 0 |
-| 14 | robeDark | #463A70 | 0 | 0 | 0 | 0 |
-| 15 | plateDark | #69727E | 64,512 | 49,392 | 14,612 | 46,989 |
+| 01 | ink | #1F1A24 | 28,672 | 104,192 | 244,225 | 156,069 |
+| 02 | ivory | #F4E0C8 | 8,400 | 340 | 35,568 | 219,193 |
+| 03 | sand | #F0C08A | 0 | 0 | 0 | 573,379 |
+| 04 | tan | #E2A675 | 0 | 0 | 53,624 | 36,428 |
+| 05 | moss | #9CBB72 | 0 | 0 | 392 | 0 |
+| 06 | chestnut | #7A4A24 | 0 | 62,192 | 457,130 | 80,184 |
+| 07 | silver | #CFD3DC | 15,872 | 12,152 | 1,728 | 2,200 |
+| 08 | gold | #E0C04A | 44,912 | 11,312 | 194,412 | 168,279 |
+| 09 | tunic | #5B7F4A | 6,720 | 0 | 7,624 | 6,758 |
+| 10 | tunicDark | #3F5C34 | 77,824 | 588 | 126,345 | 100,511 |
+| 11 | leather | #96603A | 0 | 3,656 | 67,536 | 2,200 |
+| 12 | leatherDark | #6D4426 | 15,232 | 18,320 | 331,332 | 163,010 |
+| 13 | robe | #6A58A0 | 0 | 0 | 10,796 | 0 |
+| 14 | robeDark | #463A70 | 0 | 0 | 15,512 | 0 |
+| 15 | plateDark | #69727E | 64,512 | 49,392 | 8,976 | 46,989 |
 | 16 | spark | #7FD6FF | 0 | 0 | 0 | 0 |
-| — | **用色数** | — | **8/16** | **9/16** | **12/16** | **12/16** |
+| — | **用色数** | — | **8/16** | **9/16** | **14/16** | **12/16** |
 
 ---
 
-## 8. 名称 / 简介定稿（D-022 Q3 = 组 1）与封面文案
+## 8. 名称 / 简介定稿（D-022 Q3 = 组 1；P-13 同步）与封面文案
 
 ### 8.1 名称 / 简介（含标点计数，≤14 字，禁词自检 0）
 
 | 组 | 名称（字数） | 简介（字数） | 状态 |
 | --- | --- | --- | --- |
-| 组 1（主） | 冒险者公会：像素任务大厅（12） | 像素大厅里发布与接取任务（12） | **定稿（D-022 Q3）** |
-| 组 2 | 冒险者公会·像素任务大厅（12） | 创建角色，发布与接取任务（12） | 备选留档 |
+| 组 1（主） | 冒险者公会：像素任务大厅（12） | 创建像素角色，生成专属委托卡（14） | **定稿（D-022 Q3；P-13 同步 2026-12-29）** |
+| 组 2 | 冒险者公会·像素任务大厅（12） | 创建角色，发布委托与求接帖（13） | 备选留档（P-13 同步备选） |
 | 组 3 | 冒险者公会像素大厅（9） | 像素风任务大厅，本地存储（12） | 备选留档 |
 
-- 脚本 `check_copy()` 对 3 组名称 / 简介与封面 5 句逐一断言 `len ≤ 14`（名称 / 简介）与禁词表命中数为 0；禁词含「交易 / 报酬 / 接单 / 其他用户 / 信用评级 / 真实 / 平台 / 市场 / 登录 / 云端 / 审核 / http」。
-- `public/manifest.json` 的 `name` / `description` 由总调度在 P-07 台账 PR 同步为组 1 两串（美术师不改代码；`submission.md` 只记定稿取值）。
+- 脚本 `check_copy()` 硬断言主组名称 / 简介固定为「冒险者公会：像素任务大厅」/「创建像素角色，生成专属委托卡」（简介 14 字）；对 3 组名称 / 简介与封面 5 句逐一断言 `len ≤ 14`（名称 / 简介）与禁词表命中数为 0；禁词含「交易 / 报酬 / 接单 / 接取 / 其他用户 / 信用评级 / 真实 / 平台 / 市场 / 登录 / 云端 / 审核 / http」，另断言封面 S2 含「委托 / 求接帖」、S3 含「创建像素角色 / 发布委托 / 求接帖 / 双卡片」、不含「接取任务 / accepted」。
+- `public/manifest.json` 的 `name` / `description` 仍待总调度同步为组 1 新两串（美术师不改代码；`submission.md` 只记定稿取值）。
 
 ### 8.2 封面文案逐句与实装一致性（定稿 S1–S4）
 
 | 句 | 文案 | 画在 | 对应实装（可核对） |
 | --- | --- | --- | --- |
 | S1 | 冒险者公会 | A 横幅 | `public/manifest.json` `name`（定稿后为「冒险者公会：像素任务大厅」的前缀应用名） |
-| S2 | 像素风任务大厅 · 本地发布与接取 | A 标语条 | 任务大厅（T-005）+ 本地发布（S4 T-006，写 `guild:v1:quests`）+ 接取（S5 T-007，写 `guild:v1:accepted`）；均在本机，无后端 |
-| S3 | 创建像素角色 · 发布与接取任务 · 任务单卡片 | A 底部第 1 行 | 角色创建（S1 / T-012 五维组合）+ 发布 + 接取 + 任务单卡片（S6 / T-008，`card.ts` 已在 main） |
-| S4 | 本地存储 · 无需账号 · 离线可用 | A 底部第 2 行 | 持久化 = `window.xhs.setStorage`（键 `guild:v1:{profile,quests,accepted,events}`）；无登录 / 账号体系；`manifest.offline: true`、无 fetch / XHR / 外链 |
+| S2 | 像素风任务大厅 · 委托与求接帖 | A 标语条 | 任务大厅（T-005，本机）+ 公告板双入口「发布委托」「发布求接帖」+ 本机委托（写 `guild:v1:quests`）+ 本机求接记录（写 `guild:v1:intents`，区分已生成待提交 / 已提交，取消不算成功）；均在本机、无跨用户同步、无真实接取 / 交易 |
+| S3 | 创建像素角色 · 发布委托与求接帖 · 双卡片 | A 底部第 1 行 | 像素角色创建（S1 / T-012 五维组合）+ 发布委托 + 发布求接帖 + 两种卡片（委托单 / 求接名片）；不是真实接取 / 交易 |
+| S4 | 本地存储 · 无需账号 · 离线可用 | A 底部第 2 行 | 持久化 = `window.xhs.setStorage`（键 `guild:v1:{profile,quests,intents,events}`，旧 `accepted` 只读不迁移）；无登录 / 账号体系；`manifest.offline: true`、无网络请求；无跨用户同步；不提供交易、担保、支付或履约 |
 
-**红线自检**：封面全部文案不含「交易 / 报酬 / 接单 / 其他用户 / 信用评级 / 真实 / 平台 / 市场 / 登录 / 云端 / 审核 / http(s)://」，未承诺审核、撮合、真实支付、跨用户同步；未出现二维码 / URL / logo。S5「数据仅存本机 · 无网络请求」仅存在于备选 B，未启用（D-022 Q5）。
+**红线自检**：封面全部文案不含「交易 / 报酬 / 接单 / 接取 / 其他用户 / 信用评级 / 真实 / 平台 / 市场 / 登录 / 云端 / 审核 / http(s)://」，未承诺审核、撮合、真实支付、跨用户同步；未出现二维码 / URL / logo。S5「数据仅存本机 · 无网络请求」仅存在于备选 B，未启用（D-022 Q5）。
 
-**权限一致性**：`public/manifest.json` 当前**无** `authorizations`。封面 S1–S4 不提权限（也不写「无需权限」）；若 T-010 送审时为「保存任务单卡片到相册」声明相册权限，属新增授权（写进送审载荷 `submit.json`，不进 manifest，见 D-019），封面文案不变。
+**权限一致性**：`public/manifest.json` 仍**无** `authorizations`。2026-12-29 实测 `redapp config --source thirdAgent --agent` 返回 authorizations 含 `photos`（相册照片与视频，仅用于保存卡片到相册）；`docs/release/submit.example.json` 已填 `["photos"]`，预览载荷 `preview.example.json` 不带 `authorizations`。封面 S1–S4 不提权限（也不写「无需权限」）；封面文案不变。
 
 ---
 
@@ -197,51 +204,53 @@
 | 文件 | 尺寸 / 模式 | 字节 | 用色 | 板外色 | sha1 |
 | --- | --- | ---: | --- | ---: | --- |
 | `docs/release/app-icon-512.png`（量产 = icon-a） | 512×512 RGB | 2,058 | 8/16 | 0 | `503c6db13ede3b018af7e491e6a37eaf63c0abfc` |
-| `docs/release/app-cover-1080x1440.png`（量产 = cover-a） | 1080×1440 RGB | 28,238 | 12/16 | 0 | `cf218c251d4b01674f56de42226959b091d8f243` |
-| `docs/release/submission.md` | UTF-8 文本 | 6,019 | — | — | `69fcf3db949b6c9451d61271d740534a12fa6e03` |
+| `docs/release/app-cover-1080x1440.png`（量产 = cover-a） | 1080×1440 RGB | 27,518 | 14/16 | 0 | `1b93458d0e948579eac4a0a0f21ea66d66c00775` |
+| `docs/release/submission.md` | UTF-8 文本 | 7,218 | — | — | `d3516016f44e16fe8708794c70628554918b6359` |
 | `docs/art/p07-drafts/icon-a.png` | 512×512 RGB | 2,058 | 8/16 | 0 | `503c6db13ede3b018af7e491e6a37eaf63c0abfc` |
 | `docs/art/p07-drafts/icon-b.png` | 512×512 RGB | 2,248 | 9/16 | 0 | `d6efc6137c89af54f643dc69a4704d15ccf92aa2` |
-| `docs/art/p07-drafts/cover-a.png` | 1080×1440 RGB | 28,238 | 12/16 | 0 | `cf218c251d4b01674f56de42226959b091d8f243` |
-| `docs/art/p07-drafts/cover-b.png` | 1080×1440 RGB | 29,426 | 12/16 | 0 | `037a10938cb2fda7ba11bff6be9cc2c4a2be502e` |
-| `docs/art/p07-drafts/thumb-390-a.png` | 390×520 RGB | 14,602 | ⊆16 | 0 | `38eeda506bfb1df239cff584ba28d9a1480aed25` |
+| `docs/art/p07-drafts/cover-a.png` | 1080×1440 RGB | 27,518 | 14/16 | 0 | `1b93458d0e948579eac4a0a0f21ea66d66c00775` |
+| `docs/art/p07-drafts/cover-b.png` | 1080×1440 RGB | 29,438 | 12/16 | 0 | `7b49eacc3ad30d06fa425f91cd558d2e33171361` |
+| `docs/art/p07-drafts/thumb-390-a.png` | 390×520 RGB | 14,077 | ⊆16 | 0 | `6ba0b1286f35275f7093ec1efcae950e8312db07` |
 | `docs/art/p07-drafts/crop-shield.png` | 520×352 RGB（4×） | 1,159 | ⊆16 | 0 | `1d9989e10d494102cc293a396c102e7efec179b6` |
 | `docs/art/p07-drafts/crop-title.png` | 520×352 RGB（4×） | 1,300 | ⊆16 | 0 | `c227130f48d3d10fa8f2ba23deac73afe8191b51` |
-| `docs/art/p07-drafts/crop-scene.png` | 520×352 RGB（4×） | 1,701 | ⊆16 | 0 | `22c6aed9c7d8e4e889c63cd8c54af11a7552d65f` |
-| `docs/art/p07-drafts/crop-foot.png` | 520×352 RGB（4×） | 2,021 | ⊆16 | 0 | `75b8fc4204066ac6ba118de7176906a23d692518` |
-| `docs/art/p07-concept-sheet.png`（v1.0） | 1680×2790 P（固定色表） | 261,439 | — | — | `f8297ca38dbe6ec2a3ba63c106ce3c65d554e0c9` |
+| `docs/art/p07-drafts/crop-scene.png` | 520×352 RGB（4×） | 1,902 | ⊆16 | 0 | `dc42813da109e8a9f83277543d092469bcb90f89` |
+| `docs/art/p07-drafts/crop-foot.png` | 520×352 RGB（4×） | 1,899 | ⊆16 | 0 | `3fd28f0293a7a506cd545a0415b278ca93501071` |
+| `docs/art/p07-concept-sheet.png`（v1.1） | 1680×2790 P（固定色表） | 264,041 | — | — | `92fca82a51755c3acd5bbfc2ea2b406bbe03cbb8` |
 
 - 导出：`Image.save(..., "PNG", optimize=True)`；图标 / 封面 RGB 无 alpha 通道；评审板先 `quantize(palette=固定色表, dither=NONE)` 再存（自收敛 `sheet_kb`）。
-- `--layers --assets` 连跑两次：以上 13 个文件 sha1 逐一相同（已实测）；`docs/release/` 两图与 draft A 同字节（脚本 `assert sha1_file(...) == stats[...]`）。
-- `pnpm verify`：15 files / 194 tests PASS（见 §11）。
+- `--layers --assets` 连跑两次：以上 13 个文件 sha1 逐一相同（已实测，P-13 复跑）；`docs/release/` 两图与 draft A 同字节（脚本 `assert sha1_file(...) == stats[...]`）。
+- `pnpm verify`：24 files / 244 tests PASS（见 §11）。
 
 ---
 
 ## 10. 复现命令
 
 ```bash
-# 仓库根目录；Python 3 + Pillow（本机 Pillow 12.0.0）
-python docs/art/tools/build_p07_concept.py --layers --assets    # 定稿：写 docs/release/ 三件 + 评审板 + 打印自检
+# 仓库根目录；Python 3 + Pillow（本机 Pillow 13.0.0）
+python docs/art/tools/build_p07_concept.py --layers --assets    # 定稿：写 docs/release/ 三件（icon / cover / submission.md）+ 评审板 + 打印自检
 python docs/art/tools/build_p07_concept.py --layers             # 复现板 + 候选（不写 docs/release）
 python docs/art/tools/build_p07_concept.py --layers --dump DIR  # 另存全尺寸样张 / 4× 局部 / 390 缩略
 python docs/art/tools/build_p07_concept.py --no-board           # 只出候选与局部（调试）
 ```
 
-- `--assets` 写出 `docs/release/app-icon-512.png`（= iconA）、`app-cover-1080x1440.png`（= coverA）、并按 `SUBMISSION_MD` 模板生成 `submission.md`（文件规格、名称 / 简介定稿 + 2 备选、类别建议、authorizations 建议、封面文案 S1–S4 一致性表、许可与来源、上传前预检）。
-- 输出目录：`docs/art/p07-drafts/`（9 个候选 / 样张）+ `docs/art/p07-concept-sheet.png` + `docs/release/`（3 件）。
+- `--assets` 写出 `docs/release/app-icon-512.png`（= iconA）、`app-cover-1080x1440.png`（= coverA）、并按 `SUBMISSION_MD` 模板生成 `submission.md`（文件规格、名称 / 简介定稿 + 2 备选、类别 / authorizations 实测值、封面文案 S1–S4 一致性表、许可与来源、上传前预检）。
+- 输出目录：`docs/art/p07-drafts/`（9 个候选 / 样张）+ `docs/art/p07-concept-sheet.png` + `docs/release/`（3 件；`submit.example.json` 另由 P-13 手工同步，不入 zip）。
+- P-13 同步的 `docs/release/submit.example.json`：`slogan` =「创建像素角色，生成专属委托卡」、`categories: ["casual_game"]`、`authorizations: ["photos"]`（2026-12-29 `redapp config` 实测）；`preview.example.json` 不带 `authorizations`（保持）。
 
 ---
 
 ## 11. 自检项（脚本硬断言 + 目检）
 
 1. 尺寸 / 模式：图标 512×512、封面 1080×1440、评审板 1680×2790；图标 / 封面 `mode == "RGB"`。
-2. 体积：图标 ≤80 KB（2,058 / 2,248 B，平台上限 5 MiB）；封面 ≤300 KB（28,238 / 29,426 B，上限 10 MiB）；评审板 ≤300 KB（261,439 B）。
-3. 色板：`check_palette()` 四张逐像素 ⊆ 16 色板，板外色 0；缩略 64 / 128 仍 ⊆16。
-4. 文案：3 组名称 / 简介 `len ≤ 14`、封面 5 句无禁词；`_wrap` 行首避开收尾标点。
+2. 体积：图标 ≤80 KB（2,058 / 2,248 B，平台上限 5 MiB）；封面 ≤300 KB（27,518 / 29,438 B，上限 10 MiB）；评审板 ≤300 KB（264,041 B）。
+3. 色板：`check_palette()` 四张逐像素 ⊆ 16 色板，板外色 0（封面 A 经 `snap_palette()` 吸附后 14/16 色）；缩略 64 / 128 仍 ⊆16。
+4. 文案：主组名称 / 简介固定校验；3 组名称 / 简介 `len ≤ 14`、封面 5 句无禁词（含「接取」）；封面 S2/S3 必含实装关键词、不含「接取任务 / accepted」；`_wrap` 行首避开收尾标点。
 5. 量产 = draft：`--assets` 断言 `docs/release` 两图 sha1 = `icon-a` / `cover-a`。
 6. 评审板文字用 `d.textlength` 逐行硬断言宽度（标题 / 说明 / 右栏 `_wrap`）；右栏总高断言 ≤ 板高 − 50。
 7. 连跑两次 sha1：13 个产物逐一相同（§9）。
-8. 目检（vision 全图 + 局部）：评审板 v1.0 头部 / 图标区 / 封面区 + 390 缩略 / 名称表 / 4× 四图 / 用色统计 / 右栏（自检 / 尺寸 / 权限 / 方案 / 扩展色 / 打包 / 送审 / 裁决 / 交付 / 复现 / 预期）无重叠、无越界、无豆腐块；封面 A 与图标 A 全图无遮挡、无错位；图标 64 / 128 缩略可辨。
-9. `pnpm verify`：15 files / 194 tests PASS（`docs/art`、`docs/release` 改动不影响构建；实跑通过）。
+8. 目检（vision 全图 + 局部）：评审板 v1.1 头部 / 图标区 / 封面区 + 390 缩略 / 名称表 / 4× 四图 / 用色统计 / 右栏（自检 / 尺寸 / 权限 / 方案 / 扩展色 / 打包 / 送审 / 裁决 / 交付 / 复现 / 预期）无重叠、无越界、无豆腐块；封面 A 与图标 A 全图无遮挡、无错位；封面 A 的 S1–S4 全部可读且不溢出；图标 64 / 128 缩略可辨。
+9. `pnpm verify`：24 files / 244 tests PASS（`docs/art`、`docs/release` 改动不影响构建；实跑通过）；`docs/release/submit.example.json` / `preview.example.json` 通过 JSON 解析。
+10. P-13 覆盖检查：`git diff --stat` 仅 `docs/art/**`、`docs/release/**`（及本分支提交）；未动 `public/`、`src/`、测试、`docs/TASKS.md` / `docs/PROGRESS.md` / `docs/HANDOFF.md`（总调度收口）、`main`。
 
 ---
 
@@ -250,26 +259,27 @@ python docs/art/tools/build_p07_concept.py --no-board           # 只出候选�
 | 平台字段 | 定稿取值 | 来源 / 说明 |
 | --- | --- | --- |
 | 应用图标 | `docs/release/app-icon-512.png`（512×512 PNG RGB，2,058 B，sha1 `503c6db1…`） | = `p07-drafts/icon-a.png` 同字节；Q1 = A |
-| 上传封面 | `docs/release/app-cover-1080x1440.png`（1080×1440 PNG RGB，3:4，28,238 B，sha1 `cf218c25…`） | = `p07-drafts/cover-a.png` 同字节；Q2 = A |
-| 名称 | 冒险者公会：像素任务大厅（12 字） | 组 1；`manifest.json` `name` 由总调度在台账 PR 同步 |
-| 简介 | 像素大厅里发布与接取任务（12 字） | 组 1；`manifest.json` `description` 同步 |
-| 类别（7 选 1） | 建议「休闲玩法 / 游戏类」；`categories[]` 1 个 code 以 `redapp config` 返回为准 | 与 `manifest.json` `type: game`、`tags: 像素/游戏/公会` 一致 |
-| authorizations | 当前：无（`[]`）。若 T-010 后续为「保存任务单卡片到相册」声明相册权限 → 属新增（code 以 `redapp config` 为准；写 `submit.json`，不进 manifest）；封面 S1–S4 不提权限、文案不变 | `public/manifest.json` 现无该字段；D-019 |
+| 上传封面 | `docs/release/app-cover-1080x1440.png`（1080×1440 PNG RGB，3:4，27,518 B，sha1 `1b93458d…`） | = `p07-drafts/cover-a.png` 同字节；Q2 = A；P-13 同步文案 + 场景吸附 16 色 |
+| 名称 | 冒险者公会：像素任务大厅（12 字） | 组 1；`manifest.json` `name` 待总调度同步 |
+| 简介 | 创建像素角色，生成专属委托卡（14 字） | 组 1（P-13 同步）；`manifest.json` `description` 待同步 |
+| 类别（7 选 1） | `categories: ["casual_game"]`（休闲玩法） | 2026-12-29 `redapp config --source thirdAgent --agent` 实测；与 `manifest.json` `type: game`、`tags: 像素/游戏/公会` 一致 |
+| authorizations | `authorizations: ["photos"]`（相册照片与视频；仅用于保存卡片到相册） | 2026-12-29 实测；写 `submit.example.json`，不进 `public/manifest.json`（D-019）；`preview.example.json` 不带；封面 S1–S4 不提权限 |
 | 版本 / 入口 / 离线 | `0.1.0` / `index.html` / `offline: true` | 沿用 `manifest.json` 现值，本轮不改 |
-| 封面文案 | S1「冒险者公会」/ S2「像素风任务大厅 · 本地发布与接取」/ S3「创建像素角色 · 发布与接取任务 · 任务单卡片」/ S4「本地存储 · 无需账号 · 离线可用」 | Q5 = S1–S4；无 S5 |
-| 素材许可与来源 | 自制（Python + Pillow 程序化），项目原创，随仓库 MIT 许可分发；封面底图引用已登记 P-03 / P-04 素材（见 §8.2 与 LICENSES）；无第三方图库 / 字体随包；`ref/` 未描摹、未入库 | `docs/art/LICENSES.md`（含 `docs/release/` 两行） |
-| 上传后待记 | 图标 / 封面 `fileId`（预览与送审共用）、包 `pkgFileId` / `md5`、`categories` code、`slogan` 替换占位 | `docs/release/submit.example.json` 与 `docs/RELEASE-CHECKLIST.md` §13 |
+| 封面文案 | S1「冒险者公会」/ S2「像素风任务大厅 · 委托与求接帖」/ S3「创建像素角色 · 发布委托与求接帖 · 双卡片」/ S4「本地存储 · 无需账号 · 离线可用」 | Q5 = S1–S4；无 S5 |
+| 素材许可与来源 | 自制（Python + Pillow 程序化），项目原创，随仓库 MIT 许可分发；封面底图引用已登记 P-03 / P-09 `guild-hall.png` 与 P-04 `board / rug / table / chair`（源素材 23 色，贴图前逐像素吸附 16 色 token，板外色 0）；无第三方图库 / 字体随包；`ref/` 未描摹、未入库 | `docs/art/LICENSES.md`（含 `docs/release/` 两行） |
+| 上传后待记 | 图标 / 封面 `fileId`（预览与送审共用）、包 `pkgFileId` / `md5`（占位仍待上传后替换）；`slogan` / `categories` / `authorizations` 已按实测填写 | `docs/release/submit.example.json` 与 `docs/RELEASE-CHECKLIST.md` §13 |
 
 ---
 
 ## 13. 风险 / 未决
 
-- **`manifest.json` 同步**：`name` / `description` 需由总调度在 P-07 台账 PR 改为组 1 两串；未改前 manifest 仍是旧值（名称「冒险者公会」/ 简介「创建像素角色，发布与接取任务」14/14 字），与 `submission.md` 定稿存在暂时不一致，台账 PR 后一致。
-- **`submit.example.json` 占位**：`slogan` 仍为「待 P-07 定稿」、`iconFileId` / `coverFileId` / `categories` 为占位；送审前按 `submission.md` §7 替换（本轮未改 `submit.example.json`，属 T-010 台账域）。
-- **`photos` 授权**：封面 S1–S4 不提权限；若 T-010 后续声明相册权限属新增，不影响封面文案（也不写「无需权限」）。
-- **名称 / 简介平台字数口径**：按「字符数（含标点）」计；组 1 两组均 12 字，留 2 字余量。
-- **评审板 261,439 B** 距 300 KB 上限余 44.7 KB；后续若再增文字需注意自收敛仍 ≤300 KB。
-- **未动**：`src/assets/`、业务代码、`public/manifest.json`、`style-guide.md` 16 色本体、P-03 / P-04 / P-06 已入库文件；备选 B 未进 `docs/release/`；`ref/` 未入库未描摹。
+- **`manifest.json` 同步**：`name` / `description` 仍待总调度同步为组 1 新两串（名称「冒险者公会：像素任务大厅」/ 简介「创建像素角色，生成专属委托卡」）；未改前 manifest 仍是旧值，与 `submission.md` 定稿暂时不一致；本轮按派单不改 `public/`。
+- **`submit.example.json` 占位**：`slogan` / `categories` / `authorizations` 已按 P-13 实测填写；`iconFileId` / `coverFileId` / `pkgFileId` / `md5` 仍为占位，送审前按 `submission.md` §7 替换（本轮未提交审核、未 upload / preview）。
+- **`photos` 授权**：2026-12-29 实测 authorizations 含 `photos`（相册照片与视频），`submit.example.json` 已填 `["photos"]`（仅用于保存卡片到相册）；封面 S1–S4 不提权限（也不写「无需权限」）；`preview.example.json` 不带 `authorizations`。
+- **名称 / 简介平台字数口径**：按「字符数（含标点）」计；组 1 名称 12 字、简介 14 字（恰好 ≤14，无余量；改字需重新核对）。
+- **评审板 264,041 B** 距 300 KiB 上限余 ≈42.1 KB；后续若再增文字需注意自收敛仍 ≤300 KB。
+- **P-09 v3 场景色数**：主线 `src/assets/scenes/` 为 23 色素材，P-07 封面按 16 色口径贴图前吸附（`snap_palette()`）；若前端线后续再改场景素材 / 调色，重跑封面会随源图变化，需复核后重出；源素材未改。
+- **未动**：`src/assets/`、业务代码、`public/manifest.json`、`style-guide.md` 16 色本体、P-03 / P-04 / P-06 已入库文件；`docs/TASKS.md` / `docs/PROGRESS.md` / `docs/HANDOFF.md` 由总调度统一收口；备选 B 未进 `docs/release/`；`ref/` 未入库未描摹。
 
 ---
 
@@ -277,5 +287,6 @@ python docs/art/tools/build_p07_concept.py --no-board           # 只出候选�
 
 | 版本 | 日期 | 变更 |
 | --- | --- | --- |
+| v1.1 | 2026-12-29 | P-13 上线前发布材料与实装同步：主组简介改「创建像素角色，生成专属委托卡」（14 字），组 2 简介同步备选；封面 S2「像素风任务大厅 · 委托与求接帖」、S3「创建像素角色 · 发布委托与求接帖 · 双卡片」，重出 `docs/release/app-cover-1080x1440.png`（27,518 B，14/16 色，sha1 `1b93458d…`）与评审板 v1.1（264,041 B，sha1 `92fca82a…`）；`snap_palette()` 处理 P-09 v3 场景 23 色；`submission.md` 更新名称 / 简介、类别 `casual_game`、authorizations `photos`、S2–S4 实装一致性（双入口 / 两种卡片 / `guild:v1:intents`）；`submit.example.json` 填 `slogan` / `categories` / `authorizations`（2026-12-29 实测）；`preview.example.json` 不带 authorizations；LICENSES 更新变更文件字节 / sha1 |
 | v1.0 | 2026-12-24 | 裁决 D-022（Q1–Q7 全 A，组 1 文案）：`--assets` 量产 `docs/release/app-icon-512.png` / `app-cover-1080x1440.png` / `submission.md`；评审板重出 v1.0（261,439 B，sha1 `f8297ca3…`）；规格补裁决表、量产路径与 sha1、送审定稿取值；LICENSES 追加 `docs/release` 两行；TASKS P-07 → REVIEW；DECISIONS D-022；PROGRESS / HANDOFF 追加条目 |
 | v0.1 | 2026-12-24 | 概念评审稿：图标 A/B、封面 A/B、390 / 64 / 128 缩略、4× 局部、用色统计（板外色 0，不申请扩展色）、名称 / 简介 3 组、封面文案 5 句与权限一致性对照、送审字段建议、Q1–Q7 推荐、复现命令与 sha1；评审板 253,240 B |

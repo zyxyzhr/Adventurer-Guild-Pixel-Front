@@ -23,10 +23,9 @@ import {
   type SpriteStore,
 } from "./render/roster";
 import { drawRosterPortrait } from "./render/scene";
-import { renderBoard } from "./views/board";
+import { renderBoard, type BoardState } from "./views/board";
 import { renderHallScene } from "./views/hall";
 import { renderProfilePanel } from "./views/profile";
-import { renderWaiting } from "./views/waiting";
 
 export interface AppContext {
   root: HTMLElement;
@@ -54,8 +53,8 @@ interface Session extends AppContext {
   npcTalked: boolean;
   /** 本机是否已有发布（events quest_published 或 guild:v1:quests）。 */
   hasPublished: boolean;
-  /** 本次会话是否已出现过待机/入场界面（同一会话只出现一次）。 */
-  waitingShown: boolean;
+  /** 完成创建后直接打开发布表单（品牌页「发布委托」）。 */
+  pendingPublish: boolean;
 }
 
 type FormErrors = ProfileErrors & { form?: string };
@@ -94,7 +93,7 @@ export async function startApp(root: HTMLElement, store: KeyValueStore, options:
     options,
     npcTalked: false,
     hasPublished: false,
-    waitingShown: false,
+    pendingPublish: false,
   };
   applyP12Skin();
   // T-017：旧存档无 charId 时由 upgradeProfile 运行时映射默认角色。
@@ -108,8 +107,69 @@ export async function startApp(root: HTMLElement, store: KeyValueStore, options:
   session.hasPublished =
     events.some((e) => e.name === "quest_published") ||
     (Array.isArray(quests) && quests.filter(isQuest).some((q) => q.publisher === "me"));
-  if (profile) enterGuild(session, profile);
-  else renderCreate(session);
+  if (profile) {
+    // 老用户直接进大厅，不再等入场界面。
+    showHall(session, profile);
+    return;
+  }
+  if (options.skipWaiting) renderCreate(session);
+  else renderBrand(session);
+}
+
+/** 首次进入：品牌入口 + 艾琳欢迎 + 快速创建入口（测试 skipWaiting 可绕过）。 */
+function renderBrand(ctx: Session): void {
+  const { root } = ctx;
+  root.textContent = "";
+  const main = el("main", "screen brand");
+  main.dataset.view = "brand";
+  const panel = el("section", "brand__panel");
+  const crest = el("div", "brand__crest");
+  crest.setAttribute("aria-hidden", "true");
+  panel.appendChild(crest);
+  panel.appendChild(el("p", "brand__eyebrow", "冒险者公会"));
+  panel.appendChild(el("h1", "brand__title", "冒险者公会 · 像素委托卡"));
+  panel.appendChild(el("p", "brand__tagline", "创建像素角色，生成专属委托卡"));
+  panel.appendChild(
+    el(
+      "p",
+      "brand__text",
+      "离线纯前端小工具：选角色、写委托、生成卡片，再到小红书笔记里分享。不需要登录，数据只保存在本机。",
+    ),
+  );
+  const erin = el("p", "brand__erin");
+  erin.appendChild(el("b", "", "看板娘艾琳："));
+  erin.appendChild(
+    document.createTextNode("欢迎来到冒险者公会！可以发布委托、成为冒险者，或者先逛逛大厅。"),
+  );
+  panel.appendChild(erin);
+
+  const actions = el("div", "brand__actions");
+  const become = el("button", "primary", "成为冒险者");
+  become.type = "button";
+  become.dataset.action = "brand-create";
+  become.addEventListener("click", () => renderCreate(ctx));
+  actions.appendChild(become);
+
+  const publish = el("button", "secondary", "发布委托");
+  publish.type = "button";
+  publish.dataset.action = "brand-publish";
+  publish.addEventListener("click", () => {
+    ctx.pendingPublish = true;
+    renderCreate(ctx);
+  });
+  actions.appendChild(publish);
+
+  const browse = el("button", "secondary", "先逛逛");
+  browse.type = "button";
+  browse.dataset.action = "brand-browse";
+  browse.addEventListener("click", () => renderCreate(ctx));
+  actions.appendChild(browse);
+  panel.appendChild(actions);
+  panel.appendChild(
+    el("p", "brand__note", "发布委托需要先创建像素角色；创建完成后会直接进入大厅或发布表单。"),
+  );
+  main.appendChild(panel);
+  root.appendChild(main);
 }
 
 /** 重新读取本机状态（返回大厅时刷新；只读，不回退已置位的标记）。 */
@@ -140,6 +200,7 @@ function renderCreate(ctx: Session): void {
   const head = el("header", "screen__head");
   head.appendChild(el("p", "eyebrow", "冒险者公会"));
   head.appendChild(el("h1", "screen__title", "创建你的冒险者"));
+  head.appendChild(el("p", "screen__tagline", "创建像素角色，生成专属委托卡"));
   main.appendChild(head);
 
   if (list.length === 0) {
@@ -152,7 +213,9 @@ function renderCreate(ctx: Session): void {
     return;
   }
 
-  let selected: RosterEntry = findRosterEntry(list, DEFAULT_CHAR_ID) || list[0];
+  const NICK_POOL = ["小冒险家", "像素旅人", "公会新星", "栗子骑士", "星灯法师", "林间弓手"];
+  let selected: RosterEntry =
+    list[Math.floor(Math.random() * list.length)] || findRosterEntry(list, DEFAULT_CHAR_ID) || list[0];
 
   let sprites: SpriteStore;
   if (ctx.options.sprites) {
@@ -200,7 +263,7 @@ function renderCreate(ctx: Session): void {
     };
   }
 
-  const form = el("form", "form");
+  const form = el("form", "form create__form");
   form.setAttribute("novalidate", "");
 
   const nickField = el("label", "field");
@@ -212,6 +275,7 @@ function renderCreate(ctx: Session): void {
   input.maxLength = NICKNAME_MAX;
   input.autocomplete = "off";
   input.placeholder = "1–" + NICKNAME_MAX + " 个字";
+  input.value = NICK_POOL[Math.floor(Math.random() * NICK_POOL.length)];
   nickField.appendChild(input);
   form.appendChild(nickField);
   form.appendChild(errorSlot("nickname"));
@@ -221,8 +285,8 @@ function renderCreate(ctx: Session): void {
     if (slot) slot.textContent = "";
   });
 
-  const rosterField = el("div", "field");
-  rosterField.appendChild(el("span", "field__label", "选择角色"));
+  const rosterField = el("div", "field field--roster");
+  rosterField.appendChild(el("span", "field__label", "选择角色（可改）"));
   const grid = el("div", "roster");
   grid.setAttribute("role", "group");
   grid.setAttribute("aria-label", "角色名册");
@@ -264,7 +328,7 @@ function renderCreate(ctx: Session): void {
   form.appendChild(errorSlot("charId"));
   form.appendChild(errorSlot("form"));
 
-  const submit = el("button", "primary", "进入公会");
+  const submit = el("button", "primary create__submit", "进入公会");
   submit.type = "submit";
   form.appendChild(submit);
 
@@ -345,23 +409,15 @@ function clearView(session: Session): void {
   }
 }
 
-/** T-028：首次进入公会前先展示待机/入场界面；同一会话只出现一次，测试可用 skipWaiting 跳过。 */
+/** 创建完成：直接进大厅；品牌页点了「发布委托」则直达发布表单，不再走入场等待。 */
 function enterGuild(session: Session, profile: CharacterProfile): void {
-  if (session.waitingShown || session.options.skipWaiting) {
-    showHall(session, profile);
+  const pendingPublish = session.pendingPublish;
+  session.pendingPublish = false;
+  if (pendingPublish) {
+    showBoard(session, profile, { screen: "publish" });
     return;
   }
-  showWaiting(session, profile);
-}
-
-function showWaiting(session: Session, profile: CharacterProfile): void {
-  clearView(session);
-  session.waitingShown = true;
-  session.leave = renderWaiting({
-    root: session.root,
-    durationMs: session.options.waitingDurationMs,
-    onEnter: () => showHall(session, profile),
-  });
+  showHall(session, profile);
 }
 
 /** S2 公会场景 v2。 */
@@ -388,13 +444,14 @@ function showHall(session: Session, profile: CharacterProfile): void {
 }
 
 /** S3 任务大厅（T-005）：列表 + 详情 + 发布 + 接取，返回回场景。 */
-function showBoard(session: Session, profile: CharacterProfile): void {
+function showBoard(session: Session, profile: CharacterProfile, initial?: BoardState): void {
   clearView(session);
   void appendEvent(session.store, "board_opened");
   session.leave = renderBoard({
     root: session.root,
     profile,
     store: session.store,
+    initial,
     onBack: () => showHall(session, profile),
   });
 }
@@ -403,11 +460,15 @@ function showBoard(session: Session, profile: CharacterProfile): void {
 function showProfile(session: Session, profile: CharacterProfile): void {
   clearView(session);
   void appendEvent(session.store, "profile_opened");
+  let active = profile;
   session.leave = renderProfilePanel({
     root: session.root,
     profile,
     store: session.store,
-    onBack: () => showHall(session, profile),
+    onProfileUpdated: (next) => {
+      active = next;
+    },
+    onBack: () => showHall(session, active),
     rosterList: session.options.rosterList,
     sprites: session.options.sprites,
   });

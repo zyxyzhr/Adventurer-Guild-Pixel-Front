@@ -2,16 +2,27 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { NOTE_TOPIC, SEED_TIME_BASE, formatQuestDate, type Quest } from "../src/domain/quest";
+import {
+  NOTE_TOPIC,
+  PINNED_QUEST,
+  SEED_TIME_BASE,
+  formatFullDate,
+  formatQuestDate,
+  type Quest,
+} from "../src/domain/quest";
+import { createProfile } from "../src/domain/profile";
 import { PALETTE } from "../src/render/avatar";
 import {
   CARD_H,
   CARD_W,
   FRAME_PATH,
   ZONES,
+  buildIntentCardDataUrl,
   buildQuestCardDataUrl,
+  drawIntentCard,
   renderQuestCard,
   wrapText,
+  type CardOwner,
   type FrameLoader,
 } from "../src/render/card";
 
@@ -195,7 +206,7 @@ describe("任务单卡片 · 模板通道（T-015 B-Q3–B-Q6）", () => {
       expect(hit.length, "text " + text).toBeGreaterThan(0);
       return hit[0];
     };
-    const date = formatQuestDate(QUEST.createdAt);
+    const date = formatFullDate(QUEST.createdAt);
 
     // T1 标题：112,248 856×128，54px（1 行），top，center，ink；首行 y = 248 + (128 − 62)/2 = 281
     const t1 = find("帮我画一张公会徽章草图");
@@ -349,7 +360,7 @@ describe("任务单卡片 · 模板通道（T-015 B-Q3–B-Q6）", () => {
     });
   });
 
-  it("单行区超长截断：T6 30 字昵称缩到 22px 仍超 → 末尾 …；T1 40 字 → 44px 2 行第 2 行 …", async () => {
+  it("单行区超长截断：T6 30 字昵称缩到 20px 仍超 → 末尾 …；T1 40 字 → 44px 2 行第 2 行 …", async () => {
     const long: Quest = { ...QUEST, title: "长".repeat(40) };
     await buildQuestCardDataUrl(long, "名".repeat(30), WITH_FRAME);
     const titleLines = fake.texts.filter((t) => t.align === "center" && t.baseline === "top" && t.font === fontOf(700, 44));
@@ -359,7 +370,7 @@ describe("任务单卡片 · 模板通道（T-015 B-Q3–B-Q6）", () => {
 
     const pub = fake.texts.filter((t) => t.baseline === "middle" && t.x === ZONES.publisher.x);
     expect(pub.length).toBe(1);
-    expect(pub[0].font).toBe(fontOf(700, 22));
+    expect(pub[0].font).toBe(fontOf(700, 20));
     expect(pub[0].text.endsWith("…")).toBe(true);
     expect(textWidth(pub[0])).toBeLessThanOrEqual(ZONES.publisher.w);
   });
@@ -454,5 +465,121 @@ describe("任务单卡片 · 降级与失败（T-008 契约保留）", () => {
     const res = wrapText(ctx, "第一行\n第二行", 800, 3);
     expect(res.truncated).toBe(false);
     expect(res.lines).toEqual(["第一行", "第二行"]);
+  });
+});
+
+describe("求接名片（T-030：与委托单分模板）", () => {
+  const PROFILE = createProfile(
+    {
+      nickname: "小冒险家",
+      charId: "standard-r1c1",
+      gender: "male",
+      race: "human",
+      hair: "short",
+      outfit: "tunic",
+      job: "swordsman",
+    },
+    1798425600000,
+  )!;
+  const OWNER: CardOwner = { profile: PROFILE, level: 3, title: "正式" };
+  const DETAILS = {
+    skill: "像素头像绘制、简单网页修改",
+    availability: "今晚 2 小时，周末可约",
+    reward: "一杯热可可",
+  };
+  const CREATED_AT = new Date(2026, 11, 29, 12, 0, 0).getTime();
+
+  it("身份是申请人而非发布者；真实生成日期；含角色/昵称/职业等级/徽章/话题/三要素", () => {
+    drawIntentCard(fake as unknown as CanvasRenderingContext2D, {
+      quest: PINNED_QUEST,
+      owner: OWNER,
+      details: DETAILS,
+      createdAt: CREATED_AT,
+    });
+    const all = fake.texts.map((t) => t.text).join("\n");
+    expect(all).toContain("冒险者公会 · 求接名片");
+    expect(all).toContain("申请人：小冒险家");
+    expect(all).toContain("职业等级：剑士 Lv.3 · 正式");
+    expect(all).toContain("公会徽章：冒险者公会认证");
+    expect(all).toContain("技能 / 能做的工作");
+    expect(all).toContain("可投入时间");
+    expect(all).toContain("期望谢礼");
+    expect(all).toContain(DETAILS.skill);
+    expect(all).toContain(DETAILS.availability);
+    expect(all).toContain(DETAILS.reward);
+    expect(all).toContain("生成日期：" + formatFullDate(CREATED_AT));
+    expect(all).toContain(NOTE_TOPIC);
+    expect(fake.texts.some((t) => t.text.startsWith("发布者："))).toBe(false);
+    expect(all).not.toContain("发布者：小冒险家");
+    expect(all).not.toContain("12-24");
+    expect(formatFullDate(CREATED_AT)).toBe("2026-12-29");
+    // 画出所选像素角色与徽章（有填充像素块）
+    expect(fake.rects.length).toBeGreaterThan(20);
+  });
+
+  it("最坏长度：技能/时间/委托各 2 行时仍不压到底部日期与声明区", () => {
+    drawIntentCard(fake as unknown as CanvasRenderingContext2D, {
+      quest: { ...PINNED_QUEST, title: "委".repeat(40) },
+      owner: OWNER,
+      details: {
+        skill: "技".repeat(60),
+        availability: "时".repeat(40),
+        reward: "礼".repeat(30),
+      },
+      createdAt: CREATED_AT,
+    });
+    const dateLine = fake.texts.filter((t) => t.text.startsWith("生成日期："))[0];
+    expect(dateLine).toBeTruthy();
+    expect(dateLine.y).toBe(1294);
+    const sectionTexts = fake.texts.filter(
+      (t) =>
+        t.text.includes("技") ||
+        t.text.includes("时") ||
+        t.text.includes("礼") ||
+        t.text.includes("委") ||
+        t.text === "技能 / 能做的工作" ||
+        t.text === "可投入时间" ||
+        t.text === "期望谢礼" ||
+        t.text === "想接的委托",
+    );
+    expect(sectionTexts.length).toBeGreaterThan(8);
+    sectionTexts.forEach((t) => {
+      expect(t.y).toBeLessThan(1250);
+    });
+    fake.texts.forEach((t) => {
+      expect(textWidth(t)).toBeLessThanOrEqual(840);
+    });
+  });
+
+  it("buildIntentCardDataUrl 走 canvas 并返回 PNG dataUrl；无上下文返回 no-image 不抛", async () => {
+    const res = await buildIntentCardDataUrl({
+      quest: PINNED_QUEST,
+      owner: OWNER,
+      details: DETAILS,
+      createdAt: CREATED_AT,
+    });
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.dataUrl.indexOf("data:image/png;base64,")).toBe(0);
+      expect(res.width).toBe(CARD_W);
+      expect(res.height).toBe(CARD_H);
+    }
+    installFake(null);
+    expect(
+      await buildIntentCardDataUrl({
+        quest: PINNED_QUEST,
+        owner: OWNER,
+        details: DETAILS,
+        createdAt: CREATED_AT,
+      }),
+    ).toEqual({ ok: false, reason: "no-image" });
+  });
+
+  it("委托单模板的发布者区：置顶公会征集写「公会委托」，不误写成当前用户昵称", async () => {
+    await buildQuestCardDataUrl(PINNED_QUEST, "小冒险家", WITH_FRAME, OWNER);
+    const pub = fake.texts.filter((t) => t.x === ZONES.publisher.x);
+    expect(pub.length).toBe(1);
+    expect(pub[0].text).toBe("公会委托");
+    expect(pub[0].text).not.toContain("小冒险家");
   });
 });

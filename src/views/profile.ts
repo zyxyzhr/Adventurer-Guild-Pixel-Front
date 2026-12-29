@@ -22,13 +22,16 @@ import type { KeyValueStore } from "../platform/storage";
 import { p12Url } from "../render/p12";
 import {
   createSpriteStore,
+  dimsFromMeta,
   findRosterEntry,
   roster as defaultRoster,
   type RosterEntry,
   type SpriteStore,
 } from "../render/roster";
 import { drawRosterPortrait } from "../render/scene";
-import { loadStoredQuests } from "../state/questStore";
+import { loadIntentsResult, type IntentRecord } from "../state/intentStore";
+import { saveProfile } from "../state/profileStore";
+import { loadStoredQuestsResult } from "../state/questStore";
 import { el } from "./dom";
 
 export interface ProfilePanelOptions {
@@ -39,6 +42,8 @@ export interface ProfilePanelOptions {
   /** 测试注入：角色名册 / 精灵加载器。 */
   rosterList?: readonly RosterEntry[];
   sprites?: SpriteStore;
+  /** 入会后更换角色成功后通知上层刷新会话 profile。 */
+  onProfileUpdated?: (profile: CharacterProfile) => void;
 }
 
 /** EXP 条进度的确定性计算：每级 2 分 = 100 EXP（现有 adventureRank 口径），满级 5 显示 100/100。 */
@@ -66,13 +71,17 @@ function p12Image(id: string, className: string, alt = ""): HTMLImageElement | n
 }
 
 export function renderProfilePanel(options: ProfilePanelOptions): () => void {
-  const { root, profile, store } = options;
+  const { root, store } = options;
+  let profile = options.profile;
   root.textContent = "";
 
   const main = el("main", "screen profile p12");
   main.dataset.view = "profile";
 
   let published: Quest[] = [];
+  let intents: IntentRecord[] = [];
+  let questsReadFailed = false;
+  let intentsReadFailed = false;
   let destroyed = false;
   let currentCanvas: HTMLCanvasElement | null = null;
 
@@ -158,8 +167,8 @@ export function renderProfilePanel(options: ProfilePanelOptions): () => void {
     divider.setAttribute("role", "presentation");
     panel.appendChild(divider);
 
-    // 冒险等级 + EXP 行
-    const acceptedCount = 0;
+    // 冒险等级 + EXP 行：只统计本机已发布的委托与已提交的求接；generated（取消/失败）不算成功
+    const acceptedCount = intents.filter((r) => r.status === "submitted").length;
     const rank = adventureRank(published.length, acceptedCount);
     const exp = adventureExp(rank.score, rank.level);
     const rankBox = el("section", "profile-rank");
@@ -199,8 +208,12 @@ export function renderProfilePanel(options: ProfilePanelOptions): () => void {
     if (scrollIcon) pubTitle.appendChild(scrollIcon);
     pubTitle.appendChild(document.createTextNode("我发布的 " + published.length + " 条"));
     pubSection.appendChild(pubTitle);
-    if (published.length === 0) {
-      pubSection.appendChild(el("p", "profile-empty", "还没有发布过悬赏"));
+    if (questsReadFailed) {
+      pubSection.appendChild(
+        el("p", "err profile-read__err", "本机委托暂时读取失败，未覆盖原记录；请稍后再打开个人面板重试。"),
+      );
+    } else if (published.length === 0) {
+      pubSection.appendChild(el("p", "profile-empty", "还没有发布过委托"));
     } else {
       published.forEach((q) => {
         const row = el("div", "profile-row");
@@ -218,16 +231,87 @@ export function renderProfilePanel(options: ProfilePanelOptions): () => void {
     }
     panel.appendChild(pubSection);
 
-    // 我接取的 0 条
+    // 我的求接（本机真实记录：区分已提交 / 待提交；取消或失败不算提交）
     const accSection = el("section", "profile-section");
     accSection.dataset.section = "accepted";
     const accTitle = el("h2", "profile-section__title");
     const accIcon = p12Image("icon-scroll", "profile-section__icon", "");
     if (accIcon) accTitle.appendChild(accIcon);
-    accTitle.appendChild(document.createTextNode("我接取的 " + acceptedCount + " 条"));
+    accTitle.appendChild(
+      document.createTextNode("我的求接 " + intents.length + " 条（已提交 " + acceptedCount + "）"),
+    );
     accSection.appendChild(accTitle);
-    accSection.appendChild(el("p", "profile-empty", "还没有接取记录"));
+    accSection.appendChild(
+      el(
+        "p",
+        "profile-disclosure",
+        "本机记录，不会同步给其他人；本工具只在本机生成与保存分享卡片，不提供交易、担保、支付或履约；请勿填写隐私及联系方式。想看别人的委托，请到小红书搜索 #冒险者公会任务单。",
+      ),
+    );
+    if (intentsReadFailed) {
+      accSection.appendChild(
+        el("p", "err profile-read__err", "本机求接记录暂时读取失败，未覆盖原记录；请稍后再打开个人面板重试。"),
+      );
+    } else if (intents.length === 0) {
+      accSection.appendChild(el("p", "profile-empty", "还没有发布过求接帖（发布求接帖后本机会保留记录）"));
+    } else {
+      intents.forEach((rec) => {
+        const row = el("div", "profile-row profile-row--intent");
+        row.dataset.intentQuest = rec.questId;
+        row.dataset.status = rec.status;
+        row.appendChild(el("span", "profile-row__title", rec.questTitle));
+        row.appendChild(
+          el(
+            "span",
+            "profile-row__meta",
+            [
+              rec.status === "submitted" ? "已提交到发布页（不代表审核通过）" : "已生成 · 待提交（取消或失败不算提交）",
+              formatQuestDate(rec.createdAt),
+            ].join(" · "),
+          ),
+        );
+        accSection.appendChild(row);
+      });
+    }
     panel.appendChild(accSection);
+
+    // 入会后可换角色（保留昵称与加入日期）
+    const changeSection = el("section", "profile-section");
+    changeSection.dataset.section = "change-character";
+    changeSection.appendChild(el("h2", "profile-section__title", "更换角色（入会后可改）"));
+    const grid = el("div", "roster profile-roster");
+    list.forEach((item) => {
+      const btn = el("button", "roster__card" + (item.id === profile.charId ? " is-on" : ""));
+      btn.type = "button";
+      btn.dataset.charId = item.id;
+      btn.setAttribute("aria-pressed", item.id === profile.charId ? "true" : "false");
+      btn.appendChild(el("span", "roster__name", item.name));
+      const tags = item.tags.length > 0 ? item.tags.join(" · ") : "";
+      if (tags) btn.appendChild(el("span", "roster__tags", tags));
+      btn.addEventListener("click", () => {
+        if (item.id === profile.charId) return;
+        const next: CharacterProfile = {
+          ...profile,
+          charId: item.id,
+          ...dimsFromMeta(item.meta),
+        };
+        void saveProfile(store, next).then(
+          (saved) => {
+            if (destroyed || !saved) return;
+            profile = next;
+            if (sprites) sprites.preload([item.sheetUrl, item.frontUrl]);
+            if (options.onProfileUpdated) options.onProfileUpdated(next);
+            render();
+          },
+          () => {
+            // 保存失败保持原角色
+          },
+        );
+      });
+      grid.appendChild(btn);
+    });
+    changeSection.appendChild(grid);
+    panel.appendChild(changeSection);
 
     // 返回公会场景
     const back = el("button", "secondary p12-btn profile__back", "返回公会场景");
@@ -243,15 +327,22 @@ export function renderProfilePanel(options: ProfilePanelOptions): () => void {
   render();
   root.appendChild(main);
 
-  // 加载本机发布任务，到达后重绘（只读，不写回）；旧 accepted 记录忽略。
-  void Promise.all([loadStoredQuests(store)]).then(
-    ([stored]) => {
+  // 加载本机发布任务与求接记录（只读，不写回）。
+  void Promise.all([loadStoredQuestsResult(store), loadIntentsResult(store)]).then(
+    ([storedRes, intentsRes]) => {
       if (destroyed) return;
-      published = stored.filter(isQuest).filter((q) => q.publisher === "me");
+      questsReadFailed = storedRes.state === "read-failed";
+      intentsReadFailed = intentsRes.state === "read-failed";
+      published = storedRes.quests.filter(isQuest).filter((q) => q.publisher === "me");
+      intents = intentsRes.intents;
       render();
     },
     () => {
-      // 读取失败保持空态，不弹错。
+      // 极端情况下两个读取都抛错：明确展示读取失败，不误报为空。
+      if (destroyed) return;
+      questsReadFailed = true;
+      intentsReadFailed = true;
+      render();
     },
   );
 

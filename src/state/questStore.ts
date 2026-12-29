@@ -12,25 +12,38 @@ import type { KeyValueStore } from "../platform/storage";
 import { QUEST_LOCAL_MAX, isQuest, type Quest } from "../domain/quest";
 import { STORAGE_KEYS } from "./profileStore";
 
-/** 读取本机发布的任务原始数组；任何异常一律回落空数组（不写回、不提示）。 */
-export async function loadStoredQuests(store: KeyValueStore): Promise<unknown[]> {
+export type QuestsLoadState = "ok" | "empty" | "corrupt" | "read-failed";
+
+export interface StoredQuestsResult {
+  state: QuestsLoadState;
+  quests: unknown[];
+}
+
+/** 区分无数据（empty）/ 损坏（corrupt）/ 读取失败（read-failed）；读取失败只读返回空列表，绝不触发写回。 */
+export async function loadStoredQuestsResult(store: KeyValueStore): Promise<StoredQuestsResult> {
   let raw: string | null = null;
   try {
     raw = await store.get(STORAGE_KEYS.quests);
   } catch {
-    return [];
+    return { state: "read-failed", quests: [] };
   }
-  if (!raw) return [];
+  if (raw === null || raw === undefined || raw === "") return { state: "empty", quests: [] };
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return [];
+    return { state: "corrupt", quests: [] };
   }
-  return Array.isArray(parsed) ? parsed : [];
+  if (!Array.isArray(parsed)) return { state: "corrupt", quests: [] };
+  return { state: "ok", quests: parsed };
 }
 
-export type AppendFailureReason = "full" | "write-failed";
+/** 读取本机发布的任务原始数组（兼容旧调用；读取失败/损坏一律返回空数组，不写回）。 */
+export async function loadStoredQuests(store: KeyValueStore): Promise<unknown[]> {
+  return (await loadStoredQuestsResult(store)).quests;
+}
+
+export type AppendFailureReason = "full" | "write-failed" | "read-failed";
 
 export type AppendResult =
   | { ok: true; quest: Quest; quests: Quest[]; reset: boolean }
@@ -58,7 +71,8 @@ export async function appendStoredQuest(
   try {
     raw = await store.get(STORAGE_KEYS.quests);
   } catch {
-    raw = null;
+    // 读取失败：不能把现有记录当空数组覆盖；保留输入由表单重试。
+    return { ok: false, reason: "read-failed" };
   }
 
   let reset = false;
@@ -93,7 +107,11 @@ export async function appendStoredQuest(
 
 export type MarkResult =
   | { ok: true; quest: Quest; quests: Quest[]; already: boolean }
-  | { ok: false; reason: "not-found" | "write-failed" };
+  | { ok: false; reason: "not-found" | "write-failed" | "read-failed" };
+
+export type DeleteResult =
+  | { ok: true; quest: Quest; quests: Quest[] }
+  | { ok: false; reason: "not-found" | "write-failed" | "read-failed" };
 
 /**
  * 把本机某条任务标记为已发任务墙（T-008 Q6）：只写 guild:v1:quests 一个 key。
@@ -106,7 +124,7 @@ export async function markPostedToNote(store: KeyValueStore, id: string): Promis
   try {
     raw = await store.get(STORAGE_KEYS.quests);
   } catch {
-    raw = null;
+    return { ok: false, reason: "read-failed" };
   }
   if (!raw) return { ok: false, reason: "not-found" };
 
@@ -142,4 +160,34 @@ export async function markPostedToNote(store: KeyValueStore, id: string): Promis
   }
   if (!saved) return { ok: false, reason: "write-failed" };
   return { ok: true, quest: marked, quests: next, already: false };
+}
+
+/** 确认删除一条本机任务（释放 1 个名额）：读取失败或损坏时不写，保留输入可重试。 */
+export async function deleteStoredQuest(store: KeyValueStore, id: string): Promise<DeleteResult> {
+  let raw: string | null = null;
+  try {
+    raw = await store.get(STORAGE_KEYS.quests);
+  } catch {
+    return { ok: false, reason: "read-failed" };
+  }
+  if (!raw) return { ok: false, reason: "not-found" };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ok: false, reason: "not-found" };
+  }
+  if (!Array.isArray(parsed)) return { ok: false, reason: "not-found" };
+  const existing = (parsed as unknown[]).filter(isQuest).filter((q) => q.publisher === "me");
+  const hit = existing.filter((q) => q.id === id)[0];
+  if (!hit) return { ok: false, reason: "not-found" };
+  const next = existing.filter((q) => q.id !== id);
+  let saved = false;
+  try {
+    saved = await store.set(STORAGE_KEYS.quests, JSON.stringify(next));
+  } catch {
+    saved = false;
+  }
+  if (!saved) return { ok: false, reason: "write-failed" };
+  return { ok: true, quest: hit, quests: next };
 }

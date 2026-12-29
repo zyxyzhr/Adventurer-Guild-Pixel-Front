@@ -165,8 +165,8 @@ describe("文案与日期（Q8 / Q11）", () => {
   it("分类 / 状态 / 发布者文案", () => {
     expect(categoryLabel("code")).toBe("代码任务");
     expect(categoryLabel("art")).toBe("美工任务");
-    expect(statusLabel("open")).toBe("待接取");
-    expect(statusLabel("accepted")).toBe("已接取");
+    expect(statusLabel("open")).toBe("可求接");
+    expect(statusLabel("accepted")).toBe("已结束");
     expect(publisherLabel(make(), "小冒险家")).toBe("小冒险家（我）");
     expect(publisherLabel(SEEDS[0], "小冒险家")).toBe("公会委托");
   });
@@ -402,7 +402,7 @@ describe("任务墙笔记模板（T-008 Q4 / Q5 / T-025 tags 兜底）", () => {
     const intent = buildNoteContent(quest, "小冒险家", "accept-intent");
     expect(intent.startsWith("#冒险者公会任务单 \n")).toBe(true);
     expect(intent).toContain("【想接的任务】帮我画一张公会徽章草图");
-    expect(buildNoteTitle(quest, "accept-intent")).toBe("想接：帮我画一张公会徽章草图");
+    expect(buildNoteTitle(quest, "accept-intent")).toBe("求接：帮我画一张公会徽章草图");
 
     const long: Quest = {
       ...quest,

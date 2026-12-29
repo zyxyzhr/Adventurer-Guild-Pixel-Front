@@ -15,7 +15,9 @@ import {
   NOTE_TOPIC,
   PINNED_QUEST,
   SEED_QUESTS,
+  adventureRank,
   buildCommentDraft,
+  buildIntentNoteContent,
   buildNoteContent,
   buildNoteTitle,
   canAcceptQuest,
@@ -27,6 +29,7 @@ import {
   mergeQuests,
   publisherLabel,
   statusLabel,
+  type IntentNoteDetails,
   type Quest,
   type QuestFilter,
 } from "../domain/quest";
@@ -41,11 +44,32 @@ import {
   openCommentDraft,
   postQuestNote,
   canPostNote,
+  shareCardImage,
   shareMiniTool,
   writeTempImage,
 } from "../platform/xhs";
-import { buildQuestCardDataUrl, type CardDataResult } from "../render/card";
-import { loadStoredQuests, markPostedToNote } from "../state/questStore";
+import {
+  buildIntentCardDataUrl,
+  buildQuestCardDataUrl,
+  type CardDataResult,
+  type CardOwner,
+  type IntentCardInput,
+} from "../render/card";
+import {
+  INTENT_REWARD_MAX,
+  INTENT_SKILL_MAX,
+  INTENT_TIME_MAX,
+  loadIntentsResult,
+  markIntentSubmitted,
+  saveGeneratedIntent,
+  type IntentRecord,
+} from "../state/intentStore";
+import {
+  deleteStoredQuest,
+  loadStoredQuests,
+  loadStoredQuestsResult,
+  markPostedToNote,
+} from "../state/questStore";
 import { el } from "./dom";
 import { renderPublishForm, type PublishedPayload } from "./publish";
 
@@ -65,6 +89,8 @@ export interface BoardOptions {
   acceptedMax?: number;
   /** 卡片生成器（T-016 测试可注入；默认 buildQuestCardDataUrl）。 */
   cardBuilder?: (quest: Quest, nickname: string) => Promise<CardDataResult>;
+  /** 求接名片生成器（测试可注入）。 */
+  intentCardBuilder?: (input: IntentCardInput) => Promise<CardDataResult>;
 }
 
 /** T-025 两个 Tab：悬赏任务（置顶 + 本机发布）/ 我的委托（我发布）。 */
@@ -74,10 +100,15 @@ export type BoardCat = "all" | "code" | "art";
 export type BoardState =
   | { screen: "list"; tab?: BoardTab; cat?: BoardCat; filter?: QuestFilter }
   | { screen: "detail"; id: string }
+  | { screen: "intent"; questId: string }
   | { screen: "publish" };
 
 type ListState = { screen: "list"; tab: BoardTab };
-type InternalState = ListState | { screen: "detail"; id: string } | { screen: "publish" };
+type InternalState =
+  | ListState
+  | { screen: "detail"; id: string }
+  | { screen: "intent"; questId: string }
+  | { screen: "publish" };
 
 const TABS: { id: BoardTab; label: string }[] = [
   { id: "all", label: "悬赏任务" },
@@ -134,10 +165,23 @@ export function renderBoard(options: BoardOptions): () => void {
   /** 详情页分享次要入口的一行提示。 */
   let shareNotice: string | null = null;
   let shareBusy = false;
-  /** 任务墙提示（T-008）：data-notice="posted" / "saved-card"（只活到下一次导航）。 */
-  let postNotice: { kind: "posted" | "saved-card"; text: string } | null = null;
+  /** 任务墙提示（T-008）：data-notice="posted" / "saved-card" / "cancelled"。 */
+  let postNotice: { kind: "posted" | "saved-card" | "cancelled"; text: string } | null = null;
+  /** 列表顶部临时说明（删除成功 / 双入口引导）。 */
+  let boardNotice: string | null = null;
+  /** 本机求接记录（真实加载，只读用于等级与提示）。 */
+  let intentRecords: IntentRecord[] = [];
+  /** 读取本机委托失败：禁止把空当结果，显示重试。 */
+  let questsReadFailed = false;
+  /** 删除确认与失败提示。 */
+  let confirmDeleteId: string | null = null;
+  let deleteError: string | null = null;
+  /** 求接表单进行中。 */
+  let intentBusyState = false;
   /** 任务墙错误提示（[data-err="post-note"]），写失败不静默（D-005）。 */
   let postError: string | null = null;
+  /** 发布页唤起失败的任务 id：从列表进入该任务详情时保留失败提示与保存卡片兜底。 */
+  let postFailFor: string | null = null;
   /** 是否显示「保存卡片到相册」兜底按钮（postNote 不可用 / 失败且容器有相册能力）。 */
   let saveFallback = false;
   /** 任务墙请求进行中（防连点）。 */
@@ -149,7 +193,16 @@ export function renderBoard(options: BoardOptions): () => void {
   let savedCardUrl: string | null = null;
   let savedCardFor: string | null = null;
   let savedCardBusy = false;
-  const cardGenerator = options.cardBuilder ?? buildQuestCardDataUrl;
+  const nowFn = typeof options.now === "function" ? options.now : () => Date.now();
+  const cardOwner = (): CardOwner => {
+    // 只有真正提交到发布页的求接才计入成长分；generated（取消/失败/待提交）不算成功。
+    const submitted = intentRecords.filter((r) => r.status === "submitted").length;
+    const rank = adventureRank(quests.length, submitted);
+    return { profile, level: rank.level, title: rank.title };
+  };
+  const cardGenerator =
+    options.cardBuilder ?? ((q: Quest, n: string) => buildQuestCardDataUrl(q, n, undefined, cardOwner()));
+  const intentCardGenerator = options.intentCardBuilder ?? buildIntentCardDataUrl;
   /** 评论区接单唤起进行中（T-009 防连点）。 */
   let commentBusy = false;
   /** 评论区接单唤起失败提示（[data-err="comment-guide"]，T-009）。 */
@@ -193,6 +246,9 @@ export function renderBoard(options: BoardOptions): () => void {
     saveFallback = false;
     commentBusy = false;
     commentError = null;
+    boardNotice = null;
+    confirmDeleteId = null;
+    deleteError = null;
   }
 
   function resolveQuest(id: string): Quest | null {
@@ -205,7 +261,16 @@ export function renderBoard(options: BoardOptions): () => void {
       lastList = { ...state };
       pendingScroll = currentScroll();
     }
+    // 发布失败后从列表进入该条详情：保留失败提示和“保存卡片”兜底，避免只留下列表文案。
+    const keepPost =
+      next.screen === "detail" && next.id === postFailFor && postError
+        ? { error: postError, fallback: saveFallback }
+        : null;
     clearTransient();
+    if (keepPost) {
+      postError = keepPost.error;
+      saveFallback = keepPost.fallback;
+    }
     state = next;
     wantFocus = true;
     render();
@@ -244,6 +309,12 @@ export function renderBoard(options: BoardOptions): () => void {
       main.dataset.quest = state.id;
       const scroll = el("div", "board__scroll board__scroll--detail");
       buildDetail(scroll, state.id);
+      frame.appendChild(scroll);
+      scrollEl = scroll;
+    } else if (state.screen === "intent") {
+      main.dataset.quest = state.questId;
+      const scroll = el("div", "board__scroll board__scroll--form");
+      buildIntentForm(scroll, state.questId);
       frame.appendChild(scroll);
       scrollEl = scroll;
     } else {
@@ -326,6 +397,32 @@ export function renderBoard(options: BoardOptions): () => void {
       notice.setAttribute("role", "status");
       scroll.appendChild(notice);
     }
+    if (boardNotice) {
+      const notice = el("p", "publish__notice", boardNotice);
+      notice.dataset.notice = "board";
+      notice.setAttribute("role", "status");
+      scroll.appendChild(notice);
+    }
+    if (questsReadFailed) {
+      const warn = el("div", "notice board__readfail");
+      warn.dataset.role = "quests-read-failed";
+      warn.appendChild(
+        el("p", "", "读取本机委托失败：页面没有把空结果写回，原记录保持不变。可稍后重试。"),
+      );
+      const retry = el("button", "secondary", "重新读取本机委托");
+      retry.type = "button";
+      retry.dataset.action = "retry-load";
+      retry.addEventListener("click", () => void reloadLocal());
+      warn.appendChild(retry);
+      scroll.appendChild(warn);
+    }
+    const hint = el(
+      "p",
+      "notice board__local-hint",
+      "本机保存 · 不会同步给其他人；想看别人的委托，请到小红书搜索 #冒险者公会任务单。本工具只生成分享卡片，不提供交易、担保、支付或履约，请勿填写隐私及联系方式。",
+    );
+    hint.dataset.role = "board-local-hint";
+    scroll.appendChild(hint);
 
     const visible = (view.tab === "mine" ? quests.filter((q) => q.publisher === "me") : quests.slice())
       .sort((a, b) => b.createdAt - a.createdAt);
@@ -357,8 +454,8 @@ export function renderBoard(options: BoardOptions): () => void {
     const art = el("span", "board__empty-art");
     art.setAttribute("aria-hidden", "true");
     stub.appendChild(art);
-    stub.appendChild(el("p", "stub__title", "还没有发布过悬赏"));
-    const goBtn = el("button", "primary board__empty-cta", "去发布悬赏");
+    stub.appendChild(el("p", "stub__title", "还没有发布过委托"));
+    const goBtn = el("button", "primary board__empty-cta", "去发布委托");
     goBtn.type = "button";
     goBtn.dataset.action = "empty-publish";
     goBtn.addEventListener("click", () => {
@@ -369,7 +466,7 @@ export function renderBoard(options: BoardOptions): () => void {
     return stub;
   }
 
-  /** 底部固定区：金色主按钮「发布悬赏」（T-025 去副标语）。 */
+  /** 底部固定区：金色主按钮「发布委托」+ 次按钮「发布求接帖」。 */
   function buildFoot(): HTMLElement {
     const foot = el("footer", "board__foot");
     const publish = el("button", "primary board__publish");
@@ -379,12 +476,28 @@ export function renderBoard(options: BoardOptions): () => void {
     quill.dataset.slot = "icon-quill";
     quill.setAttribute("aria-hidden", "true");
     publish.appendChild(quill);
-    publish.appendChild(el("span", "board__publish-label", "发布悬赏"));
+    publish.appendChild(el("span", "board__publish-label", "发布委托"));
     publish.addEventListener("click", () => {
       pendingScroll = 0;
       go({ screen: "publish" });
     });
     foot.appendChild(publish);
+
+    const intent = el("button", "secondary board__publish-intent", "发布求接帖");
+    intent.type = "button";
+    intent.dataset.action = "publish-intent-entry";
+    intent.addEventListener("click", () => {
+      pendingScroll = 0;
+      clearTransient();
+      boardNotice = "请选择一条委托，点卡片或详情里的「发布求接帖」，填写技能、可投入时间和期望谢礼。";
+      if (state.screen !== "list" || state.tab !== "all") {
+        lastList = { screen: "list", tab: "all" };
+        state = { screen: "list", tab: "all" };
+        wantFocus = true;
+      }
+      render();
+    });
+    foot.appendChild(intent);
     return foot;
   }
 
@@ -415,7 +528,7 @@ export function renderBoard(options: BoardOptions): () => void {
     if (quest.publisher === "me") {
       tags.appendChild(el("span", "quest-badge quest-badge--mine", "我发布的"));
       if (quest.postedToNote === true) {
-        tags.appendChild(el("span", "quest-badge quest-badge--posted", "已发任务墙"));
+        tags.appendChild(el("span", "quest-badge quest-badge--posted", "已提交发布页"));
       }
     }
     mid.appendChild(tags);
@@ -437,14 +550,14 @@ export function renderBoard(options: BoardOptions): () => void {
     side.appendChild(reward);
 
     if (quest.publisher !== "me" && canAcceptQuest(quest, [])) {
-      const take = el("button", "quest-card__act quest-card__act--blue", "接取任务");
+      const take = el("button", "quest-card__act quest-card__act--blue", "发布求接帖");
       take.type = "button";
       take.dataset.action = "accept-card";
       take.dataset.questId = quest.id;
       take.disabled = intentBusy;
       take.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        void postAcceptIntent(quest.id);
+        go({ screen: "intent", questId: quest.id });
       });
       side.appendChild(take);
       const err = el("span", "err quest-card__err", intentErrorFor === quest.id ? intentError || "" : "");
@@ -489,11 +602,11 @@ export function renderBoard(options: BoardOptions): () => void {
     const tags = el("span", "quest-card__tags");
     tags.appendChild(el("span", "quest-badge quest-badge--pinned", "置顶 · 征集"));
     mid.appendChild(tags);
-    mid.appendChild(el("span", "quest-card__meta", "悬赏人发悬赏 · 冒险者接任务"));
+    mid.appendChild(el("span", "quest-card__meta", "悬赏人发布委托 · 冒险者发布求接帖"));
     card.appendChild(mid);
 
     const side = el("div", "quest-card__side");
-    const pub = el("button", "quest-card__act quest-card__act--gold", "发布悬赏");
+    const pub = el("button", "quest-card__act quest-card__act--gold", "发布委托");
     pub.type = "button";
     pub.dataset.action = "pinned-publish";
     pub.addEventListener("click", (ev) => {
@@ -503,14 +616,14 @@ export function renderBoard(options: BoardOptions): () => void {
     });
     side.appendChild(pub);
 
-    const take = el("button", "quest-card__act quest-card__act--blue", "接取任务");
+    const take = el("button", "quest-card__act quest-card__act--blue", "发布求接帖");
     take.type = "button";
     take.dataset.action = "accept-card";
     take.dataset.questId = quest.id;
     take.disabled = intentBusy;
     take.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      void postAcceptIntent(quest.id);
+      go({ screen: "intent", questId: quest.id });
     });
     side.appendChild(take);
 
@@ -604,7 +717,7 @@ export function renderBoard(options: BoardOptions): () => void {
     const pinned = isPinnedQuestId(quest.id);
 
     if (pinned) {
-      const pub = el("button", "secondary", "发布悬赏");
+      const pub = el("button", "secondary", "发布委托");
       pub.type = "button";
       pub.dataset.action = "pinned-publish";
       pub.addEventListener("click", () => {
@@ -613,11 +726,14 @@ export function renderBoard(options: BoardOptions): () => void {
       });
       actions.appendChild(pub);
 
-      const accept = el("button", "primary", "接取任务");
+      const accept = el("button", "primary", "发布求接帖");
       accept.type = "button";
       accept.dataset.action = "accept";
       accept.disabled = intentBusy;
-      accept.addEventListener("click", () => void postAcceptIntent(quest.id));
+      accept.addEventListener("click", () => {
+        pendingScroll = 0;
+        go({ screen: "intent", questId: quest.id });
+      });
       actions.appendChild(accept);
 
       const err = el("p", "err", intentErrorFor === quest.id ? intentError || "" : "");
@@ -628,12 +744,12 @@ export function renderBoard(options: BoardOptions): () => void {
         actions.appendChild(buildCommentGuide(quest));
         if (saveFallback && canSaveImage()) appendSaveFallback(actions, quest, err);
       }
-      appendShare(actions);
+      appendShare(actions, quest);
       return actions;
     }
 
     if (quest.publisher === "me") {
-      const post = el("button", "primary", "再发一次到小红书");
+      const post = el("button", "primary", "提交到小红书发布页");
       post.type = "button";
       post.dataset.action = "post-note";
       post.disabled = postBusy;
@@ -642,7 +758,11 @@ export function renderBoard(options: BoardOptions): () => void {
 
       if (quest.postedToNote === true) {
         actions.appendChild(
-          el("p", "quest-actions__hint quest-actions__hint--posted", "已发过小红书 · 以实际发布结果为准"),
+          el(
+            "p",
+            "quest-actions__hint quest-actions__hint--posted",
+            "已提交过发布页（不代表审核通过）· 是否发布以小红书为准",
+          ),
         );
       }
 
@@ -651,25 +771,72 @@ export function renderBoard(options: BoardOptions): () => void {
       actions.appendChild(err);
 
       if (saveFallback && canSaveImage()) appendSaveFallback(actions, quest, err);
-      appendShare(actions);
+
+      // 50 条上限整理入口：确认删除本机记录，释放名额；不影响已发布的小红书笔记。
+      const delBtn = el("button", "secondary", "删除本机委托…");
+      delBtn.type = "button";
+      delBtn.dataset.action = "delete-quest";
+      delBtn.addEventListener("click", () => {
+        deleteError = null;
+        confirmDeleteId = quest.id;
+        render();
+      });
+      actions.appendChild(delBtn);
+      if (confirmDeleteId === quest.id) {
+        const confirm = el("div", "delete-confirm");
+        confirm.dataset.role = "delete-confirm";
+        confirm.appendChild(
+          el("p", "quest-actions__hint", "确认删除这条本机委托？会释放 1 个名额；小红书上已发布的笔记不会被删除。"),
+        );
+        const yes = el("button", "primary", "确认删除");
+        yes.type = "button";
+        yes.dataset.action = "delete-confirm";
+        yes.disabled = postBusy;
+        yes.addEventListener("click", () => void confirmDelete(quest.id));
+        confirm.appendChild(yes);
+        const no = el("button", "secondary", "取消");
+        no.type = "button";
+        no.dataset.action = "delete-cancel";
+        no.addEventListener("click", () => {
+          confirmDeleteId = null;
+          deleteError = null;
+          render();
+        });
+        confirm.appendChild(no);
+        if (deleteError) {
+          const derr = el("p", "err", deleteError);
+          derr.dataset.err = "delete";
+          confirm.appendChild(derr);
+        }
+        actions.appendChild(confirm);
+      } else if (deleteError) {
+        const derr = el("p", "err", deleteError);
+        derr.dataset.err = "delete";
+        actions.appendChild(derr);
+      }
+
+      appendShare(actions, quest);
       return actions;
     }
     if (quest.acceptedBy === "me") {
       actions.appendChild(el("p", "quest-actions__hint", "已接取（我）"));
-      appendShare(actions);
+      appendShare(actions, quest);
       return actions;
     }
     if (!canAcceptQuest(quest, [])) {
       actions.appendChild(el("p", "quest-actions__hint", "已被接取（公会委托）"));
-      appendShare(actions);
+      appendShare(actions, quest);
       return actions;
     }
 
-    const accept = el("button", "primary", "接取任务");
+    const accept = el("button", "primary", "发布求接帖");
     accept.type = "button";
     accept.dataset.action = "accept";
     accept.disabled = intentBusy;
-    accept.addEventListener("click", () => void postAcceptIntent(quest.id));
+    accept.addEventListener("click", () => {
+      pendingScroll = 0;
+      go({ screen: "intent", questId: quest.id });
+    });
     actions.appendChild(accept);
 
     const err = el("p", "err", intentErrorFor === quest.id ? intentError || "" : "");
@@ -680,19 +847,19 @@ export function renderBoard(options: BoardOptions): () => void {
       actions.appendChild(buildCommentGuide(quest));
       if (saveFallback && canSaveImage()) appendSaveFallback(actions, quest, err);
     }
-    appendShare(actions);
+    appendShare(actions, quest);
     return actions;
   }
 
-  /** T-022 详情底部次要「分享给好友」：9.53+ 才显示；一行提示，不承诺送达。 */
-  function appendShare(actions: HTMLElement): void {
+  /** 详情底部「分享公会」：优先分享实际卡片图片，平台不支持/失败时降级分享小工具卡片，再不行提示保存卡片。 */
+  function appendShare(actions: HTMLElement, quest: Quest): void {
     if (!canShare()) return;
     const wrap = el("div", "detail-share");
-    const btn = el("button", "secondary detail-share__btn", shareBusy ? "正在打开分享…" : "分享给好友");
+    const btn = el("button", "secondary detail-share__btn", shareBusy ? "正在打开分享…" : "分享公会");
     btn.type = "button";
     btn.dataset.action = "share-card";
     btn.disabled = shareBusy;
-    btn.addEventListener("click", () => void shareCard());
+    btn.addEventListener("click", () => void shareCard(quest));
     wrap.appendChild(btn);
     if (shareNotice) {
       const note = el("p", "detail-share__notice", shareNotice);
@@ -703,22 +870,40 @@ export function renderBoard(options: BoardOptions): () => void {
     actions.appendChild(wrap);
   }
 
-  async function shareCard(): Promise<void> {
+  async function shareCard(quest: Quest): Promise<void> {
     if (shareBusy || destroyed) return;
     shareBusy = true;
     shareNotice = null;
     render();
+    let imageOk = false;
+    try {
+      const card = await cardGenerator(quest, nickname);
+      if (destroyed) return;
+      if (card.ok) {
+        const imgRes = await shareCardImage(card.dataUrl);
+        if (destroyed) return;
+        imageOk = imgRes.ok;
+      }
+    } catch {
+      imageOk = false;
+    }
+    if (imageOk) {
+      shareBusy = false;
+      shareNotice = "已打开分享面板，可分享这张公会卡片图片；是否送达以小红书为准。";
+      if (state.screen === "detail") render();
+      return;
+    }
     const res = await shareMiniTool({ type: "card" });
     if (destroyed) return;
     shareBusy = false;
     if (res.ok) {
-      shareNotice = "已打开分享面板，是否送达以小红书为准。";
+      shareNotice = "当前版本不能直接分享图片，已改为分享「冒险者公会」小工具卡片；是否送达以小红书为准。";
     } else if (res.reason === "rate-limited") {
       shareNotice = "今天的分享次数到上限了，明天再试吧。";
     } else if (res.reason === "blocked") {
-      shareNotice = "当前容器打不开分享面板，请在全屏页面里再试。";
+      shareNotice = "当前容器打不开分享面板，请在全屏页面里再试；也可以保存卡片到相册。";
     } else {
-      shareNotice = "分享面板暂时打不开，可稍后再试。";
+      shareNotice = "分享面板暂时打不开，可稍后再试，或保存卡片到相册。";
     }
     if (state.screen === "detail") render();
   }
@@ -845,7 +1030,7 @@ export function renderBoard(options: BoardOptions): () => void {
     if (err) err.textContent = "";
 
     let media: { media_type: "image"; cover_image_url: string }[] | undefined;
-    const card = await buildQuestCardDataUrl(quest, nickname);
+    const card = await cardGenerator(quest, nickname);
     if (card.ok) {
       const tempPath = await writeTempImage(card.dataUrl);
       if (destroyed) return;
@@ -870,83 +1055,289 @@ export function renderBoard(options: BoardOptions): () => void {
     if (err) err.textContent = commentError;
   }
 
+  /** 进详情并展示求接失败/成功提示（不丢 comment-guide 草稿）。 */
+  function showIntentResult(questId: string, notice: string | null, error: string | null): void {
+    publishedNotice = null;
+    intentNotice = notice;
+    intentError = error;
+    intentErrorFor = error ? questId : null;
+    intentFallbackFor = error ? questId : null;
+    saveFallback = error ? canSaveImage() : false;
+    shareNotice = null;
+    postNotice = null;
+    postError = null;
+    commentError = null;
+    boardNotice = null;
+    confirmDeleteId = null;
+    deleteError = null;
+    intentBusy = false;
+    intentBusyState = false;
+    state = { screen: "detail", id: questId };
+    wantFocus = true;
+    render();
+  }
+
   /**
-   * T-022 接取意向：生成任务详情卡片 → postNote 带标题/正文（accept-intent）→ 成功记事件并提示；
-   * 不写 guild:v1:accepted、不记 quest_accepted；失败/不可用时才显示 comment-guide 降级与相册兜底。
+   * T-030 求接表单：先生成并保存本机 generated 记录 → 生成求接名片 → postNote；
+   * 只有发布页唤起成功才 mark submitted；取消/失败保留待提交并打开可复制留言草稿。
    */
-  async function postAcceptIntent(id: string): Promise<void> {
-    if (intentBusy || destroyed) return;
-    const quest = resolveQuest(id);
-    if (!quest || quest.publisher === "me") return;
-    if (!canAcceptQuest(quest, [])) return;
-
-    intentNotice = null;
-    intentError = null;
-    intentErrorFor = null;
-    intentFallbackFor = null;
-    saveFallback = false;
-    intentBusy = true;
-
-    const btns = Array.prototype.slice.call(
-      main.querySelectorAll('[data-action="accept"], [data-action="accept-card"]'),
-    ) as HTMLButtonElement[];
-    btns.forEach((b) => {
-      b.disabled = true;
+  function buildIntentForm(scroll: HTMLElement, questId: string): void {
+    const back = el("button", "secondary board__back", "← 返回委托详情");
+    back.type = "button";
+    back.dataset.action = "back-detail";
+    back.addEventListener("click", () => {
+      pendingScroll = 0;
+      go({ screen: "detail", id: questId });
     });
-    const errNodes = Array.prototype.slice.call(
-      main.querySelectorAll('[data-err="accept"]'),
-    ) as HTMLElement[];
-    errNodes.forEach((n) => {
-      n.textContent = "";
-    });
+    scroll.appendChild(back);
 
-    const fail = (message: string): void => {
-      if (destroyed) return;
-      intentBusy = false;
-      intentError = message;
-      intentErrorFor = id;
-      intentFallbackFor = id;
-      saveFallback = canSaveImage();
-      render();
+    const quest = resolveQuest(questId);
+    if (!quest || quest.publisher === "me" || !canAcceptQuest(quest, [])) {
+      scroll.appendChild(buildPanelHead("无法发布求接帖"));
+      const stub = el("section", "stub");
+      stub.appendChild(el("p", "stub__title", "这条委托现在不能发布求接帖"));
+      scroll.appendChild(stub);
+      return;
+    }
+
+    scroll.appendChild(buildPanelHead("发布求接帖"));
+    scroll.appendChild(
+      el("p", "notice", "想接的委托：" + quest.title + " · 悬赏人：" + publisherLabel(quest, nickname)),
+    );
+    scroll.appendChild(
+      el(
+        "p",
+        "notice publish__rules",
+        "本工具只在本机生成与保存分享卡片，不提供交易、担保、支付或履约；请勿填写隐私及联系方式。",
+      ),
+    );
+
+    const existing = intentRecords.filter((r) => r.questId === questId && r.status === "generated")[0];
+    const form = el("form", "form intent__form");
+    form.setAttribute("novalidate", "");
+    form.dataset.form = "intent";
+
+    const skill = el("input", "field__input");
+    skill.type = "text";
+    skill.name = "skill";
+    skill.maxLength = INTENT_SKILL_MAX;
+    skill.placeholder = "例如：像素头像绘制、简单网页修改";
+    skill.value = existing ? existing.skill : "";
+    const availability = el("input", "field__input");
+    availability.type = "text";
+    availability.name = "availability";
+    availability.maxLength = INTENT_TIME_MAX;
+    availability.placeholder = "例如：今晚 2 小时 / 周末全天";
+    availability.value = existing ? existing.availability : "近期可投入，具体可商量";
+    const reward = el("input", "field__input");
+    reward.type = "text";
+    reward.name = "reward";
+    reward.maxLength = INTENT_REWARD_MAX;
+    reward.placeholder = "例如：一杯热可可 / 小额红包";
+    reward.value = existing ? existing.reward : quest.rewardLabel;
+
+    const attachField = (
+      labelText: string,
+      control: HTMLInputElement,
+      fieldName: string,
+      max: number,
+      hint: string,
+    ): void => {
+      const field = el("label", "field field--counted");
+      field.dataset.field = fieldName;
+      field.appendChild(el("span", "field__label", labelText));
+      field.appendChild(control);
+      const count = el("span", "counter", control.value.length + "/" + max);
+      field.appendChild(count);
+      control.addEventListener("input", () => {
+        count.textContent = control.value.length + "/" + max;
+        const slot = form.querySelector('[data-err="' + fieldName + '"]');
+        if (slot) slot.textContent = "";
+      });
+      form.appendChild(field);
+      form.appendChild(el("p", "field__hint", hint));
+      const err = el("p", "err");
+      err.dataset.err = fieldName;
+      form.appendChild(err);
     };
 
-    if (!canPostNote()) {
-      fail("当前版本不支持唤起笔记发布页；可在下方复制留言，到小红书评论区联系悬赏人。");
-      return;
-    }
+    attachField("技能 / 能做的工作", skill, "skill", INTENT_SKILL_MAX, "写清你会做什么，方便悬赏人判断。");
+    attachField("可投入时间", availability, "availability", INTENT_TIME_MAX, "写清你能投入的时段和时长。");
+    attachField("期望谢礼", reward, "reward", INTENT_REWARD_MAX, "写清你希望得到的谢礼（仅作展示，不由本工具担保）。");
 
-    const card = await cardGenerator(quest, nickname);
-    if (destroyed) return;
-    if (!card.ok) {
-      fail("这张卡片没能生成（当前环境不支持画布），可先在下方复制留言，到小红书评论区联系悬赏人。");
-      return;
-    }
+    const formErr = el("p", "err");
+    formErr.dataset.err = "form";
+    form.appendChild(formErr);
 
-    const tempPath = await writeTempImage(card.dataUrl);
-    if (destroyed) return;
-    const imageUrl = tempPath || card.dataUrl;
-    const res = await postQuestNote({
-      title: buildNoteTitle(quest, "accept-intent"),
-      content: buildNoteContent(quest, nickname, "accept-intent"),
-      tags: NOTE_TOPIC,
-      pageType: "photo_publish",
-      mediaInfo: { image_resources: [{ url: imageUrl }] },
-    });
-    if (destroyed) return;
+    const submit = el("button", "primary", intentBusyState ? "正在发布…" : "生成求接名片并去发布");
+    submit.type = "submit";
+    submit.dataset.action = "intent-submit";
+    submit.disabled = intentBusyState || intentBusy;
+    form.appendChild(submit);
 
-    if (!res.ok) {
-      fail(
-        res.reason === "unavailable"
-          ? "当前版本不支持唤起笔记发布页；可在下方复制留言，到小红书评论区联系悬赏人。"
-          : "没能唤起笔记发布页，请再试一次；也可以在下方复制留言联系悬赏人。",
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      if (intentBusy || destroyed) return;
+      const details: IntentNoteDetails = {
+        skill: skill.value.trim(),
+        availability: availability.value.trim(),
+        reward: reward.value.trim(),
+      };
+      let hasErr = false;
+      const setErr = (name: string, msg: string): void => {
+        const slot = form.querySelector('[data-err="' + name + '"]');
+        if (slot) slot.textContent = msg;
+        if (msg) hasErr = true;
+      };
+      setErr("skill", details.skill ? (details.skill.length > INTENT_SKILL_MAX ? "技能说明太长了" : "") : "请填写技能 / 能做的工作");
+      setErr("availability", details.availability ? "" : "请填写可投入时间");
+      setErr("reward", details.reward ? "" : "请填写期望谢礼");
+      if (hasErr) return;
+
+      intentBusy = true;
+      intentBusyState = true;
+      submit.disabled = true;
+      submit.textContent = "正在保存…";
+      formErr.textContent = "";
+      const createdAt = nowFn();
+      void saveGeneratedIntent(store, {
+        questId: quest.id,
+        questTitle: quest.title,
+        category: quest.category,
+        skill: details.skill,
+        availability: details.availability,
+        reward: details.reward,
+        createdAt,
+      }).then(
+        async (saved) => {
+          if (destroyed) return;
+          if (!saved.ok) {
+            intentBusy = false;
+            intentBusyState = false;
+            submit.disabled = false;
+            submit.textContent = "生成求接名片并去发布";
+            formErr.textContent =
+              saved.reason === "read-failed"
+                ? "读取本机求接记录失败，未覆盖原记录；表单内容已保留，请稍后重试。"
+                : saved.reason === "full"
+                  ? "本机求接记录已满，请先整理后再试；表单内容已保留。"
+                  : "本机求接记录没保存成功；表单内容已保留，请再试一次。";
+            return;
+          }
+          intentRecords = saved.intents;
+          const owner = cardOwner();
+          const card = await intentCardGenerator({
+            quest,
+            owner,
+            details,
+            createdAt,
+          });
+          if (destroyed) return;
+          if (!card.ok) {
+            intentBusy = false;
+            intentBusyState = false;
+            submit.disabled = false;
+            submit.textContent = "生成求接名片并去发布";
+            formErr.textContent = "已保存本机待提交记录，但名片没能生成（当前环境不支持画布）；可稍后重试。";
+            return;
+          }
+          if (!canPostNote()) {
+            showIntentResult(
+              quest.id,
+              null,
+              "已生成并保存本机待提交记录，但当前版本不支持唤起发布页；可在下方复制留言草稿，或稍后重试。",
+            );
+            return;
+          }
+          const tempPath = await writeTempImage(card.dataUrl);
+          if (destroyed) return;
+          const res = await postQuestNote({
+            title: buildNoteTitle(quest, "accept-intent"),
+            content: buildIntentNoteContent(quest, nickname, details),
+            tags: NOTE_TOPIC,
+            pageType: "photo_publish",
+            mediaInfo: { image_resources: [{ url: tempPath || card.dataUrl }] },
+          });
+          if (destroyed) return;
+          if (!res.ok) {
+            const msg =
+              res.reason === "cancelled"
+                ? "已生成并保存本机待提交记录；已取消发布（取消不算成功），可重试，或在下方复制留言草稿。"
+                : res.reason === "unavailable"
+                  ? "已生成并保存本机待提交记录，但当前版本不支持唤起发布页；可在下方复制留言草稿。"
+                  : "已生成并保存本机待提交记录，但没能提交到小红书发布页；可在下方复制留言草稿，或回详情重试。";
+            showIntentResult(quest.id, null, msg);
+            return;
+          }
+          const marked = await markIntentSubmitted(store, quest.id, nowFn());
+          if (destroyed) return;
+          if (marked.ok) intentRecords = marked.intents;
+          void appendEvent(store, "quest_accept_intent_posted");
+          showIntentResult(
+            quest.id,
+            marked.ok
+              ? "已提交到小红书发布页：笔记已提交但不代表审核通过，是否发布以小红书为准。"
+              : "已提交到小红书发布页（不代表审核通过）；本机求接记录状态没保存成功，刷新后可能仍显示待提交。",
+            null,
+          );
+        },
+        () => {
+          if (destroyed) return;
+          intentBusy = false;
+          intentBusyState = false;
+          submit.disabled = false;
+          submit.textContent = "生成求接名片并去发布";
+          formErr.textContent = "保存失败，表单内容已保留，请再试一次。";
+        },
       );
+    });
+    scroll.appendChild(form);
+  }
+
+  /** 确认删除一条本机委托并释放名额；读取失败不写。 */
+  async function confirmDelete(id: string): Promise<void> {
+    if (destroyed) return;
+    deleteError = null;
+    const res = await deleteStoredQuest(store, id);
+    if (destroyed) return;
+    if (!res.ok) {
+      deleteError =
+        res.reason === "read-failed"
+          ? "读取本机委托失败，未删除任何记录；请稍后重试。"
+          : res.reason === "write-failed"
+            ? "删除没保存成功，本机记录仍在；请再试一次。"
+            : "本机找不到这条委托，可能已被删除。";
+      render();
       return;
     }
-
-    intentBusy = false;
-    intentNotice = "已唤起小红书发布页，发布结果以小红书为准。";
-    void appendEvent(store, "quest_accept_intent_posted");
+    localQuests = res.quests;
+    merged = mergeQuests(SEED_QUESTS, localQuests);
+    refreshQuests();
+    confirmDeleteId = null;
+    clearTransient();
+    boardNotice = "已删除本机委托「" + res.quest.title + "」，释放 1 个名额；小红书已发布的笔记不会被删除。";
+    lastList = { screen: "list", tab: "mine" };
+    state = { screen: "list", tab: "mine" };
+    wantFocus = true;
     render();
+  }
+
+  async function reloadLocal(): Promise<void> {
+    const results = await Promise.all([loadStoredQuestsResult(store), loadIntentsResult(store)]);
+    if (destroyed) return;
+    const q = results[0];
+    const i = results[1];
+    questsReadFailed = q.state === "read-failed";
+    if (!questsReadFailed) {
+      localQuests = q.quests.filter(isQuest).filter((item) => item.publisher === "me");
+      merged = mergeQuests(SEED_QUESTS, localQuests);
+      refreshQuests();
+    }
+    if (i.state !== "read-failed") intentRecords = i.intents;
+    if (state.screen !== "publish" && state.screen !== "intent") {
+      pendingScroll = state.screen === "list" ? currentScroll() : null;
+      render();
+    }
   }
 
   /**
@@ -960,6 +1351,7 @@ export function renderBoard(options: BoardOptions): () => void {
 
     postNotice = null;
     postError = null;
+    postFailFor = null;
     saveFallback = false;
     postBusy = true;
     const btn = main.querySelector('[data-action="post-note"]') as HTMLButtonElement | null;
@@ -974,13 +1366,15 @@ export function renderBoard(options: BoardOptions): () => void {
       render();
     }
 
-    const fail = (message: string): void => {
+    const fail = (reason: "unavailable" | "failed" | "cancelled", message: string): void => {
       if (destroyed) return;
       postBusy = false;
       postError = message;
+      postFailFor = id;
       saveFallback = canSaveImage();
+      if (reason === "cancelled") postNotice = { kind: "cancelled", text: message };
       if (source === "publish") {
-        publishedNotice = (publishedNotice ? publishedNotice + " " : "") + "未唤起：" + message;
+        publishedNotice = (publishedNotice ? publishedNotice + " " : "") + message;
         render();
       } else {
         if (btn) btn.disabled = false;
@@ -990,14 +1384,17 @@ export function renderBoard(options: BoardOptions): () => void {
     };
 
     if (!canPostNote()) {
-      fail("当前版本不支持唤起笔记发布页；可以先保存卡片图片，再在小红书里手动发布笔记。");
+      fail(
+        "unavailable",
+        "没有提交到小红书：当前版本不支持唤起发布页；本机记录已保存，可保存卡片后手动发布。",
+      );
       return;
     }
 
     const card = await cardGenerator(quest, nickname);
     if (destroyed) return;
     if (!card.ok) {
-      fail("这张卡片没能生成（当前环境不支持画布），换台设备再试。");
+      fail("failed", "没有提交到小红书：卡片没能生成（当前环境不支持画布）；本机记录已保存，可换台设备再试。");
       return;
     }
 
@@ -1014,11 +1411,16 @@ export function renderBoard(options: BoardOptions): () => void {
     if (destroyed) return;
 
     if (!res.ok) {
-      fail(
-        res.reason === "unavailable"
-          ? "当前版本不支持唤起笔记发布页；可以先保存卡片图片，再在小红书里手动发布笔记。"
-          : "没能唤起笔记发布页，请再试一次；也可以先保存卡片图片再手动发布。",
-      );
+      if (res.reason === "cancelled") {
+        fail("cancelled", "已取消发布：没有提交到小红书（取消不算成功）；本机记录已保存，可重试或保存卡片。");
+      } else if (res.reason === "unavailable") {
+        fail(
+          "unavailable",
+          "没有提交到小红书：当前版本不支持唤起发布页；本机记录已保存，可保存卡片后手动发布。",
+        );
+      } else {
+        fail("failed", "没有提交到小红书：没能唤起发布页；本机记录已保存，可重试或保存卡片手动发布。");
+      }
       return;
     }
 
@@ -1026,7 +1428,7 @@ export function renderBoard(options: BoardOptions): () => void {
     const marked = await markPostedToNote(store, quest.id);
     if (destroyed) return;
     postBusy = false;
-    const okText = "已唤起小红书发布页，发布结果以小红书为准。";
+    const okText = "已提交到小红书发布页：笔记已提交但不代表审核通过，是否发布以小红书为准。";
     postNotice = { kind: "posted", text: okText };
     if (source === "publish") publishedNotice = (publishedNotice ? publishedNotice + " " : "") + okText;
 
@@ -1041,7 +1443,13 @@ export function renderBoard(options: BoardOptions): () => void {
     }
 
     if (marked.reason === "write-failed") {
-      postError = "发布页已唤起；本地「已发小红书」标记没保存成功（不影响发布页，刷新后可能看不到标记）。";
+      postError = "发布页已唤起；本地「已提交发布页」标记没保存成功（不影响发布页，刷新后可能看不到标记）。";
+      if (source === "publish") publishedNotice = (publishedNotice ? publishedNotice + " " : "") + postError;
+      render();
+      return;
+    }
+    if (marked.reason === "read-failed") {
+      postError = "发布页已唤起；但读取本机记录失败，没能保存「已提交」标记（原记录未覆盖，刷新后可重试）。";
       if (source === "publish") publishedNotice = (publishedNotice ? publishedNotice + " " : "") + postError;
       render();
       return;
@@ -1090,7 +1498,7 @@ export function renderBoard(options: BoardOptions): () => void {
     backList.addEventListener("click", () => goList({ ...lastList }));
     scroll.appendChild(backList);
 
-    scroll.appendChild(buildPanelHead("发布任务"));
+    scroll.appendChild(buildPanelHead("发布委托"));
 
     const sheet = el("div", "board__sheet");
     scroll.appendChild(sheet);
@@ -1100,17 +1508,23 @@ export function renderBoard(options: BoardOptions): () => void {
       existingIds: quests.map((q) => q.id),
       max: options.localMax,
       now: options.now,
+      onManage: () => {
+        pendingScroll = 0;
+        goList({ screen: "list", tab: "mine" });
+      },
       onPublished: (payload: PublishedPayload) => {
         if (destroyed) return;
         localQuests = payload.quests;
         merged = mergeQuests(SEED_QUESTS, localQuests);
         refreshQuests();
+        questsReadFailed = false;
+        clearTransient();
         const parts: string[] = [];
-        if (payload.reset) parts.push("原记录已损坏，已重置为这条新任务。");
+        if (payload.reset) parts.push("原记录已损坏，已重置为这条新委托。");
         parts.push(
-          "已发布：" +
+          "已保存到本机：" +
             payload.quest.title +
-            (payload.lostOnReload ? "（当前环境不支持本地保存，刷新后会丢失）" : "（排在列表最前）"),
+            (payload.lostOnReload ? "（当前环境不支持本地保存，刷新后会丢失）" : "（排在列表最前；尚未提交到小红书）"),
         );
         publishedNotice = parts.join(" ");
         lastList = { screen: "list", tab: "mine" };
@@ -1149,21 +1563,27 @@ export function renderBoard(options: BoardOptions): () => void {
   root.appendChild(main);
   render();
 
-  // 加载本机发布的任务，到达后合并重绘（保持当前 Tab / 详情与滚动位置）；旧 accepted 记录不再读取展示。
-  void Promise.all([loadStoredQuests(store)]).then(
-    ([stored]) => {
+  // 加载本机发布任务与求接记录（读取失败不当空数组，不写回，显示重试）。
+  void Promise.all([loadStoredQuestsResult(store), loadIntentsResult(store)]).then(
+    ([storedRes, intentsRes]) => {
       if (destroyed) return;
-      const kept = stored.filter(isQuest);
-      localQuests = kept;
-      merged = mergeQuests(SEED_QUESTS, kept);
-      refreshQuests();
-      // 正在发布表单里时不重绘（免得顶掉输入）；列表 / 详情照常刷新。
-      if (state.screen === "publish") return;
+      questsReadFailed = storedRes.state === "read-failed";
+      if (!questsReadFailed) {
+        const kept = storedRes.quests.filter(isQuest);
+        localQuests = kept;
+        merged = mergeQuests(SEED_QUESTS, kept);
+        refreshQuests();
+      }
+      if (intentsRes.state !== "read-failed") intentRecords = intentsRes.intents;
+      // 正在发布/求接表单里时不重绘（免得顶掉输入）；列表 / 详情照常刷新。
+      if (state.screen === "publish" || state.screen === "intent") return;
       pendingScroll = state.screen === "list" ? currentScroll() : null;
       render();
     },
     () => {
-      // 读取失败保持种子列表，不弹错（store 自身已容错）。
+      if (destroyed) return;
+      questsReadFailed = true;
+      if (state.screen !== "publish" && state.screen !== "intent") render();
     },
   );
 

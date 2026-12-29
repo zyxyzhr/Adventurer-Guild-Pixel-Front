@@ -56,12 +56,16 @@ beforeEach(() => {
 });
 
 describe("角色创建流程（T-017 名册选择）", () => {
-  it("默认选中名册第 1 个（standard-r1c1 优先）；创建 → 保存 → 重载后直接进入大厅", async () => {
+  it("默认选中名册中随机一个可改角色，昵称预填可改；创建 → 保存 → 重载后直接进入大厅", async () => {
     const root = newRoot();
     await startApp(root, await createStore(), OPTS);
     expect(root.textContent).toContain("创建你的冒险者");
+    expect(root.textContent).toContain("创建像素角色，生成专属委托卡");
     expect(root.querySelectorAll(".roster__card").length).toBe(2);
-    expect(root.querySelector(".roster__card.is-on")?.getAttribute("data-char-id")).toBe("standard-r1c1");
+    const on = root.querySelector(".roster__card.is-on");
+    expect(on).toBeTruthy();
+    expect(["standard-r1c1", "standard-r1c2"]).toContain(on?.getAttribute("data-char-id"));
+    expect((root.querySelector("#nickname") as HTMLInputElement).value.length).toBeGreaterThan(0);
     expect(root.querySelector("canvas")).toBeTruthy();
 
     fillForm(root, "小冒险家", "standard-r1c2");
@@ -446,10 +450,11 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     expect(root.textContent).toContain("人类 · 男 · 短发 · 布衣 · 剑士");
     expect(root.textContent).toContain("冒险等级 Lv.1 · 见习");
     expect(root.textContent).toContain("我发布的 0 条");
-    expect(root.textContent).toContain("我接取的 0 条");
-    expect(root.textContent).toContain("还没有发布过悬赏");
-    expect(root.textContent).toContain("还没有接取记录");
+    expect(root.textContent).toContain("我的求接 0 条（已提交 0）");
+    expect(root.textContent).toContain("还没有发布过委托");
+    expect(root.textContent).toContain("还没有发布过求接帖");
     expect(root.querySelector('[data-role="disclosure"]')).toBeNull();
+    expect(root.querySelector(".profile-disclosure")?.textContent).toContain("不会同步给其他人");
     expect(root.textContent).not.toContain("本地统计");
 
     (root.querySelector('[data-action="back"]') as HTMLButtonElement).click();
@@ -460,22 +465,23 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     expect(root.querySelector(".quest-card--pinned")).toBeTruthy();
     (root.querySelector('[data-quest-id="pinned-recruit"]') as HTMLButtonElement).click();
     const accept = root.querySelector('[data-action="accept"]') as HTMLButtonElement;
-    expect(accept).toBeTruthy();
+    expect(accept.textContent).toBe("发布求接帖");
     accept.click();
-    // 无小红书能力（jsdom）：走降级，不写 accepted
-    await vi.waitFor(() => {
-      expect(root.querySelector('[data-role="comment-guide"]')).not.toBeNull();
-    });
+    // 求接改为独立表单屏（P0）：不再直接唤起发布页，也不写旧 accepted；表单默认值可编辑
+    expect(root.querySelector('[data-form="intent"]')).toBeTruthy();
+    expect(root.querySelector('[data-action="intent-submit"]')).toBeTruthy();
     expect(localStorage.getItem("guild:v1:accepted")).toBeNull();
-    expect(root.querySelector('[data-action="accept"]')).toBeTruthy();
-    expect(root.querySelector('[data-notice="accept-intent"]')).toBeNull();
     expect(localStorage.getItem("guild:v1:quests")).toBeNull();
 
-    (root.querySelector('[data-action="back-list"]') as HTMLButtonElement).click();
+    // 返回列表：我的委托仍为空，空态保留
+    (root.querySelector('[data-action="close-board"]') as HTMLButtonElement).click();
+    expect(root.querySelector(".scene")).toBeTruthy();
+    (root.querySelector('[data-hotspot="board"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector(".board")).toBeTruthy());
     (root.querySelector('[data-tab="mine"]') as HTMLButtonElement).click();
     expect((root.querySelector('[data-view="board"]') as HTMLElement).dataset.count).toBe("0");
     expect(root.querySelector('[data-role="accept-guide"]')).toBeNull();
-    expect(root.querySelector(".board__empty")?.textContent).toContain("还没有发布过悬赏");
+    expect(root.querySelector(".board__empty")?.textContent).toContain("还没有发布过委托");
 
     await vi.waitFor(() => {
       const raw = localStorage.getItem("guild:v1:events") || "";
@@ -492,10 +498,10 @@ describe("S2 公会场景 v2 与视图切换（T-017）", () => {
     (root2.querySelector(".scene__profile") as HTMLButtonElement).click();
     await vi.waitFor(() => {
       expect(root2.textContent).toContain("我发布的 0 条");
-      expect(root2.textContent).toContain("我接取的 0 条");
+      expect(root2.textContent).toContain("我的求接 0 条（已提交 0）");
     });
     expect(root2.textContent).toContain("冒险等级 Lv.1 · 见习");
-    expect(root2.textContent).toContain("还没有接取记录");
+    expect(root2.textContent).toContain("还没有发布过求接帖");
     localStorage.removeItem("guild:v1:accepted");
     localStorage.removeItem("guild:v1:events");
   });
@@ -512,7 +518,7 @@ describe("大厅舞台底座与摇杆常驻样式（T-020 / D-030）", () => {
     const frameBlock = css.slice(css.indexOf("\n.scene__frame {"), css.indexOf("\n.scene__canvas {"));
     expect(frameBlock).toContain("box-shadow: 0 6px 0 hsl(15 30% 20%)");
     const joyBlock = css.slice(css.indexOf("\n.joystick {"), css.indexOf("\n.joystick__base {"));
-    expect(joyBlock).toContain("bottom: calc(34px + env(safe-area-inset-bottom, 0px))");
+    expect(joyBlock).toContain("bottom: calc(34px + var(--xhs-bottom-safe))");
     expect(joyBlock).toContain("display: block");
     expect(joyBlock).toContain("opacity: 0.28");
     expect(joyBlock).not.toContain("display: none");
@@ -522,13 +528,38 @@ describe("大厅舞台底座与摇杆常驻样式（T-020 / D-030）", () => {
     // 交互键在右下并避让底部安全区
     const actionBlock = css.slice(css.indexOf("\n.scene__action {"), css.indexOf("\n.scene__action[aria-hidden"));
     expect(actionBlock).toContain("right: 22px");
-    expect(actionBlock).toContain("env(safe-area-inset-bottom, 0px)");
+    expect(actionBlock).toContain("calc(26px + var(--xhs-bottom-safe))");
     // T-027：提示胶囊锚定目标上方（默认 top/translate，JS 写 left/top），不再固定在底部中央。
     const hintBlock = css.slice(css.indexOf("\n.scene__hint {"), css.indexOf("\n.scene__hint[hidden]"));
     expect(hintBlock).toContain("transform: translate(-50%, -100%)");
     expect(hintBlock).toContain("top: 10%");
     expect(hintBlock).not.toContain("bottom: 24%");
     expect(sceneBlock).toContain("touch-action: none");
+  });
+
+  it("WebView 61 兼容：无 inset/min/gap 硬依赖，安全区有基础值 + env 分层升级，旧内核有宽度与间距回退", () => {
+    const css = readFileSync(resolve(__dirname, "../src/style.css"), "utf8");
+    expect(css).not.toContain("inset:");
+    expect(css).toContain("--xhs-top-safe: 56px;");
+    expect(css).toContain("--xhs-bottom-safe: 0px;");
+    expect(css).toContain("@supports (padding-top: env(safe-area-inset-top))");
+    expect(css).toContain("--xhs-top-safe: calc(env(safe-area-inset-top, 0px) + 56px)");
+    expect(css).toContain("--xhs-bottom-safe: env(safe-area-inset-bottom, 0px)");
+    expect(css).toContain("@supports (padding-top: constant(safe-area-inset-top))");
+    expect(css).toContain("@supports not (aspect-ratio: 1 / 1)");
+    expect(css).toContain("@supports not (width: min(1px, 2px))");
+    expect(css).toContain("@supports not (row-gap: 1px)");
+    // 入场页 360x640 回退宽度：按视口减安全区乘比例，不会把底部按钮裁掉
+    expect(css).toContain("width: calc((100vh - var(--xhs-top-safe) - var(--xhs-bottom-safe)) * 0.55102);");
+    // 旧内核规则块在 @supports 内，不得裸写 min() 作为唯一宽度
+    const fallbackBlock = css.slice(css.indexOf("@supports not (width: min(1px, 2px))"));
+    expect(fallbackBlock).toContain(".waiting__bar");
+    expect(fallbackBlock).toContain("width: 66%");
+    expect(fallbackBlock).toContain("max-width: 240px");
+    expect(fallbackBlock).toContain(".profile__panel");
+    expect(fallbackBlock).toContain("width: 92vw");
+    expect(fallbackBlock).toContain(".npc-dialog__card");
+    expect(fallbackBlock).toContain("width: 48vw");
   });
 });
 

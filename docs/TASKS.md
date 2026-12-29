@@ -503,6 +503,7 @@
 - **验证**：`pnpm verify` 25 文件 / 272 用例 PASS；触屏 E2E `scratch/t031-e2e/e2e_t031.py` 320×568 / 360×640 / 390×844 三视口 11 步 PASS、`errors: []`（加载页/创建预览比例/NPC 左移几何断言）；截图目检加载页 390/320、创建页、NPC 菜单 360/390 均正常。
 - **收口**：PR #79 已合并 `53a85da`；台账 PR #80 已合并 `634f554`。最终 `pnpm verify` 25/272 PASS；zip 1,534,665 B / 120 files / unzipped 1,865,650 B / md5 `03c248bf441f41f51bcb943e5600ca89` / sha256 `e4d6fda01946468b234dfe1fe37249189d4780d894264651181709347c269557`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 0 warning；pkg 上传 fileId `red_app/vvMyNI7pVpcKZjZiVLyxi-uqJmeyM4ipenItDmMq0YgkYhc.zip`；v11 预览 appId `6b3321e8bb4689001553c135`，URL `xhsdiscover://miniTool/6b3321e8bb4689001553c135_develop?xhsMpScreenMode=full`，QR `preview-qr-v11.png`，v10 及更早作废；`submit` 未执行，等用户明确「预览通过」。
 - **送审尝试**：送审尝试（2026-12-29，用户明确「评审通过，送审」）：生成 `submit.json`（无 `_notes`、省略 `appId`；`casual_game` + `photos`），submit dry-run 核对 `plan.payload` 一致后 confirm；平台返回 `API_REJECTED: 请先完成实名认证`。随后 `redapp list` 返回 `total: 0 / apps: []`，未创建 appId、未送审；`session.json` 操作记为 failed，`previewReview` 保持 passed（内容/上下文未变）。待用户在小红书 App 完成本人实名认证后，重新 dry-run → confirm 送审；不要绕过或重复 confirm。
+- **第二次送审尝试（2026-12-29 14:45，用户反馈已在小红书登录）：`whoami` 确认已登录且账号 `oea3247cf40849ed1de75e8102a05` 一致；重新核对 `submit.json`/pkg 哈希与 `previewReview=passed`、重新 dry-run（planHash `3afcb152…`）后 confirm，仍返回 `API_REJECTED: 请先完成实名认证`；随后 list 仍 `total: 0`。说明登录不等于实名认证；待用户完成本人实名认证后再次 dry-run → confirm，未创建 appId、未送审。**
 
 ### P-13 · 上线前发布材料与实装同步（DONE，PR #76 → `d2b42ec`）
 

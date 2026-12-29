@@ -6,6 +6,7 @@
 - **验证**：`pnpm verify` 25 文件 272 用例 PASS；触屏 E2E 三视口 11 步 PASS、`errors: []`；加载页/创建页/对话菜单截图目检通过。
 - **最终打包 / 预览**：main `634f554` 重跑 `pnpm verify` 25/272 PASS；zip 1,534,665 B / 120 files / unzipped 1,865,650 B / md5 `03c248bf…` / sha256 `e4d6fda0…`；双 audit PASS；pkg fileId `red_app/vvMyNI7pVpcKZjZiVLyxi-uqJmeyM4ipenItDmMq0YgkYhc.zip`；v11 预览 appId `6b3321e8bb4689001553c135`，QR `preview-qr-v11.png`；v10 及更早作废。
 - **评审通过 / 送审阻塞**：用户回复「评审通过，送审」后已执行 submit dry-run（`plan.payload` 含 `casual_game` + `photos`、pkg/md5 与上传一致）并按 planHash confirm；平台返回 `API_REJECTED: 请先完成实名认证`；`redapp list` 为 `total: 0`，未创建 appId、未送审。`session.json` 已记 failed、`previewReview` 保持 passed；待用户完成本人实名认证后重新 dry-run → confirm。
+- **第二次送审尝试**：用户反馈已在小红书登录；`whoami` 确认账号一致（`oea3247…`），复核 submit.json/pkg 哈希与 previewReview，重新 dry-run → confirm 仍返回 `API_REJECTED: 请先完成实名认证`；list 仍 total 0。登录 ≠ 实名认证，继续等待本人实名认证。
 - **状态 / 下一步**：T-031 DONE；等待用户完成小红书实名认证后重试送审；未正式发布。
 - **待验**：真机扫码、图片分享 API、相册授权、WebView 61/安全区、Android/iOS、`postNote` 话题识别与旧 `settings is not registered in container` 异常。
 

@@ -1,3 +1,11 @@
+## 2026-12-29 · 总调度（T-031 v10 预览反馈修复，PR #79 → `53a85da`）
+
+- **改动**：`src/app.ts` 移除品牌入口、启动先走旧版加载页，加载完成后有存档进大厅/无存档进创建页；`src/style.css` `.avatar__canvas` 95×133、T-029 NPC 立绘 left -13%、移除 `.brand*`、修复 `.waiting__ui` 被 inset 兼容块复位；`tests/waiting.test.ts` / `tests/pixel.test.ts` 同步（25 文件 272 用例）。
+- **实跑**：`pnpm verify` PASS；E2E `scratch/t031-e2e/e2e_t031.py` 三视口 11 步 PASS、`errors: []`；截图目检加载页 390/320、创建页、NPC 菜单 360/390。
+- **合并**：PR #79 已合并 `53a85da`；D-041 / FR-016，TASKS/PROGRESS/README/PRD/phase-01 PRD/ARCH 已同步；待最终重打包与 v11 预览记录。
+- **恢复**：`pnpm verify` → `python scratch/t031-e2e/e2e_t031.py D:/VSCodeProjects/Adventurer-Guild-Pixel-Front-t030/dist`（需先 build）→ `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip` → 官方 `audit_artifact.py` → redapp upload / preview（`D:/ai-tools/redapp-cli/prefix`）。
+- **待验 / 注意**：真机扫码；图片分享 API、相册授权、WebView 61/安全区、Android/iOS、`postNote` 话题识别；旧 `settings is not registered in container` 仍待验；`submit` 未执行，等用户明确「预览通过」。
+
 ## 2026-12-29 · 总调度收口（P-13 合并 + T-030 上线前整改 + v10 预览）
 
 - **合并**：P-13 PR #76 → `d2b42ec`；T-030 PR #77 → `bf591e0`，收口分支 `feat/t-030-launch-p0`（原基准 `0eb8031`）。

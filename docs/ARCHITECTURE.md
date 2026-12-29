@@ -126,9 +126,9 @@ key: guild:v1:events    → { t, name }[]   // 仅本地，不上报
 - 存储与容错：`src/platform/storage.ts` 的 `getStorage` 异常收敛为 `StorageReadError`；`src/state/questStore.ts` 以 `QuestsLoadState` 区分 `ok/empty/corrupt/read-failed`，读取失败不覆盖旧值，删除/追加失败返回结果不抛未捕获异常；`src/state/intentStore.ts` 新增独立键 `guild:v1:intents`（最多 50 条，`isIntentCategory` 含 `guild-collect`，记录 `status: generated | submitted`，生成与提交分开写，读取失败视为空但不回写覆盖）。
 - 发布与求接：`src/views/board.ts` 公告板底部双入口「发布委托」「发布求接帖」；委托发布成功后自动尝试 `postNote`，失败保留卡片/重试与保存到相册兜底；求接表单生成名片后先写 `generated`，`postNote` 成功才标记 `submitted`，取消/失败不标记；置顶征集作为虚拟任务支持求接但不写 `quests`；满 50 条展示整理入口并可确认删除；`canSaveImage` 仅作为可用性探测，`saveImageToPhotosAlbum` 仍在用户点击同步栈内调用。
 - 卡片与分享：`src/render/card.ts` 分委托单与求接名片两套模板；`drawIntentCard` 显示真实生成日期、所选角色、昵称、职业等级、公会徽章、话题、技能/可投入时间/期望谢礼；`src/views/board.ts` 分享优先 `share({ type: 'image', image_resource })`，失败或能力缺失降级 `share({ type: 'card' })`，再失败提示保存卡片到相册。
-- 入口与个人面板：`src/app.ts` 首屏品牌入口，已有 profile 与创建成功直接进大厅（待机页保留代码与测试钩子但不在主流程强制展示）；首次大厅由本地事件/状态显示看板娘 `!` 与公告板提示，对话打开后隐藏；`src/views/profile.ts` 统计本机发布数与已提交求接数（不含仅生成），展示读取失败提示与换角色入口。
+- 入口与个人面板：`src/app.ts` 首屏展示 T-028/T-029 旧版加载页（T-031 移除品牌入口），加载完成后按存档进入大厅或创建页，`skipWaiting` 测试钩子保留；创建保存后直接进大厅；首次大厅由本地事件/状态显示看板娘 `!` 与公告板提示，对话打开后隐藏；`src/views/profile.ts` 统计本机发布数与已提交求接数（不含仅生成），展示读取失败提示与换角色入口。
 - 兼容与样式：`src/style.css` 移除 `inset:` 简写，安全区采用变量基础值 + `constant()`/`env()` 的 `@supports` 分层；为旧内核提供 `aspect-ratio`、`min()`、flex `gap` 回退；创建页主按钮 sticky；`public/manifest.json` 描述同步新简介。
-- 验证基线：`pnpm verify`（tsc + vitest 25 文件 / 271 项 + vite build）；触屏 E2E 三视口 320×568 / 360×640 / 390×844；本地 / 官方审计脚本通过；`redapp dev` 工作台加载品牌页渲染（交互与相册授权待验）；未执行 submit、未改正式线上数据。
+- 验证基线（T-031）：`pnpm verify`（tsc + vitest 25 文件 / 272 项 + vite build）；触屏 E2E 三视口 320×568 / 360×640 / 390×844（loading/create/hall/npc/board/intent/publish/share-album/delete/profile/reload），断言预览比例 80:112、NPC 立绘 `left:-13%`、加载页控件底部锚定；本地 / 官方审计脚本通过；未执行 submit、未改正式线上数据。
 
 ## 验证方式
 

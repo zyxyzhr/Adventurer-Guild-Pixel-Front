@@ -2,7 +2,7 @@
 
 > 用途：每次改版从「源码 → 打包 → 本地审计 → 官方审计 → 真机预览 → 送审」逐条复跑，把真实输出抄回本文件。
 > 本文件只记录**已实跑**的结果；未执行项写「待办」并注明依赖。`docs/release/` 是载荷模板目录，不是仓库根被 `.gitignore` 忽略的 `release/`（zip 产物）。
-> 最近一次更新：2026-12-29（P-13 合并 + T-030 上线前整改；基准 `main=d2b42ec`，分支 `feat/t-030-launch-p0`；D-040）。
+> 最近一次更新：2026-12-29（T-031 v10 预览反馈修复收口；基准 `main=634f554`，分支 `feat/t-031-startup-loading-fixes`；D-041）。
 
 图例：`[x]` 已过（附证据）；`[ ]` 待办（附依赖）。
 
@@ -260,3 +260,14 @@
 - [x] 开发模拟器：`redapp dev --dir dist --no-open --agent` 启动 0.2.0 工作台，`http://127.0.0.1:65402/` 加载渲染品牌入口页（截图 `scratch/t030-e2e/out/sim-big.png`）；仅验证加载渲染，未完成跨源容器内交互与相册授权验证；旧 `settings is not registered in container` 异常仍列待验。
 - [x] 上传与新预览：pkg 上传 fileId `red_app/SbYkemKRx0j-taJa_P9DOUGVZVCS7jufUg2FFRPQdFHh6BA.zip`（md5 与本地一致）；P-13 新封面上传 fileId `red_skill_tool_image/iA_3NWJRAEw759pwhHSQvQYFYjlsrOhfq89T6o1GurgFwPE.png`；图标沿用未变旧 fileId `red_skill_tool_image/UmO1ZklXegYIG_Tk5D3HHoPMvRlZ5VlBkk5lRI37fZrzcj0.png`；v10 预览 appId `6b331b96f739ae0015b789dc`，URL `xhsdiscover://miniTool/6b331b96f739ae0015b789dc_develop?xhsMpScreenMode=full`，QR `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/preview-qr-v10.png`。v9 及更早预览码作废。
 - [ ] 真机预览扫码与 17 项真机/平台验证（图片分享 API、相册授权拒绝/允许、WebView 61 与安全区、Android/iOS、`postNote` 话题、`settings is not registered in container`）；真实 `redapp submit` 未执行，必须等用户明确「预览通过」。
+
+
+## 25. T-031 v10 预览反馈修复自检（2026-12-29，D-041）
+
+- [x] 合并基线：PR #79 `feat/t-031-startup-loading-fixes` 已合并 `53a85da`；台账 PR #80 合并 `634f554`；最终包从 `634f554` 打包。仅改前端/测试/文档，未改素材、存储 schema、发布/求接/分享/相册/隐私口径。
+- [x] 用户三项修复：① 初始页由品牌入口改回 T-028/T-029 旧版加载页（`loading-bg.png` + 进度条 + 进入公会，控件底部锚定），加载完成后有存档进大厅、无存档进创建页，创建保存后直接进大厅；修复 T-030 inset 兼容块误覆盖 `.waiting__ui` 导致控件跑顶；② `.avatar__canvas` 95×155 → 95×133，恢复 80:112 原始比例；③ T-029 看板娘立绘容器 `left:-5% → -13%`，右侧选项按钮不再遮挡人物。
+- [x] `pnpm verify`：25 文件 / 272 用例 PASS（tsc + vitest + vite build）；`dist/app.js` 466.70 kB、`dist/style.css` 77.26 kB；守卫 `saveImageToPhotosAlbum` 字面 1、`onclick=` 2、dist `localStorage` 0、`new Image(` 0；`src/style.css` hex 8 处/7 distinct 未新增。
+- [x] 打包与审计：zip 1,534,665 B / 120 files / unzipped 1,865,650 B / md5 `03c248bf441f41f51bcb943e5600ca89` / sha256 `e4d6fda01946468b234dfe1fe37249189d4780d894264651181709347c269557`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 120 files 0 warning。
+- [x] 触屏 E2E：`scratch/t031-e2e/e2e_t031.py`（真实 `dist` + mock `window.xhs` + CDP 触摸），320×568 / 360×640 / 390×844 三视口 11 步 PASS（loading/create/hall/npc/board/intent/publish/share-album/delete/profile/reload），`errors: []`；断言创建预览宽高比 80:112、NPC 立绘 left ≤ -11%、加载页无品牌入口；截图目检加载页 390/320、创建页、对话菜单 360/390 正常。
+- [x] 上传与 v11 预览：pkg 上传 fileId `red_app/vvMyNI7pVpcKZjZiVLyxi-uqJmeyM4ipenItDmMq0YgkYhc.zip`（md5 与本地一致 `03c248bf…`）；图标/封面沿用 P-13 已上传 fileId；v11 预览 appId `6b3321e8bb4689001553c135`，URL `xhsdiscover://miniTool/6b3321e8bb4689001553c135_develop?xhsMpScreenMode=full`，QR `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/preview-qr-v11.png`；v10 及更早预览码作废；`submit` 未执行。
+- [ ] 真机预览扫码与待验项（图片分享 API、相册授权拒绝/允许、WebView 61 与安全区、Android/iOS、`postNote` 话题、旧 `settings is not registered in container`）；必须等用户明确「预览通过」后再另行确认送审。

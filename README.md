@@ -19,7 +19,7 @@
 
 ## 项目状态
 
-已完成：T-001…T-029 全部结项；T-030（上线前 P0 整改：品牌入口、双入口发布/求接、本机求接记录、发布/分享降级、WebView 61 回退，D-040）已合并（PR #77 → `bf591e0`）；P-13（发布材料与实装同步：新简介、封面文案、casual_game / photos）已合并（PR #76 → `d2b42ec`）。美工轨已交付 P-01 色板、P-03 场景、P-04 家具、P-06 任务单卡片模板、P-07 上传件（P-13 同步）、P-09 大厅 v3 套件、P-10 UI 套件 v2、P-02 v3 角色名册、P-11/P-11b/P-11c 看板娘素材、P-12 待机/个人面板 UI 套件；P-05 / P-08 待交付。当前产物：`release/adventurer-guild-pixel-front-0.1.0.zip`（120 files，1,534,539 B，sha256 `cf9b9582…`，md5 `38329fb3…`），本地 `audit_zip.py` 与官方 `audit_artifact.py` 均 PASS；`pnpm verify` 25 文件 271 用例；v10 预览待用户本人扫码（appId `6b331b96f739ae0015b789dc`，QR `preview-qr-v10.png`），未 submit（见 [发布与送审清单](docs/RELEASE-CHECKLIST.md)）。
+已完成：T-001…T-029 全部结项；T-030（上线前 P0 整改：双入口发布/求接、本机求接记录、发布/分享降级、WebView 61 回退，D-040）已合并（PR #77 → `bf591e0`）；T-031（v10 预览反馈修复：初始页改回旧版加载页、创建预览比例 80:112、看板娘立绘左移，D-041）已合并（PR #79 → `53a85da`）；P-13（发布材料与实装同步：新简介、封面文案、casual_game / photos）已合并（PR #76 → `d2b42ec`）。美工轨已交付 P-01 色板、P-03 场景、P-04 家具、P-06 任务单卡片模板、P-07 上传件（P-13 同步）、P-09 大厅 v3 套件、P-10 UI 套件 v2、P-02 v3 角色名册、P-11/P-11b/P-11c 看板娘素材、P-12 待机/个人面板 UI 套件；P-05 / P-08 待交付。当前产物（T-030/v10 历史）：`release/adventurer-guild-pixel-front-0.1.0.zip`（120 files，1,534,539 B，sha256 `cf9b9582…`，md5 `38329fb3…`）；T-031 已合并 `53a85da`，`pnpm verify` 25 文件 272 用例，待从最新 main 重打包并生成 v11 预览（`submit` 未执行；见 [发布与送审清单](docs/RELEASE-CHECKLIST.md)）。
 
 ## 本地运行与验证
 

@@ -172,7 +172,39 @@ describe("待机/入场界面（T-028 / FR-013）", () => {
     }
   });
 
-  it("启动已存角色：直接进大厅（P0 移除待机动画）；个人/公告板返回不出现待机；重启会话同样直接进大厅", async () => {
+  it("首次启动先展示加载页面；完成后进入创建页，不出现品牌入口", async () => {
+    const root = newRoot();
+    await startApp(root, await createStore(), { rosterList: ROSTER, waitingDurationMs: 10 });
+    expect(root.querySelector('[data-view="waiting"]')).toBeTruthy();
+    expect(root.querySelector(".waiting__art")).toBeTruthy();
+    expect(root.textContent).toContain("正在连接公会…");
+    expect(root.querySelector('[data-view="brand"]')).toBeNull();
+    expect(root.querySelector("form")).toBeNull();
+
+    const main = root.querySelector("main.waiting") as HTMLElement;
+    await vi.waitFor(() => expect(main.dataset.ready).toBe("true"));
+    (root.querySelector('[data-action="enter-guild"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector("form")).toBeTruthy());
+    expect(root.querySelector(".waiting")).toBeNull();
+    expect(root.textContent).toContain("创建你的冒险者");
+    expect(root.textContent).toContain("创建像素角色，生成专属委托卡");
+  });
+
+  it("加载页后创建角色保存成功：直接进大厅，不重复播放加载页", async () => {
+    const root = newRoot();
+    const store = await createStore();
+    await startApp(root, store, { rosterList: ROSTER, waitingDurationMs: 10 });
+    const main = root.querySelector("main.waiting") as HTMLElement;
+    await vi.waitFor(() => expect(main.dataset.ready).toBe("true"));
+    (root.querySelector('[data-action="enter-guild"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(root.querySelector("form")).toBeTruthy());
+    fillForm(root, "新冒险家");
+    await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
+    expect(root.querySelector(".waiting")).toBeNull();
+    expect(localStorage.getItem("guild:v1:profile")).toBeTruthy();
+  });
+
+  it("已有角色启动先展示加载页面，完成后进大厅；个人/公告板返回不重播", async () => {
     const profile = createProfile(
       {
         nickname: "小冒险家",
@@ -190,6 +222,11 @@ describe("待机/入场界面（T-028 / FR-013）", () => {
     const root = newRoot();
     const store = await createStore();
     await startApp(root, store, { rosterList: ROSTER, waitingDurationMs: 10 });
+    const main = root.querySelector("main.waiting") as HTMLElement;
+    expect(main).toBeTruthy();
+    expect(root.querySelector(".scene")).toBeNull();
+    await vi.waitFor(() => expect(main.dataset.ready).toBe("true"));
+    (root.querySelector('[data-action="enter-guild"]') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
     expect(root.querySelector(".waiting")).toBeNull();
 
@@ -209,68 +246,26 @@ describe("待机/入场界面（T-028 / FR-013）", () => {
     await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
     expect(root.querySelector(".waiting")).toBeNull();
 
-    // 新会话（刷新后新的 root/store）：同样直接进大厅，不出现待机
+    // 新会话（刷新后新的 root/store）：同样先加载再进大厅
     const root2 = newRoot();
     await startApp(root2, await createStore(), { rosterList: ROSTER, waitingDurationMs: 10 });
+    const main2 = root2.querySelector("main.waiting") as HTMLElement;
+    expect(main2).toBeTruthy();
+    expect(root2.querySelector(".scene")).toBeNull();
+    await vi.waitFor(() => expect(main2.dataset.ready).toBe("true"));
+    (root2.querySelector('[data-action="enter-guild"]') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(root2.querySelector(".scene")).toBeTruthy());
     expect(root2.querySelector(".waiting")).toBeNull();
+    expect(root2.querySelector('[data-hotspot="npc"]')).toBeTruthy();
+    expect(root2.querySelector('[data-role="npc-alert"]')?.textContent).toBe("!");
+    expect(root2.querySelector('[data-role="board-tip"]')?.textContent).toContain("公告板");
   });
 
-  it("创建角色保存成功后：直接进大厅（不再经过待机）", async () => {
+  it("skipWaiting 测试开关：无角色直达创建页，有角色直达大厅", async () => {
     const root = newRoot();
-    const store = await createStore();
-    await startApp(root, store, { rosterList: ROSTER, waitingDurationMs: 10 });
-    expect(root.querySelector("form")).toBeNull();
-    const start = root.querySelector('[data-action="brand-create"]') as HTMLButtonElement;
-    expect(start).toBeTruthy();
-    start.click();
-    expect(root.querySelector("form")).toBeTruthy();
-    fillForm(root, "新冒险家");
-    await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
+    await startApp(root, await createStore(), { rosterList: ROSTER, skipWaiting: true });
     expect(root.querySelector(".waiting")).toBeNull();
-    expect(localStorage.getItem("guild:v1:profile")).toBeTruthy();
-  });
-
-  it("首次打开为品牌入口（艾琳欢迎 + 三入口）；已有角色直接进大厅", async () => {
-    const rootBrand = newRoot();
-    await startApp(rootBrand, await createStore(), { rosterList: ROSTER });
-    expect(rootBrand.querySelector('[data-view="brand"]')).toBeTruthy();
-    expect(rootBrand.textContent).toContain("看板娘艾琳");
-    expect(rootBrand.textContent).toContain("成为冒险者");
-    expect(rootBrand.textContent).toContain("发布委托");
-    expect(rootBrand.textContent).toContain("先逛逛");
-    expect(rootBrand.textContent).toContain("创建像素角色，生成专属委托卡");
-
-    // 品牌页「成为冒险者」：先快速创建（随机昵称可改），保存后直入大厅
-    (rootBrand.querySelector('[data-action="brand-create"]') as HTMLButtonElement).click();
-    const nick = rootBrand.querySelector("#nickname") as HTMLInputElement;
-    expect(nick).toBeTruthy();
-    expect(nick.value.length).toBeGreaterThan(0);
-    nick.value = "品牌新冒险家";
-    (rootBrand.querySelector("form") as HTMLFormElement).dispatchEvent(
-      new Event("submit", { cancelable: true, bubbles: true }),
-    );
-    await vi.waitFor(() => {
-      expect(rootBrand.querySelector(".scene")).toBeTruthy();
-    });
-    expect(rootBrand.querySelector('[data-view="brand"]')).toBeNull();
-    expect(JSON.parse(localStorage.getItem("guild:v1:profile") || "{}").nickname).toBe("品牌新冒险家");
-  });
-
-  it("品牌页「发布委托」：快速创建后直达发布表单，不绕大厅", async () => {
-    const root = newRoot();
-    await startApp(root, await createStore(), { rosterList: ROSTER });
-    (root.querySelector('[data-action="brand-publish"]') as HTMLButtonElement).click();
-    expect(root.querySelector("#nickname")).toBeTruthy();
-    fillForm(root, "发布新冒险家");
-    await vi.waitFor(() => {
-      expect(root.querySelector('[data-screen="publish"]')).toBeTruthy();
-    });
-    expect(root.querySelector(".scene")).toBeNull();
-    expect(root.textContent).toContain("发布委托");
-  });
-
-  it("首次打开品牌入口测试（老用户）直接进大厅", async () => {
+    expect(root.querySelector("form")).toBeTruthy();
 
     const profile = createProfile(
       {
@@ -285,14 +280,9 @@ describe("待机/入场界面（T-028 / FR-013）", () => {
       123456,
     )!;
     localStorage.setItem("guild:v1:profile", JSON.stringify(profile));
-
-    const root = newRoot();
-    await startApp(root, await createStore(), { rosterList: ROSTER });
-    await vi.waitFor(() => expect(root.querySelector(".scene")).toBeTruthy());
-    expect(root.querySelector(".waiting")).toBeNull();
-    expect(root.querySelector('[data-view="brand"]')).toBeNull();
-    expect(root.querySelector('[data-hotspot="npc"]')).toBeTruthy();
-    expect(root.querySelector('[data-role="npc-alert"]')?.textContent).toBe("!");
-    expect(root.querySelector('[data-role="board-tip"]')?.textContent).toContain("公告板");
+    const root2 = newRoot();
+    await startApp(root2, await createStore(), { rosterList: ROSTER, skipWaiting: true });
+    await vi.waitFor(() => expect(root2.querySelector(".scene")).toBeTruthy());
+    expect(root2.querySelector(".waiting")).toBeNull();
   });
 });

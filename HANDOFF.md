@@ -1,9 +1,9 @@
-## 2026-12-29 · 总调度收口（P-13 合并 + T-030 上线前整改 + v9 预览）
+## 2026-12-29 · 总调度收口（P-13 合并 + T-030 上线前整改 + v10 预览）
 
-- **合并**：P-13 PR #76 → `d2b42ec`；T-030 分支 `feat/t-030-launch-p0`（原基准 `0eb8031`，已 fast-forward 到 `d2b42ec`），本次收口提交包含实现、测试、文档与台账。
-- **独立实跑**：`pnpm verify` 25 文件 271 用例 PASS；`pack_zip` 1,534,539 B / 120 files / unzipped 1,865,879 B / sha256 `ff8c603b11eb51f9b87a6560562e8c013fd91d3aa24d557f446ce694de7ce51c` / md5 `21d447091a4fe9cac6bfc8ffdcb116b7`；本地/官方审计 PASS 0 warning；触屏 E2E 三视口 11 步 PASS；`redapp dev` 0.2.0 品牌页渲染通过。
+- **合并**：P-13 PR #76 → `d2b42ec`；T-030 PR #77 → `bf591e0`，收口分支 `feat/t-030-launch-p0`（原基准 `0eb8031`）。
+- **独立实跑**：`pnpm verify` 25 文件 271 用例 PASS；`pack_zip` 1,534,539 B / 120 files / unzipped 1,865,879 B / sha256 `cf9b9582f1024bb3693946ed70916fb8c9bb58cbc11a0d29f2c51d685cada284` / md5 `38329fb301f0f4366bec4d7b4bb29ce8`；本地/官方审计 PASS 0 warning；触屏 E2E 三视口 11 步 PASS；`redapp dev` 0.2.0 品牌页渲染通过。
 - **改动**：T-030 品牌入口、双入口发布/求接、`guild:v1:intents` 与读失败保护、置顶虚拟求接、求接名片、图片分享/卡片降级、发布状态区分、个人面板真实计数/换角色、WebView 61 CSS 回退、状态文案「可求接 / 已结束」；P-13 新简介/封面/权限字段同步；`public/manifest.json` 新简介；`submit.example.json` 回填真实 fileId/md5。
-- **上传 / 预览**：pkg fileId `red_app/sEpUtVHrElc64tT85PTTq3dR5vfcvwhz48LxOmW7g2mkL2c.zip`，封面 fileId `red_skill_tool_image/iA_3NWJRAEw759pwhHSQvQYFYjlsrOhfq89T6o1GurgFwPE.png`；v9 预览 appId `6b331a6b261c1b0015446205`，URL `xhsdiscover://miniTool/6b331a6b261c1b0015446205_develop?xhsMpScreenMode=full`，QR `preview-qr-v9.png`；v8 及更早作废；`submit` 未执行。
+- **上传 / 预览**：pkg fileId `red_app/SbYkemKRx0j-taJa_P9DOUGVZVCS7jufUg2FFRPQdFHh6BA.zip`，封面 fileId `red_skill_tool_image/iA_3NWJRAEw759pwhHSQvQYFYjlsrOhfq89T6o1GurgFwPE.png`；v10 预览 appId `6b331b96f739ae0015b789dc`，URL `xhsdiscover://miniTool/6b331b96f739ae0015b789dc_develop?xhsMpScreenMode=full`，QR `preview-qr-v10.png`；v9 及更早作废；`submit` 未执行。
 - **恢复**：`pnpm verify` → `python scripts/pack_zip.py` → `python scripts/audit_zip.py release/adventurer-guild-pixel-front-0.1.0.zip` → 官方 `audit_artifact.py` → redapp CLI（`D:/ai-tools/redapp-cli/prefix`）；真机重点看新简介/封面、双入口、相册授权拒绝/允许、图片分享 API、WebView 61 安全区与旧容器异常。
 - **待验**：真机 `redapp preview` 扫码；图片分享 API、相册权限、`postNote` 话题、Android/iOS/WebView 61 实际表现；旧 `settings is not registered in container` 仍为待验，不阻塞预览。
 

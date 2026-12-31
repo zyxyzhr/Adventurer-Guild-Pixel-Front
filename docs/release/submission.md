@@ -31,6 +31,7 @@
 ## 4. authorizations（已按实测填写）
 
 - 2026-12-29 实测 `redapp config --source thirdAgent --agent` 返回 authorizations 含 `photos`（相册照片与视频，用于读取或保存小工具生成的图片与视频）；`docs/release/submit.example.json` 已填 `authorizations: ["photos"]`，仅用于保存卡片到相册。
+- 2026-12-31 T-033（D-043）：因公告栏「最近委托」使用排行榜 `submitScore` / `getRankList`，`authorizations` 追加 `apiCloudStore`（保留 `photos`），并新增顶层 `advancedAbilities: ["apiCloudStore"]`；开启排行榜会同时申请「用户头像和昵称」权限，仅用于展示排行榜返回的最近委托昵称 / 排名，不采集或保存用户资料。
 - `public/manifest.json` 不写 `authorizations`（仅送审载荷声明，见 D-019）；预览载荷 `preview.example.json` 不带 `authorizations`，保持不变。封面文案 S1–S4 不提权限（也不写「无需权限」）。
 
 ## 5. 封面文案（逐句 ↔ 实装一致性，定稿 S1–S4）

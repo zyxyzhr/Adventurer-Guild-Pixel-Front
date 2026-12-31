@@ -8,7 +8,8 @@
     "version 必须等于 zip 内 manifest.json 的 version（当前 0.1.0，三段数字）。",
     "iconFileId / coverFileId 与 preview 共用同一组上传 fileId；图标 / 封面已交付并入库 docs/release/（P-07 v1.0 / D-022；P-13 封面同步）；上传后填 fileId。preview.example.json 不带 authorizations。",
     "提交时去掉本 _notes 字段；本文件不含任何凭证，凭证在 ~/.skillhub-upload（不入库）。",
-    "2026-12-31 已用 T-032 重打包 zip 上传 pkg（fileId `red_app/BHxRcJTd5KkRPwJBYxvfWLYOsbOWD9_1w08ksAg-99apJ18.zip` / md5 `357825d455a5ebb0ecd500be76a8b7de` / zip 1,534,915 B / 120 files / sha256 `06861cbc…`），已回填 pkgFileId/md5；P-13 新封面与图标沿用；尚未生成 v12 预览、submit 仍未执行。"
+    "2026-12-31 已用 T-032 重打包 zip 上传 pkg（fileId `red_app/BHxRcJTd5KkRPwJBYxvfWLYOsbOWD9_1w08ksAg-99apJ18.zip` / md5 `357825d455a5ebb0ecd500be76a8b7de` / zip 1,534,915 B / 120 files / sha256 `06861cbc…`），已生成 v12 预览（appId `6b35d33979f4a900153aa5a7`）并尝试送审，被 `API_REJECTED: 请先完成实名认证` 拦截，未创建送审记录；待实名认证后重新 dry-run → confirm。T-033 尚未重打包 / 上传，本文件 pkgFileId/md5 仍指向 T-032 旧包。",
+    "2026-12-31 T-033（D-043）：使用排行榜 submitScore/getRankList，authorizations 追加 apiCloudStore（保留 photos），advancedAbilities 填 [\"apiCloudStore\"]；开启排行榜会同时申请「用户头像和昵称」权限，仅用于公告栏「最近委托」展示排名（最多 5 条，昵称不落盘）。送审前用 redapp config 核对 apiCloudStore 同时出现在 advancedAbilityOptions 与 authorizations；public/manifest.json 与 preview 载荷不写 authorizations。"
   ],
   "appId": "<APP_ID（首次 submit 后由平台分配；也可不填由 CLI 推断，占位）>",
   "appName": "冒险者公会：像素任务大厅",
@@ -21,7 +22,11 @@
   "categories": [
     "casual_game"
   ],
+  "advancedAbilities": [
+    "apiCloudStore"
+  ],
   "authorizations": [
-    "photos"
+    "photos",
+    "apiCloudStore"
   ]
 }

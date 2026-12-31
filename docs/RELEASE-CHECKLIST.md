@@ -272,3 +272,14 @@
 - [x] 上传与 v11 预览：pkg 上传 fileId `red_app/vvMyNI7pVpcKZjZiVLyxi-uqJmeyM4ipenItDmMq0YgkYhc.zip`（md5 与本地一致 `03c248bf…`）；图标/封面沿用 P-13 已上传 fileId；v11 预览 appId `6b3321e8bb4689001553c135`，URL `xhsdiscover://miniTool/6b3321e8bb4689001553c135_develop?xhsMpScreenMode=full`，QR `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/preview-qr-v11.png`；v10 及更早预览码作废；`submit` 未执行。
 - [ ] 真机预览扫码与待验项（图片分享 API、相册授权拒绝/允许、WebView 61 与安全区、Android/iOS、`postNote` 话题、旧 `settings is not registered in container`）；必须等用户明确「预览通过」后再另行确认送审。
 - [ ] 送审尝试（2026-12-29，用户「评审通过，送审」）：`submit.json`（无 `_notes`/无 `appId`，`casual_game` + `photos`，pkg/md5 与 v11 上传一致）dry-run 核对 payload 一致后 confirm → 平台 `API_REJECTED: 请先完成实名认证`；`redapp list` `total: 0`，未创建 appId、未送审；待用户在小红书完成本人实名认证后重新 dry-run → confirm。 2026-12-29 14:45 用户登录后二次核对：whoami 账号一致、submit.json/pkg 哈希一致、previewReview passed、重新 dry-run（planHash `3afcb152…`）后 confirm 仍返回 `API_REJECTED: 请先完成实名认证`，list total 0；未创建 appId。
+
+
+## 26. T-033 最近委托轻量索引自检（2026-12-31，D-043）
+
+- [x] 合并基线：PR #88 `feat/t-033-recent-leaderboard` 已合并 `da091c1`；仅改 `src/domain/recentQuests.ts`、`src/platform/xhs.ts`、`src/views/board.ts`、`src/style.css`、`tests/*` 与文档 / 送审示例；未改本地存储 schema / 事件 / 素材 / 依赖。
+- [x] 功能：公告栏「悬赏任务」Tab 顶部「最近委托」最多 5 条（榜位 1 总榜），条目显示序号 + 昵称 + 分类 + 15 分钟粒度时间；昵称不落盘、空值兜底「匿名冒险者」；`postNote` 成功后提交分数，失败静默；`2002` 有限退避 3 次，`1005` / `1006` / `10003` / 其他失败 / 版本不足隐藏；空数组空态；「我的委托」Tab 不显示；不提供跳转，指引 `#冒险者公会任务单` 笔记。
+- [x] `pnpm verify`：26 文件 / 288 用例 PASS（tsc + vitest + vite build）；`dist/app.js` 471.11 kB、`dist/style.css` 78.61 kB。
+- [x] 浏览器 E2E：`scratch/t033-e2e/e2e_t033.py`（390×844，mock `window.xhs`）公告栏展示 5 条、`scrollWidth=390`、`errs=[]`；截图 `out/t033-board-recent-390x844.png` 目检通过；发现 `.recent` 误用九宫格背景压字，改为纯 hsl 纸色后复测。
+- [x] 送审配置：`docs/release/submit.example.json`/`submission.md` 已加 `apiCloudStore` 到 `authorizations` 与 `advancedAbilities`，保留 `photos`；注明排行榜会申请「用户头像和昵称」权限用于排名展示；`public/manifest.json` / `preview` 不带 `authorizations`。
+- [ ] 重打包、双 audit、upload、新预览与送审：`release/adventurer-guild-pixel-front-0.1.0.zip` 仍为 T-032 包，T-033 未重打包 / 未上传 / 未生成新预览；待用户确认「打包上传」后执行，v12 预览码待新包预览后作废。
+- [ ] 真机 / 容器待验：`getRankList` / `submitScore` 返回结构与可用性、客户端 9.51+ 门槛、未授权 1005 降级、榜单未就绪 2002 退避、权限申请与展示文案；仅按在线文档与单测 mock，未真机验证。

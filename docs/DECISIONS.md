@@ -704,3 +704,19 @@
 - **打包上传**：用户明确「打包上传」后，旧 v11 zip 备份到 `~/.redapp-cli/.../submitted-pkg-v11.zip`；重打包 `release/adventurer-guild-pixel-front-0.1.0.zip` 1,534,915 B / 120 files / sha256 `06861cbc1ebd5fc6a11731733b7ce7f2b368a1d8dddddcaa44645189f0613738` / md5 `357825d455a5ebb0ecd500be76a8b7de`，双 audit PASS；`redapp upload` dry-run（planHash `9087bbfe69f3acca89b44b9fc6258aff4e579fd2b3601413df0e8a586a8cc82f`）→ confirm 成功，fileId `red_app/BHxRcJTd5KkRPwJBYxvfWLYOsbOWD9_1w08ksAg-99apJ18.zip`，回执与本地一致；未 preview/未新预览码/未再次 submit。
 - **v12 预览 / 送审拦截（2026-12-31）**：submit.json 按新包（免费、`casual_game`、`photos`，未开启赞赏/AI 对话/排行榜）准备，dry-run planHash `64b2f6fa185e6897fe6262f635fe720ee5f1e4db8234e78e189e62b236a4e810`；v12 预览 appId `6b35d33979f4a900153aa5a7`、QR `preview-qr-v12.png`；用户明确回复「预览通过，可以送审」后 `submit --confirm` 被平台 `API_REJECTED: 请先完成实名认证` 拦截，`redapp list` 仍 0 条，未创建送审记录；session 记 failed，previewReview 保持 passed。
 - **边界 / 下一步**：待用户在小红书完成本人实名认证后重新 dry-run → confirm，不复用旧 planHash；真机需复核手动重输话题后是否成为可点击话题。
+## D-043 · 2026-12-31 T-033 最近委托轻量索引（排行榜榜位 1）
+
+- **日期**：2026-12-31
+- **状态**：ACCEPTED（用户 2026-12-31 回复「同意」确认单榜位前 5 条、只显示昵称 + 分类 + 时间且不支持跳转、送审开启 `apiCloudStore` 并申请头像昵称权限）
+- **关联任务**：T-033（FR-018）
+- **背景**：用户希望用平台排行榜做轻量化展示，「显示最近 5 个用户委托，具体的委托依然放在 postNote 笔记上」。平台普通排行榜只返回 `{ rank, score, nickname }`（固定 100 条、无文本字段），不能存委托正文；`postNote` 不返回笔记 ID / 链接，因此不做点击跳转；完整委托继续经 `postNote` 发布为小红书笔记。D-003 将排行榜列为内测可选能力，本次仅作为公告栏顶部轻量索引，能力缺失 / 未授权 / 失败时完全隐藏，不影响本地主流程。
+- **决定**：
+  - **榜位与数量**：固定 `board: 1`、`period: "all"`，最多展示前 5 条；平台每榜位每用户只保留最高分，同一用户重复发布只显示最新 / 最高一条；同分先写入者靠前由平台排序决定。
+  - **分数编码**：锚点 `RECENT_ANCHOR_MS = Date.UTC(2024, 0, 1)`，槽宽 `RECENT_SLOT_MS = 15 * 60 * 1000`，`score = floor((postedAt - anchor) / slot) * 2 + (category === "art" ? 1 : 0)`（`code` 位 0、`art` 位 1）；提交时使用发布时的 `quest.createdAt`；分数必须为 0..1,000,000 内整数，越界 / 非法解码返回 null 并丢弃；15 分钟粒度可用至约 2038 年。
+  - **读取行为**：`canFetchRankList()` = `getRankList` 存在且同步 `buildVersion >= 9510`（读不到版本时按方法存在判断）；只在公告栏打开时请求一次（`getRankList({ board: 1, period: "all" })`），不轮询；`2002` 榜单未就绪显示 loading 并退避 500 / 1000 / 2000ms 最多重试 3 次，仍失败则隐藏；`1005` / `1006` / `10003` / 其他失败 / 版本不足一律隐藏区域；只有 `data: []` 才显示空态「最近还没有人发布委托。」；按 score 降序取前 5，过滤比当前时间晚超过一个时间槽的异常未来值；昵称只在内存展示，trim 后截断 24 字，空 / 非字符串兜底「匿名冒险者」，绝不写入本地存储或自行采集用户资料；「我的委托」Tab 不显示。
+  - **写入行为**：仅在 `postNote` 成功后调用 `submitScore({ board: 1, score })`；提交失败 / 不可用静默降级，不阻断 `markPostedToNote`、成功提示与 `quest_posted_to_note` 事件；提交成功后若可读榜则静默刷新（不改变当前 Tab / 滚动）。
+  - **界面**：公告栏「悬赏任务」Tab 顶部在 `board-local-hint` 后插入 `section[data-role="recent-quests"][data-state]`「最近委托」+ 副标「最多显示 5 条」+ 列表（序号 + 昵称 + 分类 · 时间）+ 指引「完整内容见小红书 #冒险者公会任务单 笔记；这里只显示昵称、分类与时间。」；无按钮、无跳转；纯展示；样式为纯 hsl 纸色硬边纸卡（不使用 `--skin-card-paper` 大面积背景，避免九宫格装饰压住标题 / 提示），不新增 hex。
+  - **送审配置**：`docs/release/submit.example.json` 的 `authorizations` 追加 `apiCloudStore` 并保留 `photos`，顶层新增 `advancedAbilities: ["apiCloudStore"]`；开启排行榜会同时申请「用户头像和昵称」权限，仅用于展示最近委托排名（明确是申请权限，不表述为已授权）；`public/manifest.json` 与 `preview` 载荷不写 `authorizations`。
+  - **改动范围**：`src/domain/recentQuests.ts`（新增）、`src/platform/xhs.ts`（仅追加排行榜类型与薄封装）、`src/views/board.ts`、`src/style.css`（末尾追加 `.recent*`）、`tests/{recentQuests,xhs,board}.test.ts`、`docs/{ARCHITECTURE,DECISIONS,PRD,TASKS}.md`、`docs/phase-01/PRD.md`、`docs/release/{submit.example.json,submission.md}`、`docs/RELEASE-CHECKLIST.md`、`PROGRESS.md`、`HANDOFF.md`；不改本地存储 schema / key / 事件 / 依赖 / 素材 / 网络请求。
+- **影响**：T-033 DONE（PR #88 → `da091c1`）；FR-018 新增；`pnpm verify` 26 文件 288 用例 PASS；390×844 浏览器 E2E 通过；送审配置已准备但未重打包 / 上传 / 新预览。
+- **风险与回滚**：真机 / 模拟器容器中 `getRankList` / `submitScore` 的实际可用性、返回结构、`1005` / `2002` 等错误码、客户端 9.51+ 版本门槛仅按在线文档与单测 mock 覆盖，未真机验证；15 分钟时间槽精度、单榜位仅保留每用户最高分、未来时间漂移容错、无跳转均为已知限制；回滚 = revert T-033 PR（无本地数据迁移，旧代码忽略排行榜 API 与送审配置）。

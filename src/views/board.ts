@@ -496,7 +496,7 @@ export function renderBoard(options: BoardOptions): () => void {
   /** postNote 成功后提交最近委托分数；失败静默降级，不阻断本地流程与笔记发布。 */
   async function syncRecentQuestToRanking(quest: Quest): Promise<void> {
     if (!canSubmitRankScore()) return;
-    const score = encodeRecentQuestScore(nowFn(), quest.category);
+    const score = encodeRecentQuestScore(quest.createdAt, quest.category);
     if (score === null) return;
     const res = await submitRankScore(RECENT_BOARD, score);
     if (destroyed || !res.ok) return;

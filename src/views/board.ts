@@ -13,6 +13,7 @@
 import type { CharacterProfile } from "../domain/profile";
 import {
   NOTE_TOPIC,
+  NOTE_TOPIC_HINT,
   PINNED_QUEST,
   SEED_QUESTS,
   adventureRank,
@@ -756,6 +757,10 @@ export function renderBoard(options: BoardOptions): () => void {
       post.addEventListener("click", () => void postToWall(quest.id));
       actions.appendChild(post);
 
+      const topicHint = el("p", "quest-actions__hint note-topic-hint", NOTE_TOPIC_HINT);
+      topicHint.dataset.role = "note-topic-hint";
+      actions.appendChild(topicHint);
+
       if (quest.postedToNote === true) {
         actions.appendChild(
           el(
@@ -1175,6 +1180,10 @@ export function renderBoard(options: BoardOptions): () => void {
     submit.disabled = intentBusyState || intentBusy;
     form.appendChild(submit);
 
+    const topicHint = el("p", "field__hint note-topic-hint", NOTE_TOPIC_HINT);
+    topicHint.dataset.role = "note-topic-hint";
+    form.appendChild(topicHint);
+
     form.addEventListener("submit", (ev) => {
       ev.preventDefault();
       if (intentBusy || destroyed) return;
@@ -1275,9 +1284,10 @@ export function renderBoard(options: BoardOptions): () => void {
           void appendEvent(store, "quest_accept_intent_posted");
           showIntentResult(
             quest.id,
-            marked.ok
+            (marked.ok
               ? "已提交到小红书发布页：笔记已提交但不代表审核通过，是否发布以小红书为准。"
-              : "已提交到小红书发布页（不代表审核通过）；本机求接记录状态没保存成功，刷新后可能仍显示待提交。",
+              : "已提交到小红书发布页（不代表审核通过）；本机求接记录状态没保存成功，刷新后可能仍显示待提交。") +
+              NOTE_TOPIC_HINT,
             null,
           );
         },
@@ -1428,7 +1438,7 @@ export function renderBoard(options: BoardOptions): () => void {
     const marked = await markPostedToNote(store, quest.id);
     if (destroyed) return;
     postBusy = false;
-    const okText = "已提交到小红书发布页：笔记已提交但不代表审核通过，是否发布以小红书为准。";
+    const okText = "已提交到小红书发布页：笔记已提交但不代表审核通过，是否发布以小红书为准。" + NOTE_TOPIC_HINT;
     postNotice = { kind: "posted", text: okText };
     if (source === "publish") publishedNotice = (publishedNotice ? publishedNotice + " " : "") + okText;
 

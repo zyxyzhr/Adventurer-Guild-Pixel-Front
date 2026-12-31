@@ -16,6 +16,7 @@ import {
   adventureRank,
   applyAccepted,
   buildCommentDraft,
+  buildIntentNoteContent,
   buildLocalQuest,
   buildNoteContent,
   buildNoteTitle,
@@ -383,25 +384,68 @@ describe("任务墙笔记模板（T-008 Q4 / Q5 / T-025 tags 兜底）", () => {
     expect(buildNoteTitle(long).length).toBe(QUEST_TITLE_MAX);
   });
 
-  it("buildNoteContent：话题首行带显式空格+换行，各段与末句齐全", () => {
+  it("buildNoteContent：话题置末行、各段与末句齐全（与用户确认版式一致）", () => {
     const text = buildNoteContent(quest, "小冒险家");
-    expect(text.split("\n")[0]).toBe("#冒险者公会任务单 ");
-    expect(text.split("\n")[1]).toBe("");
-    expect(text).toContain("【任务】帮我画一张公会徽章草图");
+    const lines = text.split("\n");
+    expect(lines[0]).toBe("【任务】帮我画一张公会徽章草图");
+    expect(text.startsWith("【任务】")).toBe(true);
+    expect(text.endsWith("\n\n" + NOTE_TOPIC)).toBe(true);
+    expect(lines[lines.length - 1]).toBe(NOTE_TOPIC);
+    expect(lines.filter((line) => line === NOTE_TOPIC).length).toBe(1);
+    expect(text.indexOf(NOTE_TOPIC)).toBeGreaterThan(text.indexOf("这是我在「冒险者公会」小工具里发布的任务单；想接的话，欢迎在评论区留言。"));
     expect(text).toContain("【分类】美工任务");
     expect(text).toContain("【谢礼】一袋橘子");
     expect(text).toContain("【描述】\n像素风，颜色别太亮。");
     expect(text).toContain("【交付说明】\n交付说明：发我一张图就好。");
     expect(text).toContain("发布者：小冒险家");
     expect(text).toContain("发布日期：" + formatQuestDate(quest.createdAt));
-    expect(text).toContain("这是我在「冒险者公会」小工具里发布的任务单；想接的话，欢迎在评论区留言。");
     expect(text.length).toBeLessThanOrEqual(NOTE_CONTENT_MAX);
+
+    const sample = buildNoteContent(
+      {
+        ...quest,
+        title: "111",
+        category: "code",
+        rewardLabel: "111",
+        description: "111",
+        deliveryNote: "111",
+      },
+      "星灯法师",
+    );
+    expect(sample).toBe(
+      [
+        "【任务】111",
+        "【分类】代码任务",
+        "【谢礼】111",
+        "",
+        "【描述】",
+        "111",
+        "",
+        "【交付说明】",
+        "111",
+        "",
+        "发布者：星灯法师",
+        "发布日期：" + formatQuestDate(quest.createdAt),
+        "",
+        "这是我在「冒险者公会」小工具里发布的任务单；想接的话，欢迎在评论区留言。",
+        "",
+        "#冒险者公会任务单",
+      ].join("\n"),
+    );
   });
 
-  it("buildNoteContent：accept-intent 同样话题首行+显式换行；两种模板均无红线词与 http", () => {
+  it("buildNoteContent / buildIntentNoteContent：accept-intent 同样话题置末；模板均无红线词与 http", () => {
     const intent = buildNoteContent(quest, "小冒险家", "accept-intent");
-    expect(intent.startsWith("#冒险者公会任务单 \n")).toBe(true);
-    expect(intent).toContain("【想接的任务】帮我画一张公会徽章草图");
+    expect(intent.startsWith("【想接的任务】帮我画一张公会徽章草图\n")).toBe(true);
+    expect(intent.endsWith("\n\n" + NOTE_TOPIC)).toBe(true);
+    expect(intent.split("\n").filter((line) => line === NOTE_TOPIC).length).toBe(1);
+    const intentDetail = buildIntentNoteContent(quest, "小冒险家", {
+      skill: "像素画",
+      availability: "今晚",
+      reward: "一杯热可可",
+    });
+    expect(intentDetail.startsWith("【求接帖】帮我画一张公会徽章草图\n")).toBe(true);
+    expect(intentDetail.endsWith("\n\n" + NOTE_TOPIC)).toBe(true);
     expect(buildNoteTitle(quest, "accept-intent")).toBe("求接：帮我画一张公会徽章草图");
 
     const long: Quest = {
@@ -410,14 +454,22 @@ describe("任务墙笔记模板（T-008 Q4 / Q5 / T-025 tags 兜底）", () => {
       description: "描".repeat(200),
       deliveryNote: "交".repeat(100),
     };
-    for (const text of [buildNoteContent(long, "昵称".repeat(6)), buildNoteContent(long, "昵称")]) {
+    const texts = [
+      buildNoteContent(long, "昵称".repeat(6)),
+      buildNoteContent(long, "昵称", "accept-intent"),
+      buildIntentNoteContent(long, "昵称", { skill: "技".repeat(50), availability: "时".repeat(50), reward: "礼".repeat(50) }),
+    ];
+    for (const text of texts) {
       expect(text.length).toBeLessThanOrEqual(NOTE_CONTENT_MAX);
+      expect(text.endsWith("\n\n" + NOTE_TOPIC)).toBe(true);
       for (const word of ["报酬", "接单", "其他用户", "信用评级", "http", "已发布成功", "已通过审核"]) {
         expect(text).not.toContain(word);
       }
     }
     const over = { ...long, description: "描".repeat(2000) } as unknown as Quest;
-    expect(buildNoteContent(over, "小冒险家").length).toBe(NOTE_CONTENT_MAX);
+    const overText = buildNoteContent(over, "小冒险家");
+    expect(overText.length).toBe(NOTE_CONTENT_MAX);
+    expect(overText.endsWith("\n\n" + NOTE_TOPIC)).toBe(true);
   });
 });
 

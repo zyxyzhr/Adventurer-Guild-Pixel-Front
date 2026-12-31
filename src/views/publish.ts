@@ -16,6 +16,7 @@ import {
   QUEST_NOTE_MAX,
   QUEST_REWARD_MAX,
   QUEST_TITLE_MAX,
+  NOTE_TOPIC_HINT,
   buildLocalQuest,
   hasQuestErrors,
   normalizeQuestInput,
@@ -223,6 +224,10 @@ export function renderPublishForm(options: PublishFormOptions): void {
   submit.type = "submit";
   submit.dataset.action = "publish-submit";
   form.appendChild(submit);
+
+  const topicHint = el("p", "notice note-topic-hint", NOTE_TOPIC_HINT);
+  topicHint.dataset.role = "note-topic-hint";
+  form.appendChild(topicHint);
 
   if (store.kind === "memory") form.appendChild(el("p", "notice", MEMORY_NOTICE));
 

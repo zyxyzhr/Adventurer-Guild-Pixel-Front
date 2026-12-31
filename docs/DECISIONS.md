@@ -694,3 +694,11 @@
 - **验证**：`pnpm verify` 25 文件 / 272 用例 PASS（新增 T-031 CSS 比例/左移/兼容块断言，重写等待页启动流程测试）；触屏 E2E `scratch/t031-e2e/e2e_t031.py` 320×568 / 360×640 / 390×844 三视口 11 步 PASS、`errors: []`，断言创建预览宽高比 80:112、NPC left ≤ -11%、加载页无品牌入口；截图目检加载页（390/320 控件底部不重叠）、创建页（人物比例正常）、对话菜单（立绘避开按钮）。
 - **最终打包 / 预览**：main `634f554`（含台账 PR #80）重跑 `pnpm verify` 25/272 PASS；zip 1,534,665 B / 120 files / unzipped 1,865,650 B / md5 `03c248bf441f41f51bcb943e5600ca89` / sha256 `e4d6fda01946468b234dfe1fe37249189d4780d894264651181709347c269557`；`audit_zip.py` 与官方 `audit_artifact.py` 双 PASS 0 warning；pkg 上传 fileId `red_app/vvMyNI7pVpcKZjZiVLyxi-uqJmeyM4ipenItDmMq0YgkYhc.zip`；v11 预览 appId `6b3321e8bb4689001553c135`，URL `xhsdiscover://miniTool/6b3321e8bb4689001553c135_develop?xhsMpScreenMode=full`，QR `preview-qr-v11.png`；v10 及更早作废。
 - **边界 / 回退**：不改存储 schema、发布/求接/分享/相册/隐私口径；未 submit、未正式发布；回退 revert T-031 提交即可恢复 T-030 品牌入口与 95×155 / -5% 样式（不推荐，会恢复视觉问题）。
+
+## D-042 · 2026-12-31 T-032 笔记话题置末与手动重输提醒
+
+- **日期 / 来源**：2026-12-31，用户确认改版文案并回复「同意，按改版修改」；基准 `origin/main = 1ac44b2`（含 PR #82 / #83）；分支 `feat/t-032-note-topic-reminder`；PR #84 已合并 `8294bd6`。
+- **问题 / 口径**：实测 `postNote.tags` 与正文首行 `#冒险者公会任务单` 不会被小红书直接识别为话题，需用户手动重输并在联想词中点选；保留 `tags` 兜底，正文话题从首行移到末尾独立行（前空一行），提醒放界面、不写进笔记正文。
+- **实现**：`src/domain/quest.ts` 新增 `NOTE_TOPIC_HINT` 与 `appendNoteTopic`（超长只裁正文，话题固定最后一行，正文 ≤1000）；`buildNoteContent`（quest / accept-intent）与 `buildIntentNoteContent` 话题全部置末，quest 版式与用户确认文案一致；`src/views/publish.ts` 发布表单、`src/views/board.ts` 本机委托详情 / 求接表单加 `[data-role="note-topic-hint"]`，`postToWall` / 求接成功提示追加提醒；不改存储、事件、发布状态或 `tags` 入参。
+- **验证**：`pnpm verify` 25 文件 272 用例 PASS（quest 精确文案/末行话题/超长保话题、board 三处提示与末尾话题断言）；Vite 构建成功（`dist/app.js` 467.17 kB / `dist/style.css` 77.26 kB）。
+- **边界 / 下一步**：用户告知已自行送审，本地无新 appId/回执；未覆盖现有 `release/adventurer-guild-pixel-front-0.1.0.zip`（仍为 v11 包 sha256 `e4d6fda0…`），未上传/未生成新预览/未再次送审；待确认更新时重新 `pack_zip` → audit → upload → preview → submit；真机需复核手动重输话题后是否成为可点击话题。

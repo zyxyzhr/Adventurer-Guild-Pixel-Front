@@ -4,7 +4,8 @@
 - **改动**：`src/domain/quest.ts` 话题从首行移到正文末行（独立空行，超长只裁正文）、新增 `NOTE_TOPIC_HINT`；`buildNoteContent`（quest / accept-intent）与 `buildIntentNoteContent` 全部末行话题；发布表单、本机委托详情、求接表单及发布成功提示展示手动重输提醒；保留 `tags` 兜底。
 - **验证**：`pnpm verify` 25 文件 272 用例 PASS；Vite 构建成功（`dist/app.js` 467.17 kB、`dist/style.css` 77.26 kB）。
 - **打包上传（2026-12-31）**：按用户「打包上传」执行；旧 v11 zip 备份到 `~/.redapp-cli/.../submitted-pkg-v11.zip`；`pack_zip` 生成 1,534,915 B / 120 files（sha256 `06861cbc…` / md5 `357825d4…`），双 audit PASS；`redapp upload --type pkg --agent` dry-run→confirm 成功，fileId `red_app/BHxRcJTd5KkRPwJBYxvfWLYOsbOWD9_1w08ksAg-99apJ18.zip`，上传回执 size/md5/sha256 与本地一致；`preview.json` 与 `session.json` 已指向新包；未 preview/未新预览码/未再次 submit。
-- **下一步**：待用户要预览时 `redapp preview --source thirdAgent --file preview.json --agent --dry-run` → confirm `--qr-out preview-qr-v12.png`；取得「预览通过」后再 decide submit。
+- **v12 预览 / 送审（2026-12-31）**：按用户「请送审」准备新包 submit.json（免费；`casual_game` + `photos`；未开启赞赏/AI 对话/排行榜），submit dry-run planHash `64b2f6fa…`；生成 v12 预览 appId `6b35d33979f4a900153aa5a7`、QR `preview-qr-v12.png`，按流程等用户扫码；用户回复「预览通过，可以送审」后执行 submit confirm，被 `API_REJECTED: 请先完成实名认证` 拦截，`redapp list` 仍 0 条，未创建送审记录；`session.json` 记 failed，previewReview 保持 passed。
+- **下一步**：待用户在小红书完成本人实名认证后，重新 `submit --source thirdAgent --file submit.json --agent --dry-run` → confirm（planHash 不复用）；不要绕过或重复提交失败请求。
 
 ## 2026-12-29 · 总调度 · T-031 v10 预览反馈三项修复（PR #79 → `53a85da`）
 

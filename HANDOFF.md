@@ -4,7 +4,8 @@
 - **验证**：`pnpm verify` 25 文件 272 用例 PASS；Vite 构建成功（`dist/app.js` 467.17 kB / `dist/style.css` 77.26 kB）。
 - **合并 / 文档**：PR #84 已合并 `8294bd6`；D-042 / FR-017；TASKS/PROGRESS/PRD/phase-01 PRD/ARCHITECTURE/HANDOFF 已同步。
 - **打包上传（2026-12-31）**：用户确认「打包上传」；旧 v11 zip 备份 `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/submitted-pkg-v11.zip`；当前 `release/adventurer-guild-pixel-front-0.1.0.zip` 为 T-032 新包（1,534,915 B / 120 files / unzipped 1,865,523 B / sha256 `06861cbc1ebd5fc6a11731733b7ce7f2b368a1d8dddddcaa44645189f0613738` / md5 `357825d455a5ebb0ecd500be76a8b7de`）；`pnpm verify` 25/272 PASS，双 audit PASS；`redapp upload` dry-run→confirm 成功，fileId `red_app/BHxRcJTd5KkRPwJBYxvfWLYOsbOWD9_1w08ksAg-99apJ18.zip`；`preview.json` 与 `session.json` 已更新。
-- **状态 / 下一步**：仅完成打包上传，未 preview、未生成 v12 预览码、未再次 submit；待用户要预览时走 `redapp preview --source thirdAgent --file preview.json --agent --dry-run` → confirm `--qr-out preview-qr-v12.png`；真机复核手动重输话题并点选联想词后是否成为可点击话题。
+- **v12 预览 / 送审（2026-12-31）**：准备新包 submit.json（免费；`casual_game` + `photos`；未开启赞赏/AI 对话/排行榜），submit dry-run planHash `64b2f6fa185e6897fe6262f635fe720ee5f1e4db8234e78e189e62b236a4e810`；生成 v12 预览 appId `6b35d33979f4a900153aa5a7`，QR `preview-qr-v12.png`，URL `xhsdiscover://miniTool/6b35d33979f4a900153aa5a7_develop?xhsMpScreenMode=full`。用户回复「预览通过，可以送审」后 submit confirm 返回 `API_REJECTED: 请先完成实名认证`；`redapp list` 仍 `total:0 / apps:[]`，未创建送审记录；`session.json` 记 submit failed、previewReview=passed。
+- **状态 / 下一步**：待用户完成本人实名认证后重新 submit dry-run → confirm；不要绕过或重复失败请求；真机复核手动重输话题并点选联想词后是否成为可点击话题。
 
 ## 2026-12-29 · 总调度（T-031 v10 预览反馈修复，PR #79 → `53a85da`）
 

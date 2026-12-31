@@ -3,7 +3,8 @@
 - **改动**：`src/domain/quest.ts` 话题从正文首行移到末行（前空一行；`appendNoteTopic` 超长只裁正文，话题固定最后一行）；quest / accept-intent / 求接帖三套模板统一；新增 `NOTE_TOPIC_HINT` 并在 `src/views/publish.ts` 发布表单、`src/views/board.ts` 本机委托详情 / 求接表单 / 发布成功提示显示（`[data-role="note-topic-hint"]`）；不改 `tags` 传参、存储、事件、发布状态。
 - **验证**：`pnpm verify` 25 文件 272 用例 PASS；Vite 构建成功（`dist/app.js` 467.17 kB / `dist/style.css` 77.26 kB）。
 - **合并 / 文档**：PR #84 已合并 `8294bd6`；D-042 / FR-017；TASKS/PROGRESS/PRD/phase-01 PRD/ARCHITECTURE/HANDOFF 已同步。
-- **状态 / 下一步**：用户告知已自行送审，本地无新 appId/回执；未覆盖 `release/adventurer-guild-pixel-front-0.1.0.zip`（仍为 v11 包 sha256 `e4d6fda0…`）、未上传/未生成新预览/未再次送审。更新时：`pnpm verify` → `python scripts/pack_zip.py` → 双 audit → redapp upload → preview（本人扫码）→ submit；真机复核手动重输话题并点选联想词后是否成为可点击话题。
+- **打包上传（2026-12-31）**：用户确认「打包上传」；旧 v11 zip 备份 `C:/Users/USER/.redapp-cli/Adventurer-Guild-Pixel-Front/submit-0.1.0/submitted-pkg-v11.zip`；当前 `release/adventurer-guild-pixel-front-0.1.0.zip` 为 T-032 新包（1,534,915 B / 120 files / unzipped 1,865,523 B / sha256 `06861cbc1ebd5fc6a11731733b7ce7f2b368a1d8dddddcaa44645189f0613738` / md5 `357825d455a5ebb0ecd500be76a8b7de`）；`pnpm verify` 25/272 PASS，双 audit PASS；`redapp upload` dry-run→confirm 成功，fileId `red_app/BHxRcJTd5KkRPwJBYxvfWLYOsbOWD9_1w08ksAg-99apJ18.zip`；`preview.json` 与 `session.json` 已更新。
+- **状态 / 下一步**：仅完成打包上传，未 preview、未生成 v12 预览码、未再次 submit；待用户要预览时走 `redapp preview --source thirdAgent --file preview.json --agent --dry-run` → confirm `--qr-out preview-qr-v12.png`；真机复核手动重输话题并点选联想词后是否成为可点击话题。
 
 ## 2026-12-29 · 总调度（T-031 v10 预览反馈修复，PR #79 → `53a85da`）
 

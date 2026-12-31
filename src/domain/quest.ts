@@ -399,6 +399,12 @@ export const NOTE_CONTENT_MAX = 1000;
 /** 小红书笔记话题标签（D-003 A 层）。 */
 export const NOTE_TOPIC = "#冒险者公会任务单";
 
+/** 发布页提示（T-032）：话题置末后需用户手动重输并在联想词中点选。 */
+export const NOTE_TOPIC_HINT =
+  "发布前请删除末尾话题，再手动重新输入一次 " +
+  NOTE_TOPIC +
+  "，并在联想词里点选；直接带过去或粘贴的标签不会被识别为话题。";
+
 /** 笔记变体：任务单（发布）/ 接取意向（T-022：想接 + 评论区联系）。 */
 export type NoteVariant = "quest" | "accept-intent";
 
@@ -423,11 +429,18 @@ export interface IntentNoteDetails {
   reward: string;
 }
 
-/** 求接帖正文：明确申请人是当前冒险者，带技能、可投入时间与期望谢礼。 */
+/** 正文末尾固定接话题行（T-032）；超长时只裁正文，保证话题始终在最后一行。 */
+function appendNoteTopic(lines: string[]): string {
+  const suffix = "\n\n" + NOTE_TOPIC;
+  const room = NOTE_CONTENT_MAX - suffix.length;
+  const raw = lines.join("\n");
+  const body = raw.length > room ? raw.slice(0, room).replace(/\s+$/, "") : raw;
+  return body + suffix;
+}
+
+/** 求接帖正文：明确申请人是当前冒险者，带技能、可投入时间与期望谢礼；话题置末。 */
 export function buildIntentNoteContent(quest: Quest, nickname: string, details: IntentNoteDetails): string {
   const lines = [
-    NOTE_TOPIC + " ",
-    "",
     "【求接帖】" + quest.title,
     "【任务分类】" + categoryLabel(quest.category),
     "【悬赏人】" + (quest.publisher === "me" ? nickname + "（我）" : publisherLabel(quest, nickname)),
@@ -439,20 +452,19 @@ export function buildIntentNoteContent(quest: Quest, nickname: string, details: 
     "",
     "我想接这条委托，会按交付说明来做；具体可以在小红书笔记评论区商量。",
   ];
-  return lines.join("\n").slice(0, NOTE_CONTENT_MAX);
+  return appendNoteTopic(lines);
 }
 
 /**
  * 笔记正文模板（≤ NOTE_CONTENT_MAX）：
- * - quest：话题首行 + 【任务】【分类】【谢礼】【描述】【交付说明】 + 发布者 / 发布日期 + 末句。
- * - accept-intent：话题首行 + 【想接的任务】【分类】【谢礼】【发布者】 + 接取意向句 + 评论区联系提示。
+ * - quest：【任务】【分类】【谢礼】【描述】【交付说明】 + 发布者 / 发布日期 + 末句 + 末尾话题行。
+ * - accept-intent：【想接的任务】【分类】【谢礼】【发布者】 + 接取意向句 + 评论区联系提示 + 末尾话题行。
+ * 话题都是最后一行（T-032 实测前置标签不识别，需用户手动重输并点选联想词）。
  * 红线：不含「报酬 / 接单 / 其他用户 / 信用评级」、不含外链。
  */
 export function buildNoteContent(quest: Quest, nickname: string, variant: NoteVariant = "quest"): string {
   if (variant === "accept-intent") {
     const intentLines = [
-      NOTE_TOPIC + " ",
-      "",
       "【想接的任务】" + quest.title,
       "【分类】" + categoryLabel(quest.category),
       "【谢礼】" + quest.rewardLabel,
@@ -461,11 +473,9 @@ export function buildNoteContent(quest: Quest, nickname: string, variant: NoteVa
       "我想接这条委托，会按交付说明来做～ 具体可以在评论区商量。",
       "想接的冒险者可以在小红书笔记评论区联系悬赏人，商量细节。",
     ];
-    return intentLines.join("\n").slice(0, NOTE_CONTENT_MAX);
+    return appendNoteTopic(intentLines);
   }
   const lines = [
-    NOTE_TOPIC + " ",
-    "",
     "【任务】" + quest.title,
     "【分类】" + categoryLabel(quest.category),
     "【谢礼】" + quest.rewardLabel,
@@ -481,7 +491,7 @@ export function buildNoteContent(quest: Quest, nickname: string, variant: NoteVa
     "",
     "这是我在「冒险者公会」小工具里发布的任务单；想接的话，欢迎在评论区留言。",
   ];
-  return lines.join("\n").slice(0, NOTE_CONTENT_MAX);
+  return appendNoteTopic(lines);
 }
 
 

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createProfile } from "../src/domain/profile";
 import {
   NOTE_TOPIC,
+  NOTE_TOPIC_HINT,
   PINNED_QUEST,
   SEED_TIME_BASE,
   buildIntentNoteContent,
@@ -307,6 +308,9 @@ describe("任务详情与置顶征集（T-025）", () => {
     expect(root.textContent).not.toContain("这是你发布的任务");
     expect(root.textContent).toContain("已提交过发布页（不代表审核通过）");
     expect(root.textContent).toContain("删除本机委托");
+    const hint = root.querySelector('[data-role="note-topic-hint"]');
+    expect(hint?.textContent).toBe(NOTE_TOPIC_HINT);
+    expect(hint?.textContent).toContain("#冒险者公会任务单");
   });
 });
 
@@ -326,6 +330,9 @@ describe("postNote 话题 tags（T-025）", () => {
     });
     click(root, '[data-action="accept"]');
     expect(root.querySelector('[data-form="intent"]')).not.toBeNull();
+    expect(root.querySelector('[data-form="intent"] [data-role="note-topic-hint"]')?.textContent).toBe(
+      NOTE_TOPIC_HINT,
+    );
     const form = fillIntent(root);
     form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
     await new Promise((r) => setTimeout(r, 300));
@@ -341,12 +348,13 @@ describe("postNote 话题 tags（T-025）", () => {
         "已提交到小红书发布页",
       );
     });
+    expect(root.querySelector('[data-notice="accept-intent"]')?.textContent).toContain("手动重新输入一次");
     expect(data[ACCEPTED_KEY]).toBeUndefined();
     const intents = JSON.parse(data["guild:v1:intents"]) as Array<{ status: string; questId: string }>;
     expect(intents[0]).toMatchObject({ questId: PINNED_QUEST.id, status: "submitted" });
   });
 
-  it("发布悬赏提交：postNote 入参带 tags 与首行话题；成功写 postedToNote；不承诺发布成功", async () => {
+  it("发布悬赏提交：postNote 入参带 tags 与末尾话题；成功写 postedToNote；不承诺发布成功", async () => {
     const calls: Record<string, unknown>[] = [];
     setXhs({
       postNote: async (opts: Record<string, unknown>) => {
@@ -362,7 +370,8 @@ describe("postNote 话题 tags（T-025）", () => {
       expect(calls.length).toBe(1);
     });
     expect(calls[0].tags).toBe(NOTE_TOPIC);
-    expect(String(calls[0].content).startsWith(NOTE_TOPIC + " \n")).toBe(true);
+    expect(String(calls[0].content).startsWith("【任务】")).toBe(true);
+    expect(String(calls[0].content).endsWith("\n\n" + NOTE_TOPIC)).toBe(true);
     await vi.waitFor(() => {
       const saved = JSON.parse(data[QUESTS_KEY]) as Quest[];
       expect(saved[0].postedToNote).toBe(true);
@@ -372,6 +381,7 @@ describe("postNote 话题 tags（T-025）", () => {
     expect(root.querySelector('[data-screen="list"]')).not.toBeNull();
     const notice = root.querySelector('[data-notice="published"]')?.textContent || "";
     expect(notice).toContain("不代表审核通过");
+    expect(notice).toContain("手动重新输入一次");
     expect(notice).not.toContain("已通过审核");
     expect(notice).not.toContain("已发布成功");
     expect(JSON.parse(data[EVENTS_KEY] || "[]").map((e: { name: string }) => e.name)).toEqual([
@@ -407,6 +417,7 @@ describe("发布表单与相册兜底（T-006 / T-016b）", () => {
     expect(root.textContent).not.toContain("填好后只保存在本机");
     expect(root.querySelector('[data-field="rewardLabel"] .field__label')?.textContent).toBe("谢礼");
     expect(root.querySelectorAll(".counter").length).toBe(4);
+    expect(root.querySelector('[data-role="note-topic-hint"]')?.textContent).toBe(NOTE_TOPIC_HINT);
     const form = root.querySelector('form[data-form="publish"]') as HTMLFormElement;
     form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
     expect(root.querySelector('[data-err="title"]')?.textContent).toBe("请输入标题");

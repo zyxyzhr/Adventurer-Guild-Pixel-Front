@@ -8,7 +8,7 @@
     "version 必须等于 zip 内 manifest.json 的 version（当前 0.1.0，三段数字）。",
     "iconFileId / coverFileId 与 preview 共用同一组上传 fileId；图标 / 封面已交付并入库 docs/release/（P-07 v1.0 / D-022；P-13 封面同步）；上传后填 fileId。preview.example.json 不带 authorizations。",
     "提交时去掉本 _notes 字段；本文件不含任何凭证，凭证在 ~/.skillhub-upload（不入库）。",
-    "2026-12-29 已用 T-031 重打包 zip 上传 pkg（fileId/md5 已回填为 v11 对应的新包）；P-13 新封面已重传 coverFileId，图标沿用未变的旧 fileId；v11 预览码由 preview.json 生成，submit 仍未执行。"
+    "2026-12-31 已用 T-032 重打包 zip 上传 pkg（fileId `red_app/BHxRcJTd5KkRPwJBYxvfWLYOsbOWD9_1w08ksAg-99apJ18.zip` / md5 `357825d455a5ebb0ecd500be76a8b7de` / zip 1,534,915 B / 120 files / sha256 `06861cbc…`），已回填 pkgFileId/md5；P-13 新封面与图标沿用；尚未生成 v12 预览、submit 仍未执行。"
   ],
   "appId": "<APP_ID（首次 submit 后由平台分配；也可不填由 CLI 推断，占位）>",
   "appName": "冒险者公会：像素任务大厅",
@@ -16,8 +16,8 @@
   "iconFileId": "red_skill_tool_image/UmO1ZklXegYIG_Tk5D3HHoPMvRlZ5VlBkk5lRI37fZrzcj0.png",
   "coverFileId": "red_skill_tool_image/iA_3NWJRAEw759pwhHSQvQYFYjlsrOhfq89T6o1GurgFwPE.png",
   "version": "0.1.0",
-  "pkgFileId": "red_app/vvMyNI7pVpcKZjZiVLyxi-uqJmeyM4ipenItDmMq0YgkYhc.zip",
-  "md5": "03c248bf441f41f51bcb943e5600ca89",
+  "pkgFileId": "red_app/BHxRcJTd5KkRPwJBYxvfWLYOsbOWD9_1w08ksAg-99apJ18.zip",
+  "md5": "357825d455a5ebb0ecd500be76a8b7de",
   "categories": [
     "casual_game"
   ],

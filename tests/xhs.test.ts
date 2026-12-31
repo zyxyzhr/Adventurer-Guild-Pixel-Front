@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  canFetchRankList,
   canOpenComment,
   canSaveImage,
   canShare,
+  canSubmitRankScore,
+  fetchRankList,
   isMiniToolOk,
   openCommentDraft,
   postQuestNote,
   shareMiniTool,
+  submitRankScore,
+  RANKING_MIN_CLIENT_VERSION,
   writeTempImage,
 } from "../src/platform/xhs";
 
@@ -206,5 +211,88 @@ describe("xhs 评论区封装（T-009 Q3）", () => {
 
     setMiniTool({ async interactionOpenApi() { return undefined; } });
     expect(await openCommentDraft(OPTS)).toEqual({ ok: true });
+  });
+});
+
+
+describe("xhs 排行榜封装（T-033）", () => {
+  it("无方法 → 不可读/不可提交；同步版本 < 9.51 不可用，≥ 9.51 或不可读可用", async () => {
+    expect(canFetchRankList()).toBe(false);
+    expect(canSubmitRankScore()).toBe(false);
+    expect(await fetchRankList(1)).toEqual({ ok: false, reason: "unavailable" });
+    expect(await submitRankScore(1, 123)).toEqual({ ok: false, reason: "unavailable" });
+
+    const w = window as unknown as { xhs?: unknown };
+    const mt = { getRankList() { return { data: [] }; }, submitScore() { return { score: 0 }; } };
+    w.xhs = { miniTool: mt, launchOptions: { miniToolEnv: { buildVersion: 9509000 } } };
+    expect(RANKING_MIN_CLIENT_VERSION).toBe(9510);
+    expect(canFetchRankList()).toBe(false);
+    expect(canSubmitRankScore()).toBe(false);
+
+    w.xhs = { miniTool: mt, launchOptions: { miniToolEnv: { buildVersion: 9510000 } } };
+    expect(canFetchRankList()).toBe(true);
+    expect(canSubmitRankScore()).toBe(true);
+
+    w.xhs = { miniTool: mt };
+    expect(canFetchRankList()).toBe(true);
+    expect(canSubmitRankScore()).toBe(true);
+  });
+
+  it("fetchRankList：传 board/period 并返回 rows；空数组是真实空榜", async () => {
+    const calls: unknown[] = [];
+    setMiniTool({
+      async getRankList(opts: unknown) {
+        calls.push(opts);
+        return { data: [{ rank: 1, score: 100, nickname: "A" }] };
+      },
+    });
+    expect(await fetchRankList(1, "all")).toEqual({
+      ok: true,
+      rows: [{ rank: 1, score: 100, nickname: "A" }],
+    });
+    expect(calls).toEqual([{ board: 1, period: "all" }]);
+
+    setMiniTool({ getRankList: async () => ({ data: [] }) });
+    expect(await fetchRankList(1, "all")).toEqual({ ok: true, rows: [] });
+  });
+
+  it("fetchRankList：保留 errCode（2002/1005）；缺 data / 失败 / 抛错降级 failed", async () => {
+    setMiniTool({ getRankList: async () => ({ errCode: 2002, errMsg: "not ready" }) });
+    expect(await fetchRankList(1)).toEqual({ ok: false, reason: "failed", code: 2002 });
+
+    setMiniTool({ getRankList: async () => ({ errCode: 1005, errMsg: "unauthorized" }) });
+    expect(await fetchRankList(1)).toEqual({ ok: false, reason: "failed", code: 1005 });
+
+    setMiniTool({ getRankList: async () => ({ errMsg: "getRankList:fail" }) });
+    expect(await fetchRankList(1)).toEqual({ ok: false, reason: "failed", code: undefined });
+
+    setMiniTool({
+      getRankList: async () => {
+        throw { errCode: 2002 };
+      },
+    });
+    expect(await fetchRankList(1)).toEqual({ ok: false, reason: "failed", code: 2002 });
+  });
+
+  it("submitRankScore：传 board/score 返回历史最高分；失败/抛错不抛异常", async () => {
+    const calls: unknown[] = [];
+    setMiniTool({
+      async submitScore(opts: unknown) {
+        calls.push(opts);
+        return { score: 210240 };
+      },
+    });
+    expect(await submitRankScore(1, 210240)).toEqual({ ok: true, best: 210240 });
+    expect(calls).toEqual([{ board: 1, score: 210240 }]);
+
+    setMiniTool({ submitScore: async () => ({ errCode: 1004, errMsg: "score invalid" }) });
+    expect(await submitRankScore(1, 9999999)).toEqual({ ok: false, reason: "failed", code: 1004 });
+
+    setMiniTool({
+      submitScore: async () => {
+        throw { errCode: 1005 };
+      },
+    });
+    expect(await submitRankScore(1, 100)).toEqual({ ok: false, reason: "failed", code: 1005 });
   });
 });

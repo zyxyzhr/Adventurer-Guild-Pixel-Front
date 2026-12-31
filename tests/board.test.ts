@@ -11,6 +11,7 @@ import {
   buildIntentNoteContent,
   type Quest,
 } from "../src/domain/quest";
+import { encodeRecentQuestScore } from "../src/domain/recentQuests";
 import type { KeyValueStore } from "../src/platform/storage";
 import type { CardDataResult } from "../src/render/card";
 import { renderBoard, type BoardState } from "../src/views/board";
@@ -764,5 +765,154 @@ describe("关闭与源码守卫（T-025）", () => {
     expect(src).not.toContain('el("section", "topic-guide"');
     expect(src).not.toContain("board__tagline");
     expect(src).not.toContain("发布任务，让冒险者助你完成委托");
+  });
+});
+
+describe("T-033 最近委托轻量索引", () => {
+  const NOW = SEED_TIME_BASE;
+
+  it("公告板展示最近 5 条：榜位 1 总榜、昵称兜底、分类与时间；不落盘昵称、不出现全站暗示", async () => {
+    const calls: unknown[] = [];
+    setXhs({
+      async getRankList(opts: unknown) {
+        calls.push(opts);
+        return {
+          data: [
+            { rank: 9, score: encodeRecentQuestScore(NOW - 60 * 60 * 1000, "code"), nickname: "旧条目" },
+            { rank: 2, score: encodeRecentQuestScore(NOW - 15 * 60 * 1000, "code"), nickname: null },
+            { rank: 1, score: encodeRecentQuestScore(NOW - 0, "art"), nickname: "画师阿蓝" },
+            { rank: 3, score: encodeRecentQuestScore(NOW - 30 * 60 * 1000, "code"), nickname: " " },
+            { rank: 4, score: encodeRecentQuestScore(NOW - 45 * 60 * 1000, "art"), nickname: "第四条" },
+            { rank: 5, score: encodeRecentQuestScore(NOW - 75 * 60 * 1000, "code"), nickname: "第六条" },
+          ],
+        };
+      },
+    });
+    const data: Record<string, string> = {};
+    const { root, store } = await mount(data, { screen: "list", tab: "all" }, { now: () => NOW });
+    await vi.waitFor(() => {
+      expect(root.querySelector('[data-role="recent-quests"]')?.getAttribute("data-state")).toBe("ready");
+    });
+    expect(calls).toEqual([{ board: 1, period: "all" }]);
+    const section = root.querySelector('[data-role="recent-quests"]') as HTMLElement;
+    expect(section.textContent).toContain("最近委托");
+    expect(section.textContent).toContain("完整内容见小红书 #冒险者公会任务单 笔记");
+    expect(section.textContent).toContain("这里只显示昵称、分类与时间");
+    const items = Array.from(section.querySelectorAll(".recent__item")) as HTMLElement[];
+    expect(items).toHaveLength(5);
+    expect(items.map((n) => n.dataset.rank)).toEqual(["1", "2", "3", "4", "5"]);
+    expect(items[0].textContent).toContain("画师阿蓝");
+    expect(items[0].textContent).toContain("美工任务");
+    expect(items[1].textContent).toContain("匿名冒险者");
+    expect(items[1].textContent).toContain("代码任务");
+    expect(items[2].textContent).toContain("匿名冒险者");
+    expect(items[3].textContent).toContain("第四条");
+    expect(items[4].textContent).toContain("旧条目");
+    expect(section.textContent).not.toContain("第六条");
+    expect(root.textContent).not.toContain("其他用户");
+    expect(root.textContent).not.toContain("全站");
+    expect(store.writes).toEqual([]);
+    expect(JSON.stringify(data)).not.toContain("画师阿蓝");
+  });
+
+  it("真实空榜显示空态；未授权 1005 隐藏区域且不伪造列表", async () => {
+    setXhs({ getRankList: async () => ({ data: [] }) });
+    const empty = await mount({}, { screen: "list", tab: "all" }, { now: () => NOW });
+    await vi.waitFor(() => {
+      expect(
+        empty.root.querySelector('[data-role="recent-quests"]')?.getAttribute("data-state"),
+      ).toBe("empty");
+    });
+    expect(empty.root.querySelector('[data-role="recent-quests"]')?.textContent).toContain(
+      "最近还没有人发布委托",
+    );
+
+    document.body.innerHTML = "";
+    setXhs({ getRankList: async () => ({ errCode: 1005, errMsg: "unauthorized" }) });
+    const blocked = await mount({}, { screen: "list", tab: "all" }, { now: () => NOW });
+    await vi.waitFor(() => {
+      expect(blocked.root.querySelector('[data-role="recent-quests"]')).toBeNull();
+    });
+    expect(blocked.root.textContent).not.toContain("最近还没有人发布委托");
+  });
+
+  it("榜单 2002 未就绪：显示加载态并有限退避重试，就绪后展示", async () => {
+    let calls = 0;
+    setXhs({
+      async getRankList() {
+        calls += 1;
+        if (calls === 1) return { errCode: 2002, errMsg: "not ready" };
+        return {
+          data: [
+            { rank: 1, score: encodeRecentQuestScore(NOW, "code"), nickname: "重试后的条目" },
+          ],
+        };
+      },
+    });
+    const { root } = await mount({}, { screen: "list", tab: "all" }, { now: () => NOW });
+    await vi.waitFor(
+      () => {
+        expect(root.querySelector('[data-role="recent-quests"]')?.getAttribute("data-state")).toBe(
+          "ready",
+        );
+      },
+      { timeout: 2500 },
+    );
+    expect(calls).toBeGreaterThanOrEqual(2);
+    expect(root.querySelector('[data-role="recent-quests"]')?.textContent).toContain("重试后的条目");
+  });
+
+  it("发布悬赏 postNote 成功后提交编码分数（榜位 1）；提交失败不影响笔记发布提示", async () => {
+    const submits: unknown[] = [];
+    setXhs({
+      postNote: async () => ({ errMsg: "postNote:ok" }),
+      submitScore: async (opts: unknown) => {
+        submits.push(opts);
+        return { score: (opts as { score: number }).score };
+      },
+    });
+    const FIXED = SEED_TIME_BASE + 123;
+    const data: Record<string, string> = {};
+    const first = await mount(data, { screen: "publish" }, { cardBuilder: OK_CARD, now: () => FIXED });
+    const form = fillPublish(first.root);
+    form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+    await vi.waitFor(() => {
+      expect(submits.length).toBe(1);
+    });
+    const saved = JSON.parse(data[QUESTS_KEY]) as Quest[];
+    expect(saved[0].postedToNote).toBe(true);
+    expect(submits[0]).toEqual({
+      board: 1,
+      score: encodeRecentQuestScore(FIXED, saved[0].category),
+    });
+    expect(first.root.querySelector('[data-notice="published"]')?.textContent).toContain(
+      "不代表审核通过",
+    );
+
+    document.body.innerHTML = "";
+    const submits2: unknown[] = [];
+    setXhs({
+      postNote: async () => ({ errMsg: "postNote:ok" }),
+      submitScore: async (opts: unknown) => {
+        submits2.push(opts);
+        throw { errCode: 1005 };
+      },
+    });
+    const data2: Record<string, string> = {};
+    const second = await mount(data2, { screen: "publish" }, { cardBuilder: OK_CARD, now: () => FIXED });
+    const form2 = fillPublish(second.root);
+    form2.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+    await vi.waitFor(() => {
+      expect(submits2.length).toBe(1);
+      expect(JSON.parse(data2[QUESTS_KEY] || "[]")[0]?.postedToNote).toBe(true);
+    });
+    expect(second.root.textContent).not.toContain("最近委托榜同步失败");
+  });
+
+  it("我的委托 Tab 不显示最近委托区", async () => {
+    setXhs({ getRankList: async () => ({ data: [] }) });
+    const { root } = await mount({}, { screen: "list", tab: "mine" });
+    await tick();
+    expect(root.querySelector('[data-role="recent-quests"]')).toBeNull();
   });
 });

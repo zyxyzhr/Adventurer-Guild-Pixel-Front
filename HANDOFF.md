@@ -1,3 +1,10 @@
+## 2026-12-31 · 总调度（T-033 最近委托轻量索引，PR #88 → `da091c1`）
+
+- **改动**：新增 `src/domain/recentQuests.ts`（`RECENT_BOARD=1` / `RECENT_PERIOD="all"` / `RECENT_LIMIT=5` / 15 分钟槽分数编码解码 / 前 5 条构建 / 时间格式化）；`src/platform/xhs.ts` 追加 `MiniToolLike.submitScore?` / `getRankList?`、`RANKING_MIN_CLIENT_VERSION=9510`、`canFetchRankList` / `canSubmitRankScore` / `fetchRankList` / `submitRankScore`；`src/views/board.ts` 公告栏「悬赏任务」Tab 顶部「最近委托」区域（单次请求、2002 退避 3 次、1005 等隐藏、空榜空态、`mine` Tab 不显示、postNote 成功后提交分数、失败静默）；`src/style.css` `.recent*` 纯 hsl 硬边纸卡（不使用 `--skin-card-paper`）；测试新增 `tests/recentQuests.test.ts` 并扩展 `tests/xhs.test.ts` / `tests/board.test.ts`；`docs/release/submit.example.json` 送审配置追加 `apiCloudStore`（`authorizations` 保留 `photos`，新增 `advancedAbilities: ["apiCloudStore"]`，申请「用户头像和昵称」权限用于排名展示）。
+- **验证**：`pnpm verify` 26 文件 288 用例 PASS（tsc + vite build）；浏览器 E2E 390×844 mock `window.xhs` 通过（5 条、榜位 1 总榜、昵称兜底、分类与时间、无溢出、无禁词、无错误）；E2E 脚本 `C:/Users/USER/AppData/Local/hermes/cache/scratch/t033-e2e/e2e_t033.py`，截图 `out/t033-board-recent-390x844.png` 目检通过。
+- **合并 / 文档**：PR #88 已合并 `da091c1`；`docs/ledger-t033` 分支更新 TASKS / DECISIONS D-043 / PRD FR-018 / phase-01 PRD / ARCHITECTURE / PROGRESS / HANDOFF / docs/release 送审示例与 CHECKLIST。
+- **状态 / 下一步**：未重打包 zip、未 upload、未生成新预览、未送审；真机容器排行榜 API / 错误码 / 9.51+ 门槛待验证。用户确认打包后重打包 → 双 audit → upload → preview（送审载荷含 `apiCloudStore` 与头像昵称权限）；送审仍需用户完成小红书实名认证后重新 dry-run → confirm。原 v12 预览码（appId `6b35d33979f4a900153aa5a7`）不含 T-033，待新包预览后作废。
+
 ## 2026-12-31 · 总调度（T-032 笔记话题置末与手动重输提醒，PR #84 → `8294bd6`）
 
 - **改动**：`src/domain/quest.ts` 话题从正文首行移到末行（前空一行；`appendNoteTopic` 超长只裁正文，话题固定最后一行）；quest / accept-intent / 求接帖三套模板统一；新增 `NOTE_TOPIC_HINT` 并在 `src/views/publish.ts` 发布表单、`src/views/board.ts` 本机委托详情 / 求接表单 / 发布成功提示显示（`[data-role="note-topic-hint"]`）；不改 `tags` 传参、存储、事件、发布状态。

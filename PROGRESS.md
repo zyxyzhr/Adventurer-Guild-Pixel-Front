@@ -1,3 +1,11 @@
+## 2026-12-31 · 总调度 · T-033 最近委托轻量索引（PR #88 → `da091c1`）
+
+- **来源**：用户要求「用排行榜功能做轻量化显示，显示最近的 5 个用户委托，具体的委托依然放在 postnote 笔记上」；提出三条确认项后用户回复「同意」。
+- **改动**：新增 `src/domain/recentQuests.ts`（15 分钟时间槽 + 分类位编码、前 5 条构建、昵称兜底与时间格式化）；`src/platform/xhs.ts` 追加排行榜薄封装（`submitScore` / `getRankList`、版本门禁 9.51、错误码保留）；`src/views/board.ts` 公告栏顶部「最近委托」区域（2002 有限退避、未授权 / 失败隐藏、空榜空态、`mine` Tab 不显示、postNote 成功后提交分数、失败静默）；`src/style.css` 追加 `.recent*` 纸卡样式；新增 `tests/recentQuests.test.ts` 并扩展 `tests/xhs.test.ts` / `tests/board.test.ts`；送审示例配置追加 `apiCloudStore` + `advancedAbilities`。
+- **验证**：`pnpm verify` 26 文件 288 用例 PASS（tsc + vite build，`dist/app.js` 471.11 kB / `dist/style.css` 78.61 kB）；浏览器 E2E 390×844（mock `window.xhs`）显示 5 条最近委托、`scrollWidth=390`、`errs=[]`；截图目检通过。发现并修复「`.recent` 误用 `--skin-card-paper` 背景导致九宫格装饰压住标题 / 提示」。
+- **风险 / 待验**：真机容器 `getRankList` / `submitScore` 与错误码仅单测 mock；未重打包 / 未上传 / 未生成新预览 / 未送审。
+- **下一步**：按用户确认后打包上传并生成新预览（送审配置使用 `apiCloudStore` + 头像昵称权限）；用户完成实名认证后再重新 dry-run → confirm 送审。
+
 ## 2026-12-31 · 总调度 · T-032 笔记话题置末 + 手动重输提醒（PR #84 → `8294bd6`）
 
 - **来源**：用户确认改版文案并回复「同意，按改版修改」；实测前置 `#冒险者公会任务单` 不被小红书识别为话题，需手动重输并点选联想词。

@@ -1,3 +1,10 @@
+## 2026-12-31 · 总调度（T-032 笔记话题置末与手动重输提醒，PR #84 → `8294bd6`）
+
+- **改动**：`src/domain/quest.ts` 话题从正文首行移到末行（前空一行；`appendNoteTopic` 超长只裁正文，话题固定最后一行）；quest / accept-intent / 求接帖三套模板统一；新增 `NOTE_TOPIC_HINT` 并在 `src/views/publish.ts` 发布表单、`src/views/board.ts` 本机委托详情 / 求接表单 / 发布成功提示显示（`[data-role="note-topic-hint"]`）；不改 `tags` 传参、存储、事件、发布状态。
+- **验证**：`pnpm verify` 25 文件 272 用例 PASS；Vite 构建成功（`dist/app.js` 467.17 kB / `dist/style.css` 77.26 kB）。
+- **合并 / 文档**：PR #84 已合并 `8294bd6`；D-042 / FR-017；TASKS/PROGRESS/PRD/phase-01 PRD/ARCHITECTURE/HANDOFF 已同步。
+- **状态 / 下一步**：用户告知已自行送审，本地无新 appId/回执；未覆盖 `release/adventurer-guild-pixel-front-0.1.0.zip`（仍为 v11 包 sha256 `e4d6fda0…`）、未上传/未生成新预览/未再次送审。更新时：`pnpm verify` → `python scripts/pack_zip.py` → 双 audit → redapp upload → preview（本人扫码）→ submit；真机复核手动重输话题并点选联想词后是否成为可点击话题。
+
 ## 2026-12-29 · 总调度（T-031 v10 预览反馈修复，PR #79 → `53a85da`）
 
 - **改动**：`src/app.ts` 移除品牌入口、启动先走旧版加载页，加载完成后有存档进大厅/无存档进创建页；`src/style.css` `.avatar__canvas` 95×133、T-029 NPC 立绘 left -13%、移除 `.brand*`、修复 `.waiting__ui` 被 inset 兼容块复位；`tests/waiting.test.ts` / `tests/pixel.test.ts` 同步（25 文件 272 用例）。

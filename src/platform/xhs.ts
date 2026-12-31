@@ -64,6 +64,13 @@ export interface MiniToolLike {
   share?(
     opts: { type: "card" } | { type: "image"; image_resource: string },
   ): Promise<unknown> | unknown;
+  /** T-033：提交排行榜分数（9.51+；需 apiCloudStore / 用户头像和昵称权限）。 */
+  submitScore?(opts: { board?: number; score: number }): Promise<unknown> | unknown;
+  /** T-033：查询公开排行榜前 100（9.51+；固定返回 100 条）。 */
+  getRankList?(opts: {
+    board?: number;
+    period?: "all" | "month" | "week" | "day";
+  }): Promise<unknown> | unknown;
 }
 
 export interface LaunchOptions {
@@ -286,4 +293,78 @@ function shareResultOf(res: unknown): ShareResult {
     if (code === 15502 || /container|screen|full/i.test(msg)) return { ok: false, reason: "blocked" };
   }
   return resultOk(res) ? { ok: true } : { ok: false, reason: "failed" };
+}
+
+/* ---------- T-033 排行榜薄封装：最近委托轻量索引（仅用榜位 1 总榜） ---------- */
+
+/** 排行榜最低客户端版本 9.51（判断值 9510）。 */
+export const RANKING_MIN_CLIENT_VERSION = 9510;
+
+export type RankPeriod = "all" | "month" | "week" | "day";
+
+function rankingMethod(method: "getRankList" | "submitScore"): MiniToolLike | null {
+  const mt = getMiniTool();
+  if (!mt || typeof mt[method] !== "function") return null;
+  const xhs = getXhs();
+  const sync = readBuildVersion(xhs && xhs.launchOptions);
+  if (sync && !isClientVersionAtLeast(sync, RANKING_MIN_CLIENT_VERSION)) return null;
+  return mt;
+}
+
+function errCodeOf(value: unknown): number | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = (value as { errCode?: unknown }).errCode;
+  if (typeof raw !== "number" || !Number.isFinite(raw)) return undefined;
+  return raw;
+}
+
+/** 当前容器是否可读取排行榜（方法存在且同步版本不低 9.51）。 */
+export function canFetchRankList(): boolean {
+  return rankingMethod("getRankList") !== null;
+}
+
+/** 当前容器是否可提交排行榜分数。 */
+export function canSubmitRankScore(): boolean {
+  return rankingMethod("submitScore") !== null;
+}
+
+export type RankListResult =
+  | { ok: true; rows: unknown[] }
+  | { ok: false; reason: "unavailable" | "failed"; code?: number };
+
+/** 查询排行榜前 100；失败保留 errCode（2002 由调用方退避，1005 等直接降级）。 */
+export async function fetchRankList(
+  board: number,
+  period: RankPeriod = "all",
+): Promise<RankListResult> {
+  const mt = rankingMethod("getRankList");
+  if (!mt || typeof mt.getRankList !== "function") return { ok: false, reason: "unavailable" };
+  try {
+    const res = await mt.getRankList({ board, period });
+    if (!resultOk(res)) return { ok: false, reason: "failed", code: errCodeOf(res) };
+    const data = res && typeof res === "object" ? (res as { data?: unknown }).data : undefined;
+    if (!Array.isArray(data)) return { ok: false, reason: "failed", code: errCodeOf(res) };
+    return { ok: true, rows: data };
+  } catch (err) {
+    return { ok: false, reason: "failed", code: errCodeOf(err) };
+  }
+}
+
+export type SubmitRankResult =
+  | { ok: true; best?: number }
+  | { ok: false; reason: "unavailable" | "failed"; code?: number };
+
+/** 提交最近委托分数；失败不抛出，由调用方静默降级，不阻断笔记发布。 */
+export async function submitRankScore(board: number, score: number): Promise<SubmitRankResult> {
+  const mt = rankingMethod("submitScore");
+  if (!mt || typeof mt.submitScore !== "function") return { ok: false, reason: "unavailable" };
+  try {
+    const res = await mt.submitScore({ board, score });
+    if (!resultOk(res)) return { ok: false, reason: "failed", code: errCodeOf(res) };
+    const best =
+      res && typeof res === "object" ? (res as { score?: unknown }).score : undefined;
+    return { ok: true, best: typeof best === "number" ? best : undefined };
+  } catch (err) {
+    return { ok: false, reason: "failed", code: errCodeOf(err) };
+  }
 }

@@ -34,12 +34,23 @@ import {
   type Quest,
   type QuestFilter,
 } from "../domain/quest";
+import {
+  buildRecentQuestEntries,
+  encodeRecentQuestScore,
+  formatRecentQuestTime,
+  RECENT_BOARD,
+  RECENT_PERIOD,
+  type RecentQuestEntry,
+} from "../domain/recentQuests";
 import { appendEvent } from "../platform/events";
 import type { KeyValueStore } from "../platform/storage";
 import {
+  canFetchRankList,
   canOpenComment,
   canSaveImage,
   canShare,
+  canSubmitRankScore,
+  fetchRankList,
   getMiniTool,
   isMiniToolOk,
   openCommentDraft,
@@ -47,6 +58,7 @@ import {
   canPostNote,
   shareCardImage,
   shareMiniTool,
+  submitRankScore,
   writeTempImage,
 } from "../platform/xhs";
 import {
@@ -187,6 +199,12 @@ export function renderBoard(options: BoardOptions): () => void {
   let saveFallback = false;
   /** 任务墙请求进行中（防连点）。 */
   let postBusy = false;
+  /** T-033 最近委托轻量索引（排行榜榜位 1 总榜；昵称仅内存展示，不落盘）。 */
+  type RecentStatus = "hidden" | "loading" | "ready" | "empty";
+  let recentStatus: RecentStatus = "hidden";
+  let recentEntries: RecentQuestEntry[] = [];
+  let recentFetchSeq = 0;
+  let recentRetryTimer: ReturnType<typeof setTimeout> | null = null;
   /**
    * T-016（JS-MEDIA-001）：保存到相册的卡片 dataUrl 预生成缓存。相册 API 的调用必须在点击回调
    * 同步栈内完成（调用前不得 await），所以卡片提前生成、按钮就绪后才可点。
@@ -195,6 +213,7 @@ export function renderBoard(options: BoardOptions): () => void {
   let savedCardFor: string | null = null;
   let savedCardBusy = false;
   const nowFn = typeof options.now === "function" ? options.now : () => Date.now();
+  if (canFetchRankList()) recentStatus = "loading";
   const cardOwner = (): CardOwner => {
     // 只有真正提交到发布页的求接才计入成长分；generated（取消/失败/待提交）不算成功。
     const submitted = intentRecords.filter((r) => r.status === "submitted").length;
@@ -385,6 +404,105 @@ export function renderBoard(options: BoardOptions): () => void {
     return tabs;
   }
 
+  /** T-033：最近委托轻量索引（昵称 + 分类 + 15 分钟时间；完整内容在笔记）。只读，不写存储。 */
+  function buildRecentSection(): HTMLElement {
+    const section = el("section", "recent");
+    section.dataset.role = "recent-quests";
+    section.dataset.state = recentStatus;
+    section.setAttribute("aria-label", "最近委托");
+
+    const head = el("div", "recent__head");
+    head.appendChild(el("h2", "recent__title", "最近委托"));
+    head.appendChild(el("span", "recent__sub", "最多显示 5 条"));
+    section.appendChild(head);
+
+    if (recentStatus === "loading") {
+      const state = el("p", "recent__state", "正在读取最近委托…");
+      state.dataset.role = "recent-state";
+      section.appendChild(state);
+    } else if (recentStatus === "empty") {
+      const state = el("p", "recent__state", "最近还没有人发布委托。");
+      state.dataset.role = "recent-state";
+      section.appendChild(state);
+    } else if (recentStatus === "ready") {
+      const list = el("ol", "recent__list");
+      recentEntries.forEach((entry) => {
+        const item = el("li", "recent__item");
+        item.dataset.rank = String(entry.rank);
+        item.appendChild(el("span", "recent__rank", String(entry.rank)));
+        const body = el("span", "recent__body");
+        body.appendChild(el("span", "recent__name", entry.nickname));
+        body.appendChild(
+          el(
+            "span",
+            "recent__meta",
+            `${categoryLabel(entry.category)} · ${formatRecentQuestTime(entry.postedAt)}`,
+          ),
+        );
+        item.appendChild(body);
+        list.appendChild(item);
+      });
+      section.appendChild(list);
+    }
+
+    section.appendChild(
+      el(
+        "p",
+        "recent__hint",
+        "完整内容见小红书 #冒险者公会任务单 笔记；这里只显示昵称、分类与时间。",
+      ),
+    );
+    return section;
+  }
+
+  /** 只在列表页重绘并保留滚动位置；表单/详情不打断。 */
+  function refreshListForRecent(): void {
+    if (destroyed || state.screen !== "list") return;
+    pendingScroll = currentScroll();
+    render();
+  }
+
+  /** 拉取最近委托榜；2002 有限退避，1005/1006/失败隐藏降级，绝不伪造列表。 */
+  async function loadRecentQuests(attempt = 0, silent = false): Promise<void> {
+    if (destroyed) return;
+    const seq = ++recentFetchSeq;
+    if (!silent) {
+      recentStatus = "loading";
+      refreshListForRecent();
+    }
+    const res = await fetchRankList(RECENT_BOARD, RECENT_PERIOD);
+    if (destroyed || seq !== recentFetchSeq) return;
+    if (!res.ok) {
+      if (res.reason === "failed" && res.code === 2002 && attempt < 3) {
+        recentStatus = "loading";
+        refreshListForRecent();
+        if (recentRetryTimer !== null) clearTimeout(recentRetryTimer);
+        recentRetryTimer = setTimeout(() => {
+          recentRetryTimer = null;
+          void loadRecentQuests(attempt + 1, false);
+        }, 500 * Math.pow(2, attempt));
+        return;
+      }
+      recentEntries = [];
+      recentStatus = "hidden";
+      refreshListForRecent();
+      return;
+    }
+    recentEntries = buildRecentQuestEntries(res.rows, nowFn());
+    recentStatus = recentEntries.length > 0 ? "ready" : "empty";
+    refreshListForRecent();
+  }
+
+  /** postNote 成功后提交最近委托分数；失败静默降级，不阻断本地流程与笔记发布。 */
+  async function syncRecentQuestToRanking(quest: Quest): Promise<void> {
+    if (!canSubmitRankScore()) return;
+    const score = encodeRecentQuestScore(quest.createdAt, quest.category);
+    if (score === null) return;
+    const res = await submitRankScore(RECENT_BOARD, score);
+    if (destroyed || !res.ok) return;
+    if (canFetchRankList()) await loadRecentQuests(0, true);
+  }
+
   function buildList(scroll: HTMLElement, view: ListState): void {
     if (publishedNotice) {
       const notice = el("p", "publish__notice", publishedNotice);
@@ -420,10 +538,14 @@ export function renderBoard(options: BoardOptions): () => void {
     const hint = el(
       "p",
       "notice board__local-hint",
-      "本机保存 · 不会同步给其他人；想看别人的委托，请到小红书搜索 #冒险者公会任务单。本工具只生成分享卡片，不提供交易、担保、支付或履约，请勿填写隐私及联系方式。",
+      "本机保存 · 不会同步完整委托；最近委托只展示轻量索引，完整内容请到小红书搜索 #冒险者公会任务单。本工具只生成分享卡片，不提供交易、担保、支付或履约，请勿填写隐私及联系方式。",
     );
     hint.dataset.role = "board-local-hint";
     scroll.appendChild(hint);
+
+    if (view.tab === "all" && recentStatus !== "hidden") {
+      scroll.appendChild(buildRecentSection());
+    }
 
     const visible = (view.tab === "mine" ? quests.filter((q) => q.publisher === "me") : quests.slice())
       .sort((a, b) => b.createdAt - a.createdAt);
@@ -1435,6 +1557,7 @@ export function renderBoard(options: BoardOptions): () => void {
     }
 
     void appendEvent(store, "quest_posted_to_note");
+    void syncRecentQuestToRanking(quest);
     const marked = await markPostedToNote(store, quest.id);
     if (destroyed) return;
     postBusy = false;
@@ -1573,6 +1696,9 @@ export function renderBoard(options: BoardOptions): () => void {
   root.appendChild(main);
   render();
 
+  // 加载最近委托轻量索引（无排行榜能力/版本不足时保持隐藏）。
+  if (recentStatus !== "hidden") void loadRecentQuests(0, true);
+
   // 加载本机发布任务与求接记录（读取失败不当空数组，不写回，显示重试）。
   void Promise.all([loadStoredQuestsResult(store), loadIntentsResult(store)]).then(
     ([storedRes, intentsRes]) => {
@@ -1599,6 +1725,11 @@ export function renderBoard(options: BoardOptions): () => void {
 
   return () => {
     destroyed = true;
+    recentFetchSeq += 1;
+    if (recentRetryTimer !== null) {
+      clearTimeout(recentRetryTimer);
+      recentRetryTimer = null;
+    }
     if (typeof document !== "undefined") {
       document.removeEventListener("keydown", onKeyDown);
       document.documentElement.classList.remove("board-open");
